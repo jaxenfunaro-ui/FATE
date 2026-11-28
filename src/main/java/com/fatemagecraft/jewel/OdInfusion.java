@@ -44,7 +44,7 @@ public final class OdInfusion {
         OdVessel vessel = (OdVessel) stack.getItem();
 
         float room = vessel.capacity(stack) - vessel.storedOd(stack);
-        if (room <= 1e-3f) return;
+        if (vessel.isSaturated(stack)) return;
         float available = data.od() - data.odMax() * OD_FLOOR_FRACTION;
         if (available <= 0) {
             if (player.tickCount % 60 == 0)

@@ -26,13 +26,16 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<JewelCharge>> JEWEL_CHARGE =
             COMPONENTS.registerComponentType("jewel_charge", b -> b
                     .persistent(JewelCharge.CODEC)
-                    .networkSynchronized(JewelCharge.STREAM_CODEC));
+                    .networkSynchronized(JewelCharge.STREAM_CODEC)
+                    // Charge ticks up during infusion; don't bob the held gem on every update.
+                    .ignoreSwapAnimation());
 
     /** Stored Od, activation and mode of a Mystic Code. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<MysticCodeState>> MYSTIC_CODE =
             COMPONENTS.registerComponentType("mystic_code", b -> b
                     .persistent(MysticCodeState.CODEC)
-                    .networkSynchronized(MysticCodeState.STREAM_CODEC));
+                    .networkSynchronized(MysticCodeState.STREAM_CODEC)
+                    .ignoreSwapAnimation());
 
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);

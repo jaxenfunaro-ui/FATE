@@ -10,6 +10,9 @@ import org.jspecify.annotations.Nullable;
  * infusion ({@link com.fatemagecraft.jewel.OdInfusion}) works on any item implementing this.
  */
 public interface OdVessel {
+    /** A vessel within this much of capacity counts as full (upkeep trickle must not re-trigger infusion). */
+    float SATURATION_SLACK = 1f;
+
     float capacity(ItemStack stack);
 
     float storedOd(ItemStack stack);
@@ -22,7 +25,7 @@ public interface OdVessel {
 
     default boolean resonatesWith(ItemStack stack, MagusData data) {
         Element e = resonance(stack);
-        return e != null && data.hasElement(e);
+        return e != null && (data.hasElement(e) || data.isAverageOne());
     }
 
     default float saturation(ItemStack stack) {
@@ -31,6 +34,6 @@ public interface OdVessel {
     }
 
     default boolean isSaturated(ItemStack stack) {
-        return storedOd(stack) >= capacity(stack) - 1e-3f;
+        return storedOd(stack) >= capacity(stack) - SATURATION_SLACK;
     }
 }

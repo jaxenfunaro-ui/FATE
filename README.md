@@ -86,7 +86,7 @@ The Aria chant system and Reinforcement, Projection/Tracing and Gandr come next.
 
 ## Commands
 
-`/magus info [player]`. These need op: `reroll`, `circuits`, `quality`, `origin`, `element add|remove`, `crest grant|remove`, `od fill`, `craft learn|forget <id>`, `vessel fill` (fills the held gem or Mystic Code).
+`/magus info [player]`. The rest need op and take the target player first, e.g. `/magus craft @s learn fatemagecraft:jewel_barrier`: `reroll <player>`, `circuits <player> <n>`, `quality <player> <q>`, `origin <player> <origin>`, `element <player> add|remove <element>`, `crest <player> grant <tier> <lineage>|remove`, `od <player> fill`, `craft <player> learn|forget <id>`, `vessel <player> fill` (fills the held gem or Mystic Code).
 
 ## Textures
 

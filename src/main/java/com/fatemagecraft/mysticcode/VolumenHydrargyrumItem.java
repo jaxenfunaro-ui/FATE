@@ -43,6 +43,8 @@ public class VolumenHydrargyrumItem extends MysticCodeItem {
     public static final double WHIP_RANGE = 7.0;
     private static final float WHIP_COST = 15f;
     private static final float AUTO_STRIKE_COST = 8f;
+    /** Ticks a block keeps the mercury raised, matching vanilla's post-hit invulnerability. */
+    private static final int GUARD_WINDOW = 20;
     private static final int MERCURY = 0xC9D1D9;
 
     public VolumenHydrargyrumItem(Properties properties) {
@@ -171,10 +173,15 @@ public class VolumenHydrargyrumItem extends MysticCodeItem {
         if (source.getDirectEntity() == null || source.getDirectEntity() == player) return false;
         ItemStack stack = findGuard(player);
         if (stack == null) return false;
+        // The mercury wall is still up from the last block: absorb follow-ups for free. A cancelled hit
+        // never starts vanilla's invulnerability ticks, so without this slimes and mobs that hit on
+        // contact would "land" (and be charged for) a blow every tick.
+        if (player.damageCooldownTime > GUARD_WINDOW / 2) return true;
         VolumenHydrargyrumItem code = (VolumenHydrargyrumItem) stack.getItem();
         float cost = amount * GUARD_COST_PER_DAMAGE;
         if (code.storedOd(stack) < cost) return false;
         code.setStoredOd(stack, code.storedOd(stack) - cost);
+        player.damageCooldownTime = GUARD_WINDOW;
 
         ServerLevel level = player.level();
         Vec3 from = source.getDirectEntity().position();

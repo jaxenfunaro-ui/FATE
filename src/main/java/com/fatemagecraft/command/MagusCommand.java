@@ -29,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -150,9 +151,20 @@ public final class MagusCommand {
     private static int info(CommandSourceStack source, ServerPlayer target) {
         MagusData d = ModAttachments.get(target);
         float leyline = ManaDensity.leyline(target.level().getSeed(), target.getBlockX(), target.getBlockZ());
-        source.sendSuccess(() -> Component.literal(d.toString()), false);
-        source.sendSuccess(() -> Component.literal("Ambient Mana %.0f%% (leyline +%.0f%%), output cap %.0f, average one: %s, can trace: %s"
-                .formatted(d.ambientMana() * 100, leyline * 100, d.outputCap(), d.isAverageOne(), d.canTrace())), false);
+        List<String> lines = new ArrayList<>();
+        lines.add("§6== %s ==".formatted(target.getName().getString()));
+        lines.add("§7Circuits: §f%d §7quality §f%.2f §7(output cap %.0f)".formatted(d.circuitQuantity(), d.circuitQuality(), d.outputCap()));
+        lines.add("§7Od: §f%.0f/%.0f  §7Mana held: §f%.0f/%.0f".formatted(d.od(), d.odMax(), d.mana(), d.manaCapacity()));
+        lines.add("§7Circuits %s§7, heat §f%.1f".formatted(d.circuitsActive() ? "§aopen" : "§8closed", d.circuitHeat()));
+        lines.add("§7Elements: §f%s%s".formatted(d.elements().isEmpty() ? "none"
+                : String.join(", ", d.elements().stream().map(Element::getSerializedName).toList()),
+                d.isAverageOne() ? " §e(Average One)" : ""));
+        lines.add("§7Origin: §f%s%s".formatted(d.origin().getSerializedName(), d.canTrace() ? " §b(can Trace)" : ""));
+        lines.add("§7Crest: §f%s".formatted(d.crest().map(c -> "%s, tier %d, %d stored".formatted(c.lineage(), c.tier(), c.storedCrafts().size())).orElse("none")));
+        lines.add("§7Known crafts: §f%s".formatted(d.knownCrafts().isEmpty() ? "none"
+                : String.join(", ", d.knownCrafts().stream().map(Identifier::getPath).toList())));
+        lines.add("§7Ambient Mana: §f%.0f%% §7(leyline %+.0f%%)".formatted(d.ambientMana() * 100, leyline * 100));
+        for (String line : lines) source.sendSuccess(() -> Component.literal(line), false);
         return 1;
     }
 }

@@ -28,6 +28,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -47,6 +48,7 @@ public final class ModGameTests {
         TESTS.register("table_inscription", () -> ModGameTests::tableInscription);
         TESTS.register("volumen_guard", () -> ModGameTests::volumenGuard);
         TESTS.register("azoth_offhand", () -> ModGameTests::azothOffhand);
+        TESTS.register("zelretch_beam", () -> ModGameTests::zelretchBeam);
     }
 
     public static void register(IEventBus modBus) {
@@ -62,6 +64,8 @@ public final class ModGameTests {
         d.setCircuitQuantity(30);
         d.setCircuitQuality(1.0f);
         d.setElements(EnumSet.of(Element.FIRE));
+        // A random awakening may have granted extra starter crafts; tests choose their own.
+        List.copyOf(d.knownCrafts()).forEach(d::forget);
         d.setOd(d.odMax());
         d.setCircuitsActive(true);
         return p;
@@ -116,16 +120,16 @@ public final class ModGameTests {
         ModItems.SAPPHIRE.get().setStoredOd(gem, 100);
         p.setItemInHand(InteractionHand.MAIN_HAND, gem);
         var hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
-        var state = h.getLevel().getBlockState(abs);
 
         float od0 = d.od();
-        state.useItemOn(gem, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        p.gameMode.useItemOn(p, h.getLevel(), gem, InteractionHand.MAIN_HAND, hit);
         h.assertTrue(GemItem.charge(gem).inscribed().orElseThrow().equals(ModMagecraft.JEWEL_BURST.getId()), "first use inscribes first known craft");
         h.assertTrue(od0 - d.od() > 9.99f, "inscription cost paid from Od");
-        state.useItemOn(gem, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        p.gameMode.useItemOn(p, h.getLevel(), gem, InteractionHand.MAIN_HAND, hit);
         h.assertTrue(GemItem.charge(gem).inscribed().orElseThrow().equals(ModMagecraft.JEWEL_HEALING.getId()), "second use cycles to next craft");
         p.setShiftKeyDown(true);
-        state.useItemOn(gem, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        p.gameMode.useItemOn(p, h.getLevel(), gem, InteractionHand.MAIN_HAND, hit);
+        h.assertTrue(p.getMainHandItem() == gem && !gem.isEmpty(), "sneak-use on the table must not shatter the gem");
         h.assertTrue(GemItem.charge(gem).inscribed().isEmpty(), "sneak-use erases inscription");
         h.succeed();
     }
@@ -148,7 +152,10 @@ public final class ModGameTests {
         MysticCodeItem.setState(inInv, MysticCodeItem.state(inInv).withMode(VolumenHydrargyrumItem.AUTO_GUARD).withActive(true));
         h.assertTrue(VolumenHydrargyrumItem.tryGuard(p, source, 5), "guard should stop a 5-damage hit");
         h.assertTrue(Math.abs(item.storedOd(inInv) - 85) < 1e-3, "guard cost 15 Od, left " + item.storedOd(inInv));
+        h.assertTrue(VolumenHydrargyrumItem.tryGuard(p, source, 5), "follow-up hit inside the guard window is stopped");
+        h.assertTrue(Math.abs(item.storedOd(inInv) - 85) < 1e-3, "follow-up inside the window is free, left " + item.storedOd(inInv));
         h.assertTrue(!VolumenHydrargyrumItem.tryGuard(p, h.getLevel().damageSources().fall(), 5), "falling is not intercepted");
+        p.damageCooldownTime = 0; // window over
         h.assertTrue(!VolumenHydrargyrumItem.tryGuard(p, source, 50), "can't stop a hit costing more than stored Od");
         h.succeed();
     }
@@ -165,6 +172,22 @@ public final class ModGameTests {
         p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.AZOTH_DAGGER.get()));
         h.assertTrue(PranaService.costMultiplier(p) == 1f, "main-hand gives no reduction");
+        h.succeed();
+    }
+
+    /** Holding use on the Jeweled Sword fires a beam that damages what the wielder looks at. */
+    private static void zelretchBeam(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 5));
+        ItemStack sword = new ItemStack(ModItems.JEWELED_SWORD_ZELRETCH.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.4, 0));
+        sword.getItem().onUseTick(h.getLevel(), p, sword, 72000);
+        h.assertTrue(pig.getHealth() < pig.getMaxHealth(), "beam pulse should hurt the pig, health " + pig.getHealth());
+        // Pulses every 3 ticks must not be swallowed by invulnerability ticks.
+        sword.getItem().onUseTick(h.getLevel(), p, sword, 71997);
+        sword.getItem().onUseTick(h.getLevel(), p, sword, 71994);
+        h.assertTrue(!pig.isAlive(), "three ~5-damage pulses should kill a 10 HP pig, health " + pig.getHealth());
         h.succeed();
     }
 }

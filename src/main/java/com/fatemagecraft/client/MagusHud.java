@@ -44,7 +44,7 @@ public final class MagusHud {
         Font font = mc.font;
         boolean chanting = d.ariaTier() != AriaTier.NONE;
         int rows = chanting ? 4 : 3;
-        int panelW = LABEL_W + BAR_W + 62;
+        int panelW = LABEL_W + BAR_W + 72;
         g.fill(X - 3, Y - 3, X + panelW, Y + rows * ROW, PANEL_BG);
 
         int y = Y;
@@ -76,14 +76,17 @@ public final class MagusHud {
         g.fill(X, y + 1, X + 5, y + 6, pip);
         Component status = Component.translatable(on ? "hud.fatemagecraft.circuits_on" : "hud.fatemagecraft.circuits_off");
         g.text(font, status, X + 8, y, on ? TEXT : TEXT_DIM, false);
-        g.text(font, "×%d  Q%.2f".formatted(d.circuitQuantity(), d.circuitQuality()), X + LABEL_W + 46, y, TEXT_DIM, false);
+        // Stats follow the status text so a long translation never overlaps them.
+        int statsX = Math.max(X + LABEL_W + BAR_W + 4, X + 8 + font.width(status) + 6);
+        g.text(font, "×%d Q%.2f".formatted(d.circuitQuantity(), d.circuitQuality()), statsX, y, TEXT_DIM, false);
 
+        // Heat: a thin strip under the status line, aligned with the bars below.
         float heat = d.circuitHeat() / MagusBalance.HEAT_BACKLASH;
         if (heat > 0.01f) {
-            int hx = X + LABEL_W + BAR_W + 4;
+            int hx = X + LABEL_W;
             int heatColor = heat < 0.4f ? 0xFFE0C040 : heat < MagusBalance.HEAT_OVERHEAT / MagusBalance.HEAT_BACKLASH ? 0xFFF08030 : 0xFFFF3020;
-            g.fill(hx, y + 2, hx + 40, y + 5, TRACK);
-            g.fill(hx, y + 2, hx + Math.round(40 * Mth.clamp(heat, 0, 1)), y + 5, heatColor);
+            g.fill(hx, y + 9, hx + BAR_W, y + 10, TRACK);
+            g.fill(hx, y + 9, hx + Math.round(BAR_W * Mth.clamp(heat, 0, 1)), y + 10, heatColor);
         }
     }
 

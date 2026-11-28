@@ -161,7 +161,7 @@ public abstract class MysticCodeItem extends Item implements OdVessel {
         return capacity > 0 ? storedOd(stack) > 0 : super.isBarVisible(stack);
     }
     @Override public int getBarWidth(ItemStack stack) {
-        return capacity > 0 ? Math.round(13f * saturation(stack)) : super.getBarWidth(stack);
+        return capacity > 0 ? Math.max(1, Math.round(13f * saturation(stack))) : super.getBarWidth(stack);
     }
     @Override public int getBarColor(ItemStack stack) {
         return capacity > 0 ? 0x7FE8FF : super.getBarColor(stack);

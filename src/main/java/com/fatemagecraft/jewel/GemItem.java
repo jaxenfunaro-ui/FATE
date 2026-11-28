@@ -6,6 +6,7 @@ import com.fatemagecraft.magus.energy.OdVessel;
 import com.fatemagecraft.registry.ModDataComponents;
 import com.fatemagecraft.registry.ModMagecraft;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -54,11 +56,20 @@ public class GemItem extends Item implements OdVessel {
         return JewelDischarge.discharge(sp, hand, player.getItemInHand(hand), this);
     }
 
+    /**
+     * Sneak-use on the Magecraft Table erases the inscription. Vanilla skips the block when the
+     * player sneaks with an item in hand, which would fall through to {@link #use} and shatter the gem.
+     */
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
+        return level.getBlockState(pos).getBlock() instanceof MagecraftTableBlock;
+    }
+
     // ---- Visuals ----
     /** Fully saturated gems glow. */
     @Override public boolean isFoil(ItemStack stack) { return isSaturated(stack) || super.isFoil(stack); }
     @Override public boolean isBarVisible(ItemStack stack) { return storedOd(stack) > 0; }
-    @Override public int getBarWidth(ItemStack stack) { return Math.round(13f * saturation(stack)); }
+    @Override public int getBarWidth(ItemStack stack) { return Math.max(1, Math.round(13f * saturation(stack))); }
     @Override public int getBarColor(ItemStack stack) { return grade.color(); }
 
     /** Charge changes every half-second during infusion, so don't replay the equip animation for them. */

@@ -94,7 +94,7 @@ public class ZelretchJeweledSwordItem extends MysticCodeItem {
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0),
                 e -> e != player && e.isAlive())) {
             if (target.getBoundingBox().inflate(0.4).clip(eye, end).isPresent()) {
-                target.setInvulnerableTime(0);
+                target.damageCooldownTime = 0; // a continuous beam: every pulse lands
                 target.hurtServer(level, source, damage);
             }
         }
