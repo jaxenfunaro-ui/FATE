@@ -1,9 +1,9 @@
 package com.fatemagecraft.magecraft.craft;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magecraft.JewelContext;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.Element;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,7 +32,9 @@ public final class JewelBarrier extends Magecraft {
             ally.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, duration, ctx.prana() >= 400 ? 1 : 0));
         }
         var c = ctx.center();
-        ctx.level().sendParticles(new DustParticleOptions(0xE8D27A, 1.2f), c.x, c.y, c.z, 80, RADIUS / 2, 1.0, RADIUS / 2, 0.0);
+        MagicFx.shockwave(ctx.level(), ctx.caster().position().add(0, 0.05, 0), (float) RADIUS, 0xE8D27A);
+        MagicFx.motes(ctx.level(), c, 40, RADIUS / 3, 0.03, 0xE8D27A);
+        MagicFx.glyphs(ctx.level(), c, 10, RADIUS / 3, 0xE8D27A);
         ctx.level().playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 1.4f);
     }
 }

@@ -1,9 +1,8 @@
 package com.fatemagecraft.mysticcode;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -104,11 +103,10 @@ public class VolumenHydrargyrumItem extends MysticCodeItem {
 
     private static void orbit(ServerLevel level, ServerPlayer player) {
         double t = player.tickCount * 0.25;
-        var dust = new DustParticleOptions(MERCURY, 0.9f);
         for (int i = 0; i < 3; i++) {
             double a = t + i * (Math.PI * 2 / 3);
             double y = player.getY() + 1.0 + Math.sin(t * 0.7 + i) * 0.35;
-            level.sendParticles(dust, player.getX() + Math.cos(a) * 1.1, y, player.getZ() + Math.sin(a) * 1.1, 1, 0, 0, 0, 0);
+            MagicFx.mercury(level, new Vec3(player.getX() + Math.cos(a) * 1.1, y, player.getZ() + Math.sin(a) * 1.1), 1, 0.01, 0);
         }
     }
 
@@ -143,13 +141,7 @@ public class VolumenHydrargyrumItem extends MysticCodeItem {
     }
 
     private static void tendril(ServerLevel level, Vec3 from, Vec3 to) {
-        var dust = new DustParticleOptions(MERCURY, 0.7f);
-        Vec3 d = to.subtract(from);
-        int steps = (int) Math.max(2, d.length() * 2);
-        for (int i = 1; i <= steps; i++) {
-            Vec3 p = from.add(d.scale(i / (double) steps));
-            level.sendParticles(dust, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-        }
+        MagicFx.stream(level, com.fatemagecraft.registry.ModParticles.MERCURY_DROP.get(), from, to, 3);
     }
 
     private static float quality(ServerPlayer player) {
@@ -186,8 +178,7 @@ public class VolumenHydrargyrumItem extends MysticCodeItem {
         ServerLevel level = player.level();
         Vec3 from = source.getDirectEntity().position();
         Vec3 shield = player.position().add(0, 1.0, 0).lerp(from.add(0, 0.5, 0), 0.35);
-        level.sendParticles(new DustParticleOptions(MERCURY, 1.4f), shield.x, shield.y, shield.z, 24, 0.35, 0.45, 0.35, 0);
-        level.sendParticles(ParticleTypes.CRIT, shield.x, shield.y, shield.z, 6, 0.2, 0.2, 0.2, 0.2);
+        MagicFx.mercury(level, shield, 26, 0.3, 0.12);
         level.playSound(null, player, SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0f, 1.5f);
         return true;
     }

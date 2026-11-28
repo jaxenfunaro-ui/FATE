@@ -1,14 +1,12 @@
 package com.fatemagecraft.magecraft.craft;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magecraft.CastContext;
 import com.fatemagecraft.magecraft.JewelContext;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +18,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 
 /**
  * Reinforcement (強化): pouring prana into an object to raise what it already is. A blade gets
@@ -92,8 +89,8 @@ public final class Reinforcement extends Magecraft {
         }
         long duration = (long) (1200 * mystery);
         stack.set(ModDataComponents.REINFORCED.get(), new Reinforced(newLevel, now + duration));
-        level.sendParticles(new DustParticleOptions(COLOR, 0.8f), player.getX(), player.getY(0.6), player.getZ(),
-                20, 0.35, 0.35, 0.35, 0);
+        MagicFx.sparks(level, player.position().add(0, player.getBbHeight() * 0.6, 0), 16, 0.3, 0.3, 0.3, COLOR);
+        MagicFx.motes(level, player.position().add(0, player.getBbHeight() * 0.6, 0), 8, 0.3, 0.02, COLOR);
         level.playSound(null, player, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.4f, 1.8f);
         player.sendOverlayMessage(Component.translatable(over > 0 ? "message.fatemagecraft.reinforced_strained" : "message.fatemagecraft.reinforced",
                 stack.getHoverName(), newLevel).withStyle(over > 0 ? ChatFormatting.GOLD : ChatFormatting.AQUA));
@@ -102,8 +99,7 @@ public final class Reinforcement extends Magecraft {
 
     private static void shatter(ServerLevel level, ServerPlayer player, ItemStack stack) {
         Component name = stack.getHoverName();
-        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack, 1)),
-                player.getX(), player.getY(0.6), player.getZ(), 24, 0.2, 0.2, 0.2, 0.15);
+        MagicFx.shards(level, player.position().add(0, player.getBbHeight() * 0.6, 0), 24, 0.25, 0xD0D8E0);
         level.playSound(null, player, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
         level.playSound(null, player, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f, 0.6f);
         stack.shrink(1);
@@ -116,8 +112,7 @@ public final class Reinforcement extends Magecraft {
         player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amp));
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, duration, 0));
         player.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, 0));
-        player.level().sendParticles(new DustParticleOptions(COLOR, 1.0f), player.getX(), player.getY(0.5), player.getZ(),
-                30, 0.3, 0.6, 0.3, 0);
+        MagicFx.sparks(player.level(), player.position().add(0, player.getBbHeight() * 0.5, 0), 30, 0.3, 0.6, 0.3, COLOR);
         player.level().playSound(null, player, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8f, 1.3f);
         player.sendOverlayMessage(Component.translatable("message.fatemagecraft.reinforced_body").withStyle(ChatFormatting.AQUA));
     }

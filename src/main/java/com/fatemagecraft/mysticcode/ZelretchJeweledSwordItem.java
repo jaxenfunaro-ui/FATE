@@ -1,10 +1,10 @@
 package com.fatemagecraft.mysticcode;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magus.MagusBalance;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -99,15 +99,11 @@ public class ZelretchJeweledSwordItem extends MysticCodeItem {
             }
         }
 
-        // Kaleidoscope: the beam cycles through the spectrum as it crosses timelines.
-        Vec3 d = end.subtract(eye);
-        int steps = (int) (d.length() * 1.5);
-        for (int i = 2; i <= steps; i++) {
-            float hue = ((pulse * 0.07f) + i * 0.02f) % 1f;
-            int rgb = Mth.hsvToRgb(hue, 0.55f, 1.0f);
-            Vec3 p = eye.add(d.scale(i / (double) steps)).subtract(0, 0.15, 0);
-            level.sendParticles(new DustParticleOptions(rgb, 1.3f), p.x, p.y, p.z, 1, 0.04, 0.04, 0.04, 0);
-        }
+        // Kaleidoscope: a rendered prismatic beam, refreshed every pulse, and spectral motes where
+        // it lands as it crosses timelines.
+        MagicFx.beam(player, end, PULSE_INTERVAL + 2);
+        int rgb = Mth.hsvToRgb((pulse * 0.07f) % 1f, 0.55f, 1.0f);
+        MagicFx.motes(level, end, 4, 0.15, 0.08, rgb);
         if (pulse % 4 == 0) level.playSound(null, player, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.8f, 1.8f);
     }
 

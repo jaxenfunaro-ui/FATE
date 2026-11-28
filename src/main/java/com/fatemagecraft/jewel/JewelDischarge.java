@@ -1,5 +1,6 @@
 package com.fatemagecraft.jewel;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magecraft.JewelContext;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.Element;
@@ -9,9 +10,6 @@ import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModMagecraft;
 import com.fatemagecraft.util.Aim;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +18,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -80,18 +77,12 @@ public final class JewelDischarge {
     private static void shatterEffects(ServerLevel level, ItemStack stack, GemItem gem, Vec3 at) {
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0f, 1.3f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0f, 0.9f);
-        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack, 1)),
-                at.x, at.y, at.z, 16, 0.1, 0.1, 0.1, 0.12);
-        level.sendParticles(new DustParticleOptions(gem.grade().color(), 1.0f), at.x, at.y, at.z, 12, 0.15, 0.15, 0.15, 0.0);
+        MagicFx.shards(level, at, 18, 0.16, gem.grade().color());
+        MagicFx.motes(level, at, 12, 0.12, 0.04, gem.grade().color());
     }
 
     private static void trail(ServerLevel level, Vec3 from, Vec3 to, int color) {
         Vec3 d = to.subtract(from);
-        int steps = (int) Math.max(1, d.length() * 2);
-        var dust = new DustParticleOptions(color, 0.8f);
-        for (int i = 0; i <= steps; i++) {
-            Vec3 p = from.add(d.scale(i / (double) steps));
-            level.sendParticles(dust, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-        }
+        MagicFx.stream(level, MagicFx.mote(color), from, to, 2.5);
     }
 }

@@ -1,9 +1,9 @@
 package com.fatemagecraft.magecraft.craft;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magecraft.JewelContext;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.Element;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,7 +32,8 @@ public final class JewelHealing extends Magecraft {
             ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100 + (int) ctx.prana() / 4, 0));
         }
         var c = ctx.center();
-        ctx.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, c.x, c.y, c.z, 40, RADIUS / 2, 1.0, RADIUS / 2, 0.0);
+        MagicFx.motes(ctx.level(), c, 40, RADIUS / 3, 0.04, 0x7CF2B0);
+        MagicFx.glyphs(ctx.level(), c, 8, RADIUS / 3, 0x7CF2B0);
         ctx.level().playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.2f);
     }
 }

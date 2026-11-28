@@ -1,0 +1,7 @@
+{
+  "parent": "fatemagecraft:item/gem_step_3d",
+  "textures": {
+    "gem": "fatemagecraft:item/3d/gem_cut_emerald",
+    "particle": "fatemagecraft:item/3d/gem_cut_emerald"
+  }
+}

@@ -1,12 +1,12 @@
 package com.fatemagecraft.magus.circuit;
 
+import net.minecraft.world.phys.Vec3;
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magus.MagusBalance;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.magus.energy.ManaDensity;
 import com.fatemagecraft.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,8 +47,7 @@ public final class CircuitController {
             // The "switch" — a metallic click and an electric hum as the circuits turn over.
             level.playSound(null, player, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.9f, 1.6f);
             level.playSound(null, player, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.5f, 1.9f);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(1.0), player.getZ(),
-                    24, 0.35, 0.6, 0.35, 0.15);
+            MagicFx.sparks(level, player.position().add(0, 1.0, 0), 30, 0.35, 0.6, 0.35, circuitColor(data));
             player.sendOverlayMessage(Component.translatable("message.fatemagecraft.circuits_on").withStyle(ChatFormatting.AQUA));
         } else {
             level.playSound(null, player, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.5f, 1.7f);
@@ -127,8 +126,9 @@ public final class CircuitController {
         float over = data.circuitHeat() - MagusBalance.HEAT_OVERHEAT;
         float damage = 1.0f + over / 20f;
         player.hurtServer(level, level.damageSources().magic(), damage);
-        level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(0.6), player.getZ(), 8, 0.25, 0.4, 0.25, 0.01);
-        level.sendParticles(ParticleTypes.SMALL_FLAME, player.getX(), player.getY(0.6), player.getZ(), 4, 0.2, 0.4, 0.2, 0.0);
+        Vec3 chest = player.position().add(0, player.getBbHeight() * 0.6, 0);
+        MagicFx.sparks(level, chest, 10, 0.25, 0.4, 0.25, 0xFF4020);
+        MagicFx.curse(level, chest, 6, 0.2, 0.02);
 
         if (data.circuitHeat() >= MagusBalance.HEAT_BACKLASH) {
             player.hurtServer(level, level.damageSources().onFire(), 4.0f);
@@ -144,26 +144,24 @@ public final class CircuitController {
      * the classic image of circuits lighting up beneath the skin.
      */
     private static void emitCircuitParticles(ServerPlayer player, MagusData data, ServerLevel level) {
-        var dust = circuitDust(data);
+        int color = circuitColor(data);
         int count = circuitParticleCount(data);
-        boolean spark = level.getRandom().nextInt(6) == 0;
+        Vec3 body = player.position().add(0, player.getBbHeight() * 0.55, 0);
         // Other players only: the owner's camera sits inside this cloud in first person, so their
         // client draws its own copy when the camera is behind them (FateMagecraftClient).
         for (ServerPlayer viewer : level.players()) {
             if (viewer == player) continue;
-            level.sendParticles(viewer, dust, false, false, player.getX(), player.getY(0.55), player.getZ(), count, 0.22, 0.45, 0.22, 0.0);
-            if (spark) level.sendParticles(viewer, ParticleTypes.ELECTRIC_SPARK, false, false,
-                    player.getX(), player.getY(0.7), player.getZ(), 1, 0.25, 0.4, 0.25, 0.05);
+            MagicFx.sparksFor(viewer, body, count, 0.22, 0.45, 0.22, color);
         }
     }
 
     /** Emerald shading toward red as heat rises. Shared with the client-side self copy. */
-    public static DustParticleOptions circuitDust(MagusData data) {
+    public static int circuitColor(MagusData data) {
         float heat = Mth.clamp(data.circuitHeat() / MagusBalance.HEAT_OVERHEAT, 0, 1);
         int r = (int) Mth.lerp(heat, 0x30, 0xFF);
         int g = (int) Mth.lerp(heat, 0xE8, 0x40);
         int b = (int) Mth.lerp(heat, 0x90, 0x20);
-        return new DustParticleOptions((r << 16) | (g << 8) | b, 0.55f);
+        return (r << 16) | (g << 8) | b;
     }
 
     public static int circuitParticleCount(MagusData data) {

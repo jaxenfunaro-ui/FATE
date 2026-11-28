@@ -1,10 +1,9 @@
 package com.fatemagecraft.magecraft.craft;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magecraft.JewelContext;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.Element;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -57,9 +56,10 @@ public final class JewelBurst extends Magecraft {
 
         int color = element == null ? 0xF0F0FF : element.color();
         int count = Mth.clamp((int) (ctx.prana() / 4), 20, 300);
-        level.sendParticles(new DustParticleOptions(color, 1.6f), c.x, c.y, c.z, count, radius / 3, radius / 3, radius / 3, 0.05);
-        level.sendParticles(ctx.prana() >= 300 ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
-        if (element == Element.FIRE) level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, count / 2, radius / 3, radius / 4, radius / 3, 0.08);
+        MagicFx.shockwave(level, c, radius, color);
+        MagicFx.motes(level, c, count, radius / 4, 0.18, color);
+        MagicFx.shards(level, c, Math.min(40, count / 3), 0.35, color);
+        if (element == Element.FIRE) MagicFx.motes(level, c, count / 2, radius / 4, 0.12, 0xFF9A3A);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS,
                 Mth.clamp(ctx.prana() / 200f, 1f, 4f), 1.2f);
     }

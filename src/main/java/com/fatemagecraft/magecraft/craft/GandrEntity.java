@@ -2,8 +2,6 @@ package com.fatemagecraft.magecraft.craft;
 
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModItems;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -15,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import com.fatemagecraft.vfx.MagicFx;
 
 /**
  * A Gandr curse bolt: flies straight (no gravity), trails black-red smoke, and is gone after
@@ -43,12 +43,21 @@ public class GandrEntity extends ThrowableItemProjectile {
     @Override protected Item getDefaultItem() { return ModItems.GANDR_ORB.get(); }
     @Override protected double getDefaultGravity() { return 0.0; }
 
+    /** Client only: recent positions, newest first, for the renderer's trail. */
+    private final java.util.ArrayDeque<Vec3> trail = new java.util.ArrayDeque<>();
+    private static final int TRAIL_LENGTH = 7;
+
+    public java.util.Collection<Vec3> trail() { return trail; }
+
     @Override
     public void tick() {
+        if (level().isClientSide()) {
+            trail.addFirst(position());
+            while (trail.size() > TRAIL_LENGTH) trail.removeLast();
+        }
         super.tick();
         if (level() instanceof ServerLevel sl) {
-            sl.sendParticles(new DustParticleOptions(CURSE_COLOR, 0.9f), getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0);
-            sl.sendParticles(new DustParticleOptions(SHADOW_COLOR, 1.1f), getX(), getY(), getZ(), 1, 0.08, 0.08, 0.08, 0);
+            if (tickCount % 2 == 0) MagicFx.curse(sl, position(), 1, 0.06, 0.01);
             if (tickCount > LIFETIME) discard();
         }
     }
@@ -69,8 +78,8 @@ public class GandrEntity extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel sl) {
-            sl.sendParticles(new DustParticleOptions(CURSE_COLOR, 1.2f), getX(), getY(), getZ(), 14, 0.2, 0.2, 0.2, 0);
-            sl.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 6, 0.1, 0.1, 0.1, 0.02);
+            MagicFx.curse(sl, position(), 10, 0.15, 0.04);
+            MagicFx.motes(sl, position(), 8, 0.1, 0.12, CURSE_COLOR);
             discard();
         }
     }

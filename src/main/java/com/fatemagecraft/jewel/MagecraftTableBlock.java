@@ -1,5 +1,6 @@
 package com.fatemagecraft.jewel;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.magus.energy.PranaService;
@@ -8,7 +9,6 @@ import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModMagecraft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -94,7 +94,9 @@ public class MagecraftTableBlock extends Block {
 
         stack.set(com.fatemagecraft.registry.ModDataComponents.JEWEL_CHARGE.get(), charge.withInscription(Optional.of(next.id())));
         sl.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1f, 1.1f);
-        sl.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 30, 0.3, 0.3, 0.3, 0.6);
+        var above = new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5);
+        MagicFx.glyphs(sl, above, 14, 0.35, 0xE2364C);
+        MagicFx.motes(sl, above, 10, 0.3, 0.03, 0xFF8A96);
         sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.inscribed", next.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
         MagusSync.sendNow(sp);
         return InteractionResult.SUCCESS_SERVER;

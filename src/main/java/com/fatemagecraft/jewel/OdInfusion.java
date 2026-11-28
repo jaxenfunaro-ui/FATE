@@ -1,9 +1,9 @@
 package com.fatemagecraft.jewel;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.magus.energy.OdVessel;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,7 +62,7 @@ public final class OdInfusion {
         int color = vessel.resonance(stack) != null ? vessel.resonance(stack).color() : 0xE0F0FF;
         Vec3 chest = player.position().add(0, player.getBbHeight() * 0.6, 0);
         Vec3 hand = player.getEyePosition().add(player.getViewVector(1f).scale(0.5)).subtract(0, 0.45, 0);
-        var dust = new DustParticleOptions(color, 0.6f);
+        var dust = MagicFx.mote(color);
         for (int i = 1; i <= 4; i++) {
             Vec3 p = chest.lerp(hand, i / 4.0);
             level.sendParticles(dust, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0);

@@ -243,6 +243,42 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "12_blocks"));
 
+        // ---- 3D Mystic Codes in hand (first person, then third person) ----
+        s.add(new Step(2, () -> {
+            cmd("tp @p 0.5 -60 0.5 0 10");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:jeweled_sword_zelretch");
+            cmd("item replace entity @p weapon.offhand with fatemagecraft:azoth_dagger");
+        }));
+        s.add(shot(20, "13_held_codes_first_person"));
+        s.add(new Step(2, () -> {
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:black_key");
+            cmd("item replace entity @p weapon.offhand with fatemagecraft:volumen_hydrargyrum");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(20, "14_held_codes_third_person"));
+
+        // ---- dropped gems and codes as 3D items on the ground ----
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("item replace entity @p weapon.offhand with air");
+            cmd("tp @p 0.5 -60 0.5 0 40");
+            String[] drops = {"cut_quartz", "cut_diamond", "cut_amethyst", "cut_emerald", "ruby", "sapphire", "topaz",
+                    "azoth_dagger", "volumen_hydrargyrum"};
+            for (int i = 0; i < drops.length; i++) {
+                double x = -1.6 + (i % 5) * 0.8, z = 2.2 + (i / 5) * 0.9;
+                cmd("summon item " + x + " -60 " + z + " {PickupDelay:32767s,Age:-32768s,NoGravity:1b,Item:{id:\"fatemagecraft:" + drops[i] + "\",count:1}}");
+            }
+        }));
+        s.add(shot(30, "15_dropped_3d_items"));
+
+        // ---- a Black Key in flight, point first ----
+        s.add(new Step(2, () -> {
+            cmd("kill @e[type=item]");
+            cmd("tp @p 0.5 -60 0.5 90 5");
+            cmd("summon fatemagecraft:black_key -2 -58.6 2.5 {Motion:[0.0,0.0,-0.08],NoGravity:1b}");
+        }));
+        s.add(shot(6, "16_black_key_flight"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

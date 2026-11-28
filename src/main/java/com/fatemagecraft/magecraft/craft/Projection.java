@@ -1,5 +1,6 @@
 package com.fatemagecraft.magecraft.craft;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magecraft.CastContext;
 import com.fatemagecraft.magecraft.JewelContext;
 import com.fatemagecraft.magecraft.Magecraft;
@@ -11,9 +12,6 @@ import com.fatemagecraft.util.Aim;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +23,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -100,12 +97,9 @@ public final class Projection extends Magecraft {
 
         int color = trace ? TRACE_COLOR : PROJECTION_COLOR;
         Vec3 hand = player.getEyePosition().add(player.getViewVector(1f).scale(0.6)).subtract(0, 0.35, 0);
-        for (int i = 0; i < 24; i++) {
-            double t = i / 23.0;
-            level.sendParticles(new DustParticleOptions(color, 0.7f), hand.x + (t - 0.5) * 0.2, hand.y - 0.6 + t * 1.0,
-                    hand.z, 1, 0.05, 0, 0.05, 0);
-        }
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hand.x, hand.y, hand.z, 10, 0.15, 0.3, 0.15, 0.05);
+        // The blade is traced in light from hilt to tip.
+        MagicFx.stream(level, MagicFx.mote(color), hand.subtract(0, 0.6, 0), hand.add(0, 0.4, 0), 24);
+        MagicFx.sparks(level, hand, 12, 0.15, 0.3, 0.15, color);
         level.playSound(null, player, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8f, trace ? 1.4f : 1.0f);
         player.sendOverlayMessage(Component.translatable(trace ? "message.fatemagecraft.traced" : "message.fatemagecraft.projected",
                 copy.getHoverName()).withStyle(trace ? ChatFormatting.AQUA : ChatFormatting.DARK_AQUA));
@@ -159,9 +153,8 @@ public final class Projection extends Magecraft {
 
     /** The copy comes apart into motes of prana. */
     public static void fadeEffects(ServerLevel level, Vec3 at, ItemStack stack) {
-        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack, 1)),
-                at.x, at.y, at.z, 12, 0.15, 0.15, 0.15, 0.08);
-        level.sendParticles(new DustParticleOptions(PROJECTION_COLOR, 0.8f), at.x, at.y, at.z, 16, 0.2, 0.3, 0.2, 0);
+        MagicFx.shards(level, at, 12, 0.12, PROJECTION_COLOR);
+        MagicFx.motes(level, at, 16, 0.2, 0.03, PROJECTION_COLOR);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.6f, 1.6f);
     }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "fatemagecraft:item/gem_cushion_3d",
+  "textures": {
+    "gem": "fatemagecraft:item/3d/gem_ruby",
+    "particle": "fatemagecraft:item/3d/gem_ruby"
+  }
+}

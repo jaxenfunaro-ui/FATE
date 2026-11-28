@@ -1,0 +1,7 @@
+{
+  "parent": "fatemagecraft:item/gem_pear_3d",
+  "textures": {
+    "gem": "fatemagecraft:item/3d/gem_cut_amethyst",
+    "particle": "fatemagecraft:item/3d/gem_cut_amethyst"
+  }
+}

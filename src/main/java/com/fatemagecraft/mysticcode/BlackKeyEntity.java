@@ -1,10 +1,10 @@
 package com.fatemagecraft.mysticcode;
 
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModItems;
 import com.fatemagecraft.registry.ModTags;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -29,6 +29,7 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
     /** Conceptual weapon of the Church: devastating against the undead and Dead Apostles. */
     public static final float UNDEAD_MULTIPLIER = 2.5f;
     public static final int PIN_TICKS = 60;
+    private static final int HOLY = 0xCFE8FF;
 
     public BlackKeyEntity(EntityType<? extends BlackKeyEntity> type, Level level) {
         super(type, level);
@@ -52,14 +53,16 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
         target.hurtServer(sl, damageSources().thrown(this, getOwner()), damage);
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PIN_TICKS, 3));
         target.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, PIN_TICKS, 0));
-        if (unholy) sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY(0.5), target.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+        if (unholy) MagicFx.glyphs(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 10, 0.3, HOLY);
     }
 
     @Override
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel sl) {
-            sl.sendParticles(ParticleTypes.ENCHANT, getX(), getY(), getZ(), 14, 0.15, 0.15, 0.15, 0.4);
+            // Scripture given form unravels: pages of light and a few glyphs.
+            MagicFx.motes(sl, position(), 10, 0.12, 0.06, HOLY);
+            MagicFx.glyphs(sl, position(), 3, 0.1, HOLY);
             sl.playSound(null, getX(), getY(), getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.5f);
             discard();
         }

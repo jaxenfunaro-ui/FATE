@@ -128,15 +128,44 @@ Every magus knows these (older saves learn them on login). All three can also be
 
 `/magus info [player]`. The rest need op and take the target player first, e.g. `/magus craft @s learn fatemagecraft:jewel_barrier`: `reroll <player>`, `circuits <player> <n>`, `quality <player> <q>`, `origin <player> <origin>`, `element <player> add|remove <element>`, `crest <player> grant <tier> <lineage>|remove`, `od <player> fill`, `craft <player> learn|forget <id>`, `vessel <player> fill` (fills the held gem or Mystic Code).
 
+## Visual effects
+
+The mod uses no vanilla particles. Everything goes through `vfx/MagicFx` (server side):
+
+- **Custom particles** (`registry/ModParticles`, `client/vfx/MagicParticle`), each with its own sprite sheet: `circuit_spark`, `prana_mote`, `gem_shard`, `aria_glyph` (all tinted per use), `mercury_drop`, `curse_smoke`.
+- **Rendered effects** (`network/VfxPayload` → `client/vfx/VfxRenderer`, drawn through `SubmitCustomGeometryEvent`):
+  - A magic circle under a chanting magus. Two counter-rotating rune circles last exactly as long as the chant and stop early if it's cancelled or broken.
+  - The Jeweled Sword's prismatic beam, a camera-facing ribbon from the hand to the target.
+  - Shockwave rings and flashes for Jewel Burst and Jewel Barrier.
+- **Gandr bolt** (`client/vfx/GandrRenderer`): a tumbling 3D orb, a crimson halo and a tapering curse trail. The glow fades in over the first few blocks so it doesn't cover the caster's view.
+- **Black Key** (`client/vfx/BlackKeyRenderer`): the 3D blade flies point-first along its velocity.
+
 ## Textures and models
 
-Every texture and model is made in Blockbench (with the Blockbench MCP plugin running, `http://localhost:3000/bb-mcp`; the repo's `.mcp.json` points Claude Code at it):
+Every texture and model is made in Blockbench (with its MCP plugin running at `http://localhost:3000/bb-mcp`; the repo's `.mcp.json` points Claude Code at it):
 
-- `tools/blockbench/sprites.py`: the 16x16 pixel designs (gems in three cuts, Mystic Codes, Magic Crest, Gandr orb, ore gem clusters), drawn from reference images of Rin's jewels, the Azoth Dagger, Black Keys, Volumen Hydrargyrum, the Jeweled Sword Zelretch, Fate magic circles and Gandr.
-- `python tools/blockbench/paint_in_blockbench.py`: Blockbench paints every design with its own brush (ores over vanilla stone/deepslate, read from the Minecraft jar the Gradle build downloads, so run any `gradlew` task once first), exports the PNGs into the mod, checks every pixel against the design, and saves `fatemagecraft_textures.bbmodel`.
-- `python tools/blockbench/model_magecraft_table.py`: builds the Magecraft Table (dark-oak desk with a crimson magic circle, gold-and-ruby inlay, shelf, and a ruby on a stand), paints its textures and exports it with Blockbench's Java block codec. Source: `magecraft_table.bbmodel`.
+| Assets | Size |
+|---|---|
+| Gem icons, Magic Crest, ores, Magecraft Table | 32x32 |
+| Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
+| Particle sprites | 16x16 |
 
-The screenshot tour's `12_blocks` shot shows the table and all six ores placed in a world.
+3D models (Blockbench cubes with per-face UVs into a material atlas):
+
+- The **Azoth Dagger** (21 cubes), **Black Key** (12), **Jeweled Sword Zelretch** (25) and **Volumen Hydrargyrum** (30) show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames). This uses a `display_context` select in `items/*.json`.
+- The **7 gems** work the same way, with 3D stones in four cuts: brilliant (20 cubes), cushion (12), pear (11) and step cut (30). Seven gems share the four models through a `#gem` texture variable.
+- The **Gandr bolt** is a 22-cube orb.
+- The **Magecraft Table** is a 28-cube desk: crimson magic circle, gold-and-ruby trim, turned legs, a drawer, a shelf, an open grimoire, a candle, and a ruby on a stand. Its collision shape matches.
+
+Pipeline (in `tools/blockbench/`):
+
+- `art.py`: procedural pixel-art designs: faceted gems, blades drawn in blade space, a mercury sphere with environment reflections, runes, magic circles, smoke and more.
+- `preview_art.py`: renders every design to one preview sheet without Blockbench, for fast iteration.
+- `build_assets.py`: Blockbench paints every texture with its own brush (66 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half.
+- `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
+- The `*.bbmodel` files are the editable Blockbench sources.
+
+The screenshot tour (`tools/screenshots/run_tour.py`, 16 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam and a jewel burst.
 
 ## Testing
 
@@ -146,7 +175,7 @@ Three automated layers, none of which needs anyone at the keyboard:
 |---|---|---|
 | Game tests | `./gradlew runGameTestServer` | 18 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths. Expect `All 18 required tests passed`. |
 | Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 11 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst. A game window shows for about a minute. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 16 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

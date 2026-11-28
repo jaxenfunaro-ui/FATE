@@ -1,5 +1,7 @@
 package com.fatemagecraft.magecraft;
 
+import net.minecraft.world.phys.Vec3;
+import com.fatemagecraft.vfx.MagicFx;
 import com.fatemagecraft.magus.AriaTier;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.magus.energy.PranaService;
@@ -7,8 +9,6 @@ import com.fatemagecraft.network.MagusSync;
 import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModMagecraft;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +45,8 @@ public final class AriaChant {
 
     public static final int SEGMENT_TICKS = 10;
     public static final float BREAK_HEAT = 12f;
+    /** Gold of the chant circle and its glyphs. */
+    public static final int CHANT_COLOR = 0xF2C45A;
     private static final int VERSES = 10;
 
     // =====================================================================================
@@ -132,6 +134,7 @@ public final class AriaChant {
         if (!craft.chantable() || !data.knows(craft.id()) || tier == AriaTier.NONE) return false;
 
         data.startChant(craft.id(), tier, requiredSegments(data, craft, tier));
+        MagicFx.circle(player, data.ariaRequired() * SEGMENT_TICKS + 8, CHANT_COLOR, data.ariaRequired());
         player.level().playSound(null, player, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6f, 1.4f);
         MagusSync.sendNow(player);
         return true;
@@ -140,6 +143,7 @@ public final class AriaChant {
     public static void cancel(ServerPlayer player, MagusData data, String messageKey) {
         if (!data.isChanting()) return;
         data.clearAria();
+        MagicFx.circleStop(player);
         overlay(player, Component.translatable(messageKey).withStyle(ChatFormatting.GRAY));
         MagusSync.sendNow(player);
     }
@@ -151,6 +155,8 @@ public final class AriaChant {
         data.setCircuitHeat(data.circuitHeat() + BREAK_HEAT);
         player.level().playSound(null, player, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.8f, 0.6f);
         data.clearAria();
+        MagicFx.circleStop(player);
+        MagicFx.shards(player.level(), player.position().add(0, 0.2, 0), 14, 0.18, CHANT_COLOR);
         overlay(player, Component.translatable("message.fatemagecraft.chant_broken").withStyle(ChatFormatting.RED));
         MagusSync.sendNow(player);
     }
@@ -163,6 +169,7 @@ public final class AriaChant {
         if (!data.isChanting()) return;
         if (!data.circuitsActive()) {
             data.clearAria();
+            MagicFx.circleStop(player);
             return;
         }
         int ticks = data.tickChant();
@@ -209,13 +216,15 @@ public final class AriaChant {
         double radius = 0.9 + 0.6 * progress / (double) Math.max(1, required);
         int points = pulse ? 28 : 10;
         double phase = player.tickCount * 0.08;
-        var dust = new DustParticleOptions(pulse ? 0xFFD166 : 0xE7C15C, pulse ? 0.9f : 0.6f);
-        for (int i = 0; i < points; i++) {
-            double a = phase + i * (Math.PI * 2 / points);
-            level.sendParticles(dust, player.getX() + Math.cos(a) * radius, player.getY() + 0.05,
-                    player.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+        // The circle itself is a rendered effect (MagicFx.circle, started with the chant); each
+        // completed verse releases glyphs that rise from its rim.
+        if (!pulse) return;
+        for (int i = 0; i < 6; i++) {
+            double a = phase + i * (Math.PI * 2 / 6);
+            MagicFx.glyphs(level, new Vec3(player.getX() + Math.cos(a) * radius, player.getY() + 0.15,
+                    player.getZ() + Math.sin(a) * radius), 1, 0.05, CHANT_COLOR);
         }
-        if (pulse) level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1.1), player.getZ(), 12, 0.4, 0.5, 0.4, 0.6);
+        MagicFx.motes(level, player.position().add(0, 1.1, 0), 4, 0.35, 0.02, CHANT_COLOR);
     }
 
     private static void overlay(ServerPlayer player, Component c) {

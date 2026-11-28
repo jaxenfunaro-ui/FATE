@@ -13,7 +13,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import com.fatemagecraft.registry.ModEntities;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -52,6 +51,9 @@ public final class FateMagecraftClient {
         modBus.addListener(FateMagecraftClient::registerPayloadHandlers);
         modBus.addListener(FateMagecraftClient::registerGuiLayers);
         modBus.addListener(FateMagecraftClient::registerRenderers);
+        modBus.addListener(FateMagecraftClient::registerParticles);
+        NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::submit);
         NeoForge.EVENT_BUS.addListener(FateMagecraftClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(VesselTooltips::onTooltip);
         com.fatemagecraft.client.dev.ScreenshotTour.register();
@@ -66,12 +68,30 @@ public final class FateMagecraftClient {
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(ModEntities.GANDR.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
+        event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
+    }
+
+    private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        using(event, com.fatemagecraft.registry.ModParticles.CIRCUIT_SPARK.get(), com.fatemagecraft.client.vfx.MagicParticle.Style.CIRCUIT_SPARK);
+        using(event, com.fatemagecraft.registry.ModParticles.PRANA_MOTE.get(), com.fatemagecraft.client.vfx.MagicParticle.Style.PRANA_MOTE);
+        using(event, com.fatemagecraft.registry.ModParticles.GEM_SHARD.get(), com.fatemagecraft.client.vfx.MagicParticle.Style.GEM_SHARD);
+        using(event, com.fatemagecraft.registry.ModParticles.ARIA_GLYPH.get(), com.fatemagecraft.client.vfx.MagicParticle.Style.ARIA_GLYPH);
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.MERCURY_DROP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.MERCURY_DROP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.CURSE_SMOKE.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.CURSE_SMOKE));
+    }
+
+    private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
+                              net.minecraft.core.particles.ParticleType<net.minecraft.core.particles.ColorParticleOption> type,
+                              com.fatemagecraft.client.vfx.MagicParticle.Style style) {
+        event.registerSpriteSet(type, s -> new com.fatemagecraft.client.vfx.MagicParticle.Tinted(s, style));
     }
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(MagusSyncPayload.TYPE, FateMagecraftClient::handleSync);
+        event.register(com.fatemagecraft.network.VfxPayload.TYPE, com.fatemagecraft.client.vfx.VfxRenderer::handle);
     }
 
     private static void handleSync(MagusSyncPayload payload, IPayloadContext ctx) {
@@ -93,14 +113,12 @@ public final class FateMagecraftClient {
         if (mc.level == null || mc.isPaused() || player.tickCount % 4 != 0 || mc.options.getCameraType().isFirstPerson()) return;
         var data = ModAttachments.get(player);
         if (!data.isAwakened() || !data.circuitsActive()) return;
-        var dust = com.fatemagecraft.magus.circuit.CircuitController.circuitDust(data);
+        var spark = net.minecraft.core.particles.ColorParticleOption.create(com.fatemagecraft.registry.ModParticles.CIRCUIT_SPARK.get(),
+                0xFF000000 | com.fatemagecraft.magus.circuit.CircuitController.circuitColor(data));
         var rnd = player.getRandom();
         for (int i = 0; i < com.fatemagecraft.magus.circuit.CircuitController.circuitParticleCount(data); i++) {
-            mc.level.addParticle(dust, player.getX() + rnd.nextGaussian() * 0.22, player.getY(0.55) + rnd.nextGaussian() * 0.45,
-                    player.getZ() + rnd.nextGaussian() * 0.22, 0, 0, 0);
-        }
-        if (rnd.nextInt(6) == 0) {
-            mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.7), player.getZ(), 0, 0.05, 0);
+            mc.level.addParticle(spark, player.getX() + rnd.nextGaussian() * 0.22, player.getY(0.55) + rnd.nextGaussian() * 0.45,
+                    player.getZ() + rnd.nextGaussian() * 0.22, 0, 0.02, 0);
         }
     }
 

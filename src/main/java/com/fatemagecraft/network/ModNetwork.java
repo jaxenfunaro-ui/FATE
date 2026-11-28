@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
     private ModNetwork() {}
 
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -17,6 +17,7 @@ public final class ModNetwork {
         // Client handler is attached in FateMagecraftClient via RegisterClientPayloadHandlersEvent,
         // keeping client classes off the dedicated server.
         registrar.playToClient(MagusSyncPayload.TYPE, MagusSyncPayload.STREAM_CODEC);
+        registrar.playToClient(VfxPayload.TYPE, VfxPayload.STREAM_CODEC);
 
         registrar.playToServer(ToggleCircuitsPayload.TYPE, ToggleCircuitsPayload.STREAM_CODEC,
                 (payload, ctx) -> {
