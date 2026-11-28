@@ -26,6 +26,14 @@ public final class ModBlocks {
     public static final DeferredBlock<MagecraftTableBlock> MAGECRAFT_TABLE = BLOCKS.registerBlock("magecraft_table",
             MagecraftTableBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.ENCHANTING_TABLE).lightLevel(s -> 7));
 
+    public static final DeferredBlock<com.fatemagecraft.field.BoundedFieldBlock> BOUNDED_FIELD_STONE = BLOCKS.registerBlock(
+            "bounded_field_stone", com.fatemagecraft.field.BoundedFieldBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CHISELED_STONE_BRICKS).noOcclusion()
+                    .lightLevel(s -> s.getValue(com.fatemagecraft.field.BoundedFieldBlock.MODE) == com.fatemagecraft.field.BoundedFieldMode.OFF ? 0 : 6));
+    public static final DeferredBlock<com.fatemagecraft.field.WorkshopBlock> WORKSHOP_CORE = BLOCKS.registerBlock(
+            "workshop_core", com.fatemagecraft.field.WorkshopBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LODESTONE).noOcclusion().lightLevel(s -> 9));
+
     private static DeferredBlock<DropExperienceBlock> ore(String name, Block copy) {
         return BLOCKS.registerBlock(name, p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
                 () -> BlockBehaviour.Properties.ofFullCopy(copy));

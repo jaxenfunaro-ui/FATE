@@ -1,0 +1,375 @@
+{
+  "parent": "minecraft:block/block",
+  "format_version": "26.3",
+  "textures": {
+    "0": "fatemagecraft:block/bounded_field_stone",
+    "1": "#gem",
+    "particle": "fatemagecraft:block/bounded_field_stone",
+    "gem": "fatemagecraft:block/field_gem_off"
+  },
+  "elements": [
+    {
+      "name": "plinth",
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            10
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8,
+            8,
+            16,
+            10
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            10
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8,
+            8,
+            16,
+            10
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "shaft",
+      "from": [
+        5,
+        2,
+        5
+      ],
+      "to": [
+        11,
+        13,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6,
+            11
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6,
+            11
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            6,
+            11
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            6,
+            11
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "cap",
+      "from": [
+        4,
+        13,
+        4
+      ],
+      "to": [
+        12,
+        15,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            2
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            16,
+            2
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            2
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            2
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "gem",
+      "from": [
+        6.5,
+        15,
+        6.5
+      ],
+      "to": [
+        9.5,
+        18,
+        9.5
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          16.5,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            8,
+            8
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            8,
+            8
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            8,
+            8
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            2,
+            2,
+            8,
+            8
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            8,
+            8
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            8,
+            8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "inlay_n",
+      "from": [
+        7.5,
+        4,
+        4.95
+      ],
+      "to": [
+        8.5,
+        11,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            2,
+            7,
+            9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "inlay_s",
+      "from": [
+        7.5,
+        4,
+        11
+      ],
+      "to": [
+        8.5,
+        11,
+        11.05
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6,
+            2,
+            7,
+            9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "inlay_w",
+      "from": [
+        4.95,
+        4,
+        7.5
+      ],
+      "to": [
+        5,
+        11,
+        8.5
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            6,
+            2,
+            7,
+            9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "inlay_e",
+      "from": [
+        11,
+        4,
+        7.5
+      ],
+      "to": [
+        11.05,
+        11,
+        8.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6,
+            2,
+            7,
+            9
+          ],
+          "texture": "#1"
+        }
+      }
+    }
+  ]
+}

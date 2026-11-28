@@ -989,3 +989,132 @@ def effect_crest_rejection(size=18) -> Canvas:
     c.set(8, 8, "#FFD0D6"); c.set(9, 9, "#FF8A96")
     c.outline("#05030A")
     return c
+
+
+# =============================================================================================
+# Bounded Fields and Workshops (Phase 5)
+# =============================================================================================
+
+def _base(base: Image.Image, size=32, tint=None, t=0.0) -> Canvas:
+    c = Canvas(size, size)
+    b = base.convert("RGBA").resize((size, size), Image.NEAREST)
+    for y in range(size):
+        for x in range(size):
+            r, g, bl, _ = b.getpixel((x, y))
+            col = hexc((r, g, bl))
+            c.set(x, y, mix(col, tint, t) if tint else col)
+    return c
+
+
+def field_stone(bricks: Image.Image, smooth: Image.Image) -> Canvas:
+    """Boundary stone atlas (32x32, 2 px per model unit).
+    Left half (UV 0-8): the shaft, weathered stone with a column of carved rune grooves.
+    Top right (UV 8-16, 0-8): capstone, chiselled with a ring. Bottom right: dark plinth."""
+    c = Canvas(32, 32)
+    b = bricks.convert("RGBA").resize((32, 32), Image.NEAREST)
+    s = smooth.convert("RGBA").resize((32, 32), Image.NEAREST)
+    rnd = random.Random(zlib.crc32(b"field_stone"))
+    for y in range(32):
+        for x in range(32):
+            if x < 16:
+                r, g, bl, _ = s.getpixel((x, y))
+                col = mix(hexc((r, g, bl)), "#8C8676", 0.25)
+                if rnd.random() < 0.08: col = shade(col, 0.85)
+                if x in (0, 15): col = shade(col, 0.8)
+            else:
+                r, g, bl, _ = b.getpixel((x, y))
+                col = hexc((r, g, bl))
+                if y >= 16: col = shade(col, 0.72)
+            c.set(x, y, col)
+    # rune grooves down the shaft face (x 5-10): stacked glyphs, recessed (dark) with a lit lower lip
+    glyphs = [((6, 3), (9, 3), (7, 6)), ((6, 9), (9, 12), (6, 12), (9, 9)), ((7, 15), (8, 15), (8, 19), (6, 18)),
+              ((6, 22), (9, 22), (9, 25), (6, 25)), ((7, 27), (9, 29))]
+    for g in glyphs:
+        for a, bb in zip(g, g[1:]):
+            for p in c.line(a, bb):
+                c.set(*p, "#3A362E")
+                if p[1] + 1 < 32 and c.get(p[0], p[1] + 1) and c.get(p[0], p[1] + 1)[0] != "#3A362E":
+                    c.set(p[0], p[1] + 1, "#B8B09A")
+    # capstone ring
+    for p in c.mask(lambda d: d.ellipse([18, 2, 29, 13], outline=1)):
+        c.set(*p, "#4A463C")
+    return c
+
+
+FIELD_GEMS = {"off": ("#6E6A60", "#2A2824"), "alarm": ("#FFE9A0", "#A8741A"),
+              "repel": ("#FF8A96", "#7A0F1E"), "conceal": ("#D4BCFF", "#3E1E8A")}
+
+
+def field_gem(mode: str, size=16) -> Canvas:
+    """A small faceted gem for the boundary stone; also used for the glowing rune inlays."""
+    light, dark = FIELD_GEMS[mode]
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            u, v = x / (size - 1), y / (size - 1)
+            t = 0.55 * u + 0.45 * v
+            facet = ((x // 4) + (y // 4)) % 2
+            col = mix(light, dark, min(1, t + (0.12 if facet else 0)))
+            c.set(x, y, col)
+    for i in range(size):
+        c.set(i, i, mix(light, "#FFFFFF", 0.3) if i < size // 2 else mix(dark, light, 0.4))
+    c.set(2, 2, "#FFFFFF"); c.set(3, 2, mix(light, "#FFFFFF", 0.6)); c.set(2, 3, mix(light, "#FFFFFF", 0.6))
+    return c
+
+
+def workshop_top(slate: Image.Image) -> Canvas:
+    """Workshop core plate: dark polished slate under a gold magic circle (ring, rune band,
+    hexagram, four cardinal points) with a jade centre for the leyline."""
+    c = _base(slate, tint="#1A1420", t=0.35)
+    cx = cy = 15.5
+    for y in range(32):
+        for x in range(32):
+            r = math.hypot(x - cx, y - cy)
+            if 13.2 <= r < 14.3: c.set(x, y, "#E7C15C")
+            elif 10.6 <= r < 11.4: c.set(x, y, "#B08A34")
+            elif 11.4 <= r < 13.2:
+                ang = math.atan2(y - cy, x - cx)
+                k = (ang + math.pi) / (2 * math.pi) * 20
+                if abs(k - round(k)) < 0.18: c.set(x, y, "#D4AE4E")
+    for k in range(2):
+        pts = [(cx + 10.4 * math.sin(math.radians(120 * i + 60 * k)), cy - 10.4 * math.cos(math.radians(120 * i + 60 * k))) for i in range(3)]
+        for i in range(3):
+            for p in c.line(pts[i], pts[(i + 1) % 3]):
+                c.set(*p, "#E7C15C")
+    for (x, y) in ((15, 0), (16, 0), (15, 31), (16, 31), (0, 15), (0, 16), (31, 15), (31, 16)):
+        c.set(x, y, "#FFE9A0")
+    for p in c.mask(lambda d: d.ellipse([cx - 2.5, cy - 2.5, cx + 2.5, cy + 2.5], fill=1)):
+        c.set(*p, "#3BE8A0")
+    c.set(14, 14, "#E8FFF4")
+    return c
+
+
+def workshop_side(slate: Image.Image) -> Canvas:
+    """Atlas: rows 0-5 a brass band with rivets (UV 0-3), the rest dark stone panels (UV 3-16)."""
+    c = _base(slate, tint="#1A1420", t=0.3)
+    for x in range(32):
+        c.set(x, 0, "#3A2A10"); c.set(x, 5, "#3A2A10")
+        for y in (1, 2, 3, 4):
+            c.set(x, y, mix("#F2D98A", "#B08A34", 0.25 if y in (2, 3) else 0.7) if x % 2 else mix("#E7C15C", "#8A6A22", 0.5 if y in (2, 3) else 0.8))
+    for x in range(3, 32, 8):
+        c.set(x, 2, "#FFF4C8"); c.set(x, 3, "#7A5A22")
+    for x in (0, 15, 16, 31):  # panel seams
+        for y in range(6, 32):
+            c.set(x, y, "#0C0A10")
+    for y in range(8, 30, 7):  # faint gold runes on the panels
+        for x0 in (6, 22):
+            c.set(x0, y, "#8A6A2A"); c.set(x0 + 1, y + 1, "#8A6A2A"); c.set(x0 + 2, y, "#8A6A2A")
+    return c
+
+
+def workshop_crystal(size=16) -> Canvas:
+    """The floating focus crystal: pale jade-to-sapphire, lit from the upper left."""
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            t = 0.5 * x / (size - 1) + 0.5 * y / (size - 1)
+            col = mix("#D8FFF0", "#3BE8A0", min(1, t * 1.4)) if t < 0.5 else mix("#3BE8A0", "#1A4A8A", (t - 0.5) * 2)
+            if (x + y) % 5 == 0: col = mix(col, "#FFFFFF", 0.25)
+            c.set(x, y, col)
+    c.set(2, 2, "#FFFFFF"); c.set(3, 3, "#F0FFF8")
+    return c

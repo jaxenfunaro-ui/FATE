@@ -1,0 +1,26 @@
+package com.fatemagecraft.registry;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.field.BoundedFieldBlockEntity;
+import com.fatemagecraft.field.WorkshopBlockEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlockEntities {
+    private ModBlockEntities() {}
+
+    private static final DeferredRegister<BlockEntityType<?>> TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, FateMagecraft.MOD_ID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoundedFieldBlockEntity>> BOUNDED_FIELD =
+            TYPES.register("bounded_field", () -> new BlockEntityType<>(BoundedFieldBlockEntity::new, ModBlocks.BOUNDED_FIELD_STONE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorkshopBlockEntity>> WORKSHOP =
+            TYPES.register("workshop", () -> new BlockEntityType<>(WorkshopBlockEntity::new, ModBlocks.WORKSHOP_CORE.get()));
+
+    public static void register(IEventBus modBus) {
+        TYPES.register(modBus);
+    }
+}

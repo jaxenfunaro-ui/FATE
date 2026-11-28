@@ -46,6 +46,8 @@ public final class MagusData {
     private AriaTier selectedAria = AriaTier.SINGLE_LINE;
     /** Lineage this magus is heir to ("" for none); grafting your own family's crest rejects less. */
     private String bloodline = "";
+    /** The Workshop core this magus has claimed (server only, not synced). */
+    private net.minecraft.core.@Nullable GlobalPos workshop;
     /** Game time the Magic Crest last kept this magus alive (Long.MIN_VALUE: never). */
     private long lastPreservation = Long.MIN_VALUE;
     /** Ticks of grimoire study per craft; kept between sessions, cleared once the craft is learnt. */
@@ -92,13 +94,15 @@ public final class MagusData {
             Codec.STRING.optionalFieldOf("bloodline", "").forGetter(d -> d.bloodline),
             Codec.LONG.optionalFieldOf("last_preservation", Long.MIN_VALUE).forGetter(d -> d.lastPreservation),
             Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("study_progress", java.util.Map.of())
-                    .forGetter(d -> java.util.Map.copyOf(d.studyProgress))
+                    .forGetter(d -> java.util.Map.copyOf(d.studyProgress)),
+            net.minecraft.core.GlobalPos.CODEC.optionalFieldOf("workshop").forGetter(d -> Optional.ofNullable(d.workshop))
     ).apply(i, MagusData::fromDisk));
 
     private static MagusData fromDisk(boolean awakened, int quantity, float quality, List<Element> elements,
                                       Origin origin, Optional<MagicCrest> crest, float od, float mana,
                                       List<Identifier> known, Optional<Identifier> selected, AriaTier aria,
-                                      String bloodline, long lastPreservation, java.util.Map<Identifier, Integer> study) {
+                                      String bloodline, long lastPreservation, java.util.Map<Identifier, Integer> study,
+                                      Optional<net.minecraft.core.GlobalPos> workshop) {
         MagusData d = new MagusData();
         d.awakened = awakened;
         d.circuitQuantity = quantity;
@@ -114,6 +118,7 @@ public final class MagusData {
         d.bloodline = bloodline;
         d.lastPreservation = lastPreservation;
         d.studyProgress.putAll(study);
+        d.workshop = workshop.orElse(null);
         return d;
     }
 
@@ -196,6 +201,7 @@ public final class MagusData {
         lastPreservation = other.lastPreservation;
         studyProgress.clear();
         studyProgress.putAll(other.studyProgress);
+        if (other.workshop != null) workshop = other.workshop;
         dirty = true;
     }
 
@@ -310,6 +316,9 @@ public final class MagusData {
         if (crest != null) for (Identifier id : crest.storedCrafts()) if (!out.contains(id)) out.add(id);
         return out;
     }
+
+    public Optional<net.minecraft.core.GlobalPos> workshop() { return Optional.ofNullable(workshop); }
+    public void setWorkshop(net.minecraft.core.@Nullable GlobalPos pos) { workshop = pos; markDirty(); }
 
     public String bloodline() { return bloodline; }
     public void setBloodline(String v) { bloodline = v == null ? "" : v; markDirty(); }

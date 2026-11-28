@@ -1,0 +1,6 @@
+{
+  "parent": "fatemagecraft:block/bounded_field_stone",
+  "textures": {
+    "gem": "fatemagecraft:block/field_gem_alarm"
+  }
+}

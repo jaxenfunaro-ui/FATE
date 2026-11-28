@@ -66,7 +66,9 @@ public final class CircuitController {
         long time = level.getGameTime();
 
         if (time % MANA_SAMPLE_INTERVAL == 0) {
-            data.setAmbientMana(ManaDensity.sample(level, player.blockPosition()));
+            com.fatemagecraft.field.WorkshopService.refresh(player);
+            data.setAmbientMana(Math.min(1f, ManaDensity.sample(level, player.blockPosition())
+                    + com.fatemagecraft.field.WorkshopService.densityBonus(player)));
         }
 
         if (data.circuitsActive()) {
@@ -105,6 +107,7 @@ public final class CircuitController {
         if (player.getFoodData().getFoodLevel() <= 0) gain *= 0.1f;
         // A rejecting crest fights the body's circuits for every drop of Od.
         if (player.hasEffect(com.fatemagecraft.registry.ModEffects.CREST_REJECTION)) gain *= 0.4f;
+        gain *= com.fatemagecraft.field.WorkshopService.odRegenMultiplier(player);
         data.setOd(data.od() + gain);
         player.causeFoodExhaustion(MagusBalance.OD_REGEN_FOOD_EXHAUSTION);
     }

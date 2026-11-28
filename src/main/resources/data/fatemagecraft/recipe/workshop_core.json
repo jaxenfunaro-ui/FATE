@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BDB",
+    "LTL",
+    "OOO"
+  ],
+  "key": {
+    "B": "minecraft:book",
+    "D": "fatemagecraft:cut_diamond",
+    "L": "minecraft:lapis_block",
+    "T": "fatemagecraft:magecraft_table",
+    "O": "minecraft:polished_deepslate"
+  },
+  "result": {
+    "id": "fatemagecraft:workshop_core",
+    "count": 1
+  }
+}

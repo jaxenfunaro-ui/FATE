@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "fatemagecraft:blocks/bounded_field_stone",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:bounded_field_stone"
+        }
+      ]
+    }
+  ]
+}

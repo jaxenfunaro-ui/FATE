@@ -57,7 +57,8 @@ public final class PranaService {
             ItemStack stack = player.getItemBySlot(slot);
             if (stack.getItem() instanceof MysticCodeItem code) m *= code.costMultiplier(stack, slot);
         }
-        return m;
+        // A magus works cheapest in their own Workshop.
+        return m * com.fatemagecraft.field.WorkshopService.costMultiplier(player);
     }
 
     /** Player-aware channel: applies held Mystic Code modifiers to the base cost. */

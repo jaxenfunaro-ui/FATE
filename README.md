@@ -139,6 +139,36 @@ Use the table with an empty hand to open it. It shows your crest's lineage, tier
 - **Crest Rejection** (effect): Od regenerates at 40%, hunger drains faster, plus Weakness and a moment of Nausea.
 - **Preservation:** "whenever the magus gets heavily injured, the Magic Crest is capable of keeping them alive for as long as there is still magical energy". A lethal hit is cancelled once per cooldown (20 min at tier 1 down to 5 min at tier 10), burning `43% − 3% × tier` of max Od from mana first, then Od. You return at `4 + tier` health with brief Regeneration II and Resistance III. It cannot save you from the void or `/kill`.
 
+## Phase 5: Bounded Fields & Workshops (done)
+
+Canon from the TYPE-MOON wiki: a Bounded Field (結界) is "a barrier that separates the inside from the outside", from the Emiya house's field that "only rings like an alarm bell" to People-Clearing fields; a Workshop (工房) is a magus's base, "where a magus is at their strongest", best raised on a Spiritual Ground.
+
+### Boundary Stone (Bounded Fields)
+
+Crafted from a cut quartz over an amethyst shard set in chiselled stone bricks (makes 2). The placer owns it.
+
+- **Sneak-use (empty hand):** cycle the mode: Dormant, Alarm, Repelling, People-Clearing. The stone's gem and rune inlays take the mode's colour.
+- **Use with circuits open:** channel 40 prana into it. **Use with a charged gem:** pour the gem's Od in. Otherwise use shows mode, prana and radius.
+- **Prana:** holds 400. It feeds itself from ambient Mana (0.5 × density per second: about 0.18/s in plain Overworld, up to 0.45/s on a leyline) and pays its mode's upkeep every second; an empty field falls dormant and tells its owner.
+- **Radius:** 12 blocks; 20 inside its owner's Workshop, where it also draws twice the Mana.
+- Intruders are hostile mobs and players other than the owner (not spectators).
+
+| Mode | Upkeep | Effect |
+|---|---|---|
+| Alarm | 0.2/s | An intruder crossing in gets Glowing for 10 s; the owner hears a bell and sees who and where, anywhere in the world (at most every 5 s). |
+| Repelling | 0.6/s | Hostile mobs inside are thrust back out across the boundary and slowed (1 prana each). Trespassing players feel it as Slowness and Mining Fatigue. |
+| People-Clearing | 0.4/s | Nothing outside the field can take anyone inside as its target; mobs already locked on lose interest. |
+
+Breaking a raised stone that isn't yours tells its owner who did it.
+
+### Workshop Core
+
+Crafted around a Magecraft Table (books, a cut diamond, lapis blocks, polished deepslate). Placing it claims a Workshop: a box 16 blocks out and 10 up and down. Each magus keeps one; claiming a new core abandons the old one.
+
+- While its owner stands inside: ambient Mana +0.25 (+0.15 more on a Spiritual Ground, where the leyline at the core is at least 0.15), Od regenerates ×1.5, and all magecraft costs ×0.85 (stacking with Mystic Codes).
+- The owner's Boundary Stones inside reach 20 blocks and feed twice as fast.
+- Entering and leaving are announced on the action bar. Using the core shows its owner, ground, leyline strength and how many of the owner's fields it holds.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -175,7 +205,7 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 
 | Assets | Size |
 |---|---|
-| Gem icons, Magic Crest, grimoires, ores, Magecraft Table | 32x32 |
+| Gem icons, Magic Crest, grimoires, ores, Magecraft Table, Boundary Stone, Workshop Core | 32x32 (field gems and the Workshop crystal 16x16) |
 | Mob effect icons (Shadow Pinned, Crest Rejection) | 18x18 |
 | Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
 | Particle sprites | 16x16 |
@@ -185,13 +215,15 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 - The **Azoth Dagger** (24 cubes), **Black Key** (15), **Jeweled Sword Zelretch** (28) and **Volumen Hydrargyrum** (38, a porcelain vase with the mercury ball rising from it) show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames). This uses a `display_context` select in `items/*.json`.
 - The **7 gems** work the same way, with 3D stones in four cuts: brilliant (20 cubes), cushion (12), pear (21) and step cut (30). Seven gems share the four models through a `#gem` texture variable.
 - The **Gandr bolt** is a 20-cube hazy black orb.
+- The **Boundary Stone** is an 8-cube carved post with a capstone gem and glowing rune inlays; its four modes share one model through a `#gem` texture variable.
+- The **Workshop Core** is an 8-cube pedestal: brass-banded base, a plate engraved with the Workshop's magic circle, four brass posts and a floating focus crystal.
 - The **Magecraft Table** is a 28-cube desk: crimson magic circle, gold-and-ruby trim, turned legs, a drawer, a shelf, an open grimoire, a candle, and a ruby on a stand. Its collision shape matches.
 
 Pipeline (in `tools/blockbench/`):
 
 - `art.py`: procedural pixel-art designs: faceted gems, blades drawn in blade space, a mercury sphere with environment reflections, runes, magic circles, smoke and more.
 - `preview_art.py`: renders every design to one preview sheet without Blockbench, for fast iteration.
-- `build_assets.py`: Blockbench paints every texture with its own brush (70 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`).
+- `build_assets.py`: Blockbench paints every texture with its own brush (78 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
 - `audit_models.py`: UV audit of every exported model, following blockbench-texturing's UV-scale guidance. It measures pixels per model unit along U and V for every face, and reports distorted, off-scale or collapsed faces. Deliberate mappings are listed as declared exceptions with reasons: blade cross-section gradients, and sphere slices that sample their own height band.
@@ -205,7 +237,7 @@ Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 18 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand and the lineage screen.
+The screenshot tour (`tools/screenshots/run_tour.py`, 19 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, and the Workshop core with a Boundary Stone in each mode.
 
 ## Testing
 
@@ -213,9 +245,9 @@ Three automated layers, none of which needs anyone at the keyboard:
 
 | Layer | Command | Covers |
 |---|---|---|
-| Game tests | `./gradlew runGameTestServer` | 25 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation and graft rejection. Expect `All 25 required tests passed`. |
-| Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 18 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen. A game window shows for about a minute. |
+| Game tests | `./gradlew runGameTestServer` | 30 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep and the Workshop bonuses. Expect `All 30 required tests passed`. |
+| Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 19 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and Boundary Stones. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

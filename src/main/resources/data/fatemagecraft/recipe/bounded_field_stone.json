@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "SAS",
+    "SSS"
+  ],
+  "key": {
+    "G": "fatemagecraft:cut_quartz",
+    "A": "minecraft:amethyst_shard",
+    "S": "minecraft:chiseled_stone_bricks"
+  },
+  "result": {
+    "id": "fatemagecraft:bounded_field_stone",
+    "count": 2
+  }
+}

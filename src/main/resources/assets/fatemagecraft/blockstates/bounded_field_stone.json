@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "mode=off": {
+      "model": "fatemagecraft:block/bounded_field_stone_off"
+    },
+    "mode=alarm": {
+      "model": "fatemagecraft:block/bounded_field_stone_alarm"
+    },
+    "mode=repel": {
+      "model": "fatemagecraft:block/bounded_field_stone_repel"
+    },
+    "mode=conceal": {
+      "model": "fatemagecraft:block/bounded_field_stone_conceal"
+    }
+  }
+}

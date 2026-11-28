@@ -250,6 +250,49 @@
           "cmd": "kill @e[type=item,x=20.5,y=-59,z=20.5,distance=..6]"
         }
       ]
+    },
+    {
+      "name": "field_blocks_drop_themselves",
+      "description": "The Magecraft Table, Boundary Stone and Workshop Core drop themselves when mined (26.3 loot format), and the stone's mode blockstate exists.",
+      "steps": [
+        {
+          "cmd": "kill @e[type=item,x=-8,y=-59,z=-8,distance=..8]"
+        },
+        {
+          "cmd": "setblock -10 -60 -8 fatemagecraft:magecraft_table"
+        },
+        {
+          "cmd": "loot spawn -10.5 -58 -7.5 mine -10 -60 -8 minecraft:iron_pickaxe",
+          "expect": "fatemagecraft:magecraft_table|magecraft table|Dropped 1"
+        },
+        {
+          "cmd": "setblock -8 -60 -8 fatemagecraft:bounded_field_stone"
+        },
+        {
+          "cmd": "loot spawn -8.5 -58 -7.5 mine -8 -60 -8 minecraft:iron_pickaxe",
+          "expect": "fatemagecraft:bounded_field_stone|bounded field stone|Dropped 1"
+        },
+        {
+          "cmd": "setblock -6 -60 -8 fatemagecraft:workshop_core"
+        },
+        {
+          "cmd": "loot spawn -6.5 -58 -7.5 mine -6 -60 -8 minecraft:iron_pickaxe",
+          "expect": "fatemagecraft:workshop_core|workshop core|Dropped 1"
+        },
+        {
+          "cmd": "setblock -4 -60 -8 fatemagecraft:bounded_field_stone[mode=repel]"
+        },
+        {
+          "cmd": "execute if block -4 -60 -8 fatemagecraft:bounded_field_stone[mode=repel]",
+          "expect": "passed"
+        },
+        {
+          "cmd": "fill -10 -60 -8 -4 -60 -8 air"
+        },
+        {
+          "cmd": "kill @e[type=item,x=-8,y=-59,z=-8,distance=..8]"
+        }
+      ]
     }
   ]
 }

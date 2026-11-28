@@ -14,6 +14,11 @@ import com.fatemagecraft.registry.ModDataComponents;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.lineage.GrimoireItem;
 import com.fatemagecraft.lineage.LineageService;
+import com.fatemagecraft.field.BoundedFieldBlock;
+import com.fatemagecraft.field.BoundedFieldBlockEntity;
+import com.fatemagecraft.field.BoundedFieldMode;
+import com.fatemagecraft.field.WorkshopBlockEntity;
+import com.fatemagecraft.field.WorkshopService;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
@@ -87,6 +92,12 @@ public final class ModGameTests {
         TESTS.register("crest_refine_split", () -> ModGameTests::crestRefineSplit);
         TESTS.register("crest_preservation", () -> ModGameTests::crestPreservation);
         TESTS.register("graft_rejection", () -> ModGameTests::graftRejection);
+        // Phase 5: Bounded Fields and Workshops.
+        TESTS.register("field_alarm", () -> ModGameTests::fieldAlarm);
+        TESTS.register("field_repel", () -> ModGameTests::fieldRepel);
+        TESTS.register("field_conceal", () -> ModGameTests::fieldConceal);
+        TESTS.register("field_upkeep", () -> ModGameTests::fieldUpkeep);
+        TESTS.register("workshop_bonus", () -> ModGameTests::workshopBonus);
     }
 
     public static void register(IEventBus modBus) {
@@ -645,5 +656,102 @@ public final class ModGameTests {
         com.fatemagecraft.magus.circuit.CircuitController.tick(p, d);
         h.assertTrue(d.od() > before, "Od still regenerates under rejection (slowed)");
         h.succeed();
+    }
+
+    // =====================================================================================
+    // Phase 5: Bounded Fields and Workshops
+    // =====================================================================================
+
+    /** A boundary stone at (2,1,2) owned by {@code owner}, raised in {@code mode} with 100 prana. */
+    private static BoundedFieldBlockEntity field(GameTestHelper h, ServerPlayer owner, BoundedFieldMode mode) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        h.setBlock(rel, ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, mode));
+        var be = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        be.claim(owner);
+        be.setPrana(100);
+        return be;
+    }
+
+    /** Alarm: a zombie crossing in is marked with Glowing; the field pays its upkeep. */
+    private static void fieldAlarm(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var be = field(h, p, BoundedFieldMode.ALARM);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 1, 2));
+        be.second(h.getLevel());
+        h.assertTrue(zombie.hasEffect(MobEffects.GLOWING), "an intruder is marked");
+        h.assertTrue(!p.hasEffect(MobEffects.GLOWING), "the owner is not an intruder");
+        h.assertTrue(be.prana() < 100f, "upkeep paid, prana " + be.prana());
+        h.succeed();
+    }
+
+    /** Repel: a zombie inside is thrust outward and slowed, paying prana per push. */
+    private static void fieldRepel(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var be = field(h, p, BoundedFieldMode.REPEL);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(5, 1, 2));
+        be.second(h.getLevel());
+        var away = zombie.position().subtract(be.center());
+        h.assertTrue(zombie.getDeltaMovement().x * away.x + zombie.getDeltaMovement().z * away.z > 0, "pushed outward, motion " + zombie.getDeltaMovement());
+        h.assertTrue(zombie.hasEffect(MobEffects.SLOWNESS), "and slowed");
+        h.assertTrue(be.prana() <= 100f - BoundedFieldBlockEntity.REPEL_COST, "a push costs prana, have " + be.prana());
+        h.succeed();
+    }
+
+    /** People-Clearing: a mob outside cannot take anyone inside as its target; once lowered it can. */
+    private static void fieldConceal(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var be = field(h, p, BoundedFieldMode.CONCEAL);
+        var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 2));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2 + BoundedFieldBlockEntity.RADIUS + 4));
+        h.runAfterDelay(2, () -> { // block entities join the registry on their first tick
+            zombie.setTarget(villager);
+            h.assertTrue(zombie.getTarget() == null, "someone inside cannot be targeted from outside");
+            h.setBlock(new BlockPos(2, 1, 2), be.getBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.OFF));
+            zombie.setTarget(villager);
+            h.assertTrue(zombie.getTarget() == villager, "a lowered field hides nothing");
+            h.succeed();
+        });
+    }
+
+    /** Upkeep: an empty field falls dormant; ambient Mana slowly refills it. */
+    private static void fieldUpkeep(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var be = field(h, p, BoundedFieldMode.REPEL);
+        be.setPrana(0);
+        be.second(h.getLevel());
+        h.assertTrue(!be.isPowered(), "no prana, no field");
+        h.assertTrue(be.prana() > 0, "the stone drew ambient Mana, " + be.prana());
+        be.setPrana(50);
+        be.second(h.getLevel());
+        h.assertTrue(be.isPowered(), "fed again, the field rises");
+        h.succeed();
+    }
+
+    /** Workshop: its owner draws more Mana and casts for less inside; fields reach further; one per magus. */
+    private static void workshopBonus(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        var be = field(h, p, BoundedFieldMode.ALARM);
+        h.runAfterDelay(2, () -> {
+            WorkshopService.claim(p, ws);
+            h.assertTrue(d.workshop().isPresent() && d.workshop().get().pos().equals(ws.getBlockPos()), "the claim is remembered");
+            h.assertTrue(WorkshopService.inside(p) == ws, "standing in my Workshop");
+            h.assertTrue(Math.abs(PranaService.costMultiplier(p) - WorkshopService.COST) < 1e-4, "casting is cheaper at home");
+            h.assertTrue(WorkshopService.densityBonus(p) >= WorkshopService.DENSITY_BONUS, "more Mana at home");
+            h.assertTrue(be.radius() == BoundedFieldBlockEntity.WORKSHOP_RADIUS, "my fields reach further in my Workshop");
+
+            BlockPos rel2 = new BlockPos(4, 1, 0);
+            h.setBlock(rel2, ModBlocks.WORKSHOP_CORE.get());
+            var ws2 = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel2));
+            h.runAfterDelay(2, () -> {
+                WorkshopService.claim(p, ws2);
+                h.assertTrue(ws.owner() == null, "claiming a new Workshop abandons the old one");
+                h.assertTrue(WorkshopService.inside(p) == ws2, "now standing in the new one");
+                h.succeed();
+            });
+        });
     }
 }

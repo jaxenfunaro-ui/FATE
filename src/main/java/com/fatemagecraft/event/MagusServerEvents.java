@@ -86,6 +86,20 @@ public final class MagusServerEvents {
         });
     }
 
+    /** People-Clearing fields: nothing outside can fix its attention on someone inside. */
+    @SubscribeEvent
+    public static void onChangeTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
+        var target = event.getNewAboutToBeSetTarget();
+        if (target == null || event.getEntity().level().isClientSide()) return;
+        if (com.fatemagecraft.field.BoundedFieldBlockEntity.concealed(event.getEntity().level(), target.position(), event.getEntity().position()))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        com.fatemagecraft.field.WorkshopService.forget(event.getEntity());
+    }
+
     /** The Magic Crest keeps a heavily injured bearer alive while it has prana to burn. */
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
     public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
@@ -102,5 +116,7 @@ public final class MagusServerEvents {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         ManaDensity.clearCache();
+        com.fatemagecraft.field.FieldRegistry.clear();
+        com.fatemagecraft.field.WorkshopService.clear();
     }
 }
