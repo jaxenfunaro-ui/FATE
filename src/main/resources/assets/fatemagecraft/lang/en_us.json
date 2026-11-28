@@ -1,0 +1,37 @@
+{
+  "key.category.fatemagecraft.magecraft": "Magecraft",
+  "key.fatemagecraft.toggle_circuits": "Activate Magic Circuits",
+
+  "hud.fatemagecraft.circuits_on": "CIRCUITS ON",
+  "hud.fatemagecraft.circuits_off": "Circuits closed",
+
+  "message.fatemagecraft.not_awakened": "You have no awakened Magic Circuits.",
+  "message.fatemagecraft.circuits_on": "Trace, on. — Magic Circuits open.",
+  "message.fatemagecraft.circuits_off": "Magic Circuits closed.",
+  "message.fatemagecraft.overheat": "Circuit Overheat — your circuits are burning!",
+  "message.fatemagecraft.backlash": "Backlash! Your circuits slam shut.",
+  "message.fatemagecraft.crest_occupied": "Your body already bears a Magic Crest.",
+  "message.fatemagecraft.crest_grafted": "The %s Magic Crest (tier %s) takes root in your body.",
+
+  "item.fatemagecraft.magic_crest": "Magic Crest",
+  "item.fatemagecraft.magic_crest.named": "Magic Crest of %s (Tier %s)",
+
+  "command.fatemagecraft.unknown_value": "Unknown value: %s",
+
+  "element.fatemagecraft.fire": "Fire",
+  "element.fatemagecraft.water": "Water",
+  "element.fatemagecraft.earth": "Earth",
+  "element.fatemagecraft.wind": "Wind",
+  "element.fatemagecraft.ether": "Ether",
+  "element.fatemagecraft.sword": "Sword",
+  "element.fatemagecraft.hollow": "Imaginary Numbers (Hollow)",
+  "element.fatemagecraft.avalon": "Avalon",
+
+  "origin.fatemagecraft.unawakened": "Unawakened",
+  "origin.fatemagecraft.sword": "Sword",
+  "origin.fatemagecraft.severing_and_binding": "Severing and Binding",
+  "origin.fatemagecraft.consumption": "Consumption",
+  "origin.fatemagecraft.stagnation": "Stagnation",
+  "origin.fatemagecraft.nothingness": "Nothingness",
+  "origin.fatemagecraft.prohibition": "Prohibition"
+}

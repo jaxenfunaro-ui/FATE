@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:redstone_wire",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:observer",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:hopper",
+    "minecraft:dropper",
+    "minecraft:dispenser",
+    "minecraft:redstone_lamp",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:redstone_block",
+    "minecraft:daylight_detector",
+    "minecraft:target",
+    "minecraft:powered_rail",
+    "minecraft:detector_rail",
+    "minecraft:activator_rail",
+    "minecraft:rail",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:crafter",
+    "minecraft:iron_bars",
+    "minecraft:copper_bulb"
+  ]
+}

@@ -1,0 +1,158 @@
+package com.fatemagecraft.magus.circuit;
+
+import com.fatemagecraft.magus.MagusBalance;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.magus.energy.ManaDensity;
+import com.fatemagecraft.registry.ModAttachments;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+
+/**
+ * Server-side lifecycle of a player's Magic Circuits: opening/closing (回路起動), Od regeneration,
+ * Mana intake from the Greater Source, exhaustion, and Circuit Overheat.
+ */
+public final class CircuitController {
+    private CircuitController() {}
+
+    private static final int MANA_SAMPLE_INTERVAL = 20;
+    private static final int EFFECT_INTERVAL = 40;
+
+    // =====================================================================================
+    // Toggle
+    // =====================================================================================
+
+    public static void toggle(ServerPlayer player) {
+        MagusData data = ModAttachments.get(player);
+        if (!data.isAwakened()) {
+            player.sendOverlayMessage(Component.translatable("message.fatemagecraft.not_awakened").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        setActive(player, data, !data.circuitsActive());
+    }
+
+    public static void setActive(ServerPlayer player, MagusData data, boolean active) {
+        if (data.circuitsActive() == active) return;
+        data.setCircuitsActive(active);
+        ServerLevel level = player.level();
+        if (active) {
+            // The "switch" — a metallic click and an electric hum as the circuits turn over.
+            level.playSound(null, player, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.9f, 1.6f);
+            level.playSound(null, player, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.5f, 1.9f);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(1.0), player.getZ(),
+                    24, 0.35, 0.6, 0.35, 0.15);
+            player.sendOverlayMessage(Component.translatable("message.fatemagecraft.circuits_on").withStyle(ChatFormatting.AQUA));
+        } else {
+            level.playSound(null, player, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.5f, 1.7f);
+            player.sendOverlayMessage(Component.translatable("message.fatemagecraft.circuits_off").withStyle(ChatFormatting.DARK_GRAY));
+            data.clearAria();
+        }
+    }
+
+    // =====================================================================================
+    // Tick
+    // =====================================================================================
+
+    public static void tick(ServerPlayer player, MagusData data) {
+        if (!data.isAwakened() || player.isSpectator()) return;
+        ServerLevel level = player.level();
+        long time = level.getGameTime();
+
+        if (time % MANA_SAMPLE_INTERVAL == 0) {
+            data.setAmbientMana(ManaDensity.sample(level, player.blockPosition()));
+        }
+
+        if (data.circuitsActive()) {
+            tickActive(player, data, level, time);
+        } else {
+            data.setCircuitHeat(data.circuitHeat() - MagusBalance.HEAT_DECAY_PER_TICK);
+            if (data.mana() > 0) data.setMana(data.mana() - MagusBalance.MANA_LEAK_PER_TICK);
+        }
+
+        regenerateOd(player, data);
+
+        if (time % EFFECT_INTERVAL == 0) applyExhaustion(player, data);
+    }
+
+    private static void tickActive(ServerPlayer player, MagusData data, ServerLevel level, long time) {
+        data.incrementActiveTicks();
+
+        // Draw the Greater Source in through the circuits.
+        float intake = data.circuitQuantity() * MagusBalance.MANA_DRAW_PER_CIRCUIT_TICK
+                * data.ambientMana() * data.circuitQuality();
+        data.setMana(data.mana() + intake);
+
+        // Sustained activation heats the circuits; poorer circuits heat faster.
+        float sustain = MagusBalance.HEAT_SUSTAIN_PER_TICK / data.circuitQuality();
+        data.setCircuitHeat(data.circuitHeat() + sustain);
+
+        if (time % 4 == 0) emitCircuitParticles(player, data, level);
+        if (data.isOverheating() && time % 20 == 0) overheat(player, data, level);
+    }
+
+    private static void regenerateOd(ServerPlayer player, MagusData data) {
+        if (data.od() >= data.odMax()) return;
+        float refill = data.circuitsActive() ? MagusBalance.OD_REFILL_TICKS_ACTIVE : MagusBalance.OD_REFILL_TICKS_IDLE;
+        float gain = data.odMax() / refill;
+        // Od is refined from the body's own life-force; a starving body cannot produce it.
+        if (player.getFoodData().getFoodLevel() <= 0) gain *= 0.1f;
+        data.setOd(data.od() + gain);
+        player.causeFoodExhaustion(MagusBalance.OD_REGEN_FOOD_EXHAUSTION);
+    }
+
+    private static void applyExhaustion(ServerPlayer player, MagusData data) {
+        float frac = data.odFraction();
+        if (frac >= MagusBalance.EXHAUSTION_THRESHOLD) return;
+        boolean severe = frac < MagusBalance.SEVERE_EXHAUSTION_THRESHOLD;
+        int amp = severe ? 1 : 0;
+        int duration = EFFECT_INTERVAL + 20;
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, amp, true, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, duration, amp, true, false, true));
+        if (severe) player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration, 0, true, false, true));
+    }
+
+    /**
+     * Circuit Overheat: the circuits burn from the inside. Damage scales with heat; past the
+     * backlash threshold the circuits slam shut on their own.
+     */
+    private static void overheat(ServerPlayer player, MagusData data, ServerLevel level) {
+        float over = data.circuitHeat() - MagusBalance.HEAT_OVERHEAT;
+        float damage = 1.0f + over / 20f;
+        player.hurtServer(level, level.damageSources().magic(), damage);
+        level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(0.6), player.getZ(), 8, 0.25, 0.4, 0.25, 0.01);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, player.getX(), player.getY(0.6), player.getZ(), 4, 0.2, 0.4, 0.2, 0.0);
+
+        if (data.circuitHeat() >= MagusBalance.HEAT_BACKLASH) {
+            player.hurtServer(level, level.damageSources().onFire(), 4.0f);
+            player.sendOverlayMessage(Component.translatable("message.fatemagecraft.backlash").withStyle(ChatFormatting.RED));
+            setActive(player, data, false);
+        } else {
+            player.sendOverlayMessage(Component.translatable("message.fatemagecraft.overheat").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /**
+     * Glowing circuit lines along the body. Colour shifts from emerald toward red as heat rises —
+     * the classic image of circuits lighting up beneath the skin.
+     */
+    private static void emitCircuitParticles(ServerPlayer player, MagusData data, ServerLevel level) {
+        float heat = Mth.clamp(data.circuitHeat() / MagusBalance.HEAT_OVERHEAT, 0, 1);
+        int r = (int) Mth.lerp(heat, 0x30, 0xFF);
+        int g = (int) Mth.lerp(heat, 0xE8, 0x40);
+        int b = (int) Mth.lerp(heat, 0x90, 0x20);
+        var dust = new DustParticleOptions((r << 16) | (g << 8) | b, 0.55f);
+        int count = 2 + data.circuitQuantity() / 20;
+        level.sendParticles(dust, player.getX(), player.getY(0.55), player.getZ(), count, 0.22, 0.45, 0.22, 0.0);
+        if (level.getRandom().nextInt(6) == 0) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.7), player.getZ(), 1, 0.25, 0.4, 0.25, 0.05);
+        }
+    }
+}

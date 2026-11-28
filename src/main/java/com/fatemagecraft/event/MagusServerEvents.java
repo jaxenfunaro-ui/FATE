@@ -1,0 +1,90 @@
+package com.fatemagecraft.event;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.command.MagusCommand;
+import com.fatemagecraft.item.MagicCrestItem;
+import com.fatemagecraft.magus.MagusAwakening;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.magus.circuit.CircuitController;
+import com.fatemagecraft.magus.energy.ManaDensity;
+import com.fatemagecraft.network.MagusSync;
+import com.fatemagecraft.registry.ModAttachments;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+@EventBusSubscriber(modid = FateMagecraft.MOD_ID)
+public final class MagusServerEvents {
+    private MagusServerEvents() {}
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        MagusData data = ModAttachments.get(player);
+        CircuitController.tick(player, data);
+        MagusSync.tick(player, data);
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        MagusData data = ModAttachments.get(player);
+        if (!data.isAwakened()) MagusAwakening.awaken(data, player.getRandom());
+        data.resetTransient();
+        MagusSync.sendNow(player);
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) MagusSync.sendNow(player);
+    }
+
+    @SubscribeEvent
+    public static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) MagusSync.sendNow(player);
+    }
+
+    /** After death the new body starts with closed circuits and a full Od pool. */
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        if (!event.isWasDeath()) return;
+        MagusData data = ModAttachments.get(event.getEntity());
+        data.resetTransient();
+        data.setOd(data.odMax());
+        data.setMana(0);
+    }
+
+    /**
+     * The Magic Crest is a physical organ grafted onto the body; on death it is left behind as an
+     * item for an heir to inherit. With keepInventory it stays with the player instead.
+     */
+    @SubscribeEvent
+    public static void onDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
+        MagusData data = ModAttachments.get(player);
+        data.crest().ifPresent(crest -> {
+            var item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), MagicCrestItem.of(crest));
+            item.setDefaultPickUpDelay();
+            event.getDrops().add(item);
+            data.setCrest(null);
+        });
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        MagusCommand.register(event.getDispatcher());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        ManaDensity.clearCache();
+    }
+}

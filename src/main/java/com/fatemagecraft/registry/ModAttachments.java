@@ -1,0 +1,38 @@
+package com.fatemagecraft.registry;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.magus.MagusData;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.function.Supplier;
+
+public final class ModAttachments {
+    private ModAttachments() {}
+
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, FateMagecraft.MOD_ID);
+
+    /**
+     * The player's Magus state. Serialized via {@link MagusData#MAP_CODEC} (persistent fields only)
+     * and copied across death — the copy goes through the codec, so transient circuit state resets.
+     * The Magic Crest is the exception: it is removed before the copy and dropped as an item
+     * (see {@code MagusServerEvents#onDrops}).
+     */
+    public static final Supplier<AttachmentType<MagusData>> MAGUS = ATTACHMENTS.register("magus",
+            () -> AttachmentType.builder(MagusData::new)
+                    .serialize(MagusData.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    public static MagusData get(Player player) {
+        return player.getData(MAGUS);
+    }
+
+    public static void register(IEventBus modBus) {
+        ATTACHMENTS.register(modBus);
+    }
+}

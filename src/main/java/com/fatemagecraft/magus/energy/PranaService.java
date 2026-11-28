@@ -1,0 +1,59 @@
+package com.fatemagecraft.magus.energy;
+
+import com.fatemagecraft.magus.Element;
+import com.fatemagecraft.magus.MagusBalance;
+import com.fatemagecraft.magus.MagusData;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Converting Od and Mana into Magical Energy (魔力) for a single action.
+ *
+ * <p>Rules:
+ * <ol>
+ *   <li>Circuits must be open. A closed circuit system cannot refine anything.</li>
+ *   <li>Effective cost = base × (0.7 if the craft matches one of the caster's elements) ÷ quality.</li>
+ *   <li>Greater Source Mana already drawn into the circuits is spent first, then Od.</li>
+ *   <li>Pushing more than {@link MagusData#outputCap()} through the circuits in one action is
+ *       allowed but overdraws them: the excess becomes Circuit Heat.</li>
+ * </ol>
+ * Used by every Magecraft in later phases; kept free of Minecraft side effects so it is unit-testable.
+ */
+public final class PranaService {
+    private PranaService() {}
+
+    public enum Failure { CIRCUITS_CLOSED, INSUFFICIENT_ENERGY }
+
+    /**
+     * @param paid     total prana drawn
+     * @param overdraw fraction of the output cap exceeded (0 if none)
+     * @param failure  why the action failed, or {@code null} on success
+     */
+    public record Result(float paid, float overdraw, @Nullable Failure failure) {
+        public boolean success() { return failure == null; }
+    }
+
+    public static float effectiveCost(MagusData data, float baseCost, @Nullable Element element) {
+        float cost = baseCost / data.circuitQuality();
+        if (element != null && data.hasElement(element)) cost *= MagusBalance.ELEMENT_MATCH_COST;
+        return cost;
+    }
+
+    /** Whether {@link #channel} would succeed, without mutating anything. */
+    public static boolean canAfford(MagusData data, float baseCost, @Nullable Element element) {
+        return data.circuitsActive() && data.mana() + data.od() >= effectiveCost(data, baseCost, element);
+    }
+
+    public static Result channel(MagusData data, float baseCost, @Nullable Element element) {
+        if (!data.circuitsActive()) return new Result(0, 0, Failure.CIRCUITS_CLOSED);
+        float cost = effectiveCost(data, baseCost, element);
+        if (data.mana() + data.od() < cost) return new Result(0, 0, Failure.INSUFFICIENT_ENERGY);
+
+        float fromMana = Math.min(data.mana(), cost);
+        data.setMana(data.mana() - fromMana);
+        data.setOd(data.od() - (cost - fromMana));
+
+        float overdraw = Math.max(0, cost / data.outputCap() - 1f);
+        if (overdraw > 0) data.setCircuitHeat(data.circuitHeat() + overdraw * MagusBalance.HEAT_PER_OVERDRAW);
+        return new Result(cost, overdraw, null);
+    }
+}
