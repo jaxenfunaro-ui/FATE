@@ -21,7 +21,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.ArrayList;
@@ -37,8 +41,20 @@ import java.util.Optional;
  * </ul>
  */
 public class MagecraftTableBlock extends Block {
+    /** Desk top (y 12-15) on four legs, plus the jewel stand; matches the Blockbench model. */
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(0, 12, 0, 16, 15, 16),
+            Block.box(1, 0, 1, 3, 12, 3), Block.box(13, 0, 1, 15, 12, 3),
+            Block.box(1, 0, 13, 3, 12, 15), Block.box(13, 0, 13, 15, 12, 15),
+            Block.box(2, 15, 2, 5, 18, 5));
+
     public MagecraftTableBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

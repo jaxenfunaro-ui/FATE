@@ -21,7 +21,7 @@ SHOTS = ROOT / "run-screenshots" / "screenshots"
 EXPECTED = [
     "01_hud_idle_hotbar", "02_circuits_open", "03_full_aria_chanting", "04_reinforced_body",
     "05_inventory_all_items", "06_creative_tab", "07_gandr_machine_gun", "08_traced_sword",
-    "09_zelretch_beam", "10_volumen_guard", "11_jewel_burst",
+    "09_zelretch_beam", "10_volumen_guard", "11_jewel_burst", "12_blocks",
 ]
 
 

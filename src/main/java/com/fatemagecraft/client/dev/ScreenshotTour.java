@@ -228,6 +228,21 @@ public final class ScreenshotTour {
         s.add(new Step(10, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)));
         s.add(shot(3, "11_jewel_burst"));
 
+        // ---- blocks in the world: the Magecraft Table and all six ores ----
+        s.add(new Step(40, () -> {
+            cmd("kill @e[type=!player]");
+            cmd("item replace entity @p weapon.mainhand with air");
+            cmd("setblock 0 -60 4 fatemagecraft:magecraft_table");
+            cmd("setblock -3 -60 5 fatemagecraft:ruby_ore");
+            cmd("setblock -3 -59 5 fatemagecraft:deepslate_ruby_ore");
+            cmd("setblock 3 -60 5 fatemagecraft:sapphire_ore");
+            cmd("setblock 3 -59 5 fatemagecraft:deepslate_sapphire_ore");
+            cmd("setblock -1 -60 7 fatemagecraft:topaz_ore");
+            cmd("setblock 1 -60 7 fatemagecraft:deepslate_topaz_ore");
+            cmd("tp @p 0.5 -58.6 0.5 0 28");
+        }));
+        s.add(shot(30, "12_blocks"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {
