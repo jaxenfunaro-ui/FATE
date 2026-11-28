@@ -54,6 +54,7 @@ public final class FateMagecraftClient {
         modBus.addListener(FateMagecraftClient::registerRenderers);
         NeoForge.EVENT_BUS.addListener(FateMagecraftClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(VesselTooltips::onTooltip);
+        com.fatemagecraft.client.dev.ScreenshotTour.register();
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
@@ -83,8 +84,29 @@ public final class FateMagecraftClient {
                 Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "magus_hud"), MagusHud::render);
     }
 
+    /**
+     * Your own circuit glow, drawn locally and only when the camera is outside your head; in first
+     * person the cloud would sit on the camera and cover the view. The server sends it to others.
+     */
+    private static void ownCircuitParticles(Minecraft mc) {
+        var player = mc.player;
+        if (mc.level == null || mc.isPaused() || player.tickCount % 4 != 0 || mc.options.getCameraType().isFirstPerson()) return;
+        var data = ModAttachments.get(player);
+        if (!data.isAwakened() || !data.circuitsActive()) return;
+        var dust = com.fatemagecraft.magus.circuit.CircuitController.circuitDust(data);
+        var rnd = player.getRandom();
+        for (int i = 0; i < com.fatemagecraft.magus.circuit.CircuitController.circuitParticleCount(data); i++) {
+            mc.level.addParticle(dust, player.getX() + rnd.nextGaussian() * 0.22, player.getY(0.55) + rnd.nextGaussian() * 0.45,
+                    player.getZ() + rnd.nextGaussian() * 0.22, 0, 0, 0);
+        }
+        if (rnd.nextInt(6) == 0) {
+            mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.7), player.getZ(), 0, 0.05, 0);
+        }
+    }
+
     private static void onClientTick(ClientTickEvent.Post event) {
         boolean inGame = Minecraft.getInstance().player != null;
+        if (inGame) ownCircuitParticles(Minecraft.getInstance());
         while (TOGGLE_CIRCUITS.consumeClick()) {
             if (inGame) ClientPacketDistributor.sendToServer(ToggleCircuitsPayload.INSTANCE);
         }

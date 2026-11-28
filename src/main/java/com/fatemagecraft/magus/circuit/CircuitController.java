@@ -144,15 +144,29 @@ public final class CircuitController {
      * the classic image of circuits lighting up beneath the skin.
      */
     private static void emitCircuitParticles(ServerPlayer player, MagusData data, ServerLevel level) {
+        var dust = circuitDust(data);
+        int count = circuitParticleCount(data);
+        boolean spark = level.getRandom().nextInt(6) == 0;
+        // Other players only: the owner's camera sits inside this cloud in first person, so their
+        // client draws its own copy when the camera is behind them (FateMagecraftClient).
+        for (ServerPlayer viewer : level.players()) {
+            if (viewer == player) continue;
+            level.sendParticles(viewer, dust, false, false, player.getX(), player.getY(0.55), player.getZ(), count, 0.22, 0.45, 0.22, 0.0);
+            if (spark) level.sendParticles(viewer, ParticleTypes.ELECTRIC_SPARK, false, false,
+                    player.getX(), player.getY(0.7), player.getZ(), 1, 0.25, 0.4, 0.25, 0.05);
+        }
+    }
+
+    /** Emerald shading toward red as heat rises. Shared with the client-side self copy. */
+    public static DustParticleOptions circuitDust(MagusData data) {
         float heat = Mth.clamp(data.circuitHeat() / MagusBalance.HEAT_OVERHEAT, 0, 1);
         int r = (int) Mth.lerp(heat, 0x30, 0xFF);
         int g = (int) Mth.lerp(heat, 0xE8, 0x40);
         int b = (int) Mth.lerp(heat, 0x90, 0x20);
-        var dust = new DustParticleOptions((r << 16) | (g << 8) | b, 0.55f);
-        int count = 2 + data.circuitQuantity() / 20;
-        level.sendParticles(dust, player.getX(), player.getY(0.55), player.getZ(), count, 0.22, 0.45, 0.22, 0.0);
-        if (level.getRandom().nextInt(6) == 0) {
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.7), player.getZ(), 1, 0.25, 0.4, 0.25, 0.05);
-        }
+        return new DustParticleOptions((r << 16) | (g << 8) | b, 0.55f);
+    }
+
+    public static int circuitParticleCount(MagusData data) {
+        return 2 + data.circuitQuantity() / 20;
     }
 }

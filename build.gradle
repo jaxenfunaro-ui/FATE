@@ -17,6 +17,21 @@ neoForge {
     runs {
         client { client() }
         server { server(); programArgument '--nogui' }
+        // Headless server driven over RCON by tools/rcon/run_scenarios.py. Own folder, so its
+        // flat test world never touches run/.
+        headlessServer {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+        // Client that plays a scripted tour and saves screenshots (see client/dev/ScreenshotTour),
+        // then quits. Own folder, so it never touches your options or worlds in run/.
+        screenshotTour {
+            client()
+            gameDirectory = project.file('run-screenshots')
+            systemProperty 'fatemagecraft.screenshotTour', 'true'
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id

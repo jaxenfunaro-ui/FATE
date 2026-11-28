@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Runs the scripted client screenshot tour and reports what it produced.
+
+    python tools/screenshots/run_tour.py
+
+Launches the `screenshotTour` Gradle run (game directory run-screenshots/, separate from run/),
+which creates a fresh flat world, plays client/dev/ScreenshotTour.java and quits by itself. A game
+window appears for about a minute; it needs no input. Shots are written to
+run-screenshots/screenshots/tour_*.png.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SHOTS = ROOT / "run-screenshots" / "screenshots"
+EXPECTED = [
+    "01_hud_idle_hotbar", "02_circuits_open", "03_full_aria_chanting", "04_reinforced_body",
+    "05_inventory_all_items", "06_creative_tab", "07_gandr_machine_gun", "08_traced_sword",
+    "09_zelretch_beam", "10_volumen_guard", "11_jewel_burst",
+]
+
+
+def main() -> int:
+    for old in SHOTS.glob("tour_*"):
+        old.unlink()
+    for d in ("build/classes", "build/resources"):  # OneDrive stale-output workaround
+        shutil.rmtree(ROOT / d, ignore_errors=True)
+    gradlew = ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew")
+    log = ROOT / "run-screenshots" / "tour.log"
+    log.parent.mkdir(exist_ok=True)
+    with open(log, "w", encoding="utf-8", errors="replace") as out:
+        code = subprocess.run([str(gradlew), "runScreenshotTour", "--console=plain"], cwd=ROOT,
+                              stdout=out, stderr=subprocess.STDOUT, timeout=1200).returncode
+
+    missing = [n for n in EXPECTED if not (SHOTS / f"tour_{n}.png").exists()]
+    done = (SHOTS / "tour_done.txt").exists()
+    for n in EXPECTED:
+        p = SHOTS / f"tour_{n}.png"
+        print(f"{'ok     ' if p.exists() else 'MISSING'} {p.relative_to(ROOT)}")
+    print(f"\ngradle exit {code}; tour {'finished' if done else 'did NOT finish'}; log: {log.relative_to(ROOT)}")
+    return 0 if done and not missing else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

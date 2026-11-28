@@ -6,3 +6,5 @@ out/
 .idea/
 *.iml
 bin/
+run-server/
+run-screenshots/

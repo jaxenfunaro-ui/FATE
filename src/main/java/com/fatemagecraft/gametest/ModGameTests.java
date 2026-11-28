@@ -68,6 +68,14 @@ public final class ModGameTests {
         TESTS.register("reinforcement_overload", () -> ModGameTests::reinforcementOverload);
         TESTS.register("projection_tracing", () -> ModGameTests::projectionTracing);
         TESTS.register("gandr_curse", () -> ModGameTests::gandrCurse);
+        // Behaviour that only shows up through the real event wiring (found by play-testing).
+        TESTS.register("volumen_guard_contact", () -> ModGameTests::volumenGuardContact);
+        TESTS.register("chant_broken_by_damage", () -> ModGameTests::chantBrokenByDamage);
+        TESTS.register("chant_fizzles_without_prana", () -> ModGameTests::chantFizzles);
+        TESTS.register("reinforced_combat", () -> ModGameTests::reinforcedCombat);
+        TESTS.register("gandr_machine_gun", () -> ModGameTests::gandrMachineGun);
+        TESTS.register("projection_dropped_fades", () -> ModGameTests::projectionDroppedFades);
+        TESTS.register("inscribed_starter_crafts", () -> ModGameTests::inscribedStarterCrafts);
     }
 
     public static void register(IEventBus modBus) {
@@ -324,5 +332,141 @@ public final class ModGameTests {
         d.queueGandr(0, 0);
 
         h.succeedWhen(() -> h.assertTrue(pig.hasEffect(MobEffects.WEAKNESS), "the curse should weaken the pig"));
+    }
+
+    // =====================================================================================
+    // Event-wired behaviour: these go through hurtServer / entity spawning, not helper calls
+    // =====================================================================================
+
+    /** Mock players are creative; damage tests need a mortal magus. */
+    private static ServerPlayer mortalMagus(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        p.getAbilities().invulnerable = false;
+        p.getAbilities().instabuild = false;
+        p.connection.markClientLoaded(); // otherwise a not-yet-loaded client is invulnerable
+        return p;
+    }
+
+    /** Contact damage every tick must be paid for once per guard window, not once per tick. */
+    private static void volumenGuardContact(GameTestHelper h) {
+        ServerPlayer p = mortalMagus(h);
+        Pig attacker = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 2));
+        ItemStack vol = new ItemStack(ModItems.VOLUMEN_HYDRARGYRUM.get());
+        var item = ModItems.VOLUMEN_HYDRARGYRUM.get();
+        item.setStoredOd(vol, 100);
+        MysticCodeItem.setState(vol, MysticCodeItem.state(vol).withMode(VolumenHydrargyrumItem.AUTO_GUARD).withActive(true));
+        p.getInventory().setItem(9, vol);
+        float hp = p.getHealth();
+        var source = h.getLevel().damageSources().mobAttack(attacker);
+        for (int i = 0; i < 5; i++) p.hurtServer(h.getLevel(), source, 4f);
+        ItemStack inInv = p.getInventory().getItem(9);
+        h.assertTrue(p.getHealth() == hp, "mercury should stop every hit, health " + p.getHealth());
+        h.assertTrue(Math.abs(item.storedOd(inInv) - 88) < 1e-3, "five hits in one window cost one block (12 Od), left " + item.storedOd(inInv));
+        h.succeed();
+    }
+
+    /** A real hit (through LivingDamageEvent) breaks the chant and heats the circuits. */
+    private static void chantBrokenByDamage(GameTestHelper h) {
+        ServerPlayer p = mortalMagus(h);
+        MagusData d = ModAttachments.get(p);
+        var craft = ModMagecraft.REINFORCEMENT.get();
+        d.learn(craft.id());
+        AriaChant.start(p, craft, AriaTier.FULL_ARIA);
+        tickChant(p, d, 25);
+        float heat = d.circuitHeat();
+        p.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 2f);
+        h.assertTrue(!d.isChanting(), "taking damage should break the chant");
+        h.assertTrue(d.circuitHeat() >= heat + AriaChant.BREAK_HEAT - 1e-3, "a broken chant heats the circuits");
+        h.succeed();
+    }
+
+    /** Completing a chant with no prana left casts nothing. */
+    private static void chantFizzles(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var craft = ModMagecraft.REINFORCEMENT.get();
+        d.learn(craft.id());
+        d.setOd(0);
+        d.setMana(0);
+        AriaChant.start(p, craft, AriaTier.SINGLE_ACTION);
+        tickChant(p, d, AriaChant.SEGMENT_TICKS);
+        h.assertTrue(!d.isChanting(), "the chant still ends");
+        h.assertTrue(!p.hasEffect(MobEffects.STRENGTH), "but nothing is cast without prana");
+        h.succeed();
+    }
+
+    /** Reinforced weapons hit harder and reinforced armour softens hits, through the damage event. */
+    private static void reinforcedCombat(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        long now = h.getLevel().getGameTime();
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.set(ModDataComponents.REINFORCED.get(), new com.fatemagecraft.magecraft.craft.Reinforced(3, now + 1000));
+        p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 2));
+        pig.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 4f);
+        h.assertTrue(Math.abs((10f - pig.getHealth()) - 6.4f) < 1e-3, "+60% melee at level 3: 4 → 6.4, dealt " + (10f - pig.getHealth()));
+
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+        ItemStack plate = new ItemStack(Items.LEATHER_CHESTPLATE);
+        plate.set(ModDataComponents.REINFORCED.get(), new com.fatemagecraft.magecraft.craft.Reinforced(4, now + 1000));
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, plate);
+        h.assertTrue(Math.abs(Reinforcement.incomingMultiplier(zombie) - 0.8f) < 1e-4, "level 4 armour takes 20% less");
+        h.succeed();
+    }
+
+    /** 60 circuits fire six bolts, one every two ticks, all from one cast. */
+    private static void gandrMachineGun(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        d.setCircuitQuantity(60);
+        p.setXRot(-30f); // aim up and away so bolts don't hit the floor at once
+        ModMagecraft.GANDR.get().cast(castAt(p, 1f));
+        for (int i = 0; i < 20; i++) { p.tickCount++; Gandr.tickBurst(p, d); }
+        var bolts = h.getLevel().getEntities(com.fatemagecraft.registry.ModEntities.GANDR.get(), p.getBoundingBox().inflate(16), e -> true);
+        h.assertTrue(bolts.size() == 6, "expected 6 Gandr bolts, found " + bolts.size());
+        h.assertTrue(d.gandrShots() == 0, "burst queue drained");
+        h.succeed();
+    }
+
+    /** A dropped Projection disappears when it runs out; an already-expired one never lands. */
+    private static void projectionDroppedFades(GameTestHelper h) {
+        long now = h.getLevel().getGameTime();
+        ItemStack fading = new ItemStack(Items.IRON_SWORD);
+        fading.set(ModDataComponents.PROJECTED.get(), new Projected(now + 10, false));
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 2, 1.5));
+        var item = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), at.x, at.y, at.z, fading);
+        h.getLevel().addFreshEntity(item);
+        h.assertTrue(item.lifespan <= item.getAge() + 10, "lifespan capped to the time left, got " + item.lifespan);
+
+        ItemStack expired = new ItemStack(Items.IRON_SWORD);
+        expired.set(ModDataComponents.PROJECTED.get(), new Projected(now - 1, false));
+        var gone = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), item.getX(), item.getY(), item.getZ(), expired);
+        h.assertTrue(!h.getLevel().addFreshEntity(gone), "an expired projection never lands");
+
+        h.succeedWhen(() -> h.assertTrue(item.isRemoved(), "the dropped projection should fade"));
+    }
+
+    /** The new crafts work when inscribed into a gem and discharged. */
+    private static void inscribedStarterCrafts(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        // Gandr from a gem: one bolt flies.
+        ItemStack ruby = new ItemStack(ModItems.RUBY.get());
+        ModItems.RUBY.get().setStoredOd(ruby, 400);
+        ruby.set(ModDataComponents.JEWEL_CHARGE.get(), GemItem.charge(ruby).withInscription(java.util.Optional.of(ModMagecraft.GANDR.getId())));
+        p.setItemInHand(InteractionHand.MAIN_HAND, ruby);
+        p.setXRot(-30f);
+        ruby.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        var bolts = h.getLevel().getEntities(com.fatemagecraft.registry.ModEntities.GANDR.get(), p.getBoundingBox().inflate(8), e -> true);
+        h.assertTrue(bolts.size() == 1 && p.getMainHandItem().isEmpty(), "inscribed Gandr fires one bolt and the gem breaks");
+
+        // Reinforcement from a gem: reinforces the off-hand item.
+        ItemStack sapphire = new ItemStack(ModItems.SAPPHIRE.get());
+        ModItems.SAPPHIRE.get().setStoredOd(sapphire, 400);
+        sapphire.set(ModDataComponents.JEWEL_CHARGE.get(), GemItem.charge(sapphire).withInscription(java.util.Optional.of(ModMagecraft.REINFORCEMENT.getId())));
+        p.setItemInHand(InteractionHand.MAIN_HAND, sapphire);
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
+        sapphire.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(Reinforcement.activeLevel(p.getOffhandItem(), h.getLevel().getGameTime()) == 3, "400 prana → Mystery 3 → +3 on the off-hand sword");
+        h.succeed();
     }
 }

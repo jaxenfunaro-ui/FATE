@@ -1,0 +1,297 @@
+package com.fatemagecraft.client.dev;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.network.ChantPayload;
+import com.fatemagecraft.network.ToggleCircuitsPayload;
+import com.fatemagecraft.registry.ModCreativeTabs;
+import com.mojang.logging.LogUtils;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Dev-only scripted play-through that saves screenshots and quits, so visual checks need no one
+ * at the keyboard. Enabled only by {@code -Dfatemagecraft.screenshotTour=true}, which the
+ * {@code runScreenshotTour} Gradle task sets (game directory {@code run-screenshots/}).
+ *
+ * <p>From the title screen it creates a fresh flat creative world, then runs {@link #script()}: a
+ * list of steps, each after a delay in ticks. Commands run on the integrated server as the console
+ * (full permission). Shots land in {@code run-screenshots/screenshots/tour_*.png}, and a
+ * {@code tour_done.txt} marker is written when the tour finishes.
+ */
+public final class ScreenshotTour {
+    private ScreenshotTour() {}
+
+    public static final String PROPERTY = "fatemagecraft.screenshotTour";
+    private static final Logger LOG = LogUtils.getLogger();
+
+    private record Step(int delay, Runnable action) {}
+
+    private static boolean worldRequested;
+    private static List<Step> steps;
+    private static int index;
+    private static int wait;
+    private static int settleTicks;
+
+    public static boolean enabled() {
+        return Boolean.getBoolean(PROPERTY);
+    }
+
+    public static void register() {
+        if (!enabled()) return;
+        LOG.info("[{}] screenshot tour enabled", FateMagecraft.MOD_ID);
+        NeoForge.EVENT_BUS.addListener(ScreenshotTour::onTick);
+        NeoForge.EVENT_BUS.addListener(ScreenshotTour::onFrame);
+    }
+
+    private static void onTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!worldRequested) {
+            if (mc.gui.screen() instanceof TitleScreen) createWorld(mc);
+            return;
+        }
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+        if (steps == null) {
+            // Let chunks load and the first sync arrive before touching anything.
+            if (++settleTicks < 60) return;
+            steps = script();
+            index = 0;
+            wait = 0;
+        }
+        if (index >= steps.size()) return;
+        if (wait-- > 0) return;
+        Step step = steps.get(index++);
+        try {
+            step.action().run();
+        } catch (RuntimeException e) {
+            LOG.error("[{}] tour step {} failed", FateMagecraft.MOD_ID, index, e);
+        }
+        wait = index < steps.size() ? steps.get(index).delay() : 0;
+    }
+
+    private static void createWorld(Minecraft mc) {
+        worldRequested = true;
+        mc.options.pauseOnLostFocus = false; // the window may not have focus while the tour runs
+        mc.options.chatVisibility().set(ChatVisiblity.HIDDEN);
+        mc.options.tutorialStep = TutorialSteps.NONE; // no "Move with WASD" toast
+        var settings = new LevelSettings("Fate Tour", GameType.CREATIVE,
+                new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel("fate-tour-" + System.currentTimeMillis(), settings,
+                new WorldOptions(20261128L, false, false),
+                // Classic flat: bedrock, dirt, grass with the surface at y = -61. (The "test" preset is
+                // 67 layers of sandstone, which would bury a player standing at y = -60.)
+                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT)
+                        .value().createWorldDimensions(),
+                new TitleScreen());
+    }
+
+    // =====================================================================================
+    // The tour
+    // =====================================================================================
+
+    private static List<Step> script() {
+        List<Step> s = new ArrayList<>();
+        Minecraft mc = Minecraft.getInstance();
+
+        // ---- setup: a quiet stage at noon, a known magus, items in the hotbar ----
+        s.add(new Step(0, () -> {
+            cmd("gamerule send_command_feedback false");
+            cmd("time set 6000");
+            cmd("gamerule advance_time false");
+            cmd("weather clear");
+            cmd("tp @p 0.5 -60 0.5 0 12");
+            cmd("magus circuits @p 30");
+            cmd("magus quality @p 1.2");
+            cmd("clear @p");
+            give("fatemagecraft:cut_quartz", "fatemagecraft:cut_amethyst", "fatemagecraft:topaz",
+                    "fatemagecraft:cut_emerald", "fatemagecraft:sapphire",
+                    "fatemagecraft:ruby[fatemagecraft:jewel_charge={stored_od:400}]",
+                    "fatemagecraft:cut_diamond[fatemagecraft:jewel_charge={stored_od:1000}]",
+                    "fatemagecraft:magecraft_table", "fatemagecraft:black_key 16");
+            mc.player.getInventory().setSelectedSlot(8);
+        }));
+        s.add(shot(40, "01_hud_idle_hotbar"));
+
+        // ---- circuits open, seen from behind ----
+        s.add(new Step(2, () -> {
+            send(ToggleCircuitsPayload.INSTANCE);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }));
+        s.add(shot(60, "02_circuits_open"));
+
+        // ---- Full Aria of Reinforcement: mid-chant, then the result ----
+        s.add(new Step(2, () -> {
+            send(new ChantPayload(ChantPayload.Action.NEXT_ARIA)); // Single-Line → Full Aria
+            send(new ChantPayload(ChantPayload.Action.TOGGLE));
+        }));
+        s.add(shot(50, "03_full_aria_chanting"));
+        s.add(shot(70, "04_reinforced_body"));
+
+        // ---- every item: survival inventory, then the creative tab ----
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("gamemode survival @p");
+            give("fatemagecraft:magic_crest", "fatemagecraft:azoth_dagger", "fatemagecraft:jeweled_sword_zelretch",
+                    "fatemagecraft:volumen_hydrargyrum", "fatemagecraft:ruby_ore", "fatemagecraft:deepslate_ruby_ore",
+                    "fatemagecraft:sapphire_ore", "fatemagecraft:deepslate_sapphire_ore", "fatemagecraft:topaz_ore",
+                    "fatemagecraft:deepslate_topaz_ore");
+        }));
+        s.add(new Step(10, () -> mc.gui.setScreen(new InventoryScreen(mc.player))));
+        s.add(shot(10, "05_inventory_all_items"));
+        s.add(new Step(2, () -> {
+            mc.gui.setScreen(null);
+            cmd("gamemode creative @p");
+        }));
+        s.add(new Step(10, () -> {
+            selectCreativeTab(ModCreativeTabs.MAGECRAFT.get());
+            mc.gui.setScreen(new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), true));
+        }));
+        s.add(shot(10, "06_creative_tab"));
+
+        // ---- Gandr machine gun at a pig ----
+        s.add(new Step(2, () -> {
+            mc.gui.setScreen(null);
+            cmd("clear @p");
+            cmd("summon pig 0.5 -60 7.5 {NoAI:1b}");
+            cmd("tp @p 0.5 -60 0.5 0 9");
+            cmd("magus circuits @p 60");
+            mc.player.getInventory().setSelectedSlot(0);
+            send(new ChantPayload(ChantPayload.Action.NEXT_CRAFT)); // Reinforcement → Projection
+            send(new ChantPayload(ChantPayload.Action.NEXT_CRAFT)); // → Gandr
+            send(new ChantPayload(ChantPayload.Action.NEXT_ARIA));  // Full Aria → Single-Action
+        }));
+        s.add(new Step(10, () -> send(new ChantPayload(ChantPayload.Action.TOGGLE))));
+        s.add(shot(14, "07_gandr_machine_gun"));
+
+        // ---- Tracing an enchanted blade from the off-hand ----
+        s.add(new Step(30, () -> {
+            cmd("kill @e[type=pig]");
+            cmd("magus element @p add sword");
+            cmd("item replace entity @p weapon.offhand with minecraft:diamond_sword[enchantments={sharpness:3}]");
+            cmd("tp @p 0.5 -60 0.5 0 20");
+            send(new ChantPayload(ChantPayload.Action.NEXT_CRAFT)); // Gandr → Reinforcement
+            send(new ChantPayload(ChantPayload.Action.NEXT_CRAFT)); // → Projection
+        }));
+        s.add(new Step(10, () -> send(new ChantPayload(ChantPayload.Action.TOGGLE))));
+        s.add(shot(20, "08_traced_sword"));
+
+        // ---- Jeweled Sword Zelretch beam (hold use) ----
+        s.add(new Step(2, () -> {
+            cmd("item replace entity @p weapon.offhand with air");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:jeweled_sword_zelretch");
+            cmd("tp @p 0.5 -60 0.5 0 0");
+        }));
+        s.add(new Step(10, () -> mc.options.keyUse.setDown(true)));
+        s.add(shot(20, "09_zelretch_beam"));
+        s.add(new Step(2, () -> mc.options.keyUse.setDown(false)));
+
+        // ---- Volumen Hydrargyrum on Auto-Guard, orbiting ----
+        s.add(new Step(10, () -> {
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:volumen_hydrargyrum[fatemagecraft:mystic_code={stored_od:800,active:1b,mode:1}]");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(30, "10_volumen_guard"));
+
+        // ---- Jewel discharge: a charged Ruby thrown at a zombie ----
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("summon zombie 0.5 -60 6.5 {NoAI:1b}");
+            cmd("tp @p 0.5 -60 0.5 0 10");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:ruby[fatemagecraft:jewel_charge={stored_od:400}]");
+        }));
+        s.add(new Step(10, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)));
+        s.add(shot(3, "11_jewel_burst"));
+
+        // ---- done ----
+        s.add(new Step(20, () -> {
+            try {
+                Files.writeString(new File(mc.gameDirectory, "screenshots/tour_done.txt").toPath(), "ok\n");
+            } catch (IOException e) {
+                LOG.error("could not write tour marker", e);
+            }
+            LOG.info("[{}] screenshot tour finished", FateMagecraft.MOD_ID);
+            mc.stop();
+        }));
+        return s;
+    }
+
+    // =====================================================================================
+    // Helpers
+    // =====================================================================================
+
+    private static String pendingShot;
+    private static int pendingFrames;
+
+    /** Clears toasts now and captures after two fully rendered frames (see {@link #onFrame}). */
+    private static Step shot(int delay, String name) {
+        return new Step(delay, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gui.toastManager().clear();
+            pendingShot = name;
+            pendingFrames = 2;
+            var p = mc.player;
+            LOG.info("[{}] shot {} at {} {} {} in {}", FateMagecraft.MOD_ID, name,
+                    "%.1f".formatted(p.getX()), "%.1f".formatted(p.getY()), "%.1f".formatted(p.getZ()), mc.level.dimension().identifier());
+        });
+    }
+
+    private static void onFrame(RenderFrameEvent.Post event) {
+        if (pendingShot == null || --pendingFrames > 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        String name = pendingShot;
+        pendingShot = null;
+        Screenshot.grab(mc.gameDirectory, "tour_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1,
+                msg -> LOG.info("[{}] screenshot {}: {}", FateMagecraft.MOD_ID, name, msg.getString()));
+    }
+
+    /** Runs a command on the integrated server as the console. */
+    private static void cmd(String command) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
+    }
+
+    private static void give(String... items) {
+        for (String item : items) cmd("give @p " + item);
+    }
+
+    private static void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        ClientPacketDistributor.sendToServer(payload);
+    }
+
+    /** The creative screen opens on its last tab; point it at ours (dev-only reflection). */
+    private static void selectCreativeTab(CreativeModeTab tab) {
+        try {
+            Field f = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+            f.setAccessible(true);
+            f.set(null, tab);
+        } catch (ReflectiveOperationException e) {
+            LOG.warn("could not preselect the creative tab", e);
+        }
+    }
+}
