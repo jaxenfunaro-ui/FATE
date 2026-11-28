@@ -1,0 +1,110 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 6,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:reinforcement",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:projection",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 4,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:gandr",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:jewel_burst",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:jewel_barrier",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:jewel_healing",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 30
+        }
+      ]
+    }
+  ]
+}

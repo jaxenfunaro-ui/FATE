@@ -110,6 +110,35 @@ Every magus knows these (older saves learn them on login). All three can also be
   - **Gandr machine gun**: with 40+ circuits it fires `4 + (circuits − 40) / 10` bolts, one every 2 ticks, paid up front.
   - From a gem: one heavy bolt with Mystery 1 + prana / 100.
 
+## Phase 4: Lineage & learning (done)
+
+Canon from the TYPE-MOON wiki: a Magic Crest is "an archive of Magecraft capability" whose heir "will be able to cast any spell recorded in the Magic Crest, even if he himself never had the chance to learn it", and grimoires are "magical books recording spells... similar in function to Magic Crests".
+
+### Grimoires (learning)
+
+- **Studying:** hold use on a written grimoire to decipher it. It takes `400 + 30 × inscription cost` ticks at rate 1.0.
+  - Rate is your circuit quality, ×1.5 if the craft shares one of your elements (or you are an Average One), ×0.6 if it has a different element, ×0.75 for an ancient tome.
+  - Reading costs 1% of max Od per second and stops below 10%.
+  - Progress is kept per craft between sittings (and survives logging out), so a tome can be read over several sessions or passed around.
+- **Writing:** at the Magecraft Table, copy a craft you can cast onto a **Blank Grimoire** (shapeless: book + ink sac + cut amethyst). Costs 1 level and 2 × the inscription cost in prana. The tome records you as its author.
+- **Finding:** ancient grimoires turn up in dungeon, mineshaft, desert and jungle temple, stronghold library, mansion, ancient city and end city chests (a global loot modifier, about 44% per chest). They shimmer and read more slowly.
+
+### The Magecraft Table screen (lineage)
+
+Use the table with an empty hand to open it. It shows your crest's lineage, tier, refinement bar and engraved formulae, then every craft you can cast with **Engrave** and **Write** buttons (✦ marks crest formulae, ? marks crest-only crafts you have not learnt yourself).
+
+- **Found Lineage:** "the first generation of a family's Magic Crest is developed by implanting... a 'Core'". Needs no crest, a Core in your inventory (nether star, heart of the sea, echo shard, dragon's breath, totem of undying, or a Mystic Code; tag `#fatemagecraft:crest_cores`) and 10 levels. You get a tier-1 crest named after you, become heir to it, and suffer 10 minutes of strong Crest Rejection.
+- **Engrave:** records a craft you learnt yourself into the crest. Costs `2 + tier` levels and 3 × inscription cost in prana. A crest holds `2 + tier` formulae (3 at tier 1, 12 at tier 10).
+- **Refine:** spends up to 5 levels at 10 refinement each. A tier needs `100 × tier` refinement to advance; tiers cap at 10. Every chant of a crest formula also adds 2.
+- **Split Branch:** a tier 3+ crest tears off a branch crest item at half the tier with the first half of its formulae, lineage "X (branch)". The source loses a tier and its refinement, and you take 4 magic damage.
+
+### The crest in the body
+
+- **Casting crest formulae:** anything stored in your crest can be chanted and inscribed into gems even if you never learnt it, with the existing Aria reduction.
+- **Grafting** (using a crest item): rejection lasts `(1 + formulae) × tier × 30 s`, a quarter of that if the crest's lineage is your bloodline, and none at all for a crest that holds no magecraft (the Blackmore case). Four or more formulae make it Crest Rejection II. Grafting makes you that lineage's heir.
+- **Crest Rejection** (effect): Od regenerates at 40%, hunger drains faster, plus Weakness and a moment of Nausea.
+- **Preservation:** "whenever the magus gets heavily injured, the Magic Crest is capable of keeping them alive for as long as there is still magical energy". A lethal hit is cancelled once per cooldown (20 min at tier 1 down to 5 min at tier 10), burning `43% − 3% × tier` of max Od from mana first, then Od. You return at `4 + tier` health with brief Regeneration II and Resistance III. It cannot save you from the void or `/kill`.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -146,7 +175,8 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 
 | Assets | Size |
 |---|---|
-| Gem icons, Magic Crest, ores, Magecraft Table | 32x32 |
+| Gem icons, Magic Crest, grimoires, ores, Magecraft Table | 32x32 |
+| Mob effect icons (Shadow Pinned, Crest Rejection) | 18x18 |
 | Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
 | Particle sprites | 16x16 |
 
@@ -161,7 +191,7 @@ Pipeline (in `tools/blockbench/`):
 
 - `art.py`: procedural pixel-art designs: faceted gems, blades drawn in blade space, a mercury sphere with environment reflections, runes, magic circles, smoke and more.
 - `preview_art.py`: renders every design to one preview sheet without Blockbench, for fast iteration.
-- `build_assets.py`: Blockbench paints every texture with its own brush (66 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half.
+- `build_assets.py`: Blockbench paints every texture with its own brush (70 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`).
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
 - `audit_models.py`: UV audit of every exported model, following blockbench-texturing's UV-scale guidance. It measures pixels per model unit along U and V for every face, and reports distorted, off-scale or collapsed faces. Deliberate mappings are listed as declared exceptions with reasons: blade cross-section gradients, and sphere slices that sample their own height band.
@@ -173,8 +203,9 @@ Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki
 - **Volumen Hydrargyrum:** quicksilver carried in a porcelain vase, forming a mirror ball with tentacles; brass is Kayneth's image colour.
 - **Jeweled Sword Zelretch:** a leaf-shaped crystal blade on a staff-like silver shaft, with no guard.
 - **Gandr:** "a hazy black orb".
+- **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 16 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam and a jewel burst.
+The screenshot tour (`tools/screenshots/run_tour.py`, 18 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand and the lineage screen.
 
 ## Testing
 
@@ -182,9 +213,9 @@ Three automated layers, none of which needs anyone at the keyboard:
 
 | Layer | Command | Covers |
 |---|---|---|
-| Game tests | `./gradlew runGameTestServer` | 18 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths. Expect `All 18 required tests passed`. |
-| Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 16 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst. A game window shows for about a minute. |
+| Game tests | `./gradlew runGameTestServer` | 25 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation and graft rejection. Expect `All 25 required tests passed`. |
+| Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 18 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

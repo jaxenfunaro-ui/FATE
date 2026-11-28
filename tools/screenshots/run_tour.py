@@ -23,6 +23,7 @@ EXPECTED = [
     "05_inventory_all_items", "06_creative_tab", "07_gandr_machine_gun", "08_traced_sword",
     "09_zelretch_beam", "10_volumen_guard", "11_jewel_burst", "12_blocks",
     "13_held_codes_first_person", "14_held_codes_third_person", "15_dropped_3d_items", "16_black_key_flight",
+    "17_grimoires", "18_lineage_table_screen",
 ]
 
 

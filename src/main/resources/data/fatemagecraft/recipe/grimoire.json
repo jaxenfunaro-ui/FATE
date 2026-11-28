@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:ink_sac",
+    "fatemagecraft:cut_amethyst"
+  ],
+  "result": {
+    "id": "fatemagecraft:grimoire",
+    "count": 1
+  }
+}

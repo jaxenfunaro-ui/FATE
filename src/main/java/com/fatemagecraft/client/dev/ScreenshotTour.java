@@ -279,6 +279,32 @@ public final class ScreenshotTour {
         }));
         s.add(shot(6, "16_black_key_flight"));
 
+        // ---- Phase 4: grimoires in hand, then the Magecraft Table's lineage screen ----
+        s.add(new Step(10, () -> {
+            cmd("tp @p 0.5 -60 0.5 0 10");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:grimoire[fatemagecraft:grimoire={craft:\"fatemagecraft:gandr\",ancient:true}]");
+            cmd("item replace entity @p weapon.offhand with fatemagecraft:grimoire");
+        }));
+        s.add(shot(20, "17_grimoires"));
+        s.add(new Step(4, () -> {
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().getFirst();
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                for (var c : java.util.List.of(com.fatemagecraft.registry.ModMagecraft.REINFORCEMENT, com.fatemagecraft.registry.ModMagecraft.PROJECTION,
+                        com.fatemagecraft.registry.ModMagecraft.GANDR, com.fatemagecraft.registry.ModMagecraft.JEWEL_BURST))
+                    d.learn(c.getId());
+                d.setCrest(new com.fatemagecraft.magus.MagicCrest(4, "Tohsaka", java.util.List.of(
+                        com.fatemagecraft.registry.ModMagecraft.GANDR.getId(), com.fatemagecraft.registry.ModMagecraft.JEWEL_HEALING.getId()), 260));
+                d.setBloodline("Tohsaka");
+                sp.giveExperienceLevels(12);
+                com.fatemagecraft.network.MagusSync.sendNow(sp);
+            });
+        }));
+        s.add(new Step(10, () -> mc.gui.setScreen(new com.fatemagecraft.client.screen.MagecraftTableScreen())));
+        s.add(shot(10, "18_lineage_table_screen"));
+        s.add(new Step(2, () -> mc.gui.setScreen(null)));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

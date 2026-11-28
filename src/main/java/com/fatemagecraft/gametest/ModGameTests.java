@@ -11,6 +11,9 @@ import com.fatemagecraft.magecraft.craft.Reinforcement;
 import com.fatemagecraft.magus.AriaTier;
 import com.fatemagecraft.magus.MagicCrest;
 import com.fatemagecraft.registry.ModDataComponents;
+import com.fatemagecraft.registry.ModEffects;
+import com.fatemagecraft.lineage.GrimoireItem;
+import com.fatemagecraft.lineage.LineageService;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
@@ -76,6 +79,14 @@ public final class ModGameTests {
         TESTS.register("gandr_machine_gun", () -> ModGameTests::gandrMachineGun);
         TESTS.register("projection_dropped_fades", () -> ModGameTests::projectionDroppedFades);
         TESTS.register("inscribed_starter_crafts", () -> ModGameTests::inscribedStarterCrafts);
+        // Phase 4: lineage and learning.
+        TESTS.register("grimoire_study", () -> ModGameTests::grimoireStudy);
+        TESTS.register("grimoire_write", () -> ModGameTests::grimoireWrite);
+        TESTS.register("lineage_found_engrave", () -> ModGameTests::lineageFoundEngrave);
+        TESTS.register("crest_craft_castable", () -> ModGameTests::crestCraftCastable);
+        TESTS.register("crest_refine_split", () -> ModGameTests::crestRefineSplit);
+        TESTS.register("crest_preservation", () -> ModGameTests::crestPreservation);
+        TESTS.register("graft_rejection", () -> ModGameTests::graftRejection);
     }
 
     public static void register(IEventBus modBus) {
@@ -467,6 +478,172 @@ public final class ModGameTests {
         p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
         sapphire.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         h.assertTrue(Reinforcement.activeLevel(p.getOffhandItem(), h.getLevel().getGameTime()) == 3, "400 prana → Mystery 3 → +3 on the off-hand sword");
+        h.succeed();
+    }
+
+    // =====================================================================================
+    // Phase 4: lineage and learning
+    // =====================================================================================
+
+    /** A survival magus standing next to a Magecraft Table that the server knows they opened. */
+    private static ServerPlayer atTable(GameTestHelper h, int levels) {
+        ServerPlayer p = magus(h);
+        p.getAbilities().instabuild = false; // pay levels like a survival player
+        p.giveExperienceLevels(levels);
+        BlockPos rel = new BlockPos(1, 1, 1);
+        h.setBlock(rel, ModBlocks.MAGECRAFT_TABLE.get());
+        LineageService.openedTable(p, h.absolutePos(rel));
+        return p;
+    }
+
+    private static int count(ServerPlayer p, java.util.function.Predicate<ItemStack> test) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (test.test(p.getInventory().getItem(i))) n += p.getInventory().getItem(i).getCount();
+        return n;
+    }
+
+    /** Holding use on a grimoire deciphers it over time; progress survives stopping, then the craft is learnt. */
+    private static void grimoireStudy(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var craft = ModMagecraft.PROJECTION.get();
+        ItemStack tome = GrimoireItem.written(craft.id(), "Test", false);
+        var item = (GrimoireItem) tome.getItem();
+        for (int i = 1; i <= 100; i++) item.onUseTick(h.getLevel(), p, tome, 72000 - i);
+        int partial = d.studyProgress(craft.id());
+        h.assertTrue(partial > 0 && !d.knows(craft.id()), "100 ticks of study leave partial progress, got " + partial);
+        h.assertTrue(d.odFraction() < 1f, "reading costs Od");
+        // a later sitting continues where the last one stopped
+        d.setOd(d.odMax());
+        for (int i = 1; i <= 4000 && !d.knows(craft.id()); i++) {
+            if (i % 400 == 0) d.setOd(d.odMax());
+            item.onUseTick(h.getLevel(), p, tome, 72000 - i);
+        }
+        h.assertTrue(d.knows(craft.id()), "finished study teaches the craft");
+        h.assertTrue(d.studyProgress(craft.id()) == 0, "progress is cleared once learnt");
+        h.assertTrue(GrimoireItem.rate(d, ModMagecraft.JEWEL_BURST.get(), true) < GrimoireItem.rate(d, ModMagecraft.JEWEL_BURST.get(), false),
+                "ancient tomes are slower to decipher");
+        h.succeed();
+    }
+
+    /** Writing a known craft onto a blank grimoire at the table costs a level and yields the written tome. */
+    private static void grimoireWrite(GameTestHelper h) {
+        ServerPlayer p = atTable(h, 5);
+        MagusData d = ModAttachments.get(p);
+        var craft = ModMagecraft.REINFORCEMENT.get();
+        p.getInventory().add(new ItemStack(ModItems.GRIMOIRE.get()));
+        h.assertTrue(!LineageService.act(p, LineageService.Action.WRITE, craft.id()), "cannot write a craft you do not know");
+        d.learn(craft.id());
+        h.assertTrue(LineageService.act(p, LineageService.Action.WRITE, craft.id()), "writing should succeed");
+        h.assertTrue(p.experienceLevel == 4, "writing costs one level, have " + p.experienceLevel);
+        h.assertTrue(count(p, s -> GrimoireItem.content(s) != null && GrimoireItem.content(s).craft().equals(craft.id())) == 1, "written grimoire in inventory");
+        h.assertTrue(count(p, s -> s.is(ModItems.GRIMOIRE.get()) && GrimoireItem.content(s) == null) == 0, "the blank one was used");
+        h.succeed();
+    }
+
+    /** Founding consumes a Core and 10 levels; engraving fills the crest up to its capacity. */
+    private static void lineageFoundEngrave(GameTestHelper h) {
+        ServerPlayer p = atTable(h, 30);
+        MagusData d = ModAttachments.get(p);
+        h.assertTrue(!LineageService.act(p, LineageService.Action.FOUND, null), "founding needs a Core");
+        p.getInventory().add(new ItemStack(Items.NETHER_STAR));
+        h.assertTrue(LineageService.act(p, LineageService.Action.FOUND, null), "founding with a nether star");
+        MagicCrest crest = d.crest().orElseThrow();
+        h.assertTrue(crest.tier() == 1 && crest.lineage().equals(p.getName().getString()), "tier-1 crest of your own lineage");
+        h.assertTrue(d.bloodline().equals(crest.lineage()), "founder is the heir");
+        h.assertTrue(p.hasEffect(ModEffects.CREST_REJECTION), "a new Core is rejected");
+        h.assertTrue(count(p, s -> s.is(Items.NETHER_STAR)) == 0 && p.experienceLevel == 20, "Core and 10 levels consumed");
+
+        var crafts = List.of(ModMagecraft.REINFORCEMENT.get(), ModMagecraft.PROJECTION.get(), ModMagecraft.GANDR.get(), ModMagecraft.JEWEL_BURST.get());
+        crafts.forEach(c -> d.learn(c.id()));
+        for (int i = 0; i < 3; i++) {
+            d.setOd(d.odMax());
+            h.assertTrue(LineageService.act(p, LineageService.Action.ENGRAVE, crafts.get(i).id()), "engrave #" + i);
+        }
+        d.setOd(d.odMax());
+        h.assertTrue(!LineageService.act(p, LineageService.Action.ENGRAVE, crafts.get(3).id()), "a tier-1 crest holds 3 formulae");
+        h.assertTrue(d.crest().orElseThrow().storedCrafts().size() == 3 && p.experienceLevel == 11, "3 engravings × 3 levels, have " + p.experienceLevel);
+        h.succeed();
+    }
+
+    /** A craft stored only in the crest can be chanted, and casting it refines the crest. */
+    private static void crestCraftCastable(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var craft = ModMagecraft.REINFORCEMENT.get();
+        h.assertTrue(!AriaChant.start(p, craft, AriaTier.SINGLE_LINE), "unknown craft cannot be sung");
+        d.setCrest(new MagicCrest(1, "Test", List.of(craft.id())));
+        h.assertTrue(!d.knows(craft.id()) && d.canCast(craft.id()), "crest-only craft is castable but not known");
+        h.assertTrue(AriaChant.chantableKnown(d).contains(craft), "crest crafts are offered for chanting");
+        h.assertTrue(AriaChant.start(p, craft, AriaTier.SINGLE_LINE), "crest-only craft can be sung");
+        tickChant(p, d, d.ariaRequired() * AriaChant.SEGMENT_TICKS);
+        h.assertTrue(!d.isChanting(), "chant completed");
+        h.assertTrue(d.crest().orElseThrow().refinement() == LineageService.REFINE_ON_CAST, "casting a crest craft refines it");
+        h.succeed();
+    }
+
+    /** Refining rolls tiers over; splitting a tier-4 crest gives a tier-2 branch with half the formulae. */
+    private static void crestRefineSplit(GameTestHelper h) {
+        ServerPlayer p = atTable(h, 100);
+        MagusData d = ModAttachments.get(p);
+        d.setCrest(new MagicCrest(1, "Tohsaka", List.of()));
+        h.assertTrue(!LineageService.act(p, LineageService.Action.SPLIT, null), "a tier-1 crest cannot be split");
+        LineageService.act(p, LineageService.Action.REFINE, null);
+        h.assertTrue(d.crest().orElseThrow().tier() == 1 && d.crest().orElseThrow().refinement() == 50, "5 levels → 50 refinement");
+        LineageService.act(p, LineageService.Action.REFINE, null);
+        h.assertTrue(d.crest().orElseThrow().tier() == 2 && d.crest().orElseThrow().refinement() == 0, "100 refinement → tier 2");
+        h.assertTrue(p.experienceLevel == 90, "10 levels spent");
+        h.assertTrue(new MagicCrest(9, "X", List.of(), 850).refined(500).tier() == MagicCrest.MAX_TIER, "tiers cap at 10");
+
+        var ids = List.of(ModMagecraft.REINFORCEMENT.getId(), ModMagecraft.PROJECTION.getId(), ModMagecraft.GANDR.getId(), ModMagecraft.JEWEL_BURST.getId());
+        d.setCrest(new MagicCrest(4, "Tohsaka", ids, 120));
+        h.assertTrue(LineageService.act(p, LineageService.Action.SPLIT, null), "tier-4 crest splits");
+        MagicCrest source = d.crest().orElseThrow();
+        h.assertTrue(source.tier() == 3 && source.refinement() == 0 && source.storedCrafts().size() == 4, "source loses a tier, keeps its formulae");
+        MagicCrest branch = null;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            MagicCrest c = p.getInventory().getItem(i).get(ModDataComponents.MAGIC_CREST.get());
+            if (c != null) branch = c;
+        }
+        h.assertTrue(branch != null && branch.tier() == 2 && branch.storedCrafts().size() == 2
+                && branch.lineage().startsWith("Tohsaka"), "branch crest: half tier, half formulae, same lineage");
+        h.succeed();
+    }
+
+    /** The crest keeps a dying bearer alive once, paying Od; then not again until its cooldown passes. */
+    private static void crestPreservation(GameTestHelper h) {
+        ServerPlayer p = mortalMagus(h);
+        p.getAbilities().instabuild = false; // pay levels like a survival player
+        MagusData d = ModAttachments.get(p);
+        d.setCrest(new MagicCrest(1, "Test", List.of()));
+        float od0 = d.od();
+        p.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 1000f);
+        h.assertTrue(p.isAlive() && p.getHealth() > 0, "crest preserves its bearer, health " + p.getHealth());
+        h.assertTrue(od0 - d.od() > d.odMax() * 0.39f, "preservation burns ~40% Od at tier 1, paid " + (od0 - d.od()));
+        h.assertTrue(d.lastPreservation() == h.getLevel().getGameTime(), "preservation time recorded");
+        d.setOd(d.odMax());
+        h.assertTrue(!LineageService.tryPreserve(p), "not again within the cooldown");
+        h.assertTrue(LineageService.preservationCooldown(new MagicCrest(10, "X", List.of())) == 6000, "tier 10 waits 5 minutes");
+        h.succeed();
+    }
+
+    /** Grafting: rejection grows with stored magecraft, is a quarter for your own bloodline, none for an empty crest. */
+    private static void graftRejection(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var two = List.of(ModMagecraft.REINFORCEMENT.getId(), ModMagecraft.PROJECTION.getId());
+        ItemStack stack = com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(2, "Archibald", two));
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        var effect = p.getEffect(ModEffects.CREST_REJECTION);
+        h.assertTrue(effect != null && effect.getDuration() == 3 * 2 * 600, "(1+2 formulae) × tier 2 × 30 s, got " + (effect == null ? 0 : effect.getDuration()));
+        h.assertTrue(d.bloodline().equals("Archibald") && d.crest().isPresent(), "graft makes you the Archibald heir");
+        h.assertTrue(LineageService.rejectionTicks(new MagicCrest(2, "Archibald", two), "Archibald") == 900, "own bloodline: a quarter");
+        h.assertTrue(LineageService.rejectionTicks(new MagicCrest(5, "Blackmore", List.of()), "") == 0, "an empty crest is hardly rejected");
+        d.setOd(d.odMax() * 0.5f);
+        float before = d.od();
+        com.fatemagecraft.magus.circuit.CircuitController.tick(p, d);
+        h.assertTrue(d.od() > before, "Od still regenerates under rejection (slowed)");
         h.succeed();
     }
 }

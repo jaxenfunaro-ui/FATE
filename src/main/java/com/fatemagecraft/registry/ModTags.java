@@ -22,6 +22,12 @@ public final class ModTags {
     /** Dead Apostles and other vampiric beings. Black Keys hit them as hard as the undead. */
     public static final TagKey<EntityType<?>> VAMPIRIC = TagKey.create(Registries.ENTITY_TYPE, id("vampiric"));
 
+    /**
+     * Items that can serve as the Core of a first-generation Magic Crest: a fragment of a lost
+     * Phantasmal Species or a Mystic Code (TYPE-MOON wiki, Magic Crest: Creation).
+     */
+    public static final TagKey<net.minecraft.world.item.Item> CREST_CORES = TagKey.create(Registries.ITEM, id("crest_cores"));
+
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, path);
     }

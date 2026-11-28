@@ -44,6 +44,12 @@ public final class MagusData {
     private final LinkedHashSet<Identifier> knownCrafts = new LinkedHashSet<>();
     private @Nullable Identifier selectedCraft;
     private AriaTier selectedAria = AriaTier.SINGLE_LINE;
+    /** Lineage this magus is heir to ("" for none); grafting your own family's crest rejects less. */
+    private String bloodline = "";
+    /** Game time the Magic Crest last kept this magus alive (Long.MIN_VALUE: never). */
+    private long lastPreservation = Long.MIN_VALUE;
+    /** Ticks of grimoire study per craft; kept between sessions, cleared once the craft is learnt. */
+    private final java.util.LinkedHashMap<Identifier, Integer> studyProgress = new java.util.LinkedHashMap<>();
 
     // ---- transient ----
     private boolean circuitsActive;
@@ -82,12 +88,17 @@ public final class MagusData {
             Codec.FLOAT.optionalFieldOf("mana", 0f).forGetter(d -> d.mana),
             Identifier.CODEC.listOf().optionalFieldOf("known_crafts", List.of()).forGetter(d -> List.copyOf(d.knownCrafts)),
             Identifier.CODEC.optionalFieldOf("selected_craft").forGetter(d -> Optional.ofNullable(d.selectedCraft)),
-            AriaTier.CODEC.optionalFieldOf("selected_aria", AriaTier.SINGLE_LINE).forGetter(d -> d.selectedAria)
+            AriaTier.CODEC.optionalFieldOf("selected_aria", AriaTier.SINGLE_LINE).forGetter(d -> d.selectedAria),
+            Codec.STRING.optionalFieldOf("bloodline", "").forGetter(d -> d.bloodline),
+            Codec.LONG.optionalFieldOf("last_preservation", Long.MIN_VALUE).forGetter(d -> d.lastPreservation),
+            Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("study_progress", java.util.Map.of())
+                    .forGetter(d -> java.util.Map.copyOf(d.studyProgress))
     ).apply(i, MagusData::fromDisk));
 
     private static MagusData fromDisk(boolean awakened, int quantity, float quality, List<Element> elements,
                                       Origin origin, Optional<MagicCrest> crest, float od, float mana,
-                                      List<Identifier> known, Optional<Identifier> selected, AriaTier aria) {
+                                      List<Identifier> known, Optional<Identifier> selected, AriaTier aria,
+                                      String bloodline, long lastPreservation, java.util.Map<Identifier, Integer> study) {
         MagusData d = new MagusData();
         d.awakened = awakened;
         d.circuitQuantity = quantity;
@@ -100,6 +111,9 @@ public final class MagusData {
         d.knownCrafts.addAll(known);
         d.selectedCraft = selected.orElse(null);
         d.setSelectedAria(aria);
+        d.bloodline = bloodline;
+        d.lastPreservation = lastPreservation;
+        d.studyProgress.putAll(study);
         return d;
     }
 
@@ -124,6 +138,9 @@ public final class MagusData {
                 AriaTier.STREAM_CODEC.encode(buf, d.selectedAria);
                 ByteBufCodecs.optional(Identifier.STREAM_CODEC).encode(buf, Optional.ofNullable(d.chantCraft));
                 buf.writeVarInt(d.ariaRequired);
+                buf.writeUtf(d.bloodline);
+                buf.writeVarInt(d.studyProgress.size());
+                d.studyProgress.forEach((id, t) -> { Identifier.STREAM_CODEC.encode(buf, id); buf.writeVarInt(t); });
             },
             buf -> {
                 MagusData d = new MagusData();
@@ -145,6 +162,9 @@ public final class MagusData {
                 d.selectedAria = AriaTier.STREAM_CODEC.decode(buf);
                 d.chantCraft = ByteBufCodecs.optional(Identifier.STREAM_CODEC).decode(buf).orElse(null);
                 d.ariaRequired = buf.readVarInt();
+                d.bloodline = buf.readUtf();
+                int n = buf.readVarInt();
+                for (int k = 0; k < n; k++) d.studyProgress.put(Identifier.STREAM_CODEC.decode(buf), buf.readVarInt());
                 return d;
             });
 
@@ -172,6 +192,10 @@ public final class MagusData {
         chantCraft = other.chantCraft;
         ariaRequired = other.ariaRequired;
         chantTicks = other.chantTicks;
+        bloodline = other.bloodline;
+        lastPreservation = other.lastPreservation;
+        studyProgress.clear();
+        studyProgress.putAll(other.studyProgress);
         dirty = true;
     }
 
@@ -274,6 +298,30 @@ public final class MagusData {
     public boolean knows(Identifier craft) { return knownCrafts.contains(craft); }
     public void learn(Identifier craft) { if (knownCrafts.add(craft)) markDirty(); }
     public void forget(Identifier craft) { if (knownCrafts.remove(craft)) markDirty(); }
+
+    /** Known personally, or recorded in the grafted Magic Crest (which can be cast without learning it). */
+    public boolean canCast(Identifier craft) {
+        return knownCrafts.contains(craft) || (crest != null && crest.stores(craft));
+    }
+
+    /** Everything this magus can cast: learnt crafts first, then crest-only ones. */
+    public List<Identifier> castableCrafts() {
+        List<Identifier> out = new ArrayList<>(knownCrafts);
+        if (crest != null) for (Identifier id : crest.storedCrafts()) if (!out.contains(id)) out.add(id);
+        return out;
+    }
+
+    public String bloodline() { return bloodline; }
+    public void setBloodline(String v) { bloodline = v == null ? "" : v; markDirty(); }
+
+    public long lastPreservation() { return lastPreservation; }
+    public void setLastPreservation(long t) { lastPreservation = t; markDirty(); }
+
+    public int studyProgress(Identifier craft) { return studyProgress.getOrDefault(craft, 0); }
+    public void setStudyProgress(Identifier craft, int ticks) {
+        if (ticks <= 0) studyProgress.remove(craft); else studyProgress.put(craft, ticks);
+        markDirty();
+    }
 
     public boolean circuitsActive() { return circuitsActive; }
     public void setCircuitsActive(boolean v) {

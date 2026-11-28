@@ -103,6 +103,8 @@ public final class CircuitController {
         float gain = data.odMax() / refill;
         // Od is refined from the body's own life-force; a starving body cannot produce it.
         if (player.getFoodData().getFoodLevel() <= 0) gain *= 0.1f;
+        // A rejecting crest fights the body's circuits for every drop of Od.
+        if (player.hasEffect(com.fatemagecraft.registry.ModEffects.CREST_REJECTION)) gain *= 0.4f;
         data.setOd(data.od() + gain);
         player.causeFoodExhaustion(MagusBalance.OD_REGEN_FOOD_EXHAUSTION);
     }

@@ -53,10 +53,10 @@ public final class AriaChant {
     // Selection
     // =====================================================================================
 
-    /** Known crafts that can be sung, in learning order. */
+    /** Crafts that can be sung (learnt, then crest-only), in learning order. */
     public static List<Magecraft> chantableKnown(MagusData data) {
         List<Magecraft> out = new ArrayList<>();
-        for (Identifier id : data.knownCrafts()) {
+        for (Identifier id : data.castableCrafts()) {
             Magecraft m = ModMagecraft.get(id);
             if (m != null && m.chantable()) out.add(m);
         }
@@ -131,7 +131,7 @@ public final class AriaChant {
             overlay(player, Component.translatable("message.fatemagecraft.table_needs_circuits").withStyle(ChatFormatting.RED));
             return false;
         }
-        if (!craft.chantable() || !data.knows(craft.id()) || tier == AriaTier.NONE) return false;
+        if (!craft.chantable() || !data.canCast(craft.id()) || tier == AriaTier.NONE) return false;
 
         data.startChant(craft.id(), tier, requiredSegments(data, craft, tier));
         MagicFx.circle(player, data.ariaRequired() * SEGMENT_TICKS + 8, CHANT_COLOR, data.ariaRequired());
@@ -208,6 +208,7 @@ public final class AriaChant {
             return;
         }
         craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier), result.paid()));
+        com.fatemagecraft.lineage.LineageService.onCast(player, data, craft.id());
         MagusSync.sendNow(player);
     }
 

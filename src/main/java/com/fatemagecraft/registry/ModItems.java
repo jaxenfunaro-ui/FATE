@@ -46,6 +46,10 @@ public final class ModItems {
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",
             VolumenHydrargyrumItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
 
+    /** A grimoire: blank until written at a Magecraft Table; written ones teach their craft. */
+    public static final DeferredItem<com.fatemagecraft.lineage.GrimoireItem> GRIMOIRE = ITEMS.registerItem("grimoire",
+            com.fatemagecraft.lineage.GrimoireItem::new, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+
     /** Render-only sprite for the Gandr curse bolt. Not obtainable, not in the creative tab. */
     public static final DeferredItem<Item> GANDR_ORB = ITEMS.registerSimpleItem("gandr_orb");
 
@@ -67,7 +71,7 @@ public final class ModItems {
     }
 
     public static List<DeferredItem<?>> all() {
-        return List.of(MAGIC_CREST, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND,
+        return List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND,
                 AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
                 MAGECRAFT_TABLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE);
     }

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
     private ModNetwork() {}
 
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -18,6 +18,13 @@ public final class ModNetwork {
         // keeping client classes off the dedicated server.
         registrar.playToClient(MagusSyncPayload.TYPE, MagusSyncPayload.STREAM_CODEC);
         registrar.playToClient(VfxPayload.TYPE, VfxPayload.STREAM_CODEC);
+        registrar.playToClient(OpenTablePayload.TYPE, OpenTablePayload.STREAM_CODEC);
+
+        registrar.playToServer(TableActionPayload.TYPE, TableActionPayload.STREAM_CODEC,
+                (payload, ctx) -> {
+                    if (ctx.player() instanceof ServerPlayer sp)
+                        com.fatemagecraft.lineage.LineageService.act(sp, payload.action(), payload.craft().orElse(null));
+                });
 
         registrar.playToServer(ToggleCircuitsPayload.TYPE, ToggleCircuitsPayload.STREAM_CODEC,
                 (payload, ctx) -> {

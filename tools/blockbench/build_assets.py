@@ -83,6 +83,10 @@ def textures() -> dict[str, art.Canvas]:
         t[f"item/{g}"] = art.gem_icon(g)
         t[f"item/3d/gem_{g}"] = art.gem_material(g)                   # 64x64 model textures
     t["item/magic_crest"] = art.magic_crest()
+    t["item/grimoire_blank"] = art.grimoire(False)                    # 32x32 tomes
+    t["item/grimoire_written"] = art.grimoire(True)
+    t["mob_effect/shadow_pinned"] = art.effect_shadow_pinned()        # 18x18 effect icons
+    t["mob_effect/crest_rejection"] = art.effect_crest_rejection()
     t["item/azoth_dagger"] = art.azoth_dagger()                       # 64x64 icons
     t["item/black_key"] = art.black_key()
     t["item/jeweled_sword_zelretch"] = art.zelretch()
@@ -114,15 +118,18 @@ def textures() -> dict[str, art.Canvas]:
     return t
 
 
-def build_textures(bb: Blockbench) -> int:
+def build_textures(bb: Blockbench, only: list[str] | None = None) -> int:
     designs = textures()
+    if only:
+        designs = {k: v for k, v in designs.items() if any(k.startswith(o) for o in only)}
     failures = 0
     # One Blockbench project per folder keeps each .bbmodel a manageable size.
     by_folder = defaultdict(dict)
     for path, c in designs.items():
         by_folder[path.split("/")[0] if not path.startswith("item/3d") else "item_3d"][path] = c
+    tag = "" if not only else "_" + "_".join(o.replace("/", "-") for o in only)  # partial builds keep full projects intact
     for folder, group in by_folder.items():
-        project = bb.call("create_project", name=f"textures_{folder}", format="java_block")
+        project = bb.call("create_project", name=f"textures_{folder}{tag}", format="java_block")
         uri = next(x["uri"] for x in project["content"] if x.get("type") == "resource_link")
         for path, c in group.items():
             name = path.replace("/", "__")
@@ -134,7 +141,7 @@ def build_textures(bb: Blockbench) -> int:
             out.write_bytes(png)
             failures += bad > 0
             print(f"  {path:42s} {c.w}x{c.h} {'ok' if not bad else f'{bad} px differ'}")
-        (HERE / f"textures_{folder}.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
+        (HERE / f"textures_{folder}{tag}.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
     write_particle_definitions()
     return failures
 
@@ -550,9 +557,9 @@ def main(argv):
     bb = Blockbench()
     what = argv[0] if argv else "all"
     failures = 0
-    if what in ("all", "textures"):
-        print("textures:")
-        failures += build_textures(bb)
+    if what in ("all", "textures") or what.startswith("textures:"):
+        print("textures:")  # textures:<prefix>,<prefix> builds only matching paths
+        failures += build_textures(bb, what.split(":", 1)[1].split(",") if ":" in what else None)
     if what in ("all", "models"):
         print("models:")
         build_models(bb)

@@ -38,6 +38,8 @@ import java.util.Optional;
  *   <li>Use a charged gem on it (circuits open) to inscribe the next craft you know, paying
  *       that craft's inscription cost in prana. Use it again to cycle to the next craft.</li>
  *   <li>Sneak-use to erase the inscription.</li>
+ *   <li>Use with an empty hand to open the lineage screen
+ *       ({@link com.fatemagecraft.lineage.LineageService}).</li>
  * </ul>
  */
 public class MagecraftTableBlock extends Block {
@@ -55,6 +57,16 @@ public class MagecraftTableBlock extends Block {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    /** Empty hand: open the lineage screen (found, engrave, refine, split, write grimoires). */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
+        com.fatemagecraft.lineage.LineageService.openedTable(sp, pos);
+        MagusSync.sendNow(sp);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.fatemagecraft.network.OpenTablePayload(pos));
+        return InteractionResult.SUCCESS_SERVER;
     }
 
     @Override
@@ -80,7 +92,7 @@ public class MagecraftTableBlock extends Block {
         if (charge.storedOd() <= 0) return fail(sp, "message.fatemagecraft.gem_uncharged");
 
         List<Magecraft> known = new ArrayList<>();
-        for (Identifier id : data.knownCrafts()) {
+        for (Identifier id : data.castableCrafts()) { // crest formulae included
             Magecraft m = ModMagecraft.get(id);
             if (m != null) known.add(m);
         }

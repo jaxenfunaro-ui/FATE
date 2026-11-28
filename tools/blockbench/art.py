@@ -856,3 +856,136 @@ def table_detail() -> Canvas:
     swatch(c, 0, 16, 16, 16, lambda u, v, x, y: mix("#F4EEDC", "#C9BC98", u))
     swatch(c, 16, 16, 16, 16, lambda u, v, x, y: mix("#FFF3B0", "#FF8A2A", v))
     return c
+
+
+# =============================================================================================
+# Lineage and learning (Phase 4): grimoires and mob effect icons
+# =============================================================================================
+
+def grimoire(written: bool, size=32) -> Canvas:
+    """A thick tome seen slightly from the right: oxblood leather over boards, page block on the
+    fore-edge and tail, brass corner pieces and a strap clasp. Written tomes carry a gold magic
+    circle tooled into the cover (TYPE-MOON grimoires are "magical books recording spells";
+    reference: Caster's spellbook in Fate/Zero, a heavy clasped codex)."""
+    c = Canvas(size, size)
+    s = size / 32
+    X0, X1, Y0, Y1 = round(5 * s), round(24 * s), round(3 * s), round(26 * s)   # front cover
+    leather, dark, light = ("#5C1A1C", "#2E0B0E", "#8A2E2A") if written else ("#4A3020", "#24160E", "#6E4A30")
+    # page block: visible past the cover's right and bottom edges (thickness to the lower right)
+    for d in range(1, round(4 * s) + 1):
+        for y in range(Y0 + d, Y1 + d + 1):
+            c.set(X1 + d, y, mix("#E8DCC0", "#B8A47E", d / (4 * s)) if (y + d) % 3 else "#A8946E")
+        for x in range(X0 + d, X1 + d + 1):
+            c.set(x, Y1 + d, mix("#D8CAA8", "#A08C68", d / (4 * s)) if (x + d) % 3 else "#968260")
+    # back board peeking out at the far edges
+    for y in range(Y0 + round(4 * s), Y1 + round(5 * s)):
+        c.set(X1 + round(5 * s), y, dark)
+    for x in range(X0 + round(4 * s), X1 + round(6 * s)):
+        c.set(x, Y1 + round(5 * s), dark)
+    # cover leather with a soft top-left light and grain
+    rnd = random.Random(zlib.crc32(b"grimoire" + bytes([written])))
+    for y in range(Y0, Y1 + 1):
+        for x in range(X0, X1 + 1):
+            t = 0.55 * (x - X0) / (X1 - X0) + 0.45 * (y - Y0) / (Y1 - Y0)
+            col = mix(light, leather, min(1, t * 1.6)) if t < 0.62 else mix(leather, dark, (t - 0.62) / 0.38)
+            if rnd.random() < 0.12: col = shade(col, 0.86)
+            c.set(x, y, col)
+    # spine: raised bands on the left edge
+    for y in range(Y0, Y1 + 1):
+        c.set(X0, y, dark); c.set(X0 + 1, y, shade(leather, 0.8))
+    for k in range(4):
+        by = Y0 + round((3 + k * 6) * s)
+        c.set(X0, by, light); c.set(X0 + 1, by, light); c.set(X0 + 1, by + 1, dark)
+    # blind-tooled border
+    for x in range(X0 + 3, X1 - 1):
+        c.set(x, Y0 + 2, shade(leather, 0.7)); c.set(x, Y1 - 2, shade(leather, 0.7))
+    for y in range(Y0 + 2, Y1 - 1):
+        c.set(X0 + 3, y, shade(leather, 0.7)); c.set(X1 - 2, y, shade(leather, 0.7))
+    # brass corner pieces (triangles) on the four corners of the cover
+    brass, brass_d, brass_l = "#C8A048", "#7A5A22", "#F2D98A"
+    L = round(4 * s)
+    for (cx, cy, dx, dy) in ((X0 + 1, Y0, 1, 1), (X1, Y0, -1, 1), (X0 + 1, Y1, 1, -1), (X1, Y1, -1, -1)):
+        for i in range(L):
+            for j in range(L - i):
+                c.set(cx + dx * i, cy + dy * j, brass if (i + j) < L - 1 else brass_d)
+        c.set(cx, cy, brass_l)
+    # strap and clasp over the fore-edge
+    cy0 = (Y0 + Y1) // 2 - 1
+    for x in range(X1 - round(5 * s), X1 + round(4 * s) + 1):
+        for y in (cy0, cy0 + 1, cy0 + 2):
+            c.set(x, y, "#3A2416" if y != cy0 else "#5A3A24")
+    for y in range(cy0 - 1, cy0 + 4):
+        for x in range(X1 - 1, X1 + 2):
+            c.set(x, y, brass if (x, y) != (X1 + 1, cy0 + 3) else brass_d)
+    c.set(X1 - 1, cy0 - 1, brass_l)
+    c.set(X1, cy0 + 1, "#2A1A0E")  # keyhole
+    if written:
+        # gold magic circle: ring, inner ring, hexagram and a central jewel
+        mx, my = (X0 + X1) / 2 + 0.5, (Y0 + Y1) / 2
+        R = (X1 - X0) / 2 - 3.5 * s
+        for p in c.mask(lambda d: d.ellipse([mx - R, my - R, mx + R, my + R], outline=1)):
+            c.set(*p, "#E7C15C")
+        r2 = R - 2 * s
+        for p in c.mask(lambda d: d.ellipse([mx - r2, my - r2, mx + r2, my + r2], outline=1)):
+            c.set(*p, "#B08A34")
+        for k in range(2):
+            pts = [(mx + r2 * math.sin(math.radians(120 * i + 60 * k)), my - r2 * math.cos(math.radians(120 * i + 60 * k))) for i in range(3)]
+            for i in range(3):
+                for p in c.line(pts[i], pts[(i + 1) % 3]):
+                    if c.get(*p) and c.get(*p)[0] != "#E7C15C": c.set(*p, "#D4AE4E")
+        for p in c.mask(lambda d: d.ellipse([mx - 1.5, my - 1.5, mx + 1.5, my + 1.5], fill=1)):
+            c.set(*p, "#C21F35")
+        c.set(int(mx) - 1, int(my) - 1, "#FF8A96")
+    else:
+        # blank: a plain blind-tooled lozenge
+        mx, my = (X0 + X1) // 2 + 1, (Y0 + Y1) // 2
+        r = round(4 * s)
+        for p in c.poly([(mx, my - r), (mx + r, my), (mx, my + r), (mx - r, my)]):
+            if abs(p[0] - mx) + abs(p[1] - my) >= r - 1: c.set(*p, shade(leather, 0.7))
+    c.outline("#140808")
+    return c
+
+
+def effect_shadow_pinned(size=18) -> Canvas:
+    """A Black Key driven into a pool of shadow (Kotomine's shadow-pinning, Kage-nui)."""
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            d = ((x - 8.5) / 7.5) ** 2 + ((y - 13.5) / 3.2) ** 2
+            if d <= 1: c.set(x, y, mix("#3A2050", "#0C0612", d), 255 if d < 0.8 else 170)
+    blade = c.line((12, 5), (8, 14))
+    c.fill(blade, "#D8DCE6")
+    for (x, y) in c.line((13, 5), (9, 14)):
+        if (x, y) not in blade: c.set(x, y, "#7C8494")
+    for p in c.line((9, 4), (15, 6)):            # cross-guard, square to the blade
+        c.set(*p, "#9A1626")
+    for p in c.line((12, 3), (13, 1)):           # short crimson hilt
+        c.set(*p, "#C21F35")
+    c.set(13, 0, "#E7C15C")                      # pommel
+    c.set(8, 14, "#FFFFFF")
+    c.outline("#05030A")
+    return c
+
+
+def effect_crest_rejection(size=18) -> Canvas:
+    """The jade Magic Crest torn by crimson rejection veins."""
+    c = Canvas(size, size)
+    cx = cy = 8.5
+    for y in range(size):
+        for x in range(size):
+            r = math.hypot(x - cx, y - cy)
+            if r > 8: continue
+            if r > 6.6: c.set(x, y, mix("#1C8A5E", "#46F2AE", 0.5 + 0.5 * math.sin(math.atan2(y - cy, x - cx) * 5)))
+            elif r > 5.6: c.set(x, y, "#12070A")
+            else: c.set(x, y, mix("#2A0A12", "#4A1220", r / 6))
+    for i in range(3):
+        a, b = (cx + 4.8 * math.sin(math.radians(120 * i)), cy - 4.8 * math.cos(math.radians(120 * i))), \
+               (cx + 4.8 * math.sin(math.radians(120 * (i + 1))), cy - 4.8 * math.cos(math.radians(120 * (i + 1))))
+        for p in c.line(a, b): c.set(*p, "#3BE8A0")
+    # crimson cracks spreading from the centre outward
+    for path in (((8, 9), (5, 6), (3, 5), (1, 6)), ((9, 8), (12, 6), (14, 3)), ((9, 9), (10, 13), (13, 15))):
+        for a, b in zip(path, path[1:]):
+            for p in c.line(a, b): c.set(*p, "#FF3B4E")
+    c.set(8, 8, "#FFD0D6"); c.set(9, 9, "#FF8A96")
+    c.outline("#05030A")
+    return c

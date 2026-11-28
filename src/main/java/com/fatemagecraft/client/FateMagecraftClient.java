@@ -92,6 +92,8 @@ public final class FateMagecraftClient {
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(MagusSyncPayload.TYPE, FateMagecraftClient::handleSync);
         event.register(com.fatemagecraft.network.VfxPayload.TYPE, com.fatemagecraft.client.vfx.VfxRenderer::handle);
+        event.register(com.fatemagecraft.network.OpenTablePayload.TYPE,
+                (payload, ctx) -> Minecraft.getInstance().gui.setScreen(new com.fatemagecraft.client.screen.MagecraftTableScreen()));
     }
 
     private static void handleSync(MagusSyncPayload payload, IPayloadContext ctx) {

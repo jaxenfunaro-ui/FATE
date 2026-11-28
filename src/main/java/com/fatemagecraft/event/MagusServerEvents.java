@@ -86,6 +86,14 @@ public final class MagusServerEvents {
         });
     }
 
+    /** The Magic Crest keeps a heavily injured bearer alive while it has prana to burn. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+    public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) return;
+        if (event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (com.fatemagecraft.lineage.LineageService.tryPreserve(player)) event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         MagusCommand.register(event.getDispatcher());

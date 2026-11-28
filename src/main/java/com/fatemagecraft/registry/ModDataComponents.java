@@ -51,6 +51,12 @@ public final class ModDataComponents {
                     .persistent(Projected.CODEC)
                     .networkSynchronized(Projected.STREAM_CODEC));
 
+    /** What a written grimoire records. Absent on a blank grimoire. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.fatemagecraft.lineage.GrimoireContent>> GRIMOIRE =
+            COMPONENTS.registerComponentType("grimoire", b -> b
+                    .persistent(com.fatemagecraft.lineage.GrimoireContent.CODEC)
+                    .networkSynchronized(com.fatemagecraft.lineage.GrimoireContent.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

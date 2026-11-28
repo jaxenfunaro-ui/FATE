@@ -4,76 +4,251 @@
       "name": "gandr_bolt_curses",
       "description": "A Gandr bolt flying into a pig deals magic damage and applies Weakness.",
       "steps": [
-        {"cmd": "summon pig 0.5 -60 6.5 {NoAI:1b,Tags:[\"gp\"],Health:10f}"},
-        {"cmd": "summon fatemagecraft:gandr 0.5 -59.6 2.5 {Motion:[0.0,0.0,1.2]}", "wait": 1.5},
-        {"cmd": "data get entity @e[type=pig,tag=gp,limit=1] active_effects", "expect": "minecraft:weakness"},
-        {"cmd": "data get entity @e[type=pig,tag=gp,limit=1] Health", "expect": "data: [0-9.]+f", "reject": "10\\.0f"},
-        {"cmd": "kill @e[tag=gp]"}
+        {
+          "cmd": "summon pig 0.5 -60 6.5 {NoAI:1b,Tags:[\"gp\"],Health:10f}"
+        },
+        {
+          "cmd": "summon fatemagecraft:gandr 0.5 -59.6 2.5 {Motion:[0.0,0.0,1.2]}",
+          "wait": 1.5
+        },
+        {
+          "cmd": "data get entity @e[type=pig,tag=gp,limit=1] active_effects",
+          "expect": "minecraft:weakness"
+        },
+        {
+          "cmd": "data get entity @e[type=pig,tag=gp,limit=1] Health",
+          "expect": "data: [0-9.]+f",
+          "reject": "10\\.0f"
+        },
+        {
+          "cmd": "kill @e[tag=gp]"
+        }
       ]
     },
     {
       "name": "gandr_bolt_expires",
       "description": "A bolt that hits nothing is gone after its 40-tick lifetime.",
       "steps": [
-        {"cmd": "summon fatemagecraft:gandr 0.5 -50 -6.5 {Tags:[\"gx\"]}"},
-        {"cmd": "execute if entity @e[type=fatemagecraft:gandr,tag=gx]", "expect": "passed", "wait": 3},
-        {"cmd": "execute if entity @e[type=fatemagecraft:gandr,tag=gx]", "expect": "failed"}
+        {
+          "cmd": "summon fatemagecraft:gandr 0.5 -50 -6.5 {Tags:[\"gx\"]}"
+        },
+        {
+          "cmd": "execute if entity @e[type=fatemagecraft:gandr,tag=gx]",
+          "expect": "passed",
+          "wait": 3
+        },
+        {
+          "cmd": "execute if entity @e[type=fatemagecraft:gandr,tag=gx]",
+          "expect": "failed"
+        }
       ]
     },
     {
       "name": "black_key_pins_undead",
       "description": "A Black Key hits a zombie for 7 x 2.5 (17.5, ~17.2 after its 2 natural armour) and Shadow Pins it.",
       "steps": [
-        {"cmd": "summon zombie 4.5 -60 6.5 {NoAI:1b,Tags:[\"bk\"],PersistenceRequired:1b}"},
-        {"cmd": "summon fatemagecraft:black_key 4.5 -58.9 2.5 {Motion:[0.0,0.0,1.2]}", "wait": 1.5},
-        {"cmd": "data get entity @e[type=zombie,tag=bk,limit=1] active_effects", "expect": "fatemagecraft:shadow_pinned"},
-        {"cmd": "data get entity @e[type=zombie,tag=bk,limit=1] Health", "expect": "data: 2\\.7\\d*f"},
-        {"cmd": "kill @e[tag=bk]"}
+        {
+          "cmd": "summon zombie 4.5 -60 6.5 {NoAI:1b,Tags:[\"bk\"],PersistenceRequired:1b}"
+        },
+        {
+          "cmd": "summon fatemagecraft:black_key 4.5 -58.9 2.5 {Motion:[0.0,0.0,1.2]}",
+          "wait": 1.5
+        },
+        {
+          "cmd": "data get entity @e[type=zombie,tag=bk,limit=1] active_effects",
+          "expect": "fatemagecraft:shadow_pinned"
+        },
+        {
+          "cmd": "data get entity @e[type=zombie,tag=bk,limit=1] Health",
+          "expect": "data: 2\\.7\\d*f"
+        },
+        {
+          "cmd": "kill @e[tag=bk]"
+        }
       ]
     },
     {
       "name": "reinforced_armour",
       "description": "A reinforced (+4) chestplate takes 20% off incoming damage.",
       "steps": [
-        {"cmd": "summon zombie 8.5 -60 6.5 {NoAI:1b,Tags:[\"ra\"],PersistenceRequired:1b,equipment:{chest:{id:\"minecraft:leather_chestplate\",count:1,components:{\"fatemagecraft:reinforced\":{level:4,expires_at:2000000000}}}}}"},
-        {"cmd": "damage @e[tag=ra,limit=1] 10 minecraft:magic", "wait": 0.3},
-        {"cmd": "data get entity @e[tag=ra,limit=1] Health", "expect": "data: 12\\.0f"},
-        {"cmd": "kill @e[tag=ra]"}
+        {
+          "cmd": "summon zombie 8.5 -60 6.5 {NoAI:1b,Tags:[\"ra\"],PersistenceRequired:1b,equipment:{chest:{id:\"minecraft:leather_chestplate\",count:1,components:{\"fatemagecraft:reinforced\":{level:4,expires_at:2000000000}}}}}"
+        },
+        {
+          "cmd": "damage @e[tag=ra,limit=1] 10 minecraft:magic",
+          "wait": 0.3
+        },
+        {
+          "cmd": "data get entity @e[tag=ra,limit=1] Health",
+          "expect": "data: 12\\.0f"
+        },
+        {
+          "cmd": "kill @e[tag=ra]"
+        }
       ]
     },
     {
       "name": "lapsed_reinforcement",
       "description": "Expired reinforcement does nothing.",
       "steps": [
-        {"cmd": "summon zombie 10.5 -60 6.5 {NoAI:1b,Tags:[\"rl\"],PersistenceRequired:1b,equipment:{chest:{id:\"minecraft:leather_chestplate\",count:1,components:{\"fatemagecraft:reinforced\":{level:4,expires_at:1}}}}}"},
-        {"cmd": "damage @e[tag=rl,limit=1] 10 minecraft:magic", "wait": 0.3},
-        {"cmd": "data get entity @e[tag=rl,limit=1] Health", "expect": "data: 10\\.0f"},
-        {"cmd": "kill @e[tag=rl]"}
+        {
+          "cmd": "summon zombie 10.5 -60 6.5 {NoAI:1b,Tags:[\"rl\"],PersistenceRequired:1b,equipment:{chest:{id:\"minecraft:leather_chestplate\",count:1,components:{\"fatemagecraft:reinforced\":{level:4,expires_at:1}}}}}"
+        },
+        {
+          "cmd": "damage @e[tag=rl,limit=1] 10 minecraft:magic",
+          "wait": 0.3
+        },
+        {
+          "cmd": "data get entity @e[tag=rl,limit=1] Health",
+          "expect": "data: 10\\.0f"
+        },
+        {
+          "cmd": "kill @e[tag=rl]"
+        }
       ]
     },
     {
       "name": "projection_fades_on_ground",
       "description": "A dropped Projection despawns when its time runs out; an expired one never appears.",
       "steps": [
-        {"cmd": "time query gametime", "capture": {"name": "gt", "regex": "(\\d+)"}},
-        {"cmd": "summon item 2.5 -59 10.5 {Tags:[\"pf\"],PickupDelay:32767s,Item:{id:\"minecraft:iron_sword\",count:1,components:{\"fatemagecraft:projected\":{expires_at:{gt+40},traced:0b}}}}"},
-        {"cmd": "execute if entity @e[type=item,tag=pf]", "expect": "passed", "wait": 3.5},
-        {"cmd": "execute if entity @e[type=item,tag=pf]", "expect": "failed"},
-        {"cmd": "summon item 4.5 -59 10.5 {Tags:[\"pe\"],Item:{id:\"minecraft:iron_sword\",count:1,components:{\"fatemagecraft:projected\":{expires_at:{gt-1},traced:1b}}}}"},
-        {"cmd": "execute if entity @e[type=item,tag=pe]", "expect": "failed"}
+        {
+          "cmd": "time query gametime",
+          "capture": {
+            "name": "gt",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "cmd": "summon item 2.5 -59 10.5 {Tags:[\"pf\"],PickupDelay:32767s,Item:{id:\"minecraft:iron_sword\",count:1,components:{\"fatemagecraft:projected\":{expires_at:{gt+40},traced:0b}}}}"
+        },
+        {
+          "cmd": "execute if entity @e[type=item,tag=pf]",
+          "expect": "passed",
+          "wait": 3.5
+        },
+        {
+          "cmd": "execute if entity @e[type=item,tag=pf]",
+          "expect": "failed"
+        },
+        {
+          "cmd": "summon item 4.5 -59 10.5 {Tags:[\"pe\"],Item:{id:\"minecraft:iron_sword\",count:1,components:{\"fatemagecraft:projected\":{expires_at:{gt-1},traced:1b}}}}"
+        },
+        {
+          "cmd": "execute if entity @e[type=item,tag=pe]",
+          "expect": "failed"
+        }
       ]
     },
     {
       "name": "ore_loot",
       "description": "Gem ores drop their gem with a pickaxe.",
       "steps": [
-        {"cmd": "setblock 6 -60 -6 fatemagecraft:ruby_ore"},
-        {"cmd": "loot spawn 6.5 -58 -5.5 mine 6 -60 -6 minecraft:iron_pickaxe", "expect": "(?i)ruby"},
-        {"cmd": "setblock 7 -60 -6 fatemagecraft:deepslate_sapphire_ore"},
-        {"cmd": "loot spawn 7.5 -58 -5.5 mine 7 -60 -6 minecraft:iron_pickaxe", "expect": "(?i)sapphire"},
-        {"cmd": "setblock 8 -60 -6 fatemagecraft:topaz_ore"},
-        {"cmd": "loot spawn 8.5 -58 -5.5 mine 8 -60 -6 minecraft:iron_pickaxe", "expect": "(?i)topaz"},
-        {"cmd": "kill @e[type=item]"}
+        {
+          "cmd": "setblock 6 -60 -6 fatemagecraft:ruby_ore"
+        },
+        {
+          "cmd": "loot spawn 6.5 -58 -5.5 mine 6 -60 -6 minecraft:iron_pickaxe",
+          "expect": "(?i)ruby"
+        },
+        {
+          "cmd": "setblock 7 -60 -6 fatemagecraft:deepslate_sapphire_ore"
+        },
+        {
+          "cmd": "loot spawn 7.5 -58 -5.5 mine 7 -60 -6 minecraft:iron_pickaxe",
+          "expect": "(?i)sapphire"
+        },
+        {
+          "cmd": "setblock 8 -60 -6 fatemagecraft:topaz_ore"
+        },
+        {
+          "cmd": "loot spawn 8.5 -58 -5.5 mine 8 -60 -6 minecraft:iron_pickaxe",
+          "expect": "(?i)topaz"
+        },
+        {
+          "cmd": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "grimoires_in_dungeon_loot",
+      "description": "The global loot modifier slips ancient grimoires into vanilla dungeon chests (about 44% per chest; 20 chests rolled).",
+      "steps": [
+        {
+          "cmd": "kill @e[type=item,x=20.5,y=-59,z=20.5,distance=..6]"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "loot spawn 20.5 -59 20.5 loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "cmd": "execute if entity @e[type=item,x=20.5,y=-59,z=20.5,distance=..6,nbt={Item:{id:\"fatemagecraft:grimoire\"}},limit=1]",
+          "expect": "passed",
+          "wait": 0.5
+        },
+        {
+          "cmd": "data get entity @e[type=item,x=20.5,y=-59,z=20.5,distance=..6,nbt={Item:{id:\"fatemagecraft:grimoire\"}},limit=1] Item.components",
+          "expect": "ancient: 1b",
+          "reject": "author"
+        },
+        {
+          "cmd": "kill @e[type=item,x=20.5,y=-59,z=20.5,distance=..6]"
+        }
       ]
     }
   ]

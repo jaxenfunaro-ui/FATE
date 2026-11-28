@@ -20,7 +20,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * A Magic Crest removed from its bearer. Using it grafts the crest onto the user (継承), provided
- * they are a magus and do not already carry one.
+ * they are a magus and do not already carry one; the body rejects a crest in proportion to the
+ * magecraft it holds (see {@link com.fatemagecraft.lineage.LineageService#rejectionTicks}).
  */
 public class MagicCrestItem extends Item {
     public MagicCrestItem(Properties properties) {
@@ -49,7 +50,7 @@ public class MagicCrestItem extends Item {
             sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.crest_occupied").withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
-        data.setCrest(crest);
+        com.fatemagecraft.lineage.LineageService.graft(sp, data, crest);
         stack.consume(1, sp);
         sp.level().playSound(null, sp, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 0.6f);
         sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.crest_grafted", crest.lineage(), crest.tier())
