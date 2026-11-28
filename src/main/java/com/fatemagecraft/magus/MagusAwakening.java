@@ -33,11 +33,16 @@ public final class MagusAwakening {
     }
 
     /**
-     * Every magus can break a charged gem. Protective and restorative jewel crafts come
+     * Every magus can break a charged gem and knows the basics taught to any apprentice:
+     * Reinforcement, Projection and the Gandr curse. Protective and restorative jewel crafts come
      * naturally to Earth and Water magi, and an Average One learns all of them.
+     * Idempotent, so it also brings older saves up to date on login.
      */
     public static void grantStarterCrafts(MagusData data) {
         data.learn(ModMagecraft.JEWEL_BURST.getId());
+        data.learn(ModMagecraft.REINFORCEMENT.getId());
+        data.learn(ModMagecraft.PROJECTION.getId());
+        data.learn(ModMagecraft.GANDR.getId());
         if (data.hasElement(Element.EARTH) || data.hasElement(Element.ETHER) || data.isAverageOne())
             data.learn(ModMagecraft.JEWEL_BARRIER.getId());
         if (data.hasElement(Element.WATER) || data.hasElement(Element.ETHER) || data.isAverageOne())

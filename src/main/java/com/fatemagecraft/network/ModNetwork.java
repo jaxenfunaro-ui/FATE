@@ -1,5 +1,6 @@
 package com.fatemagecraft.network;
 
+import com.fatemagecraft.magecraft.AriaChant;
 import com.fatemagecraft.magus.circuit.CircuitController;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -8,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
     private ModNetwork() {}
 
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -23,6 +24,17 @@ public final class ModNetwork {
                         CircuitController.toggle(sp);
                         MagusSync.sendNow(sp);
                     }
+                });
+
+        registrar.playToServer(ChantPayload.TYPE, ChantPayload.STREAM_CODEC,
+                (payload, ctx) -> {
+                    if (!(ctx.player() instanceof ServerPlayer sp)) return;
+                    switch (payload.action()) {
+                        case TOGGLE -> AriaChant.toggle(sp);
+                        case NEXT_CRAFT -> AriaChant.cycleCraft(sp);
+                        case NEXT_ARIA -> AriaChant.cycleAria(sp);
+                    }
+                    MagusSync.sendNow(sp);
                 });
     }
 }

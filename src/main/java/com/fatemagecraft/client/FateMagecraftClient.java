@@ -1,6 +1,7 @@
 package com.fatemagecraft.client;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.network.ChantPayload;
 import com.fatemagecraft.network.MagusSyncPayload;
 import com.fatemagecraft.network.ToggleCircuitsPayload;
 import com.fatemagecraft.registry.ModAttachments;
@@ -35,6 +36,17 @@ public final class FateMagecraftClient {
             "key.fatemagecraft.toggle_circuits", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CATEGORY);
 
+    /** 詠唱 — start the selected chant, or cancel it. */
+    public static final KeyMapping CHANT = new KeyMapping(
+            "key.fatemagecraft.chant", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_G, CATEGORY);
+    public static final KeyMapping NEXT_CRAFT = new KeyMapping(
+            "key.fatemagecraft.next_craft", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY);
+    public static final KeyMapping NEXT_ARIA = new KeyMapping(
+            "key.fatemagecraft.next_aria", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY);
+
     public FateMagecraftClient(IEventBus modBus) {
         modBus.addListener(FateMagecraftClient::registerKeys);
         modBus.addListener(FateMagecraftClient::registerPayloadHandlers);
@@ -47,10 +59,14 @@ public final class FateMagecraftClient {
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
         event.register(TOGGLE_CIRCUITS);
+        event.register(CHANT);
+        event.register(NEXT_CRAFT);
+        event.register(NEXT_ARIA);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.GANDR.get(), ThrownItemRenderer::new);
     }
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
@@ -68,8 +84,18 @@ public final class FateMagecraftClient {
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
+        boolean inGame = Minecraft.getInstance().player != null;
         while (TOGGLE_CIRCUITS.consumeClick()) {
-            if (Minecraft.getInstance().player != null) ClientPacketDistributor.sendToServer(ToggleCircuitsPayload.INSTANCE);
+            if (inGame) ClientPacketDistributor.sendToServer(ToggleCircuitsPayload.INSTANCE);
+        }
+        while (CHANT.consumeClick()) {
+            if (inGame) ClientPacketDistributor.sendToServer(new ChantPayload(ChantPayload.Action.TOGGLE));
+        }
+        while (NEXT_CRAFT.consumeClick()) {
+            if (inGame) ClientPacketDistributor.sendToServer(new ChantPayload(ChantPayload.Action.NEXT_CRAFT));
+        }
+        while (NEXT_ARIA.consumeClick()) {
+            if (inGame) ClientPacketDistributor.sendToServer(new ChantPayload(ChantPayload.Action.NEXT_ARIA));
         }
     }
 }

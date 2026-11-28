@@ -2,6 +2,8 @@ package com.fatemagecraft.registry;
 
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.jewel.JewelCharge;
+import com.fatemagecraft.magecraft.craft.Projected;
+import com.fatemagecraft.magecraft.craft.Reinforced;
 import com.fatemagecraft.magus.MagicCrest;
 import com.fatemagecraft.mysticcode.MysticCodeState;
 import net.minecraft.core.component.DataComponentType;
@@ -36,6 +38,18 @@ public final class ModDataComponents {
                     .persistent(MysticCodeState.CODEC)
                     .networkSynchronized(MysticCodeState.STREAM_CODEC)
                     .ignoreSwapAnimation());
+
+    /** Reinforcement (強化) laid on a weapon, tool or armour piece. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Reinforced>> REINFORCED =
+            COMPONENTS.registerComponentType("reinforced", b -> b
+                    .persistent(Reinforced.CODEC)
+                    .networkSynchronized(Reinforced.STREAM_CODEC));
+
+    /** Marks a Projected / Traced copy and when it fades. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Projected>> PROJECTED =
+            COMPONENTS.registerComponentType("projected", b -> b
+                    .persistent(Projected.CODEC)
+                    .networkSynchronized(Projected.STREAM_CODEC));
 
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);

@@ -1,6 +1,7 @@
 package com.fatemagecraft.registry;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.magecraft.craft.GandrEntity;
 import com.fatemagecraft.mysticcode.BlackKeyEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -18,6 +19,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BlackKeyEntity>> BLACK_KEY = ENTITIES.register("black_key",
             id -> EntityType.Builder.<BlackKeyEntity>of(BlackKeyEntity::new, MobCategory.MISC)
                     .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GandrEntity>> GANDR = ENTITIES.register("gandr",
+            id -> EntityType.Builder.<GandrEntity>of(GandrEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(2)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static void register(IEventBus modBus) {

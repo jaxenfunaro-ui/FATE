@@ -46,6 +46,9 @@ public final class ModItems {
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",
             VolumenHydrargyrumItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
 
+    /** Render-only sprite for the Gandr curse bolt. Not obtainable, not in the creative tab. */
+    public static final DeferredItem<Item> GANDR_ORB = ITEMS.registerSimpleItem("gandr_orb");
+
     // ---- Blocks ----
     public static final DeferredItem<?> MAGECRAFT_TABLE = block(ModBlocks.MAGECRAFT_TABLE);
     public static final DeferredItem<?> RUBY_ORE = block(ModBlocks.RUBY_ORE);

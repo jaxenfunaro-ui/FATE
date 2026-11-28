@@ -42,6 +42,8 @@ public final class MagusData {
     private float od;
     private float mana;
     private final LinkedHashSet<Identifier> knownCrafts = new LinkedHashSet<>();
+    private @Nullable Identifier selectedCraft;
+    private AriaTier selectedAria = AriaTier.SINGLE_LINE;
 
     // ---- transient ----
     private boolean circuitsActive;
@@ -50,6 +52,11 @@ public final class MagusData {
     private float ambientMana;
     private AriaTier ariaTier = AriaTier.NONE;
     private int ariaProgress;
+    private int ariaRequired;
+    private @Nullable Identifier chantCraft;
+    private int chantTicks;
+    private int gandrShots;
+    private float gandrMystery;
 
     private boolean dirty = true;
 
@@ -73,12 +80,14 @@ public final class MagusData {
             MagicCrest.CODEC.optionalFieldOf("magic_crest").forGetter(d -> Optional.ofNullable(d.crest)),
             Codec.FLOAT.optionalFieldOf("od", -1f).forGetter(d -> d.od),
             Codec.FLOAT.optionalFieldOf("mana", 0f).forGetter(d -> d.mana),
-            Identifier.CODEC.listOf().optionalFieldOf("known_crafts", List.of()).forGetter(d -> List.copyOf(d.knownCrafts))
+            Identifier.CODEC.listOf().optionalFieldOf("known_crafts", List.of()).forGetter(d -> List.copyOf(d.knownCrafts)),
+            Identifier.CODEC.optionalFieldOf("selected_craft").forGetter(d -> Optional.ofNullable(d.selectedCraft)),
+            AriaTier.CODEC.optionalFieldOf("selected_aria", AriaTier.SINGLE_LINE).forGetter(d -> d.selectedAria)
     ).apply(i, MagusData::fromDisk));
 
     private static MagusData fromDisk(boolean awakened, int quantity, float quality, List<Element> elements,
                                       Origin origin, Optional<MagicCrest> crest, float od, float mana,
-                                      List<Identifier> known) {
+                                      List<Identifier> known, Optional<Identifier> selected, AriaTier aria) {
         MagusData d = new MagusData();
         d.awakened = awakened;
         d.circuitQuantity = quantity;
@@ -89,6 +98,8 @@ public final class MagusData {
         d.od = od < 0 ? d.odMax() : Mth.clamp(od, 0, d.odMax());
         d.mana = Mth.clamp(mana, 0, d.manaCapacity());
         d.knownCrafts.addAll(known);
+        d.selectedCraft = selected.orElse(null);
+        d.setSelectedAria(aria);
         return d;
     }
 
@@ -109,6 +120,10 @@ public final class MagusData {
                 AriaTier.STREAM_CODEC.encode(buf, d.ariaTier);
                 buf.writeVarInt(d.ariaProgress);
                 Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, List.copyOf(d.knownCrafts));
+                ByteBufCodecs.optional(Identifier.STREAM_CODEC).encode(buf, Optional.ofNullable(d.selectedCraft));
+                AriaTier.STREAM_CODEC.encode(buf, d.selectedAria);
+                ByteBufCodecs.optional(Identifier.STREAM_CODEC).encode(buf, Optional.ofNullable(d.chantCraft));
+                buf.writeVarInt(d.ariaRequired);
             },
             buf -> {
                 MagusData d = new MagusData();
@@ -126,6 +141,10 @@ public final class MagusData {
                 d.ariaTier = AriaTier.STREAM_CODEC.decode(buf);
                 d.ariaProgress = buf.readVarInt();
                 d.knownCrafts.addAll(Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf));
+                d.selectedCraft = ByteBufCodecs.optional(Identifier.STREAM_CODEC).decode(buf).orElse(null);
+                d.selectedAria = AriaTier.STREAM_CODEC.decode(buf);
+                d.chantCraft = ByteBufCodecs.optional(Identifier.STREAM_CODEC).decode(buf).orElse(null);
+                d.ariaRequired = buf.readVarInt();
                 return d;
             });
 
@@ -148,6 +167,11 @@ public final class MagusData {
         ariaProgress = other.ariaProgress;
         knownCrafts.clear();
         knownCrafts.addAll(other.knownCrafts);
+        selectedCraft = other.selectedCraft;
+        selectedAria = other.selectedAria;
+        chantCraft = other.chantCraft;
+        ariaRequired = other.ariaRequired;
+        chantTicks = other.chantTicks;
         dirty = true;
     }
 
@@ -270,15 +294,55 @@ public final class MagusData {
         if (Math.abs(v - ambientMana) > 1e-3f) { ambientMana = v; markDirty(); }
     }
 
+    /** Craft the chant key sings; empty means "first chantable craft known". */
+    public Optional<Identifier> selectedCraft() { return Optional.ofNullable(selectedCraft); }
+    public void setSelectedCraft(@Nullable Identifier v) { selectedCraft = v; markDirty(); }
+
+    /** Chant length the next chant uses. Never {@link AriaTier#NONE}. */
+    public AriaTier selectedAria() { return selectedAria; }
+    public void setSelectedAria(AriaTier v) {
+        selectedAria = v == AriaTier.NONE ? AriaTier.SINGLE_ACTION : v;
+        markDirty();
+    }
+
     public AriaTier ariaTier() { return ariaTier; }
     public int ariaProgress() { return ariaProgress; }
+    /** Segments the current chant needs: the tier's count less any Magic Crest reduction. */
+    public int ariaRequired() { return ariaRequired > 0 ? ariaRequired : ariaTier.count(); }
+    public boolean isChanting() { return ariaTier != AriaTier.NONE; }
+    public Optional<Identifier> chantCraft() { return Optional.ofNullable(chantCraft); }
+
+    /** Begins singing {@code craft}; it fires once {@code required} segments are complete. */
+    public void startChant(Identifier craft, AriaTier tier, int required) {
+        chantCraft = craft;
+        ariaTier = tier;
+        ariaProgress = 0;
+        ariaRequired = Mth.clamp(required, 1, Math.max(1, tier.count()));
+        chantTicks = 0;
+        markDirty();
+    }
+
+    /** Advances the chant clock by one tick and returns the ticks sung so far. */
+    public int tickChant() { return ++chantTicks; }
+
     /** Sets the chant currently being sung; {@code progress} is the number of segments completed. */
     public void setAria(AriaTier tier, int progress) {
         ariaTier = tier;
-        ariaProgress = Mth.clamp(progress, 0, tier.count());
+        ariaProgress = Mth.clamp(progress, 0, tier == AriaTier.NONE ? 0 : ariaRequired());
         markDirty();
     }
-    public void clearAria() { setAria(AriaTier.NONE, 0); }
+    public void clearAria() {
+        chantCraft = null;
+        ariaRequired = 0;
+        chantTicks = 0;
+        setAria(AriaTier.NONE, 0);
+    }
+
+    // ---- Gandr machine gun: shots still queued after the cast (server-only, not synced) ----
+    public int gandrShots() { return gandrShots; }
+    public float gandrMystery() { return gandrMystery; }
+    public void queueGandr(int shots, float mystery) { gandrShots = shots; gandrMystery = mystery; }
+    public void consumeGandrShot() { if (gandrShots > 0) gandrShots--; }
 
     /** Resets everything that should not survive a death or a relog. */
     public void resetTransient() {
@@ -287,6 +351,10 @@ public final class MagusData {
         activeTicks = 0;
         ariaTier = AriaTier.NONE;
         ariaProgress = 0;
+        ariaRequired = 0;
+        chantCraft = null;
+        chantTicks = 0;
+        gandrShots = 0;
         markDirty();
     }
 

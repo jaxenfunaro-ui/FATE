@@ -4,7 +4,10 @@ import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magecraft.craft.JewelBarrier;
 import com.fatemagecraft.magecraft.craft.JewelBurst;
+import com.fatemagecraft.magecraft.craft.Gandr;
 import com.fatemagecraft.magecraft.craft.JewelHealing;
+import com.fatemagecraft.magecraft.craft.Projection;
+import com.fatemagecraft.magecraft.craft.Reinforcement;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -26,6 +29,11 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, JewelBurst> JEWEL_BURST = CRAFTS.register("jewel_burst", JewelBurst::new);
     public static final DeferredHolder<Magecraft, JewelBarrier> JEWEL_BARRIER = CRAFTS.register("jewel_barrier", JewelBarrier::new);
     public static final DeferredHolder<Magecraft, JewelHealing> JEWEL_HEALING = CRAFTS.register("jewel_healing", JewelHealing::new);
+
+    // ---- chanted starter Magecraft (also inscribable into gems) ----
+    public static final DeferredHolder<Magecraft, Reinforcement> REINFORCEMENT = CRAFTS.register("reinforcement", Reinforcement::new);
+    public static final DeferredHolder<Magecraft, Projection> PROJECTION = CRAFTS.register("projection", Projection::new);
+    public static final DeferredHolder<Magecraft, Gandr> GANDR = CRAFTS.register("gandr", Gandr::new);
 
     public static @Nullable Magecraft get(Identifier id) {
         return REGISTRY.getValue(id);

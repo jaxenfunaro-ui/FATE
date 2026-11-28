@@ -9,9 +9,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * A unit of Thaumaturgy (a "craft"), registered in {@link ModMagecraft#REGISTRY}.
  *
- * <p>This phase only needs the Jewel side: what a craft does when released from a gem. Chanted
- * casting (Aria → PranaService → effect) will use the same registry in the chanting phase, so
- * crafts inscribed into gems, stored in Magic Crests and learnt by players are all the same objects.
+ * <p>A craft can be released from a gem ({@link #discharge}) and, if {@link #chantable()}, sung with
+ * an Aria ({@link #cast}). Crafts inscribed into gems, stored in Magic Crests and learnt by players
+ * are all the same objects.
  */
 public abstract class Magecraft {
 
@@ -35,6 +35,21 @@ public abstract class Magecraft {
 
     /** Release the craft using prana stored in a gem. No Aria, and no circuit output cap. */
     public abstract void discharge(JewelContext ctx);
+
+    // ---- Chanted casting (Aria → PranaService → effect) ----
+
+    /** Whether the craft can be sung with an Aria. Pure jewel crafts only work from a gem. */
+    public boolean chantable() { return false; }
+
+    /**
+     * Base prana for one chanted cast, before the Aria cost multiplier, element discount, circuit
+     * quality and Mystic Codes (all applied by {@link com.fatemagecraft.magus.energy.PranaService}).
+     * May depend on the caster's situation (e.g. what Tracing would copy).
+     */
+    public float castCost(CastContext.Preview preview) { return 0f; }
+
+    /** Performs the craft after the chant completed and its cost was paid. */
+    public void cast(CastContext ctx) {}
 
     public @Nullable Element element() { return element; }
     /** Prana the magus spends to engrave this craft into a gem at a Magecraft Table. */

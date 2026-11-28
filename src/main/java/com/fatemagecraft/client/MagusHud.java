@@ -1,6 +1,7 @@
 package com.fatemagecraft.client;
 
-import com.fatemagecraft.magus.AriaTier;
+import com.fatemagecraft.magecraft.AriaChant;
+import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.MagusBalance;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModAttachments;
@@ -17,7 +18,7 @@ import net.minecraft.util.Mth;
  *  ◆ CIRCUITS ON   [heat bar]
  *  Od    ██████████░░  412/550
  *  Mana  ███░░░░░░░░░  Leyline 28%
- *  Aria  ■■■□□□□□□□    3/10
+ *  Aria  ■■■□□□□□□□    3/10      (idle: "Gandr · Single-Line")
  * </pre>
  */
 public final class MagusHud {
@@ -42,8 +43,8 @@ public final class MagusHud {
         if (!d.isAwakened()) return;
 
         Font font = mc.font;
-        boolean chanting = d.ariaTier() != AriaTier.NONE;
-        int rows = chanting ? 4 : 3;
+        boolean chanting = d.isChanting();
+        int rows = 4;
         int panelW = LABEL_W + BAR_W + 72;
         g.fill(X - 3, Y - 3, X + panelW, Y + rows * ROW, PANEL_BG);
 
@@ -67,6 +68,18 @@ public final class MagusHud {
         y += ROW;
 
         if (chanting) ariaRow(g, font, d, y);
+        else selectionRow(g, font, d, y);
+    }
+
+    /** Idle: which craft the chant key will sing, and at what length. */
+    private static void selectionRow(GuiGraphicsExtractor g, Font font, MagusData d, int y) {
+        label(g, font, "Aria", y);
+        Magecraft craft = AriaChant.selected(d);
+        Component text = craft == null
+                ? Component.translatable("hud.fatemagecraft.no_chant")
+                : Component.translatable("hud.fatemagecraft.selection", craft.displayName(),
+                        Component.translatable(d.selectedAria().translationKey()));
+        g.text(font, text, X + LABEL_W, y - 1, TEXT_DIM, false);
     }
 
     private static void circuitRow(GuiGraphicsExtractor g, Font font, MagusData d, int y) {
@@ -92,14 +105,14 @@ public final class MagusHud {
 
     private static void ariaRow(GuiGraphicsExtractor g, Font font, MagusData d, int y) {
         label(g, font, "Aria", y);
-        int count = d.ariaTier().count();
+        int count = Math.max(1, d.ariaRequired());
         int gap = 1;
         int seg = Math.max(2, (BAR_W - gap * (count - 1)) / count);
         for (int i = 0; i < count; i++) {
             int sx = X + LABEL_W + i * (seg + gap);
             g.fill(sx, y, sx + seg, y + BAR_H, i < d.ariaProgress() ? ARIA_COLOR : TRACK);
         }
-        g.text(font, "%d/%d".formatted(d.ariaProgress(), count), X + LABEL_W + BAR_W + 4, y, TEXT_DIM, false);
+        g.text(font, "%d/%d".formatted(d.ariaProgress(), count), X + LABEL_W + BAR_W + 4, y, ARIA_COLOR, false);
     }
 
     private static void label(GuiGraphicsExtractor g, Font font, String text, int y) {

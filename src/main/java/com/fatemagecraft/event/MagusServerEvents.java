@@ -4,6 +4,8 @@ import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.command.MagusCommand;
 import com.fatemagecraft.item.MagicCrestItem;
 import com.fatemagecraft.jewel.OdInfusion;
+import com.fatemagecraft.magecraft.AriaChant;
+import com.fatemagecraft.magecraft.craft.Gandr;
 import com.fatemagecraft.magus.MagusAwakening;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.magus.circuit.CircuitController;
@@ -31,6 +33,9 @@ public final class MagusServerEvents {
         MagusData data = ModAttachments.get(player);
         CircuitController.tick(player, data);
         OdInfusion.tick(player, data);
+        AriaChant.tick(player, data);
+        Gandr.tickBurst(player, data);
+        if (player.tickCount % 20 == 0) MagecraftEvents.maintainInventory(player);
         MagusSync.tick(player, data);
     }
 
@@ -39,7 +44,7 @@ public final class MagusServerEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MagusData data = ModAttachments.get(player);
         if (!data.isAwakened()) MagusAwakening.awaken(data, player.getRandom());
-        else if (data.knownCrafts().isEmpty()) MagusAwakening.grantStarterCrafts(data); // pre-Phase-2 saves
+        else MagusAwakening.grantStarterCrafts(data); // older saves pick up newly added starter crafts
         data.resetTransient();
         MagusSync.sendNow(player);
     }

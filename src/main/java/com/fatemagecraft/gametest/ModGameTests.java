@@ -1,6 +1,21 @@
 package com.fatemagecraft.gametest;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.event.MagecraftEvents;
+import com.fatemagecraft.magecraft.AriaChant;
+import com.fatemagecraft.magecraft.CastContext;
+import com.fatemagecraft.magecraft.craft.Gandr;
+import com.fatemagecraft.magecraft.craft.Projected;
+import com.fatemagecraft.magecraft.craft.Projection;
+import com.fatemagecraft.magecraft.craft.Reinforcement;
+import com.fatemagecraft.magus.AriaTier;
+import com.fatemagecraft.magus.MagicCrest;
+import com.fatemagecraft.registry.ModDataComponents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import com.fatemagecraft.jewel.GemItem;
 import com.fatemagecraft.jewel.OdInfusion;
 import com.fatemagecraft.magus.Element;
@@ -49,6 +64,10 @@ public final class ModGameTests {
         TESTS.register("volumen_guard", () -> ModGameTests::volumenGuard);
         TESTS.register("azoth_offhand", () -> ModGameTests::azothOffhand);
         TESTS.register("zelretch_beam", () -> ModGameTests::zelretchBeam);
+        TESTS.register("aria_chant", () -> ModGameTests::ariaChant);
+        TESTS.register("reinforcement_overload", () -> ModGameTests::reinforcementOverload);
+        TESTS.register("projection_tracing", () -> ModGameTests::projectionTracing);
+        TESTS.register("gandr_curse", () -> ModGameTests::gandrCurse);
     }
 
     public static void register(IEventBus modBus) {
@@ -189,5 +208,121 @@ public final class ModGameTests {
         sword.getItem().onUseTick(h.getLevel(), p, sword, 71994);
         h.assertTrue(!pig.isAlive(), "three ~5-damage pulses should kill a 10 HP pig, health " + pig.getHealth());
         h.succeed();
+    }
+
+    // =====================================================================================
+    // Phase 3: Aria and chanted Magecraft
+    // =====================================================================================
+
+    private static void tickChant(ServerPlayer p, MagusData d, int ticks) {
+        for (int i = 0; i < ticks; i++) { p.tickCount++; AriaChant.tick(p, d); }
+    }
+
+    private static CastContext castAt(ServerPlayer p, float mystery) {
+        return new CastContext(p, p.level(), ModAttachments.get(p), AriaTier.SINGLE_ACTION, mystery, 0);
+    }
+
+    /** Full Aria takes 10 segments, a crest shortens it, the cast is paid on completion, a hit breaks it. */
+    private static void ariaChant(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var craft = ModMagecraft.REINFORCEMENT.get();
+        d.learn(craft.id());
+
+        float od0 = d.od();
+        h.assertTrue(AriaChant.start(p, craft, AriaTier.FULL_ARIA), "chant should start with circuits open");
+        h.assertTrue(d.ariaRequired() == 10, "full aria without crest needs 10, got " + d.ariaRequired());
+        tickChant(p, d, 10 * AriaChant.SEGMENT_TICKS - 1);
+        h.assertTrue(d.isChanting() && d.ariaProgress() == 9, "still chanting at 9/10, progress " + d.ariaProgress());
+        tickChant(p, d, 1);
+        h.assertTrue(!d.isChanting(), "chant completes on the 10th segment");
+        h.assertTrue(p.hasEffect(MobEffects.STRENGTH), "empty-handed Reinforcement buffs the body");
+        h.assertTrue(Math.abs((od0 - d.od()) - 15f * AriaTier.FULL_ARIA.costMultiplier()) < 1e-3,
+                "cost = 15 × 1.8 at q1.0, paid " + (od0 - d.od()));
+
+        d.setCrest(new MagicCrest(3, "Test", List.of()));
+        AriaChant.start(p, craft, AriaTier.FULL_ARIA);
+        h.assertTrue(d.ariaRequired() == 9, "tier-3 crest shaves one segment, got " + d.ariaRequired());
+        d.clearAria();
+        d.setCrest(new MagicCrest(10, "Test", List.of(craft.id())));
+        AriaChant.start(p, craft, AriaTier.FULL_ARIA);
+        h.assertTrue(d.ariaRequired() == 1, "a tier-10 crest storing the craft sings a Full Aria in one count, got " + d.ariaRequired());
+
+        float heat = d.circuitHeat();
+        AriaChant.onHurt(p, 2f);
+        h.assertTrue(!d.isChanting(), "a hit breaks the chant");
+        h.assertTrue(Math.abs(d.circuitHeat() - heat - AriaChant.BREAK_HEAT) < 1e-3, "a broken chant burns the circuits");
+
+        d.setCircuitsActive(false);
+        h.assertTrue(!AriaChant.start(p, craft, AriaTier.SINGLE_ACTION), "no chanting with closed circuits");
+        h.succeed();
+    }
+
+    /** Reinforcement stacks on the held weapon; going past the safe level shatters it. */
+    private static void reinforcementOverload(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        h.assertTrue(Reinforcement.safeLevel(d) == 3, "safe level at q1.0 is 3");
+
+        ModMagecraft.REINFORCEMENT.get().cast(castAt(p, 3f));
+        h.assertTrue(Reinforcement.activeLevel(p.getMainHandItem(), h.getLevel().getGameTime()) == 3, "mystery 3 adds 3 levels");
+        h.assertTrue(Math.abs(Reinforcement.outgoingMultiplier(p) - 1.6f) < 1e-4, "+20% melee damage per level");
+
+        ModMagecraft.REINFORCEMENT.get().cast(castAt(p, 3f));
+        h.assertTrue(p.getMainHandItem().isEmpty(), "three levels over the safe limit always shatters the blade");
+        h.succeed();
+    }
+
+    /** Tracing keeps enchantments at full durability; plain Projection is hollow; both fade. */
+    private static void projectionTracing(GameTestHelper h) {
+        var sharpness = h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+        ItemStack original = new ItemStack(Items.DIAMOND_SWORD);
+        original.enchant(sharpness, 3);
+        original.setDamageValue(500);
+
+        ServerPlayer tracer = magus(h);
+        MagusData td = ModAttachments.get(tracer);
+        td.addElement(Element.SWORD);
+        tracer.setItemInHand(InteractionHand.OFF_HAND, original.copy());
+        Projection.project(tracer, td, 1f);
+        ItemStack traced = tracer.getMainHandItem();
+        h.assertTrue(traced.is(Items.DIAMOND_SWORD), "traced the off-hand blade, got " + traced);
+        h.assertTrue(traced.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(sharpness) == 3, "Tracing keeps Sharpness III");
+        h.assertTrue(traced.getDamageValue() == 0, "Tracing reproduces it undamaged");
+        Projected tag = traced.get(ModDataComponents.PROJECTED.get());
+        h.assertTrue(tag != null && tag.traced(), "marked as traced");
+
+        ServerPlayer plain = magus(h);
+        MagusData pd = ModAttachments.get(plain);
+        plain.setItemInHand(InteractionHand.OFF_HAND, original.copy());
+        Projection.project(plain, pd, 1f);
+        ItemStack hollow = plain.getMainHandItem();
+        h.assertTrue(hollow.is(Items.DIAMOND_SWORD) && !hollow.isEnchanted(), "plain Projection drops enchantments");
+        h.assertTrue(hollow.getDamageValue() == hollow.getMaxDamage() * 3 / 4, "plain Projection is hollow");
+
+        hollow.set(ModDataComponents.PROJECTED.get(), new Projected(h.getLevel().getGameTime() - 1, false));
+        MagecraftEvents.maintainInventory(plain);
+        h.assertTrue(plain.getMainHandItem().isEmpty(), "an expired projection fades");
+        h.succeed();
+    }
+
+    /** Gandr curses what it hits; 40+ circuits turn it into a machine gun. */
+    private static void gandrCurse(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        h.assertTrue(Gandr.shots(d) == 1, "30 circuits fire a single Gandr");
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 4));
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.4, 0));
+        ModMagecraft.GANDR.get().cast(castAt(p, 1.6f));
+        h.assertTrue(d.gandrShots() == 0, "no burst below 40 circuits");
+
+        d.setCircuitQuantity(60);
+        h.assertTrue(Gandr.shots(d) == 6, "60 circuits: 4 + 2 = 6 bolts");
+        ModMagecraft.GANDR.get().cast(castAt(p, 1f));
+        h.assertTrue(d.gandrShots() == 5, "five bolts queued after the first, got " + d.gandrShots());
+        d.queueGandr(0, 0);
+
+        h.succeedWhen(() -> h.assertTrue(pig.hasEffect(MobEffects.WEAKNESS), "the curse should weaken the pig"));
     }
 }

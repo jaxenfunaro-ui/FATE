@@ -1,0 +1,224 @@
+package com.fatemagecraft.magecraft;
+
+import com.fatemagecraft.magus.AriaTier;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.magus.energy.PranaService;
+import com.fatemagecraft.network.MagusSync;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModMagecraft;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The Aria (詠唱) state machine, server side.
+ *
+ * <pre>
+ *   idle ──chant key──▶ chanting ──segment every {@value #SEGMENT_TICKS} ticks──▶ … ──last segment──▶ cast ─▶ idle
+ *                          │
+ *                          ├─ chant key again ─▶ cancelled (no cost)
+ *                          ├─ circuits close  ─▶ cancelled
+ *                          └─ caster is hurt  ─▶ broken: +{@value #BREAK_HEAT} heat, no cast
+ * </pre>
+ *
+ * <ul>
+ *   <li>Single-Action is 1 segment, Single-Line 3, Full Aria 10. A Magic Crest removes
+ *       {@link com.fatemagecraft.magus.MagicCrest#ariaReduction} segments (never below 1); the
+ *       Mystery is still that of the full tier, which is the point of inheriting a crest.</li>
+ *   <li>Mystery = {@link AriaTier#mysteryMultiplier()} × circuit quality.</li>
+ *   <li>The cost is paid when the chant completes, through {@link PranaService#channel}, so the
+ *       element discount, quality, Azoth Dagger and overdraw heat all apply.</li>
+ * </ul>
+ */
+public final class AriaChant {
+    private AriaChant() {}
+
+    public static final int SEGMENT_TICKS = 10;
+    public static final float BREAK_HEAT = 12f;
+    private static final int VERSES = 10;
+
+    // =====================================================================================
+    // Selection
+    // =====================================================================================
+
+    /** Known crafts that can be sung, in learning order. */
+    public static List<Magecraft> chantableKnown(MagusData data) {
+        List<Magecraft> out = new ArrayList<>();
+        for (Identifier id : data.knownCrafts()) {
+            Magecraft m = ModMagecraft.get(id);
+            if (m != null && m.chantable()) out.add(m);
+        }
+        return out;
+    }
+
+    /** The selected craft if it is still known and chantable, otherwise the first one known. */
+    public static @Nullable Magecraft selected(MagusData data) {
+        List<Magecraft> known = chantableKnown(data);
+        if (known.isEmpty()) return null;
+        return data.selectedCraft()
+                .flatMap(id -> known.stream().filter(m -> m.id().equals(id)).findFirst())
+                .orElse(known.getFirst());
+    }
+
+    public static void cycleCraft(ServerPlayer player) {
+        MagusData data = ModAttachments.get(player);
+        List<Magecraft> known = chantableKnown(data);
+        if (known.isEmpty()) {
+            overlay(player, Component.translatable("message.fatemagecraft.no_chantable_crafts").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        Magecraft current = selected(data);
+        Magecraft next = known.get((known.indexOf(current) + 1) % known.size());
+        data.setSelectedCraft(next.id());
+        overlay(player, Component.translatable("message.fatemagecraft.selected_craft", next.displayName(),
+                Component.translatable(data.selectedAria().translationKey())).withStyle(ChatFormatting.LIGHT_PURPLE));
+    }
+
+    public static void cycleAria(ServerPlayer player) {
+        MagusData data = ModAttachments.get(player);
+        data.setSelectedAria(data.selectedAria().next());
+        AriaTier t = data.selectedAria();
+        overlay(player, Component.translatable("message.fatemagecraft.selected_aria",
+                Component.translatable(t.translationKey()), t.count(),
+                "%.1f".formatted(t.mysteryMultiplier())).withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Segments actually sung: the tier's count less the crest's reduction, at least one. */
+    public static int requiredSegments(MagusData data, Magecraft craft, AriaTier tier) {
+        int reduction = data.crest().map(c -> c.ariaReduction(craft.id())).orElse(0);
+        return Math.max(1, tier.count() - reduction);
+    }
+
+    // =====================================================================================
+    // Start / cancel
+    // =====================================================================================
+
+    /** Chant key: starts the selected chant, or cancels the one in progress. */
+    public static void toggle(ServerPlayer player) {
+        MagusData data = ModAttachments.get(player);
+        if (data.isChanting()) {
+            cancel(player, data, "message.fatemagecraft.chant_cancelled");
+            return;
+        }
+        Magecraft craft = selected(data);
+        if (craft == null) {
+            overlay(player, Component.translatable("message.fatemagecraft.no_chantable_crafts").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        start(player, craft, data.selectedAria());
+    }
+
+    /** Begins a chant. Returns false (with a message) if the magus cannot sing it now. */
+    public static boolean start(ServerPlayer player, Magecraft craft, AriaTier tier) {
+        MagusData data = ModAttachments.get(player);
+        if (!data.isAwakened()) {
+            overlay(player, Component.translatable("message.fatemagecraft.not_awakened").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        if (!data.circuitsActive()) {
+            overlay(player, Component.translatable("message.fatemagecraft.table_needs_circuits").withStyle(ChatFormatting.RED));
+            return false;
+        }
+        if (!craft.chantable() || !data.knows(craft.id()) || tier == AriaTier.NONE) return false;
+
+        data.startChant(craft.id(), tier, requiredSegments(data, craft, tier));
+        player.level().playSound(null, player, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6f, 1.4f);
+        MagusSync.sendNow(player);
+        return true;
+    }
+
+    public static void cancel(ServerPlayer player, MagusData data, String messageKey) {
+        if (!data.isChanting()) return;
+        data.clearAria();
+        overlay(player, Component.translatable(messageKey).withStyle(ChatFormatting.GRAY));
+        MagusSync.sendNow(player);
+    }
+
+    /** A hit breaks concentration: the chant collapses and the half-built formula burns. */
+    public static void onHurt(ServerPlayer player, float amount) {
+        MagusData data = ModAttachments.get(player);
+        if (!data.isChanting() || amount <= 0) return;
+        data.setCircuitHeat(data.circuitHeat() + BREAK_HEAT);
+        player.level().playSound(null, player, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.8f, 0.6f);
+        data.clearAria();
+        overlay(player, Component.translatable("message.fatemagecraft.chant_broken").withStyle(ChatFormatting.RED));
+        MagusSync.sendNow(player);
+    }
+
+    // =====================================================================================
+    // Tick
+    // =====================================================================================
+
+    public static void tick(ServerPlayer player, MagusData data) {
+        if (!data.isChanting()) return;
+        if (!data.circuitsActive()) {
+            data.clearAria();
+            return;
+        }
+        int ticks = data.tickChant();
+        ServerLevel level = player.level();
+        if (ticks % SEGMENT_TICKS != 0) {
+            if (ticks % 2 == 0) circle(level, player, data.ariaProgress(), data.ariaRequired(), false);
+            return;
+        }
+
+        int progress = data.ariaProgress() + 1;
+        data.setAria(data.ariaTier(), progress);
+        circle(level, player, progress, data.ariaRequired(), true);
+        level.playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f,
+                0.7f + 0.9f * progress / data.ariaRequired());
+        overlay(player, Component.translatable("aria.fatemagecraft.verse." + ((progress - 1) % VERSES))
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+
+        if (progress >= data.ariaRequired()) complete(player, data);
+    }
+
+    private static void complete(ServerPlayer player, MagusData data) {
+        Magecraft craft = data.chantCraft().map(ModMagecraft::get).orElse(null);
+        AriaTier tier = data.ariaTier();
+        data.clearAria();
+        if (craft == null) return;
+
+        var preview = new CastContext.Preview(player, data, tier);
+        float cost = craft.castCost(preview) * tier.costMultiplier();
+        var result = PranaService.channel(player, data, cost, craft.element());
+        if (!result.success()) {
+            player.level().playSound(null, player, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 1.6f);
+            overlay(player, Component.translatable(result.failure() == PranaService.Failure.CIRCUITS_CLOSED
+                    ? "message.fatemagecraft.table_needs_circuits" : "message.fatemagecraft.chant_fizzled")
+                    .withStyle(ChatFormatting.RED));
+            MagusSync.sendNow(player);
+            return;
+        }
+        craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier), result.paid()));
+        MagusSync.sendNow(player);
+    }
+
+    /** A magic circle at the caster's feet, filling in as the verses are sung. */
+    private static void circle(ServerLevel level, ServerPlayer player, int progress, int required, boolean pulse) {
+        double radius = 0.9 + 0.6 * progress / (double) Math.max(1, required);
+        int points = pulse ? 28 : 10;
+        double phase = player.tickCount * 0.08;
+        var dust = new DustParticleOptions(pulse ? 0xFFD166 : 0xE7C15C, pulse ? 0.9f : 0.6f);
+        for (int i = 0; i < points; i++) {
+            double a = phase + i * (Math.PI * 2 / points);
+            level.sendParticles(dust, player.getX() + Math.cos(a) * radius, player.getY() + 0.05,
+                    player.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+        }
+        if (pulse) level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1.1), player.getZ(), 12, 0.4, 0.5, 0.4, 0.6);
+    }
+
+    private static void overlay(ServerPlayer player, Component c) {
+        player.sendOverlayMessage(c);
+    }
+}
