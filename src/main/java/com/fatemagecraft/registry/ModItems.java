@@ -2,10 +2,20 @@ package com.fatemagecraft.registry;
 
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.item.MagicCrestItem;
+import com.fatemagecraft.jewel.GemGrade;
+import com.fatemagecraft.jewel.GemItem;
+import com.fatemagecraft.mysticcode.AzothDaggerItem;
+import com.fatemagecraft.mysticcode.BlackKeyItem;
+import com.fatemagecraft.mysticcode.VolumenHydrargyrumItem;
+import com.fatemagecraft.mysticcode.ZelretchJeweledSwordItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
 
 public final class ModItems {
     private ModItems() {}
@@ -14,6 +24,50 @@ public final class ModItems {
 
     public static final DeferredItem<MagicCrestItem> MAGIC_CREST = ITEMS.registerItem("magic_crest",
             MagicCrestItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+
+    // ---- Magecraft Gems ----
+    public static final DeferredItem<GemItem> CUT_QUARTZ = gem("cut_quartz", GemGrade.QUARTZ, Rarity.COMMON);
+    public static final DeferredItem<GemItem> CUT_AMETHYST = gem("cut_amethyst", GemGrade.AMETHYST, Rarity.COMMON);
+    public static final DeferredItem<GemItem> TOPAZ = gem("topaz", GemGrade.TOPAZ, Rarity.UNCOMMON);
+    public static final DeferredItem<GemItem> CUT_EMERALD = gem("cut_emerald", GemGrade.EMERALD, Rarity.UNCOMMON);
+    public static final DeferredItem<GemItem> SAPPHIRE = gem("sapphire", GemGrade.SAPPHIRE, Rarity.UNCOMMON);
+    public static final DeferredItem<GemItem> RUBY = gem("ruby", GemGrade.RUBY, Rarity.UNCOMMON);
+    public static final DeferredItem<GemItem> CUT_DIAMOND = gem("cut_diamond", GemGrade.DIAMOND, Rarity.RARE);
+
+    public static final List<DeferredItem<GemItem>> GEMS = List.of(CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND);
+
+    // ---- Mystic Codes ----
+    public static final DeferredItem<AzothDaggerItem> AZOTH_DAGGER = ITEMS.registerItem("azoth_dagger",
+            AzothDaggerItem::new, p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ZelretchJeweledSwordItem> JEWELED_SWORD_ZELRETCH = ITEMS.registerItem("jeweled_sword_zelretch",
+            ZelretchJeweledSwordItem::new, p -> p.rarity(Rarity.EPIC));
+    public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
+            BlackKeyItem::new, p -> p.stacksTo(16));
+    public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",
+            VolumenHydrargyrumItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
+
+    // ---- Blocks ----
+    public static final DeferredItem<?> MAGECRAFT_TABLE = block(ModBlocks.MAGECRAFT_TABLE);
+    public static final DeferredItem<?> RUBY_ORE = block(ModBlocks.RUBY_ORE);
+    public static final DeferredItem<?> DEEPSLATE_RUBY_ORE = block(ModBlocks.DEEPSLATE_RUBY_ORE);
+    public static final DeferredItem<?> SAPPHIRE_ORE = block(ModBlocks.SAPPHIRE_ORE);
+    public static final DeferredItem<?> DEEPSLATE_SAPPHIRE_ORE = block(ModBlocks.DEEPSLATE_SAPPHIRE_ORE);
+    public static final DeferredItem<?> TOPAZ_ORE = block(ModBlocks.TOPAZ_ORE);
+    public static final DeferredItem<?> DEEPSLATE_TOPAZ_ORE = block(ModBlocks.DEEPSLATE_TOPAZ_ORE);
+
+    private static DeferredItem<GemItem> gem(String name, GemGrade grade, Rarity rarity) {
+        return ITEMS.registerItem(name, p -> new GemItem(grade, p), p -> p.stacksTo(16).rarity(rarity));
+    }
+
+    private static DeferredItem<?> block(DeferredBlock<?> block) {
+        return ITEMS.registerSimpleBlockItem(block);
+    }
+
+    public static List<DeferredItem<?>> all() {
+        return List.of(MAGIC_CREST, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND,
+                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
+                MAGECRAFT_TABLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE);
+    }
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);

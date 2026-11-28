@@ -1,0 +1,58 @@
+package com.fatemagecraft.mysticcode;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.Level;
+
+import java.util.function.Consumer;
+
+/**
+ * Black Keys (黒鍵): the Church's conceptual weapon. Each is a hilt whose blade is formed from
+ * prayer and scripture. They are Sacraments rather than Thaumaturgy, so any faithful wielder can
+ * throw them, magus or not.
+ * <ul>
+ *   <li>Use: throw one Key.</li>
+ *   <li>Sneak-use: throw three in a fan, held between the fingers the way Executors like
+ *       Kotomine Kirei throw them.</li>
+ * </ul>
+ */
+public class BlackKeyItem extends Item {
+    private static final float SPEED = 2.4f;
+
+    public BlackKeyItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
+        int count = player.isShiftKeyDown() ? Math.min(3, player.getAbilities().instabuild ? 3 : stack.getCount()) : 1;
+        float[] spread = count == 3 ? new float[]{-7f, 0f, 7f} : new float[]{0f};
+        for (float yaw : spread) {
+            BlackKeyEntity key = new BlackKeyEntity(sl, player, stack.copyWithCount(1));
+            key.shootFromRotation(player, player.getXRot(), player.getYRot() + yaw, 0f, SPEED, 0.4f);
+            sl.addFreshEntity(key);
+        }
+        sl.playSound(null, player, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.8f, 1.6f);
+        stack.consume(count, player);
+        player.getCooldowns().addCooldown(stack, count == 3 ? 16 : 6);
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> out, TooltipFlag flag) {
+        out.accept(Component.translatable("item.fatemagecraft.black_key.desc").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+    }
+}

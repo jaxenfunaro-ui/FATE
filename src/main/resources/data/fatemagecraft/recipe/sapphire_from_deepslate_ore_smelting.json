@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "fatemagecraft:deepslate_sapphire_ore",
+  "result": {
+    "id": "fatemagecraft:sapphire"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

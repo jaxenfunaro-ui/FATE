@@ -9,6 +9,10 @@ import com.fatemagecraft.magus.Origin;
 import com.fatemagecraft.magus.energy.ManaDensity;
 import com.fatemagecraft.network.MagusSync;
 import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModMagecraft;
+import com.fatemagecraft.magus.energy.OdVessel;
+import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.resources.Identifier;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -40,6 +44,8 @@ import java.util.function.BiConsumer;
  * /magus element &lt;player&gt; add|remove &lt;element&gt;
  * /magus crest &lt;player&gt; grant &lt;tier&gt; &lt;lineage&gt; | remove
  * /magus od &lt;player&gt; fill
+ * /magus craft &lt;player&gt; learn|forget &lt;craft&gt;
+ * /magus vessel &lt;player&gt; fill        (fills the held gem / Mystic Code)
  * </pre>
  */
 public final class MagusCommand {
@@ -87,8 +93,34 @@ public final class MagusCommand {
                                                                 StringArgumentType.getString(ctx, "lineage"),
                                                                 List.of())))))))
                                 .then(Commands.literal("remove").executes(ctx -> edit(ctx, (p, d) -> d.setCrest(null))))))
+                .then(Commands.literal("craft").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(player()
+                                .then(Commands.literal("learn").then(craftArg().executes(ctx -> {
+                                    Identifier id = craft(ctx);
+                                    return edit(ctx, (p, d) -> d.learn(id));
+                                })))
+                                .then(Commands.literal("forget").then(craftArg().executes(ctx -> {
+                                    Identifier id = craft(ctx);
+                                    return edit(ctx, (p, d) -> d.forget(id));
+                                })))))
+                .then(Commands.literal("vessel").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(player().then(Commands.literal("fill").executes(ctx -> edit(ctx, (p, d) -> {
+                            var stack = p.getMainHandItem();
+                            if (stack.getItem() instanceof OdVessel v) v.setStoredOd(stack, v.capacity(stack));
+                        })))))
                 .then(Commands.literal("od").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player().then(Commands.literal("fill").executes(ctx -> edit(ctx, (p, d) -> d.setOd(d.odMax())))))));
+    }
+
+    private static ArgumentBuilder<CommandSourceStack, ?> craftArg() {
+        return Commands.argument("craft", IdentifierArgument.id()).suggests((ctx, builder) ->
+                SharedSuggestionProvider.suggestResource(ModMagecraft.REGISTRY.keySet(), builder));
+    }
+
+    private static Identifier craft(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        Identifier id = IdentifierArgument.getId(ctx, "craft");
+        if (ModMagecraft.get(id) == null) throw UNKNOWN.create(id.toString());
+        return id;
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> player() {

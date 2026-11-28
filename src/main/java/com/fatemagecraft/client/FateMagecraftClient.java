@@ -11,7 +11,10 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import com.fatemagecraft.registry.ModEntities;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -36,12 +39,18 @@ public final class FateMagecraftClient {
         modBus.addListener(FateMagecraftClient::registerKeys);
         modBus.addListener(FateMagecraftClient::registerPayloadHandlers);
         modBus.addListener(FateMagecraftClient::registerGuiLayers);
+        modBus.addListener(FateMagecraftClient::registerRenderers);
         NeoForge.EVENT_BUS.addListener(FateMagecraftClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(VesselTooltips::onTooltip);
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
         event.register(TOGGLE_CIRCUITS);
+    }
+
+    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), ThrownItemRenderer::new);
     }
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {

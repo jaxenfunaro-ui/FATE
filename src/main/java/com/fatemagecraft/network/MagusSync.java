@@ -16,14 +16,18 @@ public final class MagusSync {
     private static final int INTERVAL = 5;
 
     public static void tick(ServerPlayer player, MagusData data) {
-        if (player.tickCount % INTERVAL == 0 && data.consumeDirty()) {
-            PacketDistributor.sendToPlayer(player, new MagusSyncPayload(data));
-        }
+        if (player.tickCount % INTERVAL == 0 && data.consumeDirty()) send(player, data);
     }
 
     public static void sendNow(ServerPlayer player) {
         MagusData data = ModAttachments.get(player);
         data.consumeDirty();
+        send(player, data);
+    }
+
+    /** Skips connections that never negotiated our channel (fake players, test mocks). */
+    private static void send(ServerPlayer player, MagusData data) {
+        if (player.connection == null || !player.connection.hasChannel(MagusSyncPayload.TYPE)) return;
         PacketDistributor.sendToPlayer(player, new MagusSyncPayload(data));
     }
 }

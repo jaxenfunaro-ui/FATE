@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "fatemagecraft:deepslate_topaz_ore",
+  "result": {
+    "id": "fatemagecraft:topaz"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

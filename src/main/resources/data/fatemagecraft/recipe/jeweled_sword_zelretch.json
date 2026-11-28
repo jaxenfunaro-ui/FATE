@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "RDS",
+    "TNE",
+    "AQ "
+  ],
+  "key": {
+    "R": "fatemagecraft:ruby",
+    "D": "fatemagecraft:cut_diamond",
+    "S": "fatemagecraft:sapphire",
+    "T": "fatemagecraft:topaz",
+    "N": "minecraft:nether_star",
+    "E": "fatemagecraft:cut_emerald",
+    "A": "fatemagecraft:cut_amethyst",
+    "Q": "fatemagecraft:cut_quartz"
+  },
+  "result": {
+    "id": "fatemagecraft:jeweled_sword_zelretch"
+  }
+}

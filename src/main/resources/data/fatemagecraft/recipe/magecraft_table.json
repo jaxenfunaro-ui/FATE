@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "AOA",
+    "OOO"
+  ],
+  "key": {
+    "B": "minecraft:book",
+    "A": "minecraft:amethyst_shard",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "fatemagecraft:magecraft_table"
+  }
+}

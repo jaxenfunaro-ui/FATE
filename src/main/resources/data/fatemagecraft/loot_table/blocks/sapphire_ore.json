@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "fatemagecraft:blocks/sapphire_ore",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "condition": "minecraft:tool/can_silk_touch",
+              "name": "fatemagecraft:sapphire_ore"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "fatemagecraft:sapphire",
+              "functions": [
+                {
+                  "function": "minecraft:apply_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

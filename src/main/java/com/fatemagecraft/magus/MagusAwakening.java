@@ -1,5 +1,6 @@
 package com.fatemagecraft.magus;
 
+import com.fatemagecraft.registry.ModMagecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -28,6 +29,19 @@ public final class MagusAwakening {
         data.setOrigin(random.nextFloat() < 0.08f ? AWAKENED_ORIGINS.get(random.nextInt(AWAKENED_ORIGINS.size())) : Origin.UNAWAKENED);
         data.setOd(data.odMax());
         data.setAwakened(true);
+        grantStarterCrafts(data);
+    }
+
+    /**
+     * Every magus can break a charged gem. Protective and restorative jewel crafts come
+     * naturally to Earth and Water magi, and an Average One learns all of them.
+     */
+    public static void grantStarterCrafts(MagusData data) {
+        data.learn(ModMagecraft.JEWEL_BURST.getId());
+        if (data.hasElement(Element.EARTH) || data.hasElement(Element.ETHER) || data.isAverageOne())
+            data.learn(ModMagecraft.JEWEL_BARRIER.getId());
+        if (data.hasElement(Element.WATER) || data.hasElement(Element.ETHER) || data.isAverageOne())
+            data.learn(ModMagecraft.JEWEL_HEALING.getId());
     }
 
     private static int rollQuantity(RandomSource r) {

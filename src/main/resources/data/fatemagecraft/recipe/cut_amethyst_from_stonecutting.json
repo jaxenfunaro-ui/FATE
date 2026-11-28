@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:amethyst_shard",
+  "result": {
+    "id": "fatemagecraft:cut_amethyst",
+    "count": 1
+  }
+}

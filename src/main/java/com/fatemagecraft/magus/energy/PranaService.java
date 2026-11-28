@@ -3,6 +3,10 @@ package com.fatemagecraft.magus.energy;
 import com.fatemagecraft.magus.Element;
 import com.fatemagecraft.magus.MagusBalance;
 import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.mysticcode.MysticCodeItem;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -41,6 +45,24 @@ public final class PranaService {
     /** Whether {@link #channel} would succeed, without mutating anything. */
     public static boolean canAfford(MagusData data, float baseCost, @Nullable Element element) {
         return data.circuitsActive() && data.mana() + data.od() >= effectiveCost(data, baseCost, element);
+    }
+
+    /**
+     * Product of cost multipliers from Mystic Codes held in either hand (e.g. the Azoth Dagger in
+     * the off-hand amplifies prana for a 15% saving).
+     */
+    public static float costMultiplier(Player player) {
+        float m = 1f;
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.getItem() instanceof MysticCodeItem code) m *= code.costMultiplier(stack, slot);
+        }
+        return m;
+    }
+
+    /** Player-aware channel: applies held Mystic Code modifiers to the base cost. */
+    public static Result channel(Player player, MagusData data, float baseCost, @Nullable Element element) {
+        return channel(data, baseCost * costMultiplier(player), element);
     }
 
     public static Result channel(MagusData data, float baseCost, @Nullable Element element) {

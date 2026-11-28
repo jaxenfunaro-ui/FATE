@@ -1,14 +1,18 @@
 package com.fatemagecraft;
 
+import com.fatemagecraft.gametest.ModGameTests;
 import com.fatemagecraft.network.ModNetwork;
 import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModBlocks;
+import com.fatemagecraft.registry.ModCreativeTabs;
 import com.fatemagecraft.registry.ModDataComponents;
+import com.fatemagecraft.registry.ModEffects;
+import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModItems;
-import net.minecraft.world.item.CreativeModeTabs;
+import com.fatemagecraft.registry.ModMagecraft;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 @Mod(FateMagecraft.MOD_ID)
 public final class FateMagecraft {
@@ -17,12 +21,13 @@ public final class FateMagecraft {
     public FateMagecraft(IEventBus modBus, ModContainer container) {
         ModAttachments.register(modBus);
         ModDataComponents.register(modBus);
+        ModMagecraft.register(modBus);
+        ModBlocks.register(modBus);
         ModItems.register(modBus);
+        ModEntities.register(modBus);
+        ModEffects.register(modBus);
+        ModCreativeTabs.register(modBus);
+        ModGameTests.register(modBus);
         modBus.addListener(ModNetwork::register);
-        modBus.addListener(FateMagecraft::addCreative);
-    }
-
-    private static void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(ModItems.MAGIC_CREST);
     }
 }

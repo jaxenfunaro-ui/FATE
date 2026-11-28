@@ -1,0 +1,26 @@
+package com.fatemagecraft.registry;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.mysticcode.BlackKeyEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModEntities {
+    private ModEntities() {}
+
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FateMagecraft.MOD_ID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlackKeyEntity>> BLACK_KEY = ENTITIES.register("black_key",
+            id -> EntityType.Builder.<BlackKeyEntity>of(BlackKeyEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    public static void register(IEventBus modBus) {
+        ENTITIES.register(modBus);
+    }
+}

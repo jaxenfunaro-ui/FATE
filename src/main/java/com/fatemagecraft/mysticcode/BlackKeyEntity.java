@@ -1,0 +1,67 @@
+package com.fatemagecraft.mysticcode;
+
+import com.fatemagecraft.registry.ModEffects;
+import com.fatemagecraft.registry.ModEntities;
+import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.registry.ModTags;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+
+/**
+ * A thrown Black Key. The blade is scripture given form, so it unravels on impact and nothing is
+ * left to pick up.
+ */
+public class BlackKeyEntity extends ThrowableItemProjectile {
+    public static final float BASE_DAMAGE = 7.0f;
+    /** Conceptual weapon of the Church: devastating against the undead and Dead Apostles. */
+    public static final float UNDEAD_MULTIPLIER = 2.5f;
+    public static final int PIN_TICKS = 60;
+
+    public BlackKeyEntity(EntityType<? extends BlackKeyEntity> type, Level level) {
+        super(type, level);
+    }
+
+    public BlackKeyEntity(Level level, LivingEntity owner, ItemStack stack) {
+        super(ModEntities.BLACK_KEY.get(), owner, level, stack);
+    }
+
+    @Override protected Item getDefaultItem() { return ModItems.BLACK_KEY.get(); }
+
+    /** Thrown with enough force to fly nearly flat. */
+    @Override protected double getDefaultGravity() { return 0.008; }
+
+    @Override
+    protected void onHitEntity(EntityHitResult hit) {
+        super.onHitEntity(hit);
+        if (!(level() instanceof ServerLevel sl) || !(hit.getEntity() instanceof LivingEntity target)) return;
+        boolean unholy = target.is(EntityTypeTags.UNDEAD) || target.is(ModTags.VAMPIRIC);
+        float damage = BASE_DAMAGE * (unholy ? UNDEAD_MULTIPLIER : 1f);
+        target.hurtServer(sl, damageSources().thrown(this, getOwner()), damage);
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PIN_TICKS, 3));
+        target.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, PIN_TICKS, 0));
+        if (unholy) sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY(0.5), target.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+    }
+
+    @Override
+    protected void onHit(HitResult hit) {
+        super.onHit(hit);
+        if (level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.ENCHANT, getX(), getY(), getZ(), 14, 0.15, 0.15, 0.15, 0.4);
+            sl.playSound(null, getX(), getY(), getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.5f);
+            discard();
+        }
+    }
+}

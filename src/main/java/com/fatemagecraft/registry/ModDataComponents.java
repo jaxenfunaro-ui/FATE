@@ -1,7 +1,9 @@
 package com.fatemagecraft.registry;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.jewel.JewelCharge;
 import com.fatemagecraft.magus.MagicCrest;
+import com.fatemagecraft.mysticcode.MysticCodeState;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
@@ -19,6 +21,18 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("magic_crest", b -> b
                     .persistent(MagicCrest.CODEC)
                     .networkSynchronized(MagicCrest.STREAM_CODEC));
+
+    /** Stored prana and inscribed Magecraft on a Magecraft Gem. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<JewelCharge>> JEWEL_CHARGE =
+            COMPONENTS.registerComponentType("jewel_charge", b -> b
+                    .persistent(JewelCharge.CODEC)
+                    .networkSynchronized(JewelCharge.STREAM_CODEC));
+
+    /** Stored Od, activation and mode of a Mystic Code. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MysticCodeState>> MYSTIC_CODE =
+            COMPONENTS.registerComponentType("mystic_code", b -> b
+                    .persistent(MysticCodeState.CODEC)
+                    .networkSynchronized(MysticCodeState.STREAM_CODEC));
 
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);

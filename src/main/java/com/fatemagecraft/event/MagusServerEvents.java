@@ -3,6 +3,7 @@ package com.fatemagecraft.event;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.command.MagusCommand;
 import com.fatemagecraft.item.MagicCrestItem;
+import com.fatemagecraft.jewel.OdInfusion;
 import com.fatemagecraft.magus.MagusAwakening;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.magus.circuit.CircuitController;
@@ -29,6 +30,7 @@ public final class MagusServerEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MagusData data = ModAttachments.get(player);
         CircuitController.tick(player, data);
+        OdInfusion.tick(player, data);
         MagusSync.tick(player, data);
     }
 
@@ -37,6 +39,7 @@ public final class MagusServerEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MagusData data = ModAttachments.get(player);
         if (!data.isAwakened()) MagusAwakening.awaken(data, player.getRandom());
+        else if (data.knownCrafts().isEmpty()) MagusAwakening.grantStarterCrafts(data); // pre-Phase-2 saves
         data.resetTransient();
         MagusSync.sendNow(player);
     }

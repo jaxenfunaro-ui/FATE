@@ -6,12 +6,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -39,6 +41,7 @@ public final class MagusData {
     private @Nullable MagicCrest crest;
     private float od;
     private float mana;
+    private final LinkedHashSet<Identifier> knownCrafts = new LinkedHashSet<>();
 
     // ---- transient ----
     private boolean circuitsActive;
@@ -69,11 +72,13 @@ public final class MagusData {
             Origin.CODEC.optionalFieldOf("origin", Origin.UNAWAKENED).forGetter(d -> d.origin),
             MagicCrest.CODEC.optionalFieldOf("magic_crest").forGetter(d -> Optional.ofNullable(d.crest)),
             Codec.FLOAT.optionalFieldOf("od", -1f).forGetter(d -> d.od),
-            Codec.FLOAT.optionalFieldOf("mana", 0f).forGetter(d -> d.mana)
+            Codec.FLOAT.optionalFieldOf("mana", 0f).forGetter(d -> d.mana),
+            Identifier.CODEC.listOf().optionalFieldOf("known_crafts", List.of()).forGetter(d -> List.copyOf(d.knownCrafts))
     ).apply(i, MagusData::fromDisk));
 
     private static MagusData fromDisk(boolean awakened, int quantity, float quality, List<Element> elements,
-                                      Origin origin, Optional<MagicCrest> crest, float od, float mana) {
+                                      Origin origin, Optional<MagicCrest> crest, float od, float mana,
+                                      List<Identifier> known) {
         MagusData d = new MagusData();
         d.awakened = awakened;
         d.circuitQuantity = quantity;
@@ -83,6 +88,7 @@ public final class MagusData {
         d.crest = crest.orElse(null);
         d.od = od < 0 ? d.odMax() : Mth.clamp(od, 0, d.odMax());
         d.mana = Mth.clamp(mana, 0, d.manaCapacity());
+        d.knownCrafts.addAll(known);
         return d;
     }
 
@@ -102,6 +108,7 @@ public final class MagusData {
                 buf.writeFloat(d.ambientMana);
                 AriaTier.STREAM_CODEC.encode(buf, d.ariaTier);
                 buf.writeVarInt(d.ariaProgress);
+                Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, List.copyOf(d.knownCrafts));
             },
             buf -> {
                 MagusData d = new MagusData();
@@ -118,6 +125,7 @@ public final class MagusData {
                 d.ambientMana = buf.readFloat();
                 d.ariaTier = AriaTier.STREAM_CODEC.decode(buf);
                 d.ariaProgress = buf.readVarInt();
+                d.knownCrafts.addAll(Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf));
                 return d;
             });
 
@@ -138,6 +146,8 @@ public final class MagusData {
         ambientMana = other.ambientMana;
         ariaTier = other.ariaTier;
         ariaProgress = other.ariaProgress;
+        knownCrafts.clear();
+        knownCrafts.addAll(other.knownCrafts);
         dirty = true;
     }
 
@@ -235,6 +245,12 @@ public final class MagusData {
         if (clamped != mana) { mana = clamped; markDirty(); }
     }
 
+    /** Crafts this magus has learnt, in learning order. Gates what can be inscribed into gems. */
+    public Set<Identifier> knownCrafts() { return Collections.unmodifiableSet(knownCrafts); }
+    public boolean knows(Identifier craft) { return knownCrafts.contains(craft); }
+    public void learn(Identifier craft) { if (knownCrafts.add(craft)) markDirty(); }
+    public void forget(Identifier craft) { if (knownCrafts.remove(craft)) markDirty(); }
+
     public boolean circuitsActive() { return circuitsActive; }
     public void setCircuitsActive(boolean v) {
         if (v != circuitsActive) { circuitsActive = v; activeTicks = 0; markDirty(); }
@@ -288,6 +304,6 @@ public final class MagusData {
         return "MagusData[circuits=%d q=%.2f elements=%s origin=%s crest=%s od=%.1f/%.1f mana=%.1f active=%s heat=%.1f]"
                 .formatted(circuitQuantity, circuitQuality, els, origin.getSerializedName(),
                         crest == null ? "none" : crest.lineage() + "#" + crest.tier(),
-                        od, odMax(), mana, circuitsActive, circuitHeat);
+                        od, odMax(), mana, circuitsActive, circuitHeat) + " crafts=" + knownCrafts;
     }
 }

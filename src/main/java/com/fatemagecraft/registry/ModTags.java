@@ -4,6 +4,7 @@ import com.fatemagecraft.FateMagecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 
 public final class ModTags {
@@ -11,8 +12,17 @@ public final class ModTags {
 
     /**
      * Blocks that represent Civilization's hold on a place. Mystery weakens as more people know of
-     * and rely on rational, mechanised systems — so redstone and machinery thin the local Mana.
+     * and rely on rational, mechanised systems, so redstone and machinery thin the local Mana.
      */
-    public static final TagKey<Block> MANA_SUPPRESSING = TagKey.create(Registries.BLOCK,
-            Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "mana_suppressing"));
+    public static final TagKey<Block> MANA_SUPPRESSING = TagKey.create(Registries.BLOCK, id("mana_suppressing"));
+
+    /** Servants (Heroic Spirits). Empty until the Holy Grail War phase; datapacks may fill it. */
+    public static final TagKey<EntityType<?>> SERVANTS = TagKey.create(Registries.ENTITY_TYPE, id("servants"));
+
+    /** Dead Apostles and other vampiric beings. Black Keys hit them as hard as the undead. */
+    public static final TagKey<EntityType<?>> VAMPIRIC = TagKey.create(Registries.ENTITY_TYPE, id("vampiric"));
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, path);
+    }
 }
