@@ -35,6 +35,46 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, Projection> PROJECTION = CRAFTS.register("projection", Projection::new);
     public static final DeferredHolder<Magecraft, Gandr> GANDR = CRAFTS.register("gandr", Gandr::new);
 
+    // ---- Origin crafts (Phase 6): only a magus of that Origin can cast them ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.OriginBullet> ORIGIN_BULLET =
+            CRAFTS.register("origin_bullet", com.fatemagecraft.magecraft.craft.OriginBullet::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Devour> DEVOUR =
+            CRAFTS.register("devour", com.fatemagecraft.magecraft.craft.Devour::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Stillness> STILLNESS =
+            CRAFTS.register("stillness", com.fatemagecraft.magecraft.craft.Stillness::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ReturnToNothing> RETURN_TO_NOTHING =
+            CRAFTS.register("return_to_nothing", com.fatemagecraft.magecraft.craft.ReturnToNothing::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Taboo> TABOO =
+            CRAFTS.register("taboo", com.fatemagecraft.magecraft.craft.Taboo::new);
+
+    // ---- Elemental signature crafts (Phase 6) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ElementalCrafts.FlameLance> FLAME_LANCE =
+            CRAFTS.register("flame_lance", com.fatemagecraft.magecraft.craft.ElementalCrafts.FlameLance::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ElementalCrafts.Torrent> TORRENT =
+            CRAFTS.register("torrent", com.fatemagecraft.magecraft.craft.ElementalCrafts.Torrent::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ElementalCrafts.EarthenBind> EARTHEN_BIND =
+            CRAFTS.register("earthen_bind", com.fatemagecraft.magecraft.craft.ElementalCrafts.EarthenBind::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ElementalCrafts.GaleStep> GALE_STEP =
+            CRAFTS.register("gale_step", com.fatemagecraft.magecraft.craft.ElementalCrafts.GaleStep::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ElementalCrafts.SpiritLantern> SPIRIT_LANTERN =
+            CRAFTS.register("spirit_lantern", com.fatemagecraft.magecraft.craft.ElementalCrafts.SpiritLantern::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ElementalCrafts.ImaginaryShadow> IMAGINARY_SHADOW =
+            CRAFTS.register("imaginary_shadow", com.fatemagecraft.magecraft.craft.ElementalCrafts.ImaginaryShadow::new);
+
+    /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
+    public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
+        return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,
+                com.fatemagecraft.magus.Element.EARTH, EARTHEN_BIND, com.fatemagecraft.magus.Element.WIND, GALE_STEP,
+                com.fatemagecraft.magus.Element.ETHER, SPIRIT_LANTERN, com.fatemagecraft.magus.Element.HOLLOW, IMAGINARY_SHADOW);
+    }
+
+    /** The signature craft of each awakened Origin (Sword's is Tracing, inside Projection). */
+    public static java.util.Map<com.fatemagecraft.magus.Origin, DeferredHolder<Magecraft, ?>> originCrafts() {
+        return java.util.Map.of(com.fatemagecraft.magus.Origin.SEVERING_AND_BINDING, ORIGIN_BULLET,
+                com.fatemagecraft.magus.Origin.CONSUMPTION, DEVOUR, com.fatemagecraft.magus.Origin.STAGNATION, STILLNESS,
+                com.fatemagecraft.magus.Origin.NOTHINGNESS, RETURN_TO_NOTHING, com.fatemagecraft.magus.Origin.PROHIBITION, TABOO);
+    }
+
     public static @Nullable Magecraft get(Identifier id) {
         return REGISTRY.getValue(id);
     }

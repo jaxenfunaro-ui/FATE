@@ -52,6 +52,8 @@ public abstract class Magecraft {
     public void cast(CastContext ctx) {}
 
     public @Nullable Element element() { return element; }
+    /** The Origin a craft answers to (only a magus of that Origin can cast it), or null. */
+    public com.fatemagecraft.magus.@Nullable Origin origin() { return null; }
     /** Prana the magus spends to engrave this craft into a gem at a Magecraft Table. */
     public float inscriptionCost() { return inscriptionCost; }
     public Target target() { return target; }

@@ -171,7 +171,7 @@
     },
     {
       "name": "grimoires_in_dungeon_loot",
-      "description": "The global loot modifier slips ancient grimoires into vanilla dungeon chests (about 44% per chest; 20 chests rolled).",
+      "description": "The global loot modifier slips ancient grimoires into vanilla dungeon chests (about 54% per chest; 20 chests rolled).",
       "steps": [
         {
           "cmd": "kill @e[type=item,x=20.5,y=-59,z=20.5,distance=..6]"

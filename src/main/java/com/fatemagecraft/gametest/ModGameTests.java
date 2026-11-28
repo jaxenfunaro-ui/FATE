@@ -19,6 +19,11 @@ import com.fatemagecraft.field.BoundedFieldBlockEntity;
 import com.fatemagecraft.field.BoundedFieldMode;
 import com.fatemagecraft.field.WorkshopBlockEntity;
 import com.fatemagecraft.field.WorkshopService;
+import com.fatemagecraft.magecraft.craft.OriginBullet;
+import com.fatemagecraft.magus.Origin;
+import com.fatemagecraft.magus.MagusBalance;
+import com.fatemagecraft.event.OriginEvents;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
@@ -98,6 +103,15 @@ public final class ModGameTests {
         TESTS.register("field_conceal", () -> ModGameTests::fieldConceal);
         TESTS.register("field_upkeep", () -> ModGameTests::fieldUpkeep);
         TESTS.register("workshop_bonus", () -> ModGameTests::workshopBonus);
+        // Phase 6: Origins awakened and elemental crafts.
+        TESTS.register("origin_bullet", () -> ModGameTests::originBullet);
+        TESTS.register("origin_craft_gate", () -> ModGameTests::originCraftGate);
+        TESTS.register("origin_awakening", () -> ModGameTests::originAwakening);
+        TESTS.register("devour_and_consumption", () -> ModGameTests::devourAndConsumption);
+        TESTS.register("stillness_and_nothing", () -> ModGameTests::stillnessAndNothing);
+        TESTS.register("taboo_forbids", () -> ModGameTests::tabooForbids);
+        TESTS.register("origin_passives", () -> ModGameTests::originPassives);
+        TESTS.register("elemental_crafts", () -> ModGameTests::elementalCrafts);
     }
 
     public static void register(IEventBus modBus) {
@@ -753,5 +767,187 @@ public final class ModGameTests {
                 h.succeed();
             });
         });
+    }
+
+    // =====================================================================================
+    // Phase 6: Origins awakened and elemental crafts
+    // =====================================================================================
+
+    private static void aimAt(ServerPlayer p, net.minecraft.world.entity.Entity e) {
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, e.getBoundingBox().getCenter());
+    }
+
+    /** Origin Bullet: a magus defending with open circuits is short-circuited; anything else is Severed. */
+    private static void originBullet(GameTestHelper h) {
+        ServerPlayer caster = magus(h);
+        ServerPlayer victim = mortalMagus(h);
+        MagusData vd = ModAttachments.get(victim);
+        vd.setOd(40);
+        vd.setMana(0);
+        OriginBullet.hit(caster, h.getLevel(), victim, 1f);
+        h.assertTrue(!vd.circuitsActive(), "the victim's circuits are slammed shut");
+        h.assertTrue(vd.circuitHeat() >= MagusBalance.HEAT_BACKLASH, "and left burning, heat " + vd.circuitHeat());
+        float expected = OriginBullet.baseDamage(1f) + 0.15f * 40f;
+        h.assertTrue(20f - victim.getHealth() >= expected - 0.5f, "prana in the circuits turns on its owner: expected ~" + expected + ", took " + (20f - victim.getHealth()));
+
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 4));
+        OriginBullet.hit(caster, h.getLevel(), pig, 0.5f);
+        h.assertTrue(pig.hasEffect(ModEffects.SEVERED), "a non-magus is Severed");
+        float hp = pig.getHealth();
+        pig.heal(4f);
+        h.assertTrue(pig.getHealth() == hp, "a Severed wound does not heal");
+        h.succeed();
+    }
+
+    /** Origin crafts answer only to their Origin; awakening grants them; they cannot be written. */
+    private static void originCraftGate(GameTestHelper h) {
+        ServerPlayer p = atTable(h, 10);
+        MagusData d = ModAttachments.get(p);
+        var bullet = ModMagecraft.ORIGIN_BULLET.get();
+        d.setOrigin(Origin.UNAWAKENED);
+        d.learn(bullet.id());
+        h.assertTrue(!AriaChant.start(p, bullet, AriaTier.SINGLE_LINE), "only Severing and Binding can fire it");
+        d.setOrigin(Origin.SEVERING_AND_BINDING);
+        h.assertTrue(AriaChant.start(p, bullet, AriaTier.SINGLE_LINE), "its Origin can");
+        d.clearAria();
+        p.getInventory().add(new ItemStack(ModItems.GRIMOIRE.get()));
+        h.assertTrue(!LineageService.act(p, LineageService.Action.WRITE, bullet.id()), "an Origin craft cannot be written down");
+
+        List.copyOf(d.knownCrafts()).forEach(d::forget);
+        d.setOrigin(Origin.STAGNATION);
+        d.setElements(EnumSet.of(Element.WIND, Element.HOLLOW));
+        com.fatemagecraft.magus.MagusAwakening.grantStarterCrafts(d);
+        h.assertTrue(d.knows(ModMagecraft.STILLNESS.getId()), "Stagnation learns Stillness");
+        h.assertTrue(d.knows(ModMagecraft.GALE_STEP.getId()) && d.knows(ModMagecraft.IMAGINARY_SHADOW.getId()), "each element its own craft");
+        h.assertTrue(!d.knows(ModMagecraft.FLAME_LANCE.getId()), "but not other elements'");
+        h.succeed();
+    }
+
+    /** The table's Origin Awakening costs 30 levels and wakes one of the six. */
+    private static void originAwakening(GameTestHelper h) {
+        ServerPlayer p = atTable(h, 30);
+        MagusData d = ModAttachments.get(p);
+        d.setOrigin(Origin.UNAWAKENED);
+        h.assertTrue(LineageService.act(p, LineageService.Action.AWAKEN_ORIGIN, null), "the ritual succeeds");
+        h.assertTrue(d.origin().isAwakened() && p.experienceLevel == 0, "an Origin wakes; 30 levels spent");
+        var craft = ModMagecraft.originCrafts().get(d.origin());
+        h.assertTrue(craft == null || d.knows(craft.getId()), "and its craft comes with it");
+        p.giveExperienceLevels(30);
+        h.assertTrue(!LineageService.act(p, LineageService.Action.AWAKEN_ORIGIN, null), "an awake Origin cannot be rerolled");
+        h.succeed();
+    }
+
+    /** Devour drains Od back from what it hits; a Consumption magus's melee feeds their Od. */
+    private static void devourAndConsumption(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        d.setOrigin(Origin.CONSUMPTION);
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 3));
+        aimAt(p, pig);
+        d.setOd(50);
+        ModMagecraft.DEVOUR.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(pig.getHealth() < 10f, "Devour bites, pig at " + pig.getHealth());
+        h.assertTrue(d.od() > 50f, "and feeds Od back, " + d.od());
+        float od = d.od();
+        pig.damageCooldownTime = 0;
+        p.attack(pig);
+        h.assertTrue(d.od() > od, "Consumption's melee hits feed Od too");
+        h.succeed();
+    }
+
+    /** Stillness holds what is near; Return to Nothing strips effects and erases projectiles. */
+    private static void stillnessAndNothing(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+        ModMagecraft.STILLNESS.get().perform(p, h.getLevel(), d, 1f);
+        var slow = zombie.getEffect(MobEffects.SLOWNESS);
+        h.assertTrue(slow != null && slow.getAmplifier() == 4, "held still (Slowness V)");
+
+        zombie.addEffect(new MobEffectInstance(MobEffects.SPEED, 400, 1));
+        p.addEffect(new MobEffectInstance(MobEffects.POISON, 400, 0));
+        p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 0));
+        var bolt = new com.fatemagecraft.magecraft.craft.GandrEntity(h.getLevel(), zombie, 1f);
+        bolt.setPos(h.absoluteVec(new Vec3(1.5, 2, 1.5)));
+        h.getLevel().addFreshEntity(bolt);
+        ModMagecraft.RETURN_TO_NOTHING.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(zombie.getActiveEffects().isEmpty(), "others are stripped of every effect");
+        h.assertTrue(!p.hasEffect(MobEffects.POISON) && p.hasEffect(MobEffects.STRENGTH), "the caster sheds only harm");
+        h.assertTrue(bolt.isRemoved(), "magecraft in flight is returned to nothing");
+        h.succeed();
+    }
+
+    /** Taboo: the bearer's attacks do nothing, and a tabooed magus cannot open circuits or chant. */
+    private static void tabooForbids(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 3));
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 3));
+        aimAt(p, zombie);
+        ModMagecraft.TABOO.get().perform(p, h.getLevel(), ModAttachments.get(p), 1f);
+        h.assertTrue(zombie.hasEffect(ModEffects.TABOO), "the target is tabooed");
+        pig.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 5f);
+        h.assertTrue(pig.getHealth() == 10f, "its blows do nothing");
+
+        ServerPlayer m = mortalMagus(h);
+        MagusData md = ModAttachments.get(m);
+        com.fatemagecraft.magus.circuit.CircuitController.setActive(m, md, false);
+        m.addEffect(new MobEffectInstance(ModEffects.TABOO, 200, 0));
+        com.fatemagecraft.magus.circuit.CircuitController.setActive(m, md, true);
+        h.assertTrue(!md.circuitsActive(), "a tabooed magus cannot open their circuits");
+        h.succeed();
+    }
+
+    /** Severing and Binding knits a heavy wound; Prohibition reads grimoires faster. */
+    private static void originPassives(GameTestHelper h) {
+        ServerPlayer m = mortalMagus(h);
+        MagusData md = ModAttachments.get(m);
+        md.setOrigin(Origin.SEVERING_AND_BINDING);
+        m.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 5f);
+        h.assertTrue(m.hasEffect(MobEffects.REGENERATION), "a heavy wound knits itself");
+
+        var craft = ModMagecraft.REINFORCEMENT.get();
+        md.setOrigin(Origin.UNAWAKENED);
+        int plain = GrimoireItem.rate(md, craft, false);
+        md.setOrigin(Origin.PROHIBITION);
+        h.assertTrue(GrimoireItem.rate(md, craft, false) > plain, "Prohibition deciphers faster");
+        h.assertTrue(OriginEvents.isMagic(h.getLevel().damageSources().magic()), "Nothingness recognises magic damage");
+        h.succeed();
+    }
+
+    /** Each elemental craft does its thing. */
+    private static void elementalCrafts(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+        Pig a = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 3));
+        Pig b = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 6));
+        aimAt(p, a);
+        ModMagecraft.FLAME_LANCE.get().perform(p, level, d, 1f);
+        h.assertTrue(a.getHealth() < 10f && a.isOnFire(), "the lance burns the first pig");
+        h.assertTrue(b.getHealth() < 10f, "and pierces to the second");
+
+        Pig c = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 2));
+        c.addEffect(new MobEffectInstance(MobEffects.SPEED, 10, 0));
+        ModMagecraft.EARTHEN_BIND.get().perform(p, level, d, 1f);
+        h.assertTrue(c.hasEffect(MobEffects.SLOWNESS) && p.hasEffect(MobEffects.RESISTANCE), "Earth binds them and steadies me");
+
+        aimAt(p, a);
+        a.setDeltaMovement(Vec3.ZERO);
+        ModMagecraft.TORRENT.get().perform(p, level, d, 1f);
+        h.assertTrue(a.getDeltaMovement().horizontalDistanceSqr() > 0.1 && a.hasEffect(MobEffects.SLOWNESS), "the Torrent throws back");
+
+        ModMagecraft.SPIRIT_LANTERN.get().perform(p, level, d, 1f);
+        h.assertTrue(c.hasEffect(MobEffects.GLOWING) && p.hasEffect(MobEffects.NIGHT_VISION), "the Lantern shows everything");
+
+        var z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(-3, 1, 2));
+        aimAt(p, z);
+        ModMagecraft.IMAGINARY_SHADOW.get().perform(p, level, d, 1f);
+        h.assertTrue(z.hasEffect(MobEffects.WITHER) && z.hasEffect(MobEffects.BLINDNESS), "the shadow binds");
+
+        p.setXRot(0);
+        p.setDeltaMovement(Vec3.ZERO);
+        ModMagecraft.GALE_STEP.get().perform(p, level, d, 1f);
+        h.assertTrue(p.getDeltaMovement().horizontalDistance() > 1.5 && p.hasEffect(MobEffects.SLOW_FALLING), "the gale carries me");
+        h.succeed();
     }
 }

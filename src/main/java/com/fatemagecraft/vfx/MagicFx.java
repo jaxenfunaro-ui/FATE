@@ -94,8 +94,13 @@ public final class MagicFx {
 
     /** The Jeweled Sword's beam from {@code caster}'s hand to {@code end}. */
     public static void beam(ServerPlayer caster, Vec3 end, int ticks) {
+        beam(caster, end, ticks, 0xFFFFFF, 1f);
+    }
+
+    /** A tinted beam; {@code width} scales the Jeweled Sword's ribbon (1 = full width). */
+    public static void beam(ServerPlayer caster, Vec3 end, int ticks, int rgb, float width) {
         send(caster.level(), caster.position(), new VfxPayload(VfxPayload.Kind.BEAM, caster.getId(), caster.position(),
-                end, 0xFFFFFFFF, 1, ticks));
+                end, 0xFF000000 | rgb, width, ticks));
     }
 
     /** An expanding ring and flash at {@code at} reaching {@code radius} blocks. */

@@ -101,6 +101,102 @@
           ]
         },
         {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:flame_lance",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:torrent",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:earthen_bind",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:gale_step",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:spirit_lantern",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:imaginary_shadow",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
           "type": "minecraft:empty",
           "weight": 30
         }

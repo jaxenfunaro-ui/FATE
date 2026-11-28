@@ -72,7 +72,7 @@ public final class MagusCommand {
                 .then(Commands.literal("origin").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player().then(enumArg("origin", Origin.values()).executes(ctx -> {
                             Origin o = parse(ctx, "origin", Origin.values());
-                            return edit(ctx, (p, d) -> d.setOrigin(o));
+                            return edit(ctx, (p, d) -> { d.setOrigin(o); com.fatemagecraft.magus.MagusAwakening.grantStarterCrafts(d); });
                         }))))
                 .then(Commands.literal("element").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player()

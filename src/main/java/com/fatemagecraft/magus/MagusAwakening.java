@@ -22,6 +22,14 @@ public final class MagusAwakening {
             Origin.SWORD, Origin.SEVERING_AND_BINDING, Origin.CONSUMPTION,
             Origin.STAGNATION, Origin.NOTHINGNESS, Origin.PROHIBITION);
 
+    /** Forcibly awakens a dormant Origin (the Magecraft Table's ritual): one of the six at random. */
+    public static Origin awakenOrigin(MagusData data, RandomSource random) {
+        Origin o = AWAKENED_ORIGINS.get(random.nextInt(AWAKENED_ORIGINS.size()));
+        data.setOrigin(o);
+        grantStarterCrafts(data);
+        return o;
+    }
+
     public static void awaken(MagusData data, RandomSource random) {
         data.setCircuitQuantity(rollQuantity(random));
         data.setCircuitQuality(rollQuality(random));
@@ -47,6 +55,12 @@ public final class MagusAwakening {
             data.learn(ModMagecraft.JEWEL_BARRIER.getId());
         if (data.hasElement(Element.WATER) || data.hasElement(Element.ETHER) || data.isAverageOne())
             data.learn(ModMagecraft.JEWEL_HEALING.getId());
+        // Phase 6: each element's signature craft, and an awakened Origin's own craft.
+        ModMagecraft.elementCrafts().forEach((element, craft) -> {
+            if (data.hasElement(element)) data.learn(craft.getId());
+        });
+        var originCraft = ModMagecraft.originCrafts().get(data.origin());
+        if (originCraft != null) data.learn(originCraft.getId());
     }
 
     private static int rollQuantity(RandomSource r) {

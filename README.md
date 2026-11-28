@@ -121,7 +121,7 @@ Canon from the TYPE-MOON wiki: a Magic Crest is "an archive of Magecraft capabil
   - Reading costs 1% of max Od per second and stops below 10%.
   - Progress is kept per craft between sittings (and survives logging out), so a tome can be read over several sessions or passed around.
 - **Writing:** at the Magecraft Table, copy a craft you can cast onto a **Blank Grimoire** (shapeless: book + ink sac + cut amethyst). Costs 1 level and 2 × the inscription cost in prana. The tome records you as its author.
-- **Finding:** ancient grimoires turn up in dungeon, mineshaft, desert and jungle temple, stronghold library, mansion, ancient city and end city chests (a global loot modifier, about 44% per chest). They shimmer and read more slowly.
+- **Finding:** ancient grimoires turn up in dungeon, mineshaft, desert and jungle temple, stronghold library, mansion, ancient city and end city chests (a global loot modifier, about 54% per chest). They shimmer and read more slowly.
 
 ### The Magecraft Table screen (lineage)
 
@@ -169,6 +169,36 @@ Crafted around a Magecraft Table (books, a cut diamond, lapis blocks, polished d
 - The owner's Boundary Stones inside reach 20 blocks and feed twice as fast.
 - Entering and leaving are announced on the action bar. Using the core shows its owner, ground, leyline strength and how many of the owner's fields it holds.
 
+## Phase 6: Origins awakened & elemental crafts (done)
+
+### Origins (起源)
+
+TYPE-MOON wiki: an Origin is "the 'impulse' that pushes a being", and an awakened one bends a magus's magecraft toward it. About 8% of magi wake with one. Anyone else can force theirs awake at the Magecraft Table (**Awaken**, 30 levels; Araya Souren's ritual): it is one of the six at random, it leaves you reeling, and it can't be rerolled. Each Origin gives a passive trait and its own craft, which only a magus of that Origin can cast and which can't be written into a grimoire.
+
+| Origin | Passive | Signature craft |
+|---|---|---|
+| Sword | Tracing (Phase 3) | Tracing, inside Projection |
+| Severing and Binding | A wound of 4+ knits itself: Regeneration I for 4 s, at most every 20 s. | **Origin Bullet** (40 prana): a shot 48 blocks out. A magus hit while their circuits are open has them "cut and tied back together": `6 + 2 × Mystery` plus 15% of the Od and Mana in them (capped at 30), circuits slammed shut, the chant broken, the circuits left burning. Anything else takes `6 + 2 × Mystery` and is **Severed** (cannot heal) for `8 + 4 × Mystery` s. |
+| Consumption | Melee hits feed you Od equal to the damage dealt. | **Devour** (25): a 6-block cone of hunger hits up to 5 things for `3 + 1.5 × Mystery`; you take back half the damage as health and twice it as Od. |
+| Stagnation | Standing still for 2 s grants Resistance I. | **Stillness** (30): everything within `4 + Mystery` blocks is held (Slowness V, Mining Fatigue III, motion cancelled) for `2 + Mystery` s, and others' projectiles stop dead. |
+| Nothingness | A 25% chance that magic damage finds nothing to hit. | **Return to Nothing** (35): within 6 blocks, others lose every effect and their chant; you lose only harmful effects; others' projectiles (Gandr, Black Keys) vanish; other magi's Bounded Fields there are emptied. |
+| Prohibition | Grimoires are deciphered 25% faster. | **Taboo** (30): the target (24 blocks) is forbidden to act for `5 + 3 × Mystery` s: its attacks do nothing, and a magus can't open their circuits or chant. |
+
+### Elemental crafts (属性)
+
+Every magus learns the craft of each element they hold (older saves pick them up on login). The others can be learnt from ancient grimoires, which now carry them too; an element match costs 30% less as usual.
+
+| Element | Craft | Effect |
+|---|---|---|
+| Fire | **Flame Lance** (20) | A lance of flame 24 blocks out that pierces up to 3 targets: `4 + 2 × Mystery` and set ablaze for `3 + Mystery` s. |
+| Water | **Torrent** (18) | An 8-block cone throws everything back, puts out fires, slows, and hits for `2 + Mystery`; you get Water Breathing. |
+| Earth | **Earthen Bind** (18) | Everything within `5 + Mystery` blocks is seized (Slowness III, 2 damage); you stand firm (Resistance I). |
+| Wind | **Gale Step** (12) | You ride a gust forward at `1.6 + 0.3 × Mystery`, scattering what stands near, with Slow Falling. |
+| Ether | **Spirit Lantern** (10) | Every living thing within 32 blocks glows for `10 + 5 × Mystery` s; you get Night Vision. |
+| Imaginary Numbers | **Imaginary Shadow** (25) | A shade binds the target (20 blocks): `3 + Mystery`, then Slowness IV, Blindness and Wither for `3 + 2 × Mystery` s. |
+
+All eleven new crafts can be chanted with any Aria, engraved into a crest by those who know them, and inscribed into gems, where they fire at Mystery `1 + prana / 100`.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -206,7 +236,7 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 | Assets | Size |
 |---|---|
 | Gem icons, Magic Crest, grimoires, ores, Magecraft Table, Boundary Stone, Workshop Core | 32x32 (field gems and the Workshop crystal 16x16) |
-| Mob effect icons (Shadow Pinned, Crest Rejection) | 18x18 |
+| Mob effect icons (Shadow Pinned, Crest Rejection, Severed, Taboo) | 18x18 |
 | Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
 | Particle sprites | 16x16 |
 
@@ -223,7 +253,7 @@ Pipeline (in `tools/blockbench/`):
 
 - `art.py`: procedural pixel-art designs: faceted gems, blades drawn in blade space, a mercury sphere with environment reflections, runes, magic circles, smoke and more.
 - `preview_art.py`: renders every design to one preview sheet without Blockbench, for fast iteration.
-- `build_assets.py`: Blockbench paints every texture with its own brush (78 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
+- `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
 - `audit_models.py`: UV audit of every exported model, following blockbench-texturing's UV-scale guidance. It measures pixels per model unit along U and V for every face, and reports distorted, off-scale or collapsed faces. Deliberate mappings are listed as declared exceptions with reasons: blade cross-section gradients, and sphere slices that sample their own height band.
@@ -237,7 +267,7 @@ Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 19 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, and the Workshop core with a Boundary Stone in each mode.
+The screenshot tour (`tools/screenshots/run_tour.py`, 21 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core with a Boundary Stone in each mode, a Flame Lance, and the Origin effect icons.
 
 ## Testing
 
@@ -245,9 +275,9 @@ Three automated layers, none of which needs anyone at the keyboard:
 
 | Layer | Command | Covers |
 |---|---|---|
-| Game tests | `./gradlew runGameTestServer` | 30 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep and the Workshop bonuses. Expect `All 30 required tests passed`. |
+| Game tests | `./gradlew runGameTestServer` | 38 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, and all six elemental crafts. Expect `All 38 required tests passed`. |
 | Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 19 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and Boundary Stones. A game window shows for about a minute. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 21 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and Boundary Stones, a Flame Lance, the Origin effects. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

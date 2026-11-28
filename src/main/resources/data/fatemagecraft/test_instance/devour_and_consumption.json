@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:devour_and_consumption",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 80,
+  "padding": 12
+}

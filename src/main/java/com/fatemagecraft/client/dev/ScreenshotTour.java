@@ -318,6 +318,40 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "19_workshop_and_fields"));
 
+        // ---- Phase 6: a Flame Lance, then the Origin effects in the inventory ----
+        s.add(new Step(10, () -> {
+            cmd("fill -4 -60 3 4 -58 8 air");
+            cmd("summon pig 0.5 -60 6.5 {NoAI:1b,Tags:[\"lance\"]}");
+            cmd("summon pig 0.5 -60 9.5 {NoAI:1b,Tags:[\"lance\"]}");
+            cmd("tp @p 0.5 -60 0.5 0 5");
+        }));
+        s.add(new Step(6, () -> {
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().getFirst();
+                com.fatemagecraft.registry.ModMagecraft.FLAME_LANCE.get().perform(sp, sp.level(),
+                        com.fatemagecraft.registry.ModAttachments.get(sp), 2f);
+            });
+        }));
+        s.add(shot(2, "20_flame_lance"));
+        s.add(new Step(30, () -> {
+            cmd("kill @e[tag=lance]");
+            cmd("effect give @p fatemagecraft:severed 60");
+            cmd("effect give @p fatemagecraft:taboo 60");
+            cmd("effect give @p fatemagecraft:crest_rejection 60");
+            cmd("effect give @p fatemagecraft:shadow_pinned 60");
+            cmd("gamemode survival @p");
+        }));
+        s.add(new Step(10, () -> {
+            mc.gui.setScreen(new InventoryScreen(mc.player));
+        }));
+        s.add(shot(10, "21_origin_effects"));
+        s.add(new Step(2, () -> {
+            mc.gui.setScreen(null);
+            cmd("effect clear @p");
+            cmd("gamemode creative @p");
+        }));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

@@ -68,7 +68,9 @@ public final class LineageService {
     public static final int REFINE_ON_CAST = 2;
     public static final double TABLE_REACH = 6.0;
 
-    public enum Action { FOUND, ENGRAVE, REFINE, WRITE, SPLIT }
+    public enum Action { FOUND, ENGRAVE, REFINE, WRITE, SPLIT, AWAKEN_ORIGIN }
+
+    public static final int AWAKEN_LEVELS = 30;
 
     /** Which table each player has open (server side, transient). */
     private static final Map<UUID, BlockPos> OPEN_TABLES = new ConcurrentHashMap<>();
@@ -95,6 +97,7 @@ public final class LineageService {
             case REFINE -> refine(player, data);
             case WRITE -> craft != null && write(player, data, craft);
             case SPLIT -> split(player, data);
+            case AWAKEN_ORIGIN -> awakenOrigin(player, data);
         };
         if (done) MagusSync.sendNow(player);
         return done;
@@ -158,7 +161,27 @@ public final class LineageService {
         return true;
     }
 
+    /**
+     * Origin Awakening: Araya Souren forced dormant Origins awake. The ritual costs
+     * {@value #AWAKEN_LEVELS} levels and leaves the magus shaken; the Origin is one of the six at random.
+     */
+    public static boolean awakenOrigin(ServerPlayer player, MagusData data) {
+        if (data.origin().isAwakened()) return fail(player, "message.fatemagecraft.origin_already",
+                Component.translatable(data.origin().translationKey()));
+        if (!player.hasInfiniteMaterials() && player.experienceLevel < AWAKEN_LEVELS)
+            return fail(player, "message.fatemagecraft.not_enough_levels", AWAKEN_LEVELS);
+        if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-AWAKEN_LEVELS);
+        var origin = com.fatemagecraft.magus.MagusAwakening.awakenOrigin(data, player.getRandom());
+        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
+        ritualFx(player, 0xF4F4FF);
+        player.sendSystemMessage(Component.translatable("message.fatemagecraft.origin_awakened",
+                Component.translatable(origin.translationKey())).withStyle(ChatFormatting.LIGHT_PURPLE));
+        return true;
+    }
+
     public static boolean write(ServerPlayer player, MagusData data, Magecraft craft) {
+        if (craft.origin() != null) return fail(player, "message.fatemagecraft.origin_unwritable", craft.displayName());
         if (!data.canCast(craft.id())) return fail(player, "message.fatemagecraft.engrave_unknown", craft.displayName());
         int blank = findSlot(player, s -> s.is(ModItems.GRIMOIRE.get()) && GrimoireItem.content(s) == null);
         if (blank < 0) return fail(player, "message.fatemagecraft.write_needs_blank");

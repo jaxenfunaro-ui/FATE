@@ -87,6 +87,8 @@ def textures() -> dict[str, art.Canvas]:
     t["item/grimoire_written"] = art.grimoire(True)
     t["mob_effect/shadow_pinned"] = art.effect_shadow_pinned()        # 18x18 effect icons
     t["mob_effect/crest_rejection"] = art.effect_crest_rejection()
+    t["mob_effect/severed"] = art.effect_severed()
+    t["mob_effect/taboo"] = art.effect_taboo()
     t["item/azoth_dagger"] = art.azoth_dagger()                       # 64x64 icons
     t["item/black_key"] = art.black_key()
     t["item/jeweled_sword_zelretch"] = art.zelretch()

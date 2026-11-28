@@ -132,8 +132,9 @@ public final class VfxRenderer {
         Vec3 to = e.p().b().subtract(cam);
         float fade = 1f - Mth.clamp(t / (e.p().duration() + 1f), 0f, 1f);
         float scroll = t * 0.12f;
-        ribbon(ev, pose, BEAM, from, to, 0.34f, scroll, 0xFFFFFFFF, 0.85f * fade);
-        ribbon(ev, pose, GLOW, from, to, 0.12f, 0f, 0xFFFFFFFF, fade);
+        float w = e.p().size() > 0 ? e.p().size() : 1f;
+        ribbon(ev, pose, BEAM, from, to, 0.34f * w, scroll, e.p().color(), 0.85f * fade);
+        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, 0xFFFFFFFF, fade);
     }
 
     /** A ground ring expanding to the stored radius, with a flash at the centre. */

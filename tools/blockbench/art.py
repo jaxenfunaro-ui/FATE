@@ -1118,3 +1118,43 @@ def workshop_crystal(size=16) -> Canvas:
             c.set(x, y, col)
     c.set(2, 2, "#FFFFFF"); c.set(3, 3, "#F0FFF8")
     return c
+
+
+# =============================================================================================
+# Origins (Phase 6): effect icons
+# =============================================================================================
+
+def effect_severed(size=18) -> Canvas:
+    """Origin Bullet's wound: a grey bullet trail cutting a red line that is stitched back wrong."""
+    c = Canvas(size, size)
+    for p in c.line((2, 14), (15, 3), width=2):                       # the cut
+        c.set(*p, "#C21F35")
+    for p in c.line((3, 15), (16, 4)):
+        c.set(*p, "#6A0C18")
+    for (x, y) in ((5, 9), (8, 7), (11, 5), (6, 13), (9, 11), (12, 9)):  # crooked stitches across it
+        for p in c.line((x - 1, y - 1), (x + 2, y + 2)):
+            c.set(*p, "#D8D8E0")
+    for p in c.mask(lambda d: d.ellipse([12, 1, 16, 5], fill=1)):      # the bullet
+        c.set(*p, "#9A9AA8")
+    c.set(13, 2, "#FFFFFF")
+    c.outline("#05030A")
+    return c
+
+
+def effect_taboo(size=18) -> Canvas:
+    """Prohibition's seal: a violet ring barred by a chained cross."""
+    c = Canvas(size, size)
+    cx = cy = 8.5
+    for y in range(size):
+        for x in range(size):
+            r = math.hypot(x - cx, y - cy)
+            if 6.4 <= r < 8: c.set(x, y, mix("#9A6CFF", "#5A2A8A", (y / size)))
+            elif r < 6.4: c.set(x, y, "#1A0E26", 220)
+    for a, b in (((4, 4), (13, 13)), ((13, 4), (4, 13))):
+        for p in c.line(a, b, width=2):
+            c.set(*p, "#C8B0FF")
+    for (x, y) in ((6, 6), (11, 6), (6, 11), (11, 11)):               # chain links
+        c.set(x, y, "#E7C15C"); c.set(x + 1, y, "#8A6A22")
+    c.set(8, 8, "#FFFFFF"); c.set(9, 9, "#FFFFFF")
+    c.outline("#05030A")
+    return c

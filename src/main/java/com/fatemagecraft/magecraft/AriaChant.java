@@ -132,6 +132,15 @@ public final class AriaChant {
             return false;
         }
         if (!craft.chantable() || !data.canCast(craft.id()) || tier == AriaTier.NONE) return false;
+        if (craft.origin() != null && data.origin() != craft.origin()) {
+            overlay(player, Component.translatable("message.fatemagecraft.origin_foreign",
+                    Component.translatable(craft.origin().translationKey())).withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        if (player.hasEffect(com.fatemagecraft.registry.ModEffects.TABOO)) {
+            overlay(player, Component.translatable("message.fatemagecraft.taboo_forbids").withStyle(ChatFormatting.DARK_PURPLE));
+            return false;
+        }
 
         data.startChant(craft.id(), tier, requiredSegments(data, craft, tier));
         MagicFx.circle(player, data.ariaRequired() * SEGMENT_TICKS + 8, CHANT_COLOR, data.ariaRequired());

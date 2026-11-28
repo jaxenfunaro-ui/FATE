@@ -19,6 +19,13 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.CrestRejectionEffect> CREST_REJECTION =
             EFFECTS.register("crest_rejection", com.fatemagecraft.effect.CrestRejectionEffect::new);
 
+    /** Origin Bullet: a wound cut and bound back wrong; it cannot heal. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> SEVERED = EFFECTS.register("severed",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x9A9AA8));
+    /** Prohibition's Taboo: attacks do nothing; circuits stay shut. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> TABOO = EFFECTS.register("taboo",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x5A2A8A));
+
     public static void register(IEventBus modBus) {
         EFFECTS.register(modBus);
     }

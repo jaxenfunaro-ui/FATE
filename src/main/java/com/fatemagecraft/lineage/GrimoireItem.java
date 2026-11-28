@@ -71,6 +71,7 @@ public class GrimoireItem extends Item {
         float r = data.circuitQuality();
         if (craft.element() != null) r *= data.hasElement(craft.element()) || data.isAverageOne() ? 1.5f : 0.6f;
         if (ancient) r *= 0.75f;
+        if (data.origin() == com.fatemagecraft.magus.Origin.PROHIBITION) r *= 1.25f; // forbidden knowledge
         return Math.max(1, Math.round(r * SCALE));
     }
 

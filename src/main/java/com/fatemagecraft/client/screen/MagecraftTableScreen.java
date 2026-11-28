@@ -43,7 +43,7 @@ public class MagecraftTableScreen extends Screen {
 
     private int stateHash() {
         MagusData d = data();
-        return Objects.hash(d.crest().orElse(null), d.castableCrafts(), d.bloodline(), minecraft.player.experienceLevel);
+        return Objects.hash(d.crest().orElse(null), d.castableCrafts(), d.bloodline(), d.origin(), minecraft.player.experienceLevel);
     }
 
     @Override
@@ -57,19 +57,23 @@ public class MagecraftTableScreen extends Screen {
         boolean creative = minecraft.player.hasInfiniteMaterials();
 
         int by = top + 66;
-        Button found = add(Component.translatable("screen.fatemagecraft.table.found"), left + 8, by, 92,
+        Button found = add(Component.translatable("screen.fatemagecraft.table.found"), left + 8, by, 68,
                 () -> send(LineageService.Action.FOUND, null),
                 Component.translatable("screen.fatemagecraft.table.found.tip", LineageService.FOUND_LEVELS));
         found.active = crest == null && (creative || lv >= LineageService.FOUND_LEVELS);
-        Button refine = add(Component.translatable("screen.fatemagecraft.table.refine"), left + 104, by, 92,
+        Button refine = add(Component.translatable("screen.fatemagecraft.table.refine"), left + 80, by, 68,
                 () -> send(LineageService.Action.REFINE, null),
                 Component.translatable("screen.fatemagecraft.table.refine.tip", LineageService.REFINE_LEVELS_PER_CLICK,
                         LineageService.REFINE_PER_LEVEL));
         refine.active = crest != null && !crest.isMaxTier() && (creative || lv > 0);
-        Button split = add(Component.translatable("screen.fatemagecraft.table.split"), left + 200, by, 92,
+        Button split = add(Component.translatable("screen.fatemagecraft.table.split"), left + 152, by, 68,
                 () -> send(LineageService.Action.SPLIT, null),
                 Component.translatable("screen.fatemagecraft.table.split.tip", LineageService.SPLIT_MIN_TIER));
         split.active = crest != null && crest.tier() >= LineageService.SPLIT_MIN_TIER;
+        Button awaken = add(Component.translatable("screen.fatemagecraft.table.awaken"), left + 224, by, 68,
+                () -> send(LineageService.Action.AWAKEN_ORIGIN, null),
+                Component.translatable("screen.fatemagecraft.table.awaken.tip", LineageService.AWAKEN_LEVELS));
+        awaken.active = !d.origin().isAwakened() && (creative || lv >= LineageService.AWAKEN_LEVELS);
 
         List<Identifier> crafts = d.castableCrafts();
         for (int i = 0; i < Math.min(MAX_ROWS, crafts.size()); i++) {
@@ -140,6 +144,8 @@ public class MagecraftTableScreen extends Screen {
         }
         if (!d.bloodline().isEmpty())
             g.text(font, Component.translatable("screen.fatemagecraft.table.bloodline", d.bloodline()), left + 10, top + 54, DIM);
+        Component origin = Component.translatable("screen.fatemagecraft.table.origin", Component.translatable(d.origin().translationKey()));
+        g.text(font, origin, left + W - 10 - font.width(origin), top + 54, d.origin().isAwakened() ? 0xFFF4F4FF : DIM);
 
         g.text(font, Component.translatable("screen.fatemagecraft.table.crafts"), left + 10, top + 90, GOLD);
         List<Identifier> crafts = d.castableCrafts();

@@ -41,6 +41,10 @@ public final class CircuitController {
 
     public static void setActive(ServerPlayer player, MagusData data, boolean active) {
         if (data.circuitsActive() == active) return;
+        if (active && player.hasEffect(com.fatemagecraft.registry.ModEffects.TABOO)) {
+            player.sendOverlayMessage(Component.translatable("message.fatemagecraft.taboo_forbids").withStyle(ChatFormatting.DARK_PURPLE));
+            return;
+        }
         data.setCircuitsActive(active);
         ServerLevel level = player.level();
         if (active) {
