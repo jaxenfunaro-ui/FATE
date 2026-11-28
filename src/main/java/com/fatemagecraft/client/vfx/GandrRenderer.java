@@ -33,7 +33,8 @@ public class GandrRenderer extends EntityRenderer<GandrEntity, GandrRenderer.Sta
             Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/vfx/glow.png"));
     private static final RenderType TRAIL = RenderTypes.entityTranslucentEmissive(
             Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/vfx/gandr_trail.png"));
-    private static final int CRIMSON = 0xFFE0283C;
+    /** Canon Gandr is "a hazy black orb": a dark crimson haze, not a bright glow. */
+    private static final int CRIMSON = 0xFF6A0C1C;
 
     public static class State extends EntityRenderState {
         public final ItemStackRenderState orb = new ItemStackRenderState();

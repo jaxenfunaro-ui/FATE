@@ -153,58 +153,72 @@ def write_particle_definitions():
 # =============================================================================================
 
 class Model:
-    """Collects cubes with per-face material swatches, then builds them in Blockbench.
+    """Collects cubes with per-face material mapping, then builds them in Blockbench.
 
-    swatches: name -> (u0, v0, u1, v1) in UV units (0..16) of the model's texture.
-    Each face samples a sub-rectangle of its swatch sized to the face (1 UV unit per model unit,
-    clamped to the swatch), so materials keep a consistent scale across differently sized faces.
+    swatches: material -> (u0, v0, u1, v1) in UV units (0..16), or (texture_key, rect) for
+    multi-texture models. By default each face samples a sub-rectangle sized to the face
+    (1 UV unit per model unit, clamped to the swatch, always from the swatch origin so neighbouring
+    parts line up). A cube may pass `uv` = {face: [u0, v0, u1, v1]} to map faces explicitly; the
+    blade and sphere helpers below use that for gradients that must run continuously across parts.
     """
 
-    def __init__(self, name, texture_id, swatches, texture_png: Path):
+    def __init__(self, name, texture_id, swatches, texture_png: Path, textures=None):
         self.name, self.texture_id, self.swatches, self.texture_png = name, texture_id, swatches, texture_png
+        self.textures = textures  # {key: (resource id, png path)} for multi-texture models
         self.cubes = []
 
-    def cube(self, name, frm, to, faces, rotation=None, origin=None):
-        """faces: material name for all faces, or dict face -> material (missing faces use 'side')."""
-        self.cubes.append((name, frm, to, faces, rotation, origin))
+    def cube(self, name, frm, to, faces, rotation=None, origin=None, uv=None):
+        self.cubes.append((name, frm, to, faces, rotation, origin, uv or {}))
         return self
 
-    def _uv(self, material, w, h, salt):
-        u0, v0, u1, v1 = self.swatches[material]
-        fw, fh = min(u1 - u0, max(0.25, w)), min(v1 - v0, max(0.25, h))
-        # offset inside the swatch so neighbouring faces don't all sample the same corner
-        ox = ((salt * 2.3) % max(0.001, (u1 - u0) - fw)) if (u1 - u0) > fw else 0
-        oy = ((salt * 1.7) % max(0.001, (v1 - v0) - fh)) if (v1 - v0) > fh else 0
-        return [round(u0 + ox, 3), round(v0 + oy, 3), round(u0 + ox + fw, 3), round(v0 + oy + fh, 3)]
+    def _rect(self, material):
+        sw = self.swatches[material]
+        return (sw[0], sw[1]) if isinstance(sw[0], str) else ("material", sw)
+
+    def _uv(self, material, w, h):
+        _, (u0, v0, u1, v1) = self._rect(material)
+        return [u0, v0, round(u0 + min(u1 - u0, max(0.25, w)), 3), round(v0 + min(v1 - v0, max(0.25, h)), 3)]
 
     def build(self, bb: Blockbench):
         project = bb.call("create_project", name=self.name, format="java_block")
         uri = next(x["uri"] for x in project["content"] if x.get("type") == "resource_link")
-        data = "data:image/png;base64," + base64.b64encode(self.texture_png.read_bytes()).decode()
-        bb.call("create_texture", name="material", data=data)
-        for i, (name, frm, to, faces, rot, origin) in enumerate(self.cubes):
+        tex_files = self.textures or {"material": (self.texture_id, self.texture_png)}
+        for key, (_, png) in tex_files.items():
+            data = "data:image/png;base64," + base64.b64encode(Path(png).read_bytes()).decode()
+            bb.call("create_texture", name=key, data=data)
+        for name, frm, to, faces, rot, origin, uv in self.cubes:
             dims = [abs(to[k] - frm[k]) for k in range(3)]
             size = {"north": (dims[0], dims[1]), "south": (dims[0], dims[1]), "east": (dims[2], dims[1]),
                     "west": (dims[2], dims[1]), "up": (dims[0], dims[2]), "down": (dims[0], dims[2])}
-            face_list = []
+            per_tex = defaultdict(list)
             for f, (w, h) in size.items():
-                mat = faces if isinstance(faces, str) else faces.get(f, faces.get("side"))
+                # a face mapped to None is dropped on purpose (hidden inside another part)
+                mat = faces if isinstance(faces, str) else (faces[f] if f in faces else faces.get("side"))
                 if mat is None:
                     continue
-                face_list.append({"face": f, "uv": self._uv(mat, w, h, i * 7 + len(face_list))})
+                tex, _ = self._rect(mat)
+                per_tex[tex].append({"face": f, "uv": uv.get(f) or self._uv(mat, w, h)})
             el = {"name": name, "from": list(frm), "to": list(to)}
             if rot is not None:
-                el["rotation"] = list(rot)
-                el["origin"] = list(origin)
-            bb.call("place_cube", texture="material", elements=[el], faces=face_list)
+                el["rotation"], el["origin"] = list(rot), list(origin)
+            first, *rest = per_tex.items()
+            bb.call("place_cube", texture=first[0], elements=[el], faces=first[1])
+            for tex, fl in rest:
+                bb.call("set_cube_uv", id=name, faces={f["face"]: {"uv": f["uv"], "texture": tex} for f in fl})
         exported = bb.call("export_model", codec_id="java_block", max_content_length=400000)
         meta = json.loads(next(x["text"] for x in exported["content"] if x.get("type") == "text"))
         model = json.loads(meta["content"])
         (HERE / f"{self.name}.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
-        for el in model["elements"]:
+        for el in model["elements"]:  # faces left untextured on purpose (hidden) export as #missing
             el["faces"] = {f: v for f, v in el["faces"].items() if v.get("texture") != "#missing"}
-        model["textures"] = {k: self.texture_id for k in model["textures"]}
-        model["textures"]["particle"] = self.texture_id
+        if self.textures:
+            ids = {k: rid for k, (rid, _) in self.textures.items()}
+            model["textures"] = {k: next((rid for n, rid in ids.items() if v.endswith(n)), v)
+                                 for k, v in model["textures"].items()}
+            model["textures"]["particle"] = next(iter(ids.values()))
+        else:
+            model["textures"] = {k: self.texture_id for k in model["textures"]}
+            model["textures"]["particle"] = self.texture_id
         model.pop("credit", None)
         return model
 
@@ -217,113 +231,164 @@ CODE_SWATCHES = {  # see art.code_material: 64x64 atlas, 4 px per UV unit
 }
 GEM_SWATCHES = {"table": (0, 0, 8, 8), "light": (8, 0, 16, 8), "mid": (0, 8, 8, 16), "dark": (8, 8, 16, 16)}
 GEM_FACES = {"up": "table", "north": "light", "west": "light", "south": "mid", "east": "mid", "down": "dark"}
-TABLE_SWATCHES_SIDE = {"wood": (0, 4, 16, 16), "trim": (0, 0, 16, 3)}
 
 
-def blade_segments(m: Model, y0, length, w0, w1, thick, n, mat="blade", x=8.0, z=8.0, rot=Z45, prefix="blade"):
-    """A tapering blade along +Y from y0, as n stacked segments, plus a thin raised ridge."""
-    for i in range(n):
-        a, b = y0 + length * i / n, y0 + length * (i + 1) / n
-        w = w0 + (w1 - w0) * (i + 0.5) / n
-        m.cube(f"{prefix}_{i}", [x - w / 2, a, z - thick / 2], [x + w / 2, b, z + thick / 2], mat, *rot)
-    m.cube(f"{prefix}_ridge", [x - 0.15, y0, z - thick / 2 - 0.1], [x + 0.15, y0 + length * 0.92, z + thick / 2 + 0.1], "glow", *rot)
+# ---- mapping helpers -----------------------------------------------------------------------
 
+def blade_uv(pos, length, swatch=(0, 0, 8, 8)):
+    """Faces of one blade segment. The swatch's gradient runs across U (edge, ridge, edge), so the
+    broad faces map the full swatch width whatever the segment's width (a deliberate directional
+    gradient). Along V each segment takes its own length at 1 UV unit per model unit, continuing
+    from the previous one, so segments join without seams. Edges sample the dark edge column."""
+    u0, v0, u1, v1 = swatch
+    span = min(length, v1 - v0)
+    start = v0 + (pos % max(0.001, (v1 - v0) - span))
+    face = [u0, round(start, 3), u1, round(start + span, 3)]
+    edge = [u1 - 0.5, round(start, 3), u1, round(start + span, 3)]
+    cap = [u0 + 3.6, v0, u0 + 4.4, v0 + 0.5]
+    return {"north": face, "south": face, "east": edge, "west": edge, "up": cap, "down": cap}
+
+
+def sphere_uv(y0, y1, ymin, ymax, width, swatch):
+    """Faces of one horizontal slice of a sphere. The swatch's rows run top to bottom of the
+    sphere, so every slice samples the band at its own height and the gradient stays continuous."""
+    u0, v0, u1, v1 = swatch
+    H = v1 - v0
+    top = v0 + (ymax - y1) / (ymax - ymin) * H
+    bot = v0 + (ymax - y0) / (ymax - ymin) * H
+    w = min(u1 - u0, width)
+    side = [u0, round(top, 3), round(u0 + w, 3), round(bot, 3)]
+    up = [u0, round(top, 3), round(u0 + w, 3), round(min(v1, top + 0.4), 3)]
+    down = [u0, round(max(v0, bot - 0.4), 3), round(u0 + w, 3), round(bot, 3)]
+    return {"north": side, "south": side, "east": side, "west": side, "up": up, "down": down}
+
+
+def blade(m: Model, y0, profile, thick, mat_rect=(0, 0, 8, 8), x=8.0, z=8.0, rot=Z45, prefix="blade",
+          ridge=True):
+    """A blade along +Y from y0. `profile` lists (length, width) segments from base to tip; a
+    raised ridge runs along each segment, mapped the same way so it continues too."""
+    pos = 0.0
+    for i, (length, w) in enumerate(profile):
+        a, b = y0 + pos, y0 + pos + length
+        uv = blade_uv(pos, length, mat_rect)
+        m.cube(f"{prefix}_{i}", [x - w / 2, a, z - thick / 2], [x + w / 2, b, z + thick / 2], "blade", *rot, uv=uv)
+        if ridge and w > 0.7:
+            r = [mat_rect[0] + 3.6, uv["north"][1], mat_rect[0] + 4.4, uv["north"][3]]
+            m.cube(f"{prefix}_ridge_{i}", [x - 0.15, a, z - thick / 2 - 0.08], [x + 0.15, b, z + thick / 2 + 0.08], "blade", *rot,
+                   uv={"north": r, "south": r, "east": r, "west": r, "up": r, "down": r})
+        pos += length
+    return y0 + pos
+
+
+def sphere(m: Model, cx, cy, cz, R, layers, mat, rect, prefix):
+    """A sphere of stacked discs (each an axis-aligned plus a 45-degree cube for an octagonal
+    outline), with height-continuous UVs."""
+    for i in range(layers):
+        y0 = cy - R + 2 * R * i / layers
+        y1 = cy - R + 2 * R * (i + 1) / layers
+        ym = (y0 + y1) / 2 - cy
+        r = math.sqrt(max(0.15, R * R - ym * ym)) * 0.92
+        uv = sphere_uv(y0, y1, cy - R, cy + R, 2 * r, rect)
+        m.cube(f"{prefix}_{i}", [cx - r, y0, cz - r], [cx + r, y1, cz + r], mat, uv=uv)
+        m.cube(f"{prefix}45_{i}", [cx - r, y0, cz - r], [cx + r, y1, cz + r], mat, [0, 45, 0], [cx, cy, cz], uv=uv)
+
+
+def chain(m: Model, pts, s0, s1, mat, prefix):
+    """A tendril: overlapping cubes along a polyline, thinning from s0 to s1 (each cube reaches
+    the next point, so there are no gaps)."""
+    for i in range(len(pts) - 1):
+        (x0, y0, z0), (x1, y1, z1) = pts[i], pts[i + 1]
+        s = s0 + (s1 - s0) * i / max(1, len(pts) - 2)
+        lo = [min(x0, x1) - s / 2, min(y0, y1) - s / 2, min(z0, z1) - s / 2]
+        hi = [max(x0, x1) + s / 2, max(y0, y1) + s / 2, max(z0, z1) + s / 2]
+        m.cube(f"{prefix}_{i}", lo, hi, mat)
+
+
+# ---- the models ----------------------------------------------------------------------------
 
 def azoth_dagger() -> Model:
+    """Canon (TYPE-MOON wiki, Fate/stay night weapon art): broad double-edged blade with a violet
+    sheen, dark bronze cross guard drooping slightly at the tips, dark wrapped grip, bronze pommel
+    set with the red jewel carved "AZOTH"."""
     m = Model("azoth_dagger_3d", f"{NS}:item/3d/azoth_dagger", CODE_SWATCHES, ASSETS / "textures/item/3d/azoth_dagger.png")
-    # pommel ruby (two crossed cubes = octagonal gem), grip with wrap rings, guard, blade
-    m.cube("pommel", [7.1, -1.6, 7.1], [8.9, 0.2, 8.9], "jewel", *Z45)
-    m.cube("pommel_cap", [7.4, 0.2, 7.4], [8.6, 0.7, 8.6], "metal", *Z45)
-    m.cube("grip", [7.35, 0.7, 7.35], [8.65, 5.2, 8.65], "grip", *Z45)
-    for i, y in enumerate((1.3, 2.6, 3.9)):
-        m.cube(f"wrap_{i}", [7.25, y, 7.25], [8.75, y + 0.35, 8.75], "dark", *Z45)
-    m.cube("guard", [4.6, 5.2, 7.2], [11.4, 6.3, 8.8], "metal", *Z45)
-    m.cube("guard_tip_l", [4.0, 5.0, 7.4], [4.8, 6.5, 8.6], "accent", *Z45)
-    m.cube("guard_tip_r", [11.2, 5.0, 7.4], [12.0, 6.5, 8.6], "accent", *Z45)
-    m.cube("guard_gem", [7.5, 5.0, 6.9], [8.5, 6.5, 9.1], "jewel", *Z45)
-    m.cube("ricasso", [7.2, 6.3, 7.7], [8.8, 7.3, 8.3], "metal", *Z45)
-    blade_segments(m, 7.3, 15.5, 1.9, 0.5, 0.5, 8)
-    m.cube("tip", [7.75, 22.6, 7.8], [8.25, 23.6, 8.2], "glow", *Z45)
+    m.cube("pommel_jewel", [7.05, -2.0, 7.05], [8.95, -0.1, 8.95], "jewel", *Z45)
+    m.cube("pommel_cup", [7.25, -0.5, 7.25], [8.75, 0.5, 8.75], "accent", *Z45)
+    m.cube("grip", [7.4, 0.5, 7.4], [8.6, 5.0, 8.6], "grip", *Z45)
+    for i, y in enumerate((1.4, 2.8, 4.2)):
+        m.cube(f"grip_band_{i}", [7.3, y, 7.3], [8.7, y + 0.3, 8.7], "metal", *Z45)
+    m.cube("guard", [5.0, 5.0, 7.25], [11.0, 6.1, 8.75], "metal", *Z45)
+    m.cube("quillon_l", [3.9, 4.5, 7.4], [5.1, 5.7, 8.6], "accent", *Z45)
+    m.cube("quillon_r", [10.9, 4.5, 7.4], [12.1, 5.7, 8.6], "accent", *Z45)
+    m.cube("ricasso", [7.0, 6.1, 7.6], [9.0, 6.9, 8.4], "metal", *Z45)
+    tip = blade(m, 6.9, [(2.4, 2.8), (2.4, 2.6), (2.4, 2.3), (2.2, 1.9), (2.0, 1.5), (1.6, 1.0), (1.2, 0.6)], 0.5)
+    m.cube("tip", [7.85, tip, 7.85], [8.15, tip + 0.7, 8.15], "glow", *Z45)
     return m
 
 
 def black_key() -> Model:
+    """Canon: a rapier-like needle blade over a metre long, an extremely short crimson hilt with a
+    small cross (the hilt is a hardened scripture page)."""
     m = Model("black_key_3d", f"{NS}:item/3d/black_key", CODE_SWATCHES, ASSETS / "textures/item/3d/black_key.png")
     m.cube("pommel", [7.3, -1.2, 7.3], [8.7, 0.0, 8.7], "metal", *Z45)
     m.cube("hilt", [7.4, 0.0, 7.4], [8.6, 4.6, 8.6], "grip", *Z45)
     m.cube("guard", [5.6, 4.6, 7.5], [10.4, 5.4, 8.5], "metal", *Z45)
     m.cube("guard_cross", [7.5, 4.2, 5.6], [8.5, 5.8, 10.4], "accent", *Z45)
-    blade_segments(m, 5.4, 24, 0.9, 0.35, 0.3, 6)
-    m.cube("tip", [7.85, 29.2, 7.9], [8.15, 30.2, 8.1], "blade", *Z45)
+    tip = blade(m, 5.4, [(4.0, 0.95), (4.0, 0.9), (4.0, 0.85), (4.0, 0.75), (4.0, 0.6), (3.0, 0.45)], 0.3, ridge=True)
+    m.cube("tip", [7.88, tip, 7.9], [8.12, tip + 1.0, 8.1], "blade", *Z45)
     return m
 
 
 def zelretch() -> Model:
+    """Canon: a broad leaf-shaped faceted crystal blade, widest near the middle, rising from a
+    petal-like crystal collar on a slender silver shaft ("its true form is that of a staff").
+    No cross guard."""
     m = Model("jeweled_sword_zelretch_3d", f"{NS}:item/3d/jeweled_sword_zelretch", CODE_SWATCHES,
               ASSETS / "textures/item/3d/jeweled_sword_zelretch.png")
-    m.cube("pommel", [7.0, -1.8, 7.0], [9.0, 0.2, 9.0], "jewel", *Z45)
-    m.cube("grip", [7.35, 0.2, 7.35], [8.65, 4.6, 8.65], "grip", *Z45)
-    for i, y in enumerate((1.0, 2.4, 3.8)):
-        m.cube(f"band_{i}", [7.2, y, 7.2], [8.8, y + 0.4, 8.8], "metal", *Z45)
-    # ornate guard: wings sweeping up, three jewels
-    m.cube("guard", [4.4, 4.6, 7.2], [11.6, 5.8, 8.8], "metal", *Z45)
-    m.cube("wing_l", [3.6, 5.2, 7.4], [4.8, 7.4, 8.6], "metal", *Z45)
-    m.cube("wing_r", [11.2, 5.2, 7.4], [12.4, 7.4, 8.6], "metal", *Z45)
-    for i, x in enumerate((5.4, 7.5, 9.6)):
-        m.cube(f"guard_jewel_{i}", [x, 4.9, 6.9], [x + 1.0, 5.9, 9.1], "accent" if i != 1 else "jewel", *Z45)
-    # crystal blade: a faceted spine with jagged shards on both edges
-    blade_segments(m, 5.8, 15, 2.6, 0.8, 0.9, 6)
-    shard_specs = [(7.5, -1, 2.0), (9.5, 1, 1.8), (11.5, -1, 1.6), (13.5, 1, 1.5), (15.5, -1, 1.3), (17.5, 1, 1.1)]
-    for i, (y, side, s) in enumerate(shard_specs):
-        x = 8 + side * 1.2
-        m.cube(f"shard_{i}", [x - s / 2, y, 7.6], [x + s / 2, y + s * 1.3, 8.4], "blade" if i % 2 else "glow", *Z45)
-    m.cube("tip", [7.6, 20.8, 7.7], [8.4, 22.4, 8.3], "glow", *Z45)
+    m.cube("end_knob", [7.2, -2.4, 7.2], [8.8, -0.8, 8.8], "metal", *Z45)
+    m.cube("shaft_lo", [7.55, -0.8, 7.55], [8.45, 2.8, 8.45], "grip", *Z45)  # two pieces: each fits the 4-unit swatch
+    m.cube("shaft_hi", [7.55, 2.8, 7.55], [8.45, 6.4, 8.45], "grip", *Z45)
+    m.cube("shaft_ring", [7.35, 2.4, 7.35], [8.65, 2.8, 8.65], "metal", *Z45)
+    # petal collar: overlapping crystal petals around the top of the shaft
+    m.cube("collar_core", [6.9, 6.2, 6.9], [9.1, 7.6, 9.1], "jewel", *Z45)
+    for i, (dx, dz) in enumerate(((-1, 0), (1, 0), (0, -1), (0, 1))):
+        x, z = 8 + dx * 1.2, 8 + dz * 1.2
+        m.cube(f"petal_{i}", [x - 0.55, 6.6, z - 0.55], [x + 0.55, 8.4, z + 0.55], "accent", *Z45)
+    # leaf blade: narrow at the collar, widest about 40% up, then to a point; thick crystal
+    profile = [(1.4, 1.8), (1.6, 3.0), (1.8, 3.8), (1.8, 4.2), (1.8, 4.0), (1.8, 3.5), (1.6, 2.8), (1.4, 2.0), (1.2, 1.2), (0.9, 0.6)]
+    tip = blade(m, 7.6, profile, 0.9)
+    m.cube("tip", [7.8, tip, 7.75], [8.2, tip + 0.8, 8.25], "glow", *Z45)
     return m
 
 
 def volumen() -> Model:
+    """Canon: Kayneth keeps the mercury in a large porcelain vase; it wells from the mouth and forms
+    a mirror-sheened ball with tentacles. Brass is his image colour (the vase's band)."""
     m = Model("volumen_hydrargyrum_3d", f"{NS}:item/3d/volumen_hydrargyrum", CODE_SWATCHES,
               ASSETS / "textures/item/3d/volumen_hydrargyrum.png")
-    # sphere of radius 4.5 around (8, 7, 8): stacked discs, each an axis-aligned + a 45-degree cube
-    cy, R, layers = 7.0, 4.5, 9
-    for i in range(layers):
-        y0 = cy - R + 2 * R * i / layers
-        y1 = cy - R + 2 * R * (i + 1) / layers
-        ym = (y0 + y1) / 2 - cy
-        r = math.sqrt(max(0.2, R * R - ym * ym))
-        half = r * 0.92
-        m.cube(f"disc_{i}", [8 - half, y0, 8 - half], [8 + half, y1, 8 + half], "blade")
-        h45 = r * 0.92
-        m.cube(f"disc45_{i}", [8 - h45, y0, 8 - h45], [8 + h45, y1, 8 + h45], "blade", [0, 45, 0], [8, cy, 8])
-    # whip tendrils rising and curling off the upper right, thinning, and a falling droplet
-    path = [(10.5, 10.5, 8.0), (11.6, 12.0, 8.4), (12.4, 13.6, 8.8), (12.8, 15.2, 9.0), (12.6, 16.6, 9.2), (11.9, 17.6, 9.3)]
-    for i, (x, y, z) in enumerate(path):
-        s = 1.4 - i * 0.17
-        m.cube(f"tendril_a_{i}", [x - s / 2, y - s / 2, z - s / 2], [x + s / 2, y + s / 2, z + s / 2], "grip")
-    path2 = [(5.2, 10.2, 7.0), (4.2, 11.6, 6.6), (3.6, 13.0, 6.4), (3.6, 14.2, 6.6)]
-    for i, (x, y, z) in enumerate(path2):
-        s = 1.1 - i * 0.18
-        m.cube(f"tendril_b_{i}", [x - s / 2, y - s / 2, z - s / 2], [x + s / 2, y + s / 2, z + s / 2], "grip")
-    m.cube("droplet", [12.4, 1.0, 9.2], [13.4, 2.0, 10.2], "jewel")
-    m.cube("highlight", [5.6, 9.2, 4.0], [7.4, 10.2, 4.6], "glow")
+    porcelain = {"side": "grip", "up": "accent", "down": "accent"}
+    # vase: foot, round belly (two discs + 45-degree pairs), brass shoulder band, neck, lip
+    for name, (r, a, b) in {"foot": (2.6, 0.0, 0.8), "belly_low": (3.6, 0.8, 2.6), "belly": (4.0, 2.6, 4.6),
+                            "shoulder": (3.4, 4.6, 5.6), "neck": (1.7, 5.6, 6.8), "lip": (2.3, 6.8, 7.4)}.items():
+        mat = {"side": "metal", "up": "accent", "down": "accent"} if name == "shoulder" else porcelain  # brass band on the sides
+        m.cube(f"vase_{name}", [8 - r, a, 8 - r], [8 + r, b, 8 + r], mat)
+        m.cube(f"vase_{name}45", [8 - r * 0.95, a, 8 - r * 0.95], [8 + r * 0.95, b, 8 + r * 0.95], mat, [0, 45, 0], [8, (a + b) / 2, 8])
+    m.cube("vase_mouth", [6.4, 7.3, 6.4], [9.6, 7.42, 9.6], {"up": "dark", "side": None, "down": None})
+    # mercury welling from the mouth into a mirror ball
+    m.cube("mercury_neck", [7.0, 7.2, 7.0], [9.0, 9.4, 9.0], "blade",
+           uv={f: [0, 5.5, 2, 7.5] for f in ("north", "south", "east", "west", "up", "down")})
+    sphere(m, 8, 12.4, 8, 3.6, 8, "blade", CODE_SWATCHES["blade"], "ball")
+    # tentacles curling up and out, overlapping so they read as continuous
+    chain(m, [(10.6, 13.6, 8.0), (11.8, 14.8, 8.4), (12.8, 16.2, 8.8), (13.2, 17.6, 9.0), (12.8, 18.8, 9.2)], 1.1, 0.5, "grip", "tendril_a")
+    chain(m, [(5.4, 13.2, 7.4), (4.3, 14.4, 7.0), (3.7, 15.8, 6.8), (3.8, 17.0, 7.0)], 0.9, 0.4, "grip", "tendril_b")
+    m.cube("highlight", [6.0, 14.2, 4.6], [7.4, 15.0, 5.0], "glow")
     return m
 
 
 def gandr_orb() -> Model:
+    """Canon: "a hazy black orb". Black body with crimson curse veins, height-continuous mapping;
+    the renderer adds the crimson haze and trail. No thorns."""
     m = Model("gandr_orb_3d", f"{NS}:item/3d/gandr_orb", {"all": (0, 0, 16, 16)}, ASSETS / "textures/item/3d/gandr_orb.png")
-    cy, R, layers = 8.0, 4.0, 8
-    for i in range(layers):
-        y0 = cy - R + 2 * R * i / layers
-        y1 = cy - R + 2 * R * (i + 1) / layers
-        ym = (y0 + y1) / 2 - cy
-        r = math.sqrt(max(0.2, R * R - ym * ym)) * 0.92
-        m.cube(f"disc_{i}", [8 - r, y0, 8 - r], [8 + r, y1, 8 + r], "all")
-        m.cube(f"disc45_{i}", [8 - r, y0, 8 - r], [8 + r, y1, 8 + r], "all", [0, 45, 0], [8, cy, 8])
-    # curse thorns
-    for i, (dx, dy, dz) in enumerate([(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)]):
-        x, y, z = 8 + dx * 4.6, cy + dy * 4.6, 8 + dz * 4.6
-        s = 1.0
-        m.cube(f"thorn_{i}", [x - s / 2, y - s / 2, z - s / 2], [x + s / 2, y + s / 2, z + s / 2], "all", [0, 0, 45], [x, y, z])
+    sphere(m, 8, 8, 8, 4.2, 10, "all", (0, 0, 16, 16), "orb")
     return m
 
 
@@ -345,11 +410,12 @@ def gem_model(cut: str) -> Model:
                                             (3.8, 3.1, 4.4, 5.2), (2.6, 2.1, 3.8, 4.4)]):
             m.cube(f"layer_{i}", [8 - rx, a, 8 - rz], [8 + rx, b, 8 + rz], GEM_FACES)
             m.cube(f"layer45_{i}", [8 - rx * 0.86, a, 8 - rz * 0.86], [8 + rx * 0.86, b, 8 + rz * 0.86], GEM_FACES, [0, 45, 0], [8, (a + b) / 2, 8])
-    elif cut == "pear":      # a rounded body drawing to a point
-        for i, (cz, r) in enumerate([(9.6, 3.2), (8.0, 3.0), (6.6, 2.4), (5.4, 1.6), (4.5, 0.9)]):
-            m.cube(f"body_{i}", [8 - r, 5.4, cz - r * 0.8], [8 + r, 8.0, cz + r * 0.8], GEM_FACES)
-            m.cube(f"top_{i}", [8 - r * 0.7, 8.0, cz - r * 0.55], [8 + r * 0.7, 8.8, cz + r * 0.55], GEM_FACES)
-        m.cube("base", [6.0, 4.6, 7.0], [10.0, 5.4, 11.0], GEM_FACES)
+    elif cut == "pear":      # a teardrop: round body tapering to a point along +Z, domed on top
+        slices = [(10.6, 3.0), (9.4, 3.4), (8.2, 3.2), (7.0, 2.7), (5.8, 2.0), (4.8, 1.3), (4.0, 0.7)]
+        for i, (cz, r) in enumerate(slices):
+            m.cube(f"body_{i}", [8 - r, 5.0, cz - 0.7], [8 + r, 7.4, cz + 0.7], GEM_FACES)
+            m.cube(f"dome_{i}", [8 - r * 0.7, 7.4, cz - 0.6], [8 + r * 0.7, 8.4, cz + 0.6], GEM_FACES)
+            m.cube(f"base_{i}", [8 - r * 0.6, 4.2, cz - 0.6], [8 + r * 0.6, 5.0, cz + 0.6], GEM_FACES)
     else:                    # step cut: stacked chamfered rectangles
         for i, (rx, rz, a, b) in enumerate([(4.8, 3.4, 5.0, 6.2), (4.4, 3.0, 6.2, 7.2), (3.6, 2.3, 7.2, 8.0), (2.6, 1.5, 8.0, 8.6),
                                             (4.0, 2.7, 4.2, 5.0), (3.0, 1.9, 3.6, 4.2)]):
@@ -366,78 +432,43 @@ GEM_CUT = {"cut_quartz": "brilliant", "cut_diamond": "brilliant", "cut_amethyst"
 
 
 def magecraft_table() -> Model:
-    side = f"{NS}:block/magecraft_table_side"
-    m = Model("magecraft_table", side, {"wood": (0, 6, 16, 16), "trim": (0, 0, 16, 3), "top": (0, 0, 16, 16),
-                                        "book": (0, 0, 8, 8), "pages": (8, 0, 16, 8), "wax": (0, 8, 8, 16),
-                                        "flame": (8, 8, 16, 16), "jewel": (0, 0, 8, 8)},
-              ASSETS / "textures/block/magecraft_table_side.png")
-    m.multi = True  # several textures; see build_table
+    """Dark-oak workshop desk: crimson magic circle top, gold-and-ruby trim, turned legs, drawer,
+    shelf, open grimoire, candle, ruby on a stand. Four 32x32/64x64 textures, proportional UVs
+    (32 px textures give 2 px per model unit, 1 UV unit per unit)."""
+    tex = {k: (f"{NS}:block/magecraft_table_{k}", ASSETS / f"textures/block/magecraft_table_{k}.png")
+           for k in ("top", "side", "detail", "jewel")}
+    sw = {"top": ("top", (0, 0, 16, 16)), "trim": ("side", (0, 0, 16, 3)), "wood": ("side", (0, 3, 16, 16)),
+          "book": ("detail", (0, 0, 8, 8)), "pages": ("detail", (8, 0, 16, 8)), "wax": ("detail", (0, 8, 8, 16)),
+          "flame": ("detail", (8, 8, 16, 16)), "jewel": ("jewel", (0, 0, 8, 8))}
+    m = Model("magecraft_table", None, sw, None, textures=tex)
+    m.cube("top", [0, 13, 0], [16, 15, 16], {"up": "top", "down": "top", "side": "trim"})
+    m.cube("apron", [1, 11.5, 1], [15, 13, 15], {"side": "trim", "down": "wood", "up": None})
+    for i, (x, z) in enumerate([(1.5, 1.5), (12.5, 1.5), (1.5, 12.5), (12.5, 12.5)]):
+        m.cube(f"foot_{i}", [x - 0.3, 0, z - 0.3], [x + 2.3, 1.2, z + 2.3], {"side": "wood", "up": "wood"})
+        m.cube(f"leg_{i}", [x, 1.2, z], [x + 2, 10.6, z + 2], {"side": "wood"})
+        m.cube(f"collar_{i}", [x - 0.2, 10.6, z - 0.2], [x + 2.2, 11.5, z + 2.2], {"side": "trim"})
+    m.cube("stretcher_n", [3.5, 3.0, 2.0], [12.5, 3.8, 3.0], "wood")
+    m.cube("stretcher_s", [3.5, 3.0, 13.0], [12.5, 3.8, 14.0], "wood")
+    m.cube("shelf", [3.0, 3.8, 3.0], [13.0, 4.4, 13.0], "wood")
+    m.cube("drawer", [4.0, 11.6, 0.6], [12.0, 12.9, 1.0], {"north": "wood", "east": "wood", "west": "wood", "down": "wood"})
+    m.cube("drawer_pull", [7.4, 12.0, 0.2], [8.6, 12.5, 0.6], "trim")
+    book_rot = ([0, -22.5, 0], [11.5, 15, 5.5])
+    m.cube("book_cover", [8.6, 15.0, 2.6], [14.4, 15.4, 8.4], "book", *book_rot)
+    m.cube("book_pages_l", [8.9, 15.4, 2.9], [11.4, 15.9, 8.1], "pages", *book_rot)
+    m.cube("book_pages_r", [11.6, 15.4, 2.9], [14.1, 15.9, 8.1], "pages", *book_rot)
+    m.cube("candle", [12.2, 15.0, 11.2], [13.8, 17.8, 12.8], {"side": "wax", "up": "wax"})
+    m.cube("flame", [12.7, 17.8, 11.7], [13.3, 18.9, 12.3], "flame")
+    m.cube("stand_base", [2.0, 15.0, 10.5], [5.6, 15.5, 14.1], {"side": "trim", "up": "trim"})
+    m.cube("stand_post", [3.4, 15.5, 11.9], [4.2, 16.4, 12.7], {"side": "trim"})
+    m.cube("jewel", [2.9, 16.4, 11.4], [4.7, 18.2, 13.2], "jewel", [0, 45, 0], [3.8, 17.3, 12.3])
+    m.cube("jewel_top", [3.3, 18.2, 11.8], [4.3, 18.7, 12.8], "jewel", [0, 45, 0], [3.8, 18.4, 12.3])
     return m
 
 
 def build_table(bb: Blockbench) -> dict:
-    """The table uses four textures, so it is built here rather than through Model.build."""
-    project = bb.call("create_project", name="magecraft_table", format="java_block")
-    uri = next(x["uri"] for x in project["content"] if x.get("type") == "resource_link")
-    texs = {"top": "magecraft_table_top", "side": "magecraft_table_side", "detail": "magecraft_table_detail", "jewel": "magecraft_table_jewel"}
-    for key, name in texs.items():
-        data = "data:image/png;base64," + base64.b64encode((ASSETS / f"textures/block/{name}.png").read_bytes()).decode()
-        bb.call("create_texture", name=name, data=data)
-
-    def cube(name, frm, to, tex, faces, rot=None, origin=None):
-        el = {"name": name, "from": frm, "to": to}
-        if rot: el["rotation"], el["origin"] = rot, origin
-        bb.call("place_cube", texture=texs[tex], elements=[el], faces=faces)
-
-    def all_faces(uv):
-        return [{"face": f, "uv": uv} for f in ("north", "south", "east", "west", "up", "down")]
-
-    def sides(uv, up=None, down=None):
-        f = [{"face": s, "uv": uv} for s in ("north", "south", "east", "west")]
-        if up: f.append({"face": "up", "uv": up})
-        if down: f.append({"face": "down", "uv": down})
-        return f
-
-    # desk top with a trimmed, overhanging edge
-    cube("top", [0, 13, 0], [16, 15, 16], "top", [{"face": "up", "uv": [0, 0, 16, 16]}, {"face": "down", "uv": [0, 0, 16, 16]}])
-    bb.call("set_cube_uv", id="top", faces={f: {"uv": [0, 0, 16, 2], "texture": texs["side"]} for f in ("north", "south", "east", "west")})
-    cube("apron", [1, 11.5, 1], [15, 13, 15], "side", sides([0, 2, 16, 3.5], down=[1, 6, 15, 16]))
-    # turned legs: foot, shaft, collar
-    for i, (x, z) in enumerate([(1.5, 1.5), (12.5, 1.5), (1.5, 12.5), (12.5, 12.5)]):
-        cube(f"foot_{i}", [x - 0.3, 0, z - 0.3], [x + 2.3, 1.2, z + 2.3], "side", sides([2, 10, 4.6, 11.2], up=[2, 10, 4.6, 12.6]))
-        cube(f"leg_{i}", [x, 1.2, z], [x + 2, 10.6, z + 2], "side", sides([4, 6, 6, 15.4]))
-        cube(f"collar_{i}", [x - 0.2, 10.6, z - 0.2], [x + 2.2, 11.5, z + 2.2], "side", sides([0, 2, 2.4, 2.9]))
-    # stretchers and a lower shelf
-    cube("stretcher_n", [3.5, 3.0, 2.0], [12.5, 3.8, 3.0], "side", sides([3, 7, 12, 7.8], up=[3, 7, 12, 8], down=[3, 7, 12, 8]))
-    cube("stretcher_s", [3.5, 3.0, 13.0], [12.5, 3.8, 14.0], "side", sides([3, 7, 12, 7.8], up=[3, 7, 12, 8], down=[3, 7, 12, 8]))
-    cube("shelf", [3.0, 3.8, 3.0], [13.0, 4.4, 13.0], "side", sides([3, 8, 13, 8.6], up=[3, 6, 13, 16], down=[3, 6, 13, 16]))
-    # drawer front under the top, with a gold pull
-    cube("drawer", [4.0, 11.6, 0.6], [12.0, 12.9, 1.0], "side", sides([4, 9, 12, 10.3]))
-    cube("drawer_pull", [7.4, 12.0, 0.2], [8.6, 12.5, 0.6], "side", sides([0, 1, 1.2, 1.5], up=[0, 1, 1.2, 1.4], down=[0, 1, 1.2, 1.4]))
-    # props: open grimoire, candle, ruby on a gold stand
-    cube("book_cover", [8.6, 15.0, 2.6], [14.4, 15.4, 8.4], "detail", all_faces([0, 0, 8, 8]), [0, -22.5, 0], [11.5, 15, 5.5])
-    cube("book_pages_l", [8.9, 15.4, 2.9], [11.4, 15.9, 8.1], "detail", all_faces([8, 0, 16, 8]), [0, -22.5, 0], [11.5, 15, 5.5])
-    cube("book_pages_r", [11.6, 15.4, 2.9], [14.1, 15.9, 8.1], "detail", all_faces([8, 0, 16, 8]), [0, -22.5, 0], [11.5, 15, 5.5])
-    cube("candle", [12.2, 15.0, 11.2], [13.8, 17.8, 12.8], "detail", sides([0, 8, 4, 16], up=[0, 8, 3, 11]))
-    cube("flame", [12.7, 17.8, 11.7], [13.3, 18.9, 12.3], "detail", all_faces([8, 8, 16, 16]))
-    cube("stand_base", [2.0, 15.0, 10.5], [5.6, 15.5, 14.1], "side", sides([0, 1, 3.6, 1.5], up=[0, 1, 3.6, 2.8]))
-    cube("stand_post", [3.4, 15.5, 11.9], [4.2, 16.4, 12.7], "side", sides([0, 2, 0.8, 2.9]))
-    cube("jewel", [2.9, 16.4, 11.4], [4.7, 18.2, 13.2], "jewel", all_faces([0, 0, 8, 8]), [0, 45, 0], [3.8, 17.3, 12.3])
-    cube("jewel_top", [3.3, 18.2, 11.8], [4.3, 18.7, 12.8], "jewel", all_faces([0, 0, 4, 4]), [0, 45, 0], [3.8, 18.4, 12.3])
-
-    exported = bb.call("export_model", codec_id="java_block", max_content_length=400000)
-    meta = json.loads(next(x["text"] for x in exported["content"] if x.get("type") == "text"))
-    model = json.loads(meta["content"])
-    ids = {name: f"{NS}:block/{name}" for name in texs.values()}
-    model["textures"] = {k: next((rid for n, rid in ids.items() if v.endswith(n)), v) for k, v in model["textures"].items()}
-    model["textures"]["particle"] = ids["magecraft_table_side"]
-    model.pop("credit", None)
-    # Faces left untextured on purpose (hidden inside other parts) export as "#missing": drop them.
-    for el in model["elements"]:
-        el["faces"] = {f: v for f, v in el["faces"].items() if v.get("texture") != "#missing"}
-    model = {"parent": "minecraft:block/block", **model}
-    (HERE / "magecraft_table.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
-    return model
+    model = magecraft_table().build(bb)
+    model["textures"]["particle"] = f"{NS}:block/magecraft_table_side"
+    return {"parent": "minecraft:block/block", **model}
 
 
 # ---- display transforms --------------------------------------------------------------------

@@ -152,9 +152,9 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 
 3D models (Blockbench cubes with per-face UVs into a material atlas):
 
-- The **Azoth Dagger** (21 cubes), **Black Key** (12), **Jeweled Sword Zelretch** (25) and **Volumen Hydrargyrum** (30) show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames). This uses a `display_context` select in `items/*.json`.
-- The **7 gems** work the same way, with 3D stones in four cuts: brilliant (20 cubes), cushion (12), pear (11) and step cut (30). Seven gems share the four models through a `#gem` texture variable.
-- The **Gandr bolt** is a 22-cube orb.
+- The **Azoth Dagger** (24 cubes), **Black Key** (15), **Jeweled Sword Zelretch** (28) and **Volumen Hydrargyrum** (38, a porcelain vase with the mercury ball rising from it) show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames). This uses a `display_context` select in `items/*.json`.
+- The **7 gems** work the same way, with 3D stones in four cuts: brilliant (20 cubes), cushion (12), pear (21) and step cut (30). Seven gems share the four models through a `#gem` texture variable.
+- The **Gandr bolt** is a 20-cube hazy black orb.
 - The **Magecraft Table** is a 28-cube desk: crimson magic circle, gold-and-ruby trim, turned legs, a drawer, a shelf, an open grimoire, a candle, and a ruby on a stand. Its collision shape matches.
 
 Pipeline (in `tools/blockbench/`):
@@ -164,6 +164,15 @@ Pipeline (in `tools/blockbench/`):
 - `build_assets.py`: Blockbench paints every texture with its own brush (66 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
+- `audit_models.py`: UV audit of every exported model, following blockbench-texturing's UV-scale guidance. It measures pixels per model unit along U and V for every face, and reports distorted, off-scale or collapsed faces. Deliberate mappings are listed as declared exceptions with reasons: blade cross-section gradients, and sphere slices that sample their own height band.
+- `audit_visual.py`: rebuilds each model in Blockbench and renders perspective, north, east and top views. It renders them again with an orientation-coded checker swapped in, writing contact sheets to `tools/blockbench/audit/`.
+
+Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki/Fate_series):
+- **Azoth Sword:** a broad steel blade, dark bronze guard and grip, and a red pommel jewel carved "AZOTH".
+- **Black Key:** a needle blade over a metre long with an extremely short crimson hilt.
+- **Volumen Hydrargyrum:** quicksilver carried in a porcelain vase, forming a mirror ball with tentacles; brass is Kayneth's image colour.
+- **Jeweled Sword Zelretch:** a leaf-shaped crystal blade on a staff-like silver shaft, with no guard.
+- **Gandr:** "a hazy black orb".
 
 The screenshot tour (`tools/screenshots/run_tour.py`, 16 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam and a jewel burst.
 
