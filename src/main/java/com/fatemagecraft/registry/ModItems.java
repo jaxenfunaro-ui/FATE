@@ -37,9 +37,6 @@ public final class ModItems {
     /** Zähre taken up as Illya's wire épée (see DegenItem). */
     public static final DeferredItem<com.fatemagecraft.familiar.DegenItem> DEGEN = ITEMS.registerItem("degen",
             com.fatemagecraft.familiar.DegenItem::new, p -> p.stacksTo(1).sword(net.minecraft.world.item.ToolMaterial.IRON, 2.5f, -1.8f));
-    /** Not obtainable: carries the familiars' body-part models for their renderer. */
-    public static final DeferredItem<net.minecraft.world.item.Item> FAMILIAR_MODEL = ITEMS.registerItem("familiar_model",
-            net.minecraft.world.item.Item::new, p -> p);
 
     public static final List<DeferredItem<GemItem>> GEMS = List.of(CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE);
 

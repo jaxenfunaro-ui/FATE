@@ -44,7 +44,7 @@ import java.util.UUID;
  * directly through the air; walkers path on the ground.
  *
  * <p>Drawn by GeckoLib: each kind's rig and keyframed animations were built in Blockbench
- * (tools/blockbench/familiar_meshes.py); birds idle with folded wings and fly with beating ones, the
+ * (tools/blockbench/<kind>_rig.bbmodel); birds idle with folded wings and fly with beating ones, the
  * worm writhes and slithers, Trimmau stands with folded hands and walks.
  */
 public class FamiliarEntity extends PathfinderMob implements GeoEntity {

@@ -57,7 +57,6 @@ def models():
         **mesh_models(),
         "magecraft_table": ba.magecraft_table,
         "bounded_field_stone": ba.bounded_field_stone, "workshop_core": ba.workshop_core,
-        **familiar_models(),
     }
 
 
@@ -67,16 +66,6 @@ def mesh_models():
     return {"azoth_dagger_3d": ma.azoth_dagger, "black_key_3d": ma.black_key, "jeweled_sword_zelretch_3d": ma.zelretch,
             "volumen_hydrargyrum_3d": ma.volumen, "gandr_orb": ma.gandr_orb,
             **{f"gem_{c}_3d": (lambda c=c: ma.gem(c)) for c in ("brilliant", "cushion", "pear", "step")}}
-
-
-def familiar_models():
-    """Every familiar part mesh (familiar_meshes.py)."""
-    import familiar_meshes as fm
-    out = {}
-    for kind, (parts_fn, _, _) in fm.KINDS.items():
-        for i, p in enumerate(parts_fn()):
-            out[p.model.name] = (lambda f=parts_fn, j=i: f()[j].model)
-    return out
 
 
 def audit_model(bb: Blockbench, name: str, builder):

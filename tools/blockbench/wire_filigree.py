@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Einzbern wire filigree textures for the copilot-built wire familiars (Storch Ritter, Zähre).
+"""Einzbern wire filigree textures for the copilot-built wire familiars (Storch Ritter, Zähre, Irisviel's eagle).
 
     python tools/blockbench/wire_filigree.py <uv_layout.json> <out.png> [px_per_unit] [glow #rrggbb] [core #rrggbb]
 
-Default colours are the Storch Ritter's cyan; Zähre passes its pale blue-white.
+Default colours are the Storch Ritter's cyan; Zähre passes its pale blue-white, the eagle #6e9cff / #e6f0ff.
 
 The layout JSON is dumped from the Blockbench project ({uv: [w, h], cubes: [{name, faces: {face: [u0, v0, u1, v1]}}]}).
 Canon (TYPE-MOON wiki: "Storch Ritter.png", "Storch Rider guide.gif", "Deactivated Storch Ritter.png"):
@@ -11,7 +11,7 @@ Illya's familiars are glowing cyan-white wire, each feather a pointed wire outli
 filigree, see-through between the wires. So every face is transparent except the wires:
 - feather plates (up/down faces): a pointed feather outline, its shaft, and spirals along it;
 - body cages: a rounded outline per face with spirals inside;
-- the beak (beak*): solid wire; the thin edges of the plates stay empty, so a feather's outline is its silhouette.
+- beaks, shanks and talons: solid wire; the thin edges of the plates stay empty, so a feather's outline is its silhouette.
 Also writes <out>_glowmask.png (the same wires), so GeckoLib's glow layer renders them full-bright.
 """
 from __future__ import annotations
@@ -22,6 +22,7 @@ import sys
 
 from PIL import Image, ImageDraw
 
+SOLID = ("beak", "shank", "talon")   # thin parts drawn as solid wire
 CORE = (236, 255, 252, 255)   # white-hot wire core
 GLOW = (110, 236, 226, 255)   # cyan wire edge
 
@@ -95,7 +96,7 @@ def build(layout: dict, ppu: int) -> Image.Image:
             flat = face in ("up", "down")
             if "cage" in name:
                 cage(d, x0, y0, x1, y1, w)
-            elif name.startswith("beak"):
+            elif name.startswith(SOLID):
                 d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=GLOW)
             elif flat:
                 feather(d, x0, y0, x1, y1, w)
