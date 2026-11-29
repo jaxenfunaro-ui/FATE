@@ -5,34 +5,6 @@
     "index": 0,
     "cases": [
       {
-        "when": "amethyst_owl_body",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/amethyst_owl_body"
-        }
-      },
-      {
-        "when": "amethyst_owl_head",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/amethyst_owl_head"
-        }
-      },
-      {
-        "when": "amethyst_owl_wing_r",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/amethyst_owl_wing_r"
-        }
-      },
-      {
-        "when": "amethyst_owl_wing_l",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/amethyst_owl_wing_l"
-        }
-      },
-      {
         "when": "jade_bird_body",
         "model": {
           "type": "minecraft:model",
@@ -189,7 +161,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "fatemagecraft:familiar/amethyst_owl_body"
+      "model": "fatemagecraft:familiar/jade_bird_body"
     }
   }
 }

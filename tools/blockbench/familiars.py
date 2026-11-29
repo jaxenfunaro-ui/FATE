@@ -7,13 +7,14 @@
 
 Canon references (TYPE-MOON wiki, see docstrings): Trimmau's FGO portrait and concept art; Illya's
 Storch Ritter in "Winter Crystal"; Irisviel's wire eagle in "Irisviel alchemy"; the Matou worm in
-FGO Paper Moon. The amethyst owl and jade bird have no canon art: they are birds carved from those
-stones, as Jewel Magecraft describes them.
+FGO Paper Moon. The jade bird has no canon art: it is a bird carved from jade, as Jewel Magecraft
+describes it. Rin's owl is a copilot-built GeckoLib model (amethyst_owl_rig.bbmodel) after the Studio Deen
+UBW film (wiki file "Owl familiar.gif").
 
 Every familiar is a set of part models, each authored with its joint at the model centre (8, 8, 8)
 and facing +Z (south). The birds, wire birds and crest worm are meshes (familiar_meshes.py, which also
-builds the GeckoLib rigs the parts ride on). Trimmau is a full GeckoLib model built with the
-Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel).
+builds the GeckoLib rigs the parts ride on). Trimmau and the amethyst owl are full GeckoLib models built
+with the Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ TEX = "item/familiar"
 # =============================================================================================
 
 def gem_bird(deep, base, light, eye, beak, size=32) -> Canvas:
-    """Carved-gem plumage (amethyst owl, jade bird). Swatches, 2 px per unit:
+    """Carved-gem plumage (jade bird). Swatches, 2 px per unit:
     body (0,0)-(16,16) faceted stone; wing (16,0)-(32,16) layered feather facets;
     eye (0,16)-(8,24); beak (8,16)-(16,24); light (16,16)-(32,32) polished highlight."""
     c = Canvas(size, size)
@@ -146,7 +147,6 @@ def tex(kind: str, size: int = 32):
 
 def textures() -> dict:
     t = {
-        f"{TEX}/amethyst_owl": gem_bird(*art.GEMS["cut_amethyst"][:3], "#F2C94C", "#3A1E55"),
         f"{TEX}/jade_bird": gem_bird(*art.GEMS["jade"][:3], "#141810", "#1E3A2A"),
         f"{TEX}/storch_ritter": wire("#FFF4FA", "#FF8FC8", 0.9, "storch"),
         f"{TEX}/zahre": wire("#FFF4FA", "#FF8FC8", 0.9, "zahre"),
