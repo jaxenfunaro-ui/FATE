@@ -102,6 +102,7 @@ public final class FateMagecraftClient {
                             state.setRenderData(com.fatemagecraft.client.vfx.StoneLayer.STAGE, stage > 0 ? stage : null);
                         }));
         modBus.addListener(FateMagecraftClient::registerParticles);
+        ProjectionClient.register(modBus);   // Phase 9: armory key, thrown and planted blades
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(com.fatemagecraft.registry.ModMenus.EYES.get(), com.fatemagecraft.client.screen.EyeScreen::new));
         NeoForge.EVENT_BUS.addListener(EyeClient::onScreenInit);
