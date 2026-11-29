@@ -1080,23 +1080,6 @@ def eye_killers_icon(size=32) -> Canvas:
     return c
 
 
-def eye_killers_worn(w=64, h=32) -> Canvas:
-    """The glasses on the humanoid helmet layer: across the face (head front at 8..15, 8..15),
-    the temples along the sides."""
-    c = Canvas(w, h)
-    for x0 in (8, 12):
-        for x in range(x0, x0 + 4):
-            for y in (11, 13):
-                c.set(x, y, "#24202A")
-        for y in (11, 12, 13):
-            c.set(x0, y, "#24202A"); c.set(x0 + 3, y, "#24202A")
-        for x in range(x0 + 1, x0 + 3):
-            c.set(x, 12, "#B8CCE0", 150)
-    for x in range(0, 8): c.set(x, 11, "#24202A")              # right side of the head
-    for x in range(16, 24): c.set(x, 11, "#24202A")            # left side
-    return c
-
-
 def _effect_eye(c: Canvas, iris, lid="#2A1A20"):
     """An almond eye filling an 18px effect icon."""
     eye = c.mask(lambda d: d.polygon([(1, 9), (5, 4), (12, 4), (16, 9), (12, 14), (5, 14)], fill=1))

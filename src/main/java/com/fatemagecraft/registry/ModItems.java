@@ -62,10 +62,8 @@ public final class ModItems {
     public static final DeferredItem<com.fatemagecraft.eye.MysticEyeKillersItem> MYSTIC_EYE_KILLERS = ITEMS.registerItem("mystic_eye_killers",
             com.fatemagecraft.eye.MysticEyeKillersItem::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
-                            .setAsset(net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
-                                    net.minecraft.resources.Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "mystic_eye_killers")))
-                            .build()));
+                    // no equipment asset: client.vfx.EyeFaceLayer draws the glasses on the face
+                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build()));
     /** Yvette L. Lehrman's Seeing Emotions eye is cut from malachite; a rare find in copper ore. */
     public static final DeferredItem<Item> MALACHITE = ITEMS.registerSimpleItem("malachite");
 

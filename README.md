@@ -263,7 +263,7 @@ After the TYPE-MOON wiki's "Mystic Eyes" page: "a form of supernatural power con
 - **Lehrman jewel eyes:** the Magecraft Table's **Cut Eye** button cuts the item in your main hand (10 levels): ruby to Flame, gold ingot to Compulsion, malachite to Seeing Emotions (Yvette L. Lehrman's eyes). **Malachite** is a 3% extra find in copper ore.
 - Artificial eyes (surgery and Lehrman) bring **Eye Rejection** when attuned: 10 minutes of slower Od regeneration.
 - Inborn eyes **misfire**: about once every five minutes they open on their own and draw Od for 5 s.
-- **Mystic Eye Killers** (gold nuggets, glass panes and a cut amethyst; the recipe is a gap-fill): glasses worn on the head. They hold your own eyes shut and block others' eye-contact eyes, as Lord El-Melloi II's glasses block Faker's Compulsion.
+- **Mystic Eye Killers** (gold nuggets, glass panes and a cut amethyst; the recipe is a gap-fill): glasses worn on the head, drawn on the face at the same resolution as the eyes (thin dark rims, near-clear lenses). They hold your own eyes shut and block others' eye-contact eyes, as Lord El-Melloi II's glasses block Faker's Compulsion.
 
 ### The Rail Zeppelin
 

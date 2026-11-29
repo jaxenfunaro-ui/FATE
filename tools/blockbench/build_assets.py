@@ -91,7 +91,6 @@ def textures() -> dict[str, art.Canvas]:
         t[f"item/mystic_eye_{k}"] = art.mystic_eye_icon(k)
     t["item/malachite"] = art.malachite_icon()
     t["item/mystic_eye_killers"] = art.eye_killers_icon()
-    t["entity/equipment/humanoid/mystic_eye_killers"] = art.eye_killers_worn()
     for k in ("beguiled", "bound", "misfortune", "petrifying", "enthralled", "eye_rejection"):
         t[f"mob_effect/{k}"] = getattr(art, f"effect_{k}")()
     t["item/azoth_dagger"] = art.azoth_dagger()                       # 64x64 icons
