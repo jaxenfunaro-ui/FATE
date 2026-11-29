@@ -227,6 +227,54 @@ Every magus learns Jewel Familiar and Familiar Binding. Engel Lied, Shape ist Le
 
 Models follow the canon art: Trimmau after her FGO portrait (silver skin and wavy silver hair, maroon dress, long white apron, red bow), the Storch Ritter as the glowing dove-shaped wire bird of its FGO card and the UBW anime (each feather a wire outline full of spiral filigree), Zähre as the paler, longer-winged wire ibis of the UBW anime, Irisviel's eagle as blue filigree after her Fate/Zero art, and the crest worm after the FGO Paper Moon worm (shell plates, a ring of teeth, a horn, a forked tail). Rin's owl ("small statues of amethyst in form of Owls", Fate/stay night) follows its appearance in the Studio Deen UBW film: a carved tan-stone owl with banded brown wings that shatters when struck. Rin's jade bird follows UBW episode 12 (ufotable): a faceted, see-through violet crystal bird that hovers nose-up with its long tail hanging.
 
+## Phase 8: Mystic Eyes (done)
+
+After the TYPE-MOON wiki's "Mystic Eyes" page: "a form of supernatural power concentrated in the eyes", working "like Single Action spells" on magical energy. Code in `.eye` (and `.eye.zeppelin`).
+
+### Eyes are items
+
+- You wear one Mystic Eye in the **eye slot**: the eye button on the inventory screen, or sneak + `B`. Eyes swap freely.
+- An eye must be **attuned** to your body once (ritual or transplant) before it opens for you. Inborn eyes start attuned.
+- `B` opens or closes your eyes. Open eyes cost Od every second by rank and act on what you look at within 16 blocks. They glow on your face in the rank's colour, and the HUD shows which eye is open.
+- Ranks (the Clock Tower's Noble Colors): Red 1 Od/s, Noble Color 2, Gold 4, Jewel 5, Rainbow 6.
+- Eyes that need **eye contact** (Charm, Binding, Illusion, Compulsion, Enchantment) only work on a player who is looking back at you.
+
+| Eye | Rank | Source | Effect |
+|---|---|---|---|
+| Charm | Red | inborn 20%, Spiritual Surgery | Hostile mobs you look at stop targeting you for 10 s |
+| Binding | Noble | inborn 30% | While held in your gaze: Slowness IV and no jumping |
+| Flame | Noble | inborn 12%, Lehrman ruby | After 1 s of gaze the target ignites, under Yvette's three-triangle sign |
+| Precognition | Noble (passive) | inborn 10% | 25% chance to dodge a blow; after 30 s, information overload (nausea, double cost) |
+| Illusion | Noble | inborn 8% | A mob loses track of players; a player gets Darkness and Nausea |
+| Jinx | Noble | inborn 8% | Misfortune for 15 s: 30% of the target's blows miss |
+| Retrocognition | Noble (passive) | inborn 6% | Faint trails of where creatures moved in the last minute |
+| Compulsion | Noble | inborn 4%, Lehrman gold | The mob turns on the nearest other hostile |
+| Distortion | Noble | inborn 1% | Twisting damage (2/s) and slowness on what you look at |
+| Enchantment | Gold | inborn 1% | The mob becomes your thrall for 30 s; a player is held facing you |
+| Seeing Emotions | Noble (Lehrman) | Lehrman malachite | Mobs that mean you harm show red, the rest green |
+| Petrification | Jewel | Rail Zeppelin only | Stones the target in five stages and draws its life back as Od; a target looking back resists at half the rate |
+| Death Perception | Rainbow | Rail Zeppelin only | Melee on what you look at does triple damage ignoring armour; the block you look at breaks at once; headaches after 20 s |
+
+### Getting eyes
+
+- **Inborn:** 5% of new magi awaken with Mystic Eyes, weighted as above.
+- **Attunement ritual** (layout approved as a gap-fill): stand in a Ritual Circle with a **Ritual Pedestal** two blocks out on each side, each holding a reagent of the eye's tier (cut quartz or amethyst for Red; ruby or sapphire for Noble; cut diamond for Gold and above). Open your circuits, use the eye, and stay in the circle holding it for 10 s.
+- **Spiritual Surgery:** the same ritual holding a cut diamond (pedestals of ruby or sapphire). "Only artificial Mystic Eyes of charm... can be produced through these methods, and it's not like their success rate is a hundred percent": 70% you get an artificial Charm eye; otherwise 5 minutes of blindness.
+- **Lehrman jewel eyes:** the Magecraft Table's **Cut Eye** button cuts the item in your main hand (10 levels): ruby to Flame, gold ingot to Compulsion, malachite to Seeing Emotions (Yvette L. Lehrman's eyes). **Malachite** is a 3% extra find in copper ore.
+- Artificial eyes (surgery and Lehrman) bring **Eye Rejection** when attuned: 10 minutes of slower Od regeneration.
+- Inborn eyes **misfire**: about once every five minutes they open on their own and draw Od for 5 s.
+- **Mystic Eye Killers** (gold nuggets, glass panes and a cut amethyst; the recipe is a gap-fill): glasses worn on the head. They hold your own eyes shut and block others' eye-contact eyes, as Lord El-Melloi II's glasses block Faker's Compulsion.
+
+### The Rail Zeppelin
+
+The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk region at most). A black streamlined locomotive with a Y-shaped ridge between two blue light strips, and three dark carriages: the **Pandemonium Room** lined with glass cylinders, the lobby car, and a freight car whose chest may hold an eye. **Rodin**, its conductor:
+
+- sells five eyes from the auction, sometimes Petrification (25%) or Death Perception (10%), for emeralds and gems;
+- buys three kinds of eye;
+- sneak-use him holding an eye: he **transplants** it for 8 emeralds, with no ritual and no rejection ("capable of transplanting Mystic Eyes directly into a new host without risk of failure").
+
+`/magus eyes <player> give <eye> | clear` puts an attuned eye in the slot; `/magus info` shows it.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -319,7 +367,7 @@ Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 24 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core, a Runestone in each mode, a Jewel Barrier and a Ritual Circle, a Flame Lance, the Origin effect icons, every familiar, and a view shared through the owl.
+The screenshot tour (`tools/screenshots/run_tour.py`, 31 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core, a Runestone in each mode, a Jewel Barrier and a Ritual Circle, a Flame Lance, the Origin effect icons, every familiar, a view shared through the owl, the circuits on the arm, the Mystic Eye ritual with Rodin, open Mystic Eyes, the Mystic Eye Killers worn, and the Rail Zeppelin.
 
 ## Testing
 
@@ -329,7 +377,7 @@ Three automated layers, none of which needs anyone at the keyboard:
 |---|---|---|
 | Game tests | `./gradlew runGameTestServer` | 47 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, all six elemental crafts, and every familiar (upkeep and starving, orders, sense sharing, jewel familiars, Engel Lied and the Degen, guards defending, crest worms absorbing, binding a bat, Trimmau worn and dismissed, Shape ist Leben). Expect `All 47 required tests passed`. |
 | Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core, jade ore, and a masterless familiar coming apart. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 24 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and the field anchors, a Flame Lance, the Origin effects, the familiars, the owl's eyes. A game window shows for about a minute. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 31 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and the field anchors, a Flame Lance, the Origin effects, the familiars, the owl's eyes, the circuits on the arm, Mystic Eyes and the Rail Zeppelin. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

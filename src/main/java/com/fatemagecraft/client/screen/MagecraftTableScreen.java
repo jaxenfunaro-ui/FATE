@@ -57,23 +57,27 @@ public class MagecraftTableScreen extends Screen {
         boolean creative = minecraft.player.hasInfiniteMaterials();
 
         int by = top + 66;
-        Button found = add(Component.translatable("screen.fatemagecraft.table.found"), left + 8, by, 68,
+        Button found = add(Component.translatable("screen.fatemagecraft.table.found"), left + 8, by, 56,
                 () -> send(LineageService.Action.FOUND, null),
                 Component.translatable("screen.fatemagecraft.table.found.tip", LineageService.FOUND_LEVELS));
         found.active = crest == null && (creative || lv >= LineageService.FOUND_LEVELS);
-        Button refine = add(Component.translatable("screen.fatemagecraft.table.refine"), left + 80, by, 68,
+        Button refine = add(Component.translatable("screen.fatemagecraft.table.refine"), left + 66, by, 56,
                 () -> send(LineageService.Action.REFINE, null),
                 Component.translatable("screen.fatemagecraft.table.refine.tip", LineageService.REFINE_LEVELS_PER_CLICK,
                         LineageService.REFINE_PER_LEVEL));
         refine.active = crest != null && !crest.isMaxTier() && (creative || lv > 0);
-        Button split = add(Component.translatable("screen.fatemagecraft.table.split"), left + 152, by, 68,
+        Button split = add(Component.translatable("screen.fatemagecraft.table.split"), left + 124, by, 56,
                 () -> send(LineageService.Action.SPLIT, null),
                 Component.translatable("screen.fatemagecraft.table.split.tip", LineageService.SPLIT_MIN_TIER));
         split.active = crest != null && crest.tier() >= LineageService.SPLIT_MIN_TIER;
-        Button awaken = add(Component.translatable("screen.fatemagecraft.table.awaken"), left + 224, by, 68,
+        Button awaken = add(Component.translatable("screen.fatemagecraft.table.awaken"), left + 182, by, 56,
                 () -> send(LineageService.Action.AWAKEN_ORIGIN, null),
                 Component.translatable("screen.fatemagecraft.table.awaken.tip", LineageService.AWAKEN_LEVELS));
         awaken.active = !d.origin().isAwakened() && (creative || lv >= LineageService.AWAKEN_LEVELS);
+        Button cut = add(Component.translatable("screen.fatemagecraft.table.cut_eye"), left + 240, by, 56,
+                () -> send(LineageService.Action.CUT_EYE, null),
+                Component.translatable("screen.fatemagecraft.table.cut_eye.tip", LineageService.CUT_EYE_LEVELS));
+        cut.active = LineageService.lehrmanCut(minecraft.player.getMainHandItem()) != null && (creative || lv >= LineageService.CUT_EYE_LEVELS);
 
         List<Identifier> crafts = d.castableCrafts();
         for (int i = 0; i < Math.min(MAX_ROWS, crafts.size()); i++) {

@@ -43,7 +43,10 @@ public final class MagusServerEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MagusData data = ModAttachments.get(player);
-        if (!data.isAwakened()) MagusAwakening.awaken(data, player.getRandom());
+        if (!data.isAwakened()) {
+            MagusAwakening.awaken(data, player.getRandom());
+            com.fatemagecraft.eye.EyeService.rollInborn(player);   // one magus in twenty is born with Mystic Eyes
+        }
         else MagusAwakening.grantStarterCrafts(data); // older saves pick up newly added starter crafts
         data.resetTransient();
         MagusSync.sendNow(player);

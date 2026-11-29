@@ -47,6 +47,7 @@ import java.util.function.BiConsumer;
  * /magus od &lt;player&gt; fill
  * /magus craft &lt;player&gt; learn|forget &lt;craft&gt;
  * /magus vessel &lt;player&gt; fill        (fills the held gem / Mystic Code)
+ * /magus eyes &lt;player&gt; give &lt;eye&gt; | clear   (an attuned Mystic Eye in the eye slot)
  * </pre>
  */
 public final class MagusCommand {
@@ -94,6 +95,17 @@ public final class MagusCommand {
                                                                 StringArgumentType.getString(ctx, "lineage"),
                                                                 List.of())))))))
                                 .then(Commands.literal("remove").executes(ctx -> edit(ctx, (p, d) -> d.setCrest(null))))))
+                .then(Commands.literal("eyes").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(player()
+                                .then(Commands.literal("give").then(enumArg("eye", com.fatemagecraft.eye.MysticEyeType.values()).executes(ctx -> {
+                                    var type = parse(ctx, "eye", com.fatemagecraft.eye.MysticEyeType.values());
+                                    return edit(ctx, (p, d) -> com.fatemagecraft.eye.EyeService.setEye(p,
+                                            com.fatemagecraft.eye.EyeService.eyeItem(type, com.fatemagecraft.eye.EyeBond.NONE.attunedTo(p.getUUID()))));
+                                })))
+                                .then(Commands.literal("clear").executes(ctx -> edit(ctx, (p, d) -> {
+                                    com.fatemagecraft.eye.EyeService.close(p, null);
+                                    com.fatemagecraft.eye.EyeService.setEye(p, net.minecraft.world.item.ItemStack.EMPTY);
+                                })))))
                 .then(Commands.literal("craft").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player()
                                 .then(Commands.literal("learn").then(craftArg().executes(ctx -> {
@@ -160,6 +172,10 @@ public final class MagusCommand {
                 : String.join(", ", d.elements().stream().map(Element::getSerializedName).toList()),
                 d.isAverageOne() ? " §e(Average One)" : ""));
         lines.add("§7Origin: §f%s%s".formatted(d.origin().getSerializedName(), d.canTrace() ? " §b(can Trace)" : ""));
+        var eyes = com.fatemagecraft.eye.EyeService.state(target);
+        var eyeType = com.fatemagecraft.eye.EyeService.attuned(target);
+        lines.add("§7Mystic Eyes: §f%s".formatted(eyes.eye().isEmpty() ? "none"
+                : eyes.eye().getHoverName().getString() + (eyeType == null ? " §8(not attuned)" : eyes.active() ? " §a(open)" : " §8(closed)")));
         lines.add("§7Crest: §f%s".formatted(d.crest().map(c -> "%s, tier %d, %d stored".formatted(c.lineage(), c.tier(), c.storedCrafts().size())).orElse("none")));
         lines.add("§7Known crafts: §f%s".formatted(d.knownCrafts().isEmpty() ? "none"
                 : String.join(", ", d.knownCrafts().stream().map(Identifier::getPath).toList())));

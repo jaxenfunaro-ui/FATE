@@ -129,6 +129,14 @@ public final class ModGameTests {
         TESTS.register("trimmau", () -> arena(ModGameTests::trimmauTest));
         TESTS.register("shape_ist_leben", () -> arena(ModGameTests::shapeIstLeben));
         TESTS.register("circuit_pattern", () -> ModGameTests::circuitPattern);
+        // Phase 8: Mystic Eyes.
+        TESTS.register("eye_slot_toggle", () -> arena(ModGameTests::eyeSlotToggle));
+        TESTS.register("eye_gaze", () -> arena(ModGameTests::eyeGaze));
+        TESTS.register("eye_death_perception", () -> arena(ModGameTests::eyeDeathPerception));
+        TESTS.register("eye_ritual", () -> arena(ModGameTests::eyeRitual));
+        TESTS.register("eye_lehrman_and_rejection", () -> arena(ModGameTests::eyeLehrmanAndRejection));
+        TESTS.register("eye_merchant", () -> arena(ModGameTests::eyeMerchant));
+        TESTS.register("eye_inborn", () -> arena(ModGameTests::eyeInborn));
     }
 
     /**
@@ -864,6 +872,10 @@ public final class ModGameTests {
 
     private static void aimAt(ServerPlayer p, net.minecraft.world.entity.Entity e) {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, e.getBoundingBox().getCenter());
+        // ServerPlayer.lookAt only tells the client; turn the mock player on the server too.
+        Vec3 d = e.getBoundingBox().getCenter().subtract(p.getEyePosition());
+        p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+        p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
     }
 
     /** Origin Bullet: a magus defending with open circuits is short-circuited; anything else is Severed. */
@@ -1238,5 +1250,148 @@ public final class ModGameTests {
         int n = 0;
         for (int p : px) if (p != 0) n++;
         return n;
+    }
+
+    // =====================================================================================
+    // Phase 8: Mystic Eyes
+    // =====================================================================================
+
+    private static ItemStack eye(ServerPlayer p, com.fatemagecraft.eye.MysticEyeType t) {
+        return com.fatemagecraft.eye.EyeService.eyeItem(t, com.fatemagecraft.eye.EyeBond.NONE.attunedTo(p.getUUID()));
+    }
+
+    private static void runEyes(ServerPlayer p, int ticks) {
+        for (int i = 0; i < ticks; i++) com.fatemagecraft.eye.EyeService.tick(p);
+    }
+
+    /** Eyes open only when attuned and unguarded, and cost their rank's Od each second. */
+    private static void eyeSlotToggle(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        com.fatemagecraft.eye.EyeService.setEye(p, com.fatemagecraft.eye.EyeService.eyeItem(
+                com.fatemagecraft.eye.MysticEyeType.BINDING, com.fatemagecraft.eye.EyeBond.NONE));
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(!com.fatemagecraft.eye.EyeService.state(p).active(), "an unattuned eye stays shut");
+        com.fatemagecraft.eye.EyeService.setEye(p, eye(p, com.fatemagecraft.eye.MysticEyeType.BINDING));
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(com.fatemagecraft.eye.EyeService.open(p) == com.fatemagecraft.eye.MysticEyeType.BINDING, "an attuned eye opens");
+        float od = d.od();
+        runEyes(p, 20);
+        h.assertTrue(Math.abs(od - d.od() - 2f) < 1e-3f, "Noble Color costs 2 Od a second, spent " + (od - d.od()));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.MYSTIC_EYE_KILLERS.get()));
+        runEyes(p, 1);
+        h.assertTrue(!com.fatemagecraft.eye.EyeService.state(p).active(), "Mystic Eye Killers hold them shut");
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(!com.fatemagecraft.eye.EyeService.state(p).active(), "and they cannot be opened");
+        h.succeed();
+    }
+
+    /** Binding, Flame, Charm, Jinx and Petrification act on the creature in view. */
+    private static void eyeGaze(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 4));
+        aimAt(p, zombie);
+        java.util.function.Consumer<com.fatemagecraft.eye.MysticEyeType> open = t -> {
+            com.fatemagecraft.eye.EyeService.close(p, null);
+            com.fatemagecraft.eye.EyeService.setEye(p, eye(p, t));
+            ModAttachments.get(p).setOd(ModAttachments.get(p).odMax());
+            com.fatemagecraft.eye.EyeService.toggle(p);
+        };
+        open.accept(com.fatemagecraft.eye.MysticEyeType.BINDING);
+        runEyes(p, 2);
+        h.assertTrue(zombie.hasEffect(ModEffects.BOUND) && zombie.hasEffect(MobEffects.SLOWNESS), "Binding cripples");
+        open.accept(com.fatemagecraft.eye.MysticEyeType.CHARM);
+        runEyes(p, 2);
+        h.assertTrue(zombie.hasEffect(ModEffects.BEGUILED), "Charm beguiles");
+        open.accept(com.fatemagecraft.eye.MysticEyeType.JINX);
+        runEyes(p, 2);
+        h.assertTrue(zombie.hasEffect(ModEffects.MISFORTUNE), "Jinx brings misfortune");
+        open.accept(com.fatemagecraft.eye.MysticEyeType.FLAME);
+        runEyes(p, 21);
+        h.assertTrue(zombie.isOnFire(), "Flame ignites what is held in the gaze");
+        zombie.clearFire();
+        open.accept(com.fatemagecraft.eye.MysticEyeType.PETRIFICATION);
+        runEyes(p, 40);
+        h.assertTrue(zombie.hasEffect(ModEffects.PETRIFYING), "Petrification stones by stages");
+        runEyes(p, 80);
+        h.assertTrue(!zombie.isAlive(), "and the fifth stage turns it to stone");
+        h.succeed();
+    }
+
+    /** Death Perception: a blow along the lines of death does triple damage. */
+    private static void eyeDeathPerception(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 4));
+        aimAt(p, pig);
+        com.fatemagecraft.eye.EyeService.setEye(p, eye(p, com.fatemagecraft.eye.MysticEyeType.DEATH_PERCEPTION));
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(com.fatemagecraft.eye.EyeService.open(p) == com.fatemagecraft.eye.MysticEyeType.DEATH_PERCEPTION, "the eyes are open");
+        var tr = com.fatemagecraft.util.Aim.trace(p, 16);
+        h.assertTrue(tr.entity() == pig, "and see the pig, hit " + tr.location());
+        float hp = pig.getHealth();
+        pig.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 2f);
+        h.assertTrue(Math.abs(hp - pig.getHealth() - 6f) < 1e-3f, "x3 damage, took " + (hp - pig.getHealth()));
+        h.succeed();
+    }
+
+    /** The ritual: a Ritual Circle ringed by four reagent pedestals roots the held eye in 10 s. */
+    private static void eyeRitual(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        BlockPos c = new BlockPos(0, 1, 0);
+        h.setBlock(c, ModBlocks.RITUAL_CIRCLE.get().defaultBlockState());
+        for (BlockPos ped : com.fatemagecraft.eye.EyeRitual.pedestals(c)) {
+            h.setBlock(ped, ModBlocks.RITUAL_PEDESTAL.get().defaultBlockState());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(ped)))
+                    .setItem(new ItemStack(ModItems.CUT_QUARTZ.get()));
+        }
+        ItemStack binding = com.fatemagecraft.eye.EyeService.eyeItem(com.fatemagecraft.eye.MysticEyeType.BINDING, com.fatemagecraft.eye.EyeBond.NONE);
+        p.setItemInHand(InteractionHand.MAIN_HAND, binding);
+        h.assertTrue(!com.fatemagecraft.eye.EyeRitual.begin(p, binding), "a Noble Color needs rubies or sapphires, not quartz");
+        for (BlockPos ped : com.fatemagecraft.eye.EyeRitual.pedestals(c))
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(ped)))
+                    .setItem(new ItemStack(ModItems.RUBY.get()));
+        h.assertTrue(com.fatemagecraft.eye.EyeRitual.begin(p, binding), "the ritual begins");
+        for (int i = 0; i < com.fatemagecraft.eye.EyeRitual.SECONDS * 20; i++) com.fatemagecraft.eye.EyeRitual.tick(p);
+        h.assertTrue(com.fatemagecraft.eye.MysticEyeItem.bond(p.getMainHandItem()).isAttunedTo(p.getUUID()), "the eye is attuned");
+        var first = (com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(c.north(2)));
+        h.assertTrue(first.item().isEmpty(), "the reagents are spent");
+        h.succeed();
+    }
+
+    /** Lehrman jewel eyes are cut from ruby, gold and malachite; artificial eyes are rejected at first. */
+    private static void eyeLehrmanAndRejection(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        h.assertTrue(com.fatemagecraft.lineage.LineageService.lehrmanCut(new ItemStack(ModItems.MALACHITE.get()))
+                == com.fatemagecraft.eye.MysticEyeType.SEEING_EMOTIONS, "malachite: Seeing Emotions");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.RUBY.get()));
+        h.assertTrue(com.fatemagecraft.lineage.LineageService.cutEye(p), "the ruby is cut");
+        ItemStack flame = ItemStack.EMPTY;
+        for (ItemStack s : p.getInventory()) if (s.is(ModItems.MYSTIC_EYES.get(com.fatemagecraft.eye.MysticEyeType.FLAME).get())) flame = s;
+        h.assertTrue(!flame.isEmpty() && com.fatemagecraft.eye.MysticEyeItem.bond(flame).artificial(), "into an artificial Flame eye");
+        com.fatemagecraft.eye.EyeRitual.attune(p, flame);
+        h.assertTrue(p.hasEffect(ModEffects.EYE_REJECTION), "the body rejects an artificial eye");
+        h.succeed();
+    }
+
+    /** Rodin sells eyes, buys them, and transplants with no ritual and no rejection. */
+    private static void eyeMerchant(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var rodin = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.EYE_MERCHANT.get(), new BlockPos(2, 1, 2));
+        h.assertTrue(rodin.getOffers().size() >= 8, "five lots and three buys, have " + rodin.getOffers().size());
+        ItemStack flame = com.fatemagecraft.eye.EyeService.eyeItem(com.fatemagecraft.eye.MysticEyeType.FLAME, com.fatemagecraft.eye.EyeBond.ARTIFICIAL);
+        rodin.transplant(p, flame);
+        h.assertTrue(com.fatemagecraft.eye.MysticEyeItem.bond(flame).isAttunedTo(p.getUUID()) && !p.hasEffect(ModEffects.EYE_REJECTION),
+                "transplanted, and not rejected");
+        h.succeed();
+    }
+
+    /** Inborn eyes are never the Lehrman or Rail Zeppelin ones. */
+    private static void eyeInborn(GameTestHelper h) {
+        var r = net.minecraft.util.RandomSource.create(1);
+        for (int i = 0; i < 2000; i++) {
+            var t = com.fatemagecraft.eye.EyeService.weighted(r);
+            h.assertTrue(t.inbornWeight() > 0, "never born with " + t);
+        }
+        h.succeed();
     }
 }

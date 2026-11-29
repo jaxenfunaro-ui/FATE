@@ -112,6 +112,7 @@ public final class CircuitController {
         if (player.getFoodData().getFoodLevel() <= 0) gain *= 0.1f;
         // A rejecting crest fights the body's circuits for every drop of Od.
         if (player.hasEffect(com.fatemagecraft.registry.ModEffects.CREST_REJECTION)) gain *= 0.4f;
+        if (player.hasEffect(com.fatemagecraft.registry.ModEffects.EYE_REJECTION)) gain *= 0.6f;   // a foreign eye, likewise
         gain *= com.fatemagecraft.field.WorkshopService.odRegenMultiplier(player);
         data.setOd(data.od() + gain);
         player.causeFoodExhaustion(MagusBalance.OD_REGEN_FOOD_EXHAUSTION);

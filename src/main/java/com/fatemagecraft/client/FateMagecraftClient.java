@@ -61,6 +61,9 @@ public final class FateMagecraftClient {
         modBus.addListener(FateMagecraftClient::registerGuiLayers);
         modBus.addListener(FateMagecraftClient::registerRenderers);
         modBus.addListener(FateMagecraftClient::registerParticles);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(com.fatemagecraft.registry.ModMenus.EYES.get(), com.fatemagecraft.client.screen.EyeScreen::new));
+        NeoForge.EVENT_BUS.addListener(EyeClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::tick);
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::submit);
         NeoForge.EVENT_BUS.addListener(FateMagecraftClient::onClientTick);
@@ -82,11 +85,14 @@ public final class FateMagecraftClient {
         event.register(NEXT_ARIA);
         event.register(FAMILIAR_ORDER);
         event.register(SHARE_SENSES);
+        event.register(EyeClient.TOGGLE_EYES);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
         event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
+        event.registerEntityRenderer(ModEntities.EYE_MERCHANT.get(), com.fatemagecraft.client.vfx.EyeMerchantRenderer::new);
+        event.registerBlockEntityRenderer(com.fatemagecraft.registry.ModBlockEntities.RITUAL_PEDESTAL.get(), com.fatemagecraft.client.vfx.PedestalRenderer::new);
         com.fatemagecraft.familiar.FamiliarTypes.all().values().forEach(h ->
                 event.registerEntityRenderer(h.get(), com.fatemagecraft.client.vfx.FamiliarRenderer::new));
     }
@@ -164,6 +170,8 @@ public final class FateMagecraftClient {
             if (inGame) ClientPacketDistributor.sendToServer(new ChantPayload(ChantPayload.Action.NEXT_ARIA));
         }
         Minecraft mc = Minecraft.getInstance();
+        EyeClient.onKeys(mc);
+        if (inGame) EyeClient.tick(mc);
         while (FAMILIAR_ORDER.consumeClick()) {
             if (inGame) ClientPacketDistributor.sendToServer(new com.fatemagecraft.network.FamiliarPayloads.Command(
                     mc.player.isShiftKeyDown() ? com.fatemagecraft.network.FamiliarPayloads.Command.DISMISS

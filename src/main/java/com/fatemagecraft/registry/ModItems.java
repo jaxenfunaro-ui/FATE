@@ -57,12 +57,34 @@ public final class ModItems {
     /** Render-only sprite for the Gandr curse bolt. Not obtainable, not in the creative tab. */
     public static final DeferredItem<Item> GANDR_ORB = ITEMS.registerSimpleItem("gandr_orb");
 
+    // ---- Mystic Eyes (Phase 8) ----
+    public static final java.util.Map<com.fatemagecraft.eye.MysticEyeType, DeferredItem<com.fatemagecraft.eye.MysticEyeItem>> MYSTIC_EYES = mysticEyes();
+    public static final DeferredItem<com.fatemagecraft.eye.MysticEyeKillersItem> MYSTIC_EYE_KILLERS = ITEMS.registerItem("mystic_eye_killers",
+            com.fatemagecraft.eye.MysticEyeKillersItem::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
+                            .setAsset(net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
+                                    net.minecraft.resources.Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "mystic_eye_killers")))
+                            .build()));
+    /** Yvette L. Lehrman's Seeing Emotions eye is cut from malachite; a rare find in copper ore. */
+    public static final DeferredItem<Item> MALACHITE = ITEMS.registerSimpleItem("malachite");
+
+    private static java.util.Map<com.fatemagecraft.eye.MysticEyeType, DeferredItem<com.fatemagecraft.eye.MysticEyeItem>> mysticEyes() {
+        var map = new java.util.EnumMap<com.fatemagecraft.eye.MysticEyeType, DeferredItem<com.fatemagecraft.eye.MysticEyeItem>>(com.fatemagecraft.eye.MysticEyeType.class);
+        for (var t : com.fatemagecraft.eye.MysticEyeType.values()) {
+            Rarity r = switch (t.rank()) { case RED -> Rarity.UNCOMMON; case NOBLE -> Rarity.RARE; default -> Rarity.EPIC; };
+            map.put(t, ITEMS.registerItem("mystic_eye_" + t.getSerializedName(), p -> new com.fatemagecraft.eye.MysticEyeItem(t, p), p -> p.rarity(r)));
+        }
+        return java.util.Collections.unmodifiableMap(map);
+    }
+
     // ---- Blocks ----
     public static final DeferredItem<?> MAGECRAFT_TABLE = block(ModBlocks.MAGECRAFT_TABLE);
     public static final DeferredItem<?> BOUNDED_FIELD_STONE = block(ModBlocks.BOUNDED_FIELD_STONE);
     public static final DeferredItem<?> JEWEL_BARRIER = block(ModBlocks.JEWEL_BARRIER);
     public static final DeferredItem<?> RITUAL_CIRCLE = block(ModBlocks.RITUAL_CIRCLE);
     public static final DeferredItem<?> WORKSHOP_CORE = block(ModBlocks.WORKSHOP_CORE);
+    public static final DeferredItem<?> RITUAL_PEDESTAL = block(ModBlocks.RITUAL_PEDESTAL);
     public static final DeferredItem<?> RUBY_ORE = block(ModBlocks.RUBY_ORE);
     public static final DeferredItem<?> DEEPSLATE_RUBY_ORE = block(ModBlocks.DEEPSLATE_RUBY_ORE);
     public static final DeferredItem<?> SAPPHIRE_ORE = block(ModBlocks.SAPPHIRE_ORE);
@@ -81,9 +103,14 @@ public final class ModItems {
     }
 
     public static List<DeferredItem<?>> all() {
-        return List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
+        var list = new java.util.ArrayList<DeferredItem<?>>(List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
                 AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
-                MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN);
+                MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN));
+        list.add(RITUAL_PEDESTAL);
+        list.add(MYSTIC_EYE_KILLERS);
+        list.add(MALACHITE);
+        list.addAll(MYSTIC_EYES.values());
+        return list;
     }
 
     public static void register(IEventBus modBus) {

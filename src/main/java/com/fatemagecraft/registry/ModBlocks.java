@@ -44,6 +44,11 @@ public final class ModBlocks {
             "workshop_core", com.fatemagecraft.field.WorkshopBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LODESTONE).noOcclusion().lightLevel(s -> 9));
 
+    /** Phase 8: holds a reagent for the Mystic Eye ritual at the Ritual Circle it rings. */
+    public static final DeferredBlock<com.fatemagecraft.eye.RitualPedestalBlock> RITUAL_PEDESTAL = BLOCKS.registerBlock(
+            "ritual_pedestal", com.fatemagecraft.eye.RitualPedestalBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).noOcclusion());
+
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),
                 () -> BlockBehaviour.Properties.ofFullCopy(copy).noOcclusion()

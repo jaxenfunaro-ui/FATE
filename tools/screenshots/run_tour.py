@@ -28,6 +28,7 @@ EXPECTED = [
     "17_grimoires", "18_lineage_table_screen", "19_workshop_and_fields",
     "20_flame_lance", "21_origin_effects", "22_familiars", "23_trimmau", "24_owl_senses",
     "25_circuits_arm_idle", "26_circuits_arm_chanting", "27_circuits_arm_overheat",
+    "28_eye_ritual_and_rodin", "29_mystic_eyes_open", "30_mystic_eye_killers", "31_rail_zeppelin",
 ]
 
 

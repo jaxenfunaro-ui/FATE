@@ -26,6 +26,32 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> TABOO = EFFECTS.register("taboo",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x5A2A8A));
 
+    // ---- Mystic Eyes (Phase 8); behaviour in eye.EyeService / eye.EyeEvents ----
+    /** Charm, Illusion, Compulsion: the mob cannot fix its attention on a player. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> BEGUILED = EFFECTS.register("beguiled",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xE0304A));
+    /** Binding: crippled by the suggestion; cannot jump. */
+    public static final DeferredHolder<MobEffect, MobEffect> BOUND = EFFECTS.register("bound",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x3A8CE8)
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH,
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fatemagecraft.FateMagecraft.MOD_ID, "effect.bound"),
+                            -1.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    /** Jinx (Misfortune): the bearer's blows go astray. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> MISFORTUNE = EFFECTS.register("misfortune",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x5A5A2A));
+    /** Petrification (Cybele): turning to stone, slower with every stage. */
+    public static final DeferredHolder<MobEffect, MobEffect> PETRIFYING = EFFECTS.register("petrifying",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x8A8A8A)
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fatemagecraft.FateMagecraft.MOD_ID, "effect.petrifying"),
+                            -0.2, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    /** Enchantment: the vampire's hypnosis; the mob serves the magus who looked. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> ENTHRALLED = EFFECTS.register("enthralled",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.NEUTRAL, 0xF2C84A));
+    /** An artificial Mystic Eye fought like a foreign organ: slows Od regeneration (CircuitController). */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> EYE_REJECTION = EFFECTS.register("eye_rejection",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x9AD8C0));
+
     public static void register(IEventBus modBus) {
         EFFECTS.register(modBus);
     }

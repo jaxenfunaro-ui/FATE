@@ -422,6 +422,44 @@ public final class ScreenshotTour {
         }));
         s.add(shot(10, "27_circuits_arm_overheat"));
 
+        // ---- Phase 8: Mystic Eyes: the attunement ritual and Rodin; open eyes; the Killers; the Rail Zeppelin ----
+        s.add(new Step(2, () -> {
+            cmd("clear @p");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("setblock 40 -60 0 fatemagecraft:ritual_circle");
+            for (String at : new String[]{"40 -60 -2", "42 -60 0", "40 -60 2", "38 -60 0"}) {
+                cmd("setblock " + at + " fatemagecraft:ritual_pedestal");
+                cmd("data merge block " + at + " {item:{id:\"fatemagecraft:ruby\",count:1}}");
+            }
+            cmd("summon fatemagecraft:eye_merchant 43.5 -60 -1.5 {Rotation:[120f,0f]}");
+            cmd("tp @p 40.5 -59.4 -5.5 -10 30");
+        }));
+        s.add(shot(40, "28_eye_ritual_and_rodin"));
+        s.add(new Step(2, () -> {
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayer(uuid);
+                com.fatemagecraft.eye.EyeService.setEye(sp, com.fatemagecraft.eye.EyeService.eyeItem(com.fatemagecraft.eye.MysticEyeType.ENCHANTMENT,
+                        com.fatemagecraft.eye.EyeBond.NONE.attunedTo(uuid)));
+                com.fatemagecraft.registry.ModAttachments.get(sp).setOd(com.fatemagecraft.registry.ModAttachments.get(sp).odMax());
+                com.fatemagecraft.eye.EyeService.toggle(sp);
+            });
+            cmd("tp @p 40.5 -60 -8.5 0 0");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(30, "29_mystic_eyes_open"));
+        s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers")));
+        s.add(shot(20, "30_mystic_eye_killers"));
+        s.add(new Step(2, () -> {
+            cmd("item replace entity @p armor.head with air");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("place structure fatemagecraft:rail_zeppelin 100 -60 0");
+            cmd("gamemode spectator @p");
+            cmd("tp @p 92.5 -44 -22.5 -25 25");
+        }));
+        s.add(shot(60, "31_rail_zeppelin"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

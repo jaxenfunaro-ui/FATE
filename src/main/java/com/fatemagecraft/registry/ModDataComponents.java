@@ -57,6 +57,12 @@ public final class ModDataComponents {
                     .persistent(com.fatemagecraft.lineage.GrimoireContent.CODEC)
                     .networkSynchronized(com.fatemagecraft.lineage.GrimoireContent.STREAM_CODEC));
 
+    /** A Mystic Eye's bond: the body it is attuned to, and whether it is artificial. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.fatemagecraft.eye.EyeBond>> EYE_BOND =
+            COMPONENTS.registerComponentType("eye_bond", b -> b
+                    .persistent(com.fatemagecraft.eye.EyeBond.CODEC)
+                    .networkSynchronized(com.fatemagecraft.eye.EyeBond.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

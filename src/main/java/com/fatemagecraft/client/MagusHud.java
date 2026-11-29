@@ -48,7 +48,9 @@ public final class MagusHud {
 
         Font font = mc.font;
         boolean chanting = d.isChanting();
-        int rows = chanting ? 5 : 4;
+        var eyes = mc.player.getData(ModAttachments.EYES);
+        boolean wearsEye = eyes.eye().getItem() instanceof com.fatemagecraft.eye.MysticEyeItem;
+        int rows = (chanting ? 5 : 4) + (wearsEye ? 1 : 0);
         int panelW = LABEL_W + BAR_W + 72;
         if (chanting) panelW = Math.max(panelW, LABEL_W + font.width(verse(d)) + 6);
         g.fill(X - 3, Y - 3, X + panelW, Y + rows * ROW, PANEL_BG);
@@ -74,6 +76,17 @@ public final class MagusHud {
 
         if (chanting) ariaRow(g, font, d, y);
         else selectionRow(g, font, d, y);
+        y += chanting ? 2 * ROW : ROW;
+        if (wearsEye) eyeRow(g, font, eyes, y, mc.level == null ? 0 : mc.level.getGameTime());
+    }
+
+    /** Mystic Eyes: which eye, lit in its rank's colour while open. */
+    private static void eyeRow(GuiGraphicsExtractor g, Font font, com.fatemagecraft.eye.EyeState eyes, int y, long time) {
+        var type = ((com.fatemagecraft.eye.MysticEyeItem) eyes.eye().getItem()).type();
+        label(g, font, "Eyes", y);
+        int color = 0xFF000000 | type.rank().color(time);
+        g.fill(X + LABEL_W, y + 1, X + LABEL_W + 5, y + 6, eyes.active() ? color : 0xFF55555F);
+        g.text(font, Component.translatable(type.translationKey()), X + LABEL_W + 8, y - 1, eyes.active() ? color : TEXT_DIM, false);
     }
 
     /** Idle: which craft the chant key will sing, and at what length. */

@@ -983,3 +983,187 @@ def effect_taboo(size=18) -> Canvas:
     c.set(8, 8, "#FFFFFF"); c.set(9, 9, "#FFFFFF")
     c.outline("#05030A")
     return c
+
+
+# =============================================================================================
+# Mystic Eyes (Phase 8)
+# =============================================================================================
+
+# Iris colours. Canon where it shows: Medusa's Cybele has square pupils in a pale violet iris;
+# Shiki's Death Perception glows blue; Enchantment is Gold (Arcueid); Seeing Emotions is cut from
+# malachite; Flame from ruby. "Normal Mystic Eyes shine red or green." The rest follow their rank.
+EYE_IRIS = {
+    "charm": "#E0405A", "binding": "#3A8CE8", "flame": "#FF5A2A", "precognition": "#9A6CFF",
+    "illusion": "#3ACF72", "jinx": "#B8A83A", "retrocognition": "#9FD8FF", "compulsion": "#E89A3A",
+    "distortion": "#2FC8B8", "enchantment": "#F2C84A", "seeing_emotions": "#2FA86A",
+    "petrification": "#C8B8F0", "death_perception": "#4AA8FF",
+}
+
+
+def _eyeball(c: Canvas, cx, cy, r, iris, square_pupil=False):
+    """A preserved eyeball seen from the front: white globe, coloured iris, dark pupil, a highlight."""
+    for p in c.mask(lambda d: d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=1)):
+        k = math.hypot(p[0] - cx + 0.8, p[1] - cy + 0.8) / r
+        c.set(*p, mix("#F4F0EA", "#B8AEA4", min(1, k ** 2)))
+    ri = r * 0.58
+    for p in c.mask(lambda d: d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=1)):
+        k = math.hypot(p[0] - cx, p[1] - cy) / ri
+        c.set(*p, mix(shade(iris, 1.25), shade(iris, 0.6), k))
+    rp = r * 0.26
+    if square_pupil:
+        c.fill(c.poly([(cx - rp, cy - rp), (cx + rp, cy - rp), (cx + rp, cy + rp), (cx - rp, cy + rp)]), "#120A18")
+    else:
+        c.fill(c.mask(lambda d: d.ellipse([cx - rp, cy - rp, cx + rp, cy + rp], fill=1)), "#0E0A10")
+    c.set(round(cx - ri * 0.5), round(cy - ri * 0.5), "#FFFFFF")
+
+
+def mystic_eye_icon(kind: str, size=32) -> Canvas:
+    """A Mystic Eye as the Rail Zeppelin keeps them: in a glass cylinder of preserving fluid
+    (TYPE-MOON wiki, Rail Zeppelin: "glass cylinders containing more than ten thousand eyeballs";
+    "Mystic Eyeball.jpg": the eye with its nerve trailing below). Iris in the eye's colour."""
+    c = Canvas(size, size)
+    s = size / 32
+    x0, x1, y0, y1 = 8 * s, 23 * s, 5 * s, 28 * s
+    for y in range(int(y0), int(y1) + 1):                      # the glass and its fluid
+        for x in range(int(x0), int(x1) + 1):
+            u = (x - x0) / (x1 - x0)
+            col = mix("#BFE0E8", "#6E9AA8", u ** 1.3)
+            if y > y0 + 3 * s: col = mix(col, "#9AC8A0", 0.35)   # the preserving fluid
+            if 0.12 < u < 0.22: col = mix(col, "#FFFFFF", 0.6)    # highlight down the glass
+            c.set(x, y, col, 200)
+    for x in range(int(x0) - 1, int(x1) + 2):                  # brass caps
+        for y in list(range(int(y0) - 2, int(y0) + 1)) + list(range(int(y1), int(y1) + 3)):
+            c.set(x, y, mix("#F2D27A", "#7A5410", (x - x0 + 1) / (x1 - x0 + 2)))
+    cx, cy = 15.5 * s, 13.5 * s
+    for i in range(10):                                         # the optic nerve trailing down
+        t = i / 9
+        x = cx + 2.2 * s * math.sin(t * 3.2) + 1 * s
+        y = cy + 4 * s + t * 8 * s
+        w = 1.6 * s * (1 - t * 0.6)
+        for p in c.mask(lambda d: d.ellipse([x - w, y - w * 0.7, x + w, y + w * 0.7], fill=1)):
+            c.set(*p, mix("#E8C8C0", "#A07870", t))
+    _eyeball(c, cx, cy, 5.5 * s, EYE_IRIS[kind], square_pupil=(kind == "petrification"))
+    c.outline("#1E2A30")
+    return c
+
+
+def malachite_icon(size=32) -> Canvas:
+    """Malachite: a rounded green stone in concentric bands, polished on top."""
+    c = Canvas(size, size)
+    cx, cy, rx, ry = 15.5, 17, 12.5, 10
+    for p in c.mask(lambda d: d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=1)):
+        x, y = p
+        r = math.hypot((x - cx + 4) / rx, (y - cy + 6) / ry)
+        band = (r * 9) % 1
+        col = "#0E5A36" if band < 0.22 else mix("#2FB874", "#16804A", band)
+        k = math.hypot((x - cx) / rx, (y - cy) / ry)
+        c.set(x, y, shade(col, 1.18 - 0.35 * k))
+    c.set(11, 11, "#E8FFF2"); c.set(12, 11, "#B8F0D0"); c.set(11, 12, "#B8F0D0")
+    c.outline("#06301C")
+    return c
+
+
+def eye_killers_icon(size=32) -> Canvas:
+    """Mystic Eye Killers: dark-rimmed glasses, the lenses faintly tinted."""
+    c = Canvas(size, size)
+    for x0 in (3, 17):
+        lens = c.poly([(x0, 11), (x0 + 11, 11), (x0 + 11, 19), (x0 + 1, 20), (x0, 19)])
+        c.fill(lens, "#B8CCE0", 170)
+        for p in c.line((x0 + 2, 12), (x0 + 4, 12)): c.set(*p, "#FFFFFF")
+        rim = {(x, y) for (x, y) in lens if (x - 1, y) not in lens or (x + 1, y) not in lens
+               or (x, y - 1) not in lens or (x, y + 1) not in lens}
+        c.fill(rim, "#24202A")
+    for p in c.line((14, 13), (17, 13)): c.set(*p, "#24202A")   # bridge
+    for p in c.line((3, 12), (1, 9)): c.set(*p, "#24202A")       # temples
+    for p in c.line((28, 12), (30, 9)): c.set(*p, "#24202A")
+    return c
+
+
+def eye_killers_worn(w=64, h=32) -> Canvas:
+    """The glasses on the humanoid helmet layer: across the face (head front at 8..15, 8..15),
+    the temples along the sides."""
+    c = Canvas(w, h)
+    for x0 in (8, 12):
+        for x in range(x0, x0 + 4):
+            for y in (11, 13):
+                c.set(x, y, "#24202A")
+        for y in (11, 12, 13):
+            c.set(x0, y, "#24202A"); c.set(x0 + 3, y, "#24202A")
+        for x in range(x0 + 1, x0 + 3):
+            c.set(x, 12, "#B8CCE0", 150)
+    for x in range(0, 8): c.set(x, 11, "#24202A")              # right side of the head
+    for x in range(16, 24): c.set(x, 11, "#24202A")            # left side
+    return c
+
+
+def _effect_eye(c: Canvas, iris, lid="#2A1A20"):
+    """An almond eye filling an 18px effect icon."""
+    eye = c.mask(lambda d: d.polygon([(1, 9), (5, 4), (12, 4), (16, 9), (12, 14), (5, 14)], fill=1))
+    c.fill(eye, "#F2EEE8")
+    for p in c.mask(lambda d: d.ellipse([5, 5, 12, 12], fill=1)):
+        if p in eye: c.set(*p, mix(shade(iris, 1.2), shade(iris, 0.6), math.hypot(p[0] - 8.5, p[1] - 8.5) / 4))
+    for p in c.mask(lambda d: d.ellipse([7, 7, 10, 10], fill=1)): c.set(*p, "#0E0A10")
+    c.set(7, 7, "#FFFFFF")
+
+
+def effect_beguiled(size=18) -> Canvas:
+    """Charm and Illusion: a red-glowing eye and a small heart."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#E0405A")
+    for p in c.mask(lambda d: d.polygon([(13, 1), (15, 0), (17, 2), (14, 5), (11, 2), (12, 0)], fill=1)): c.set(*p, "#FF6A88")
+    c.outline("#05030A")
+    return c
+
+
+def effect_bound(size=18) -> Canvas:
+    """Binding: a blue eye crossed by chains."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#3A8CE8")
+    for p in c.line((0, 3), (17, 15)): c.set(*p, "#9AA4B0")
+    for p in c.line((0, 15), (17, 3)): c.set(*p, "#9AA4B0")
+    c.outline("#05030A")
+    return c
+
+
+def effect_misfortune(size=18) -> Canvas:
+    """Jinx: a dim yellow eye under a falling crack."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#B8A83A")
+    for a, b in (((9, 0), (7, 4)), ((7, 4), (10, 9)), ((10, 9), (8, 17))):
+        for p in c.line(a, b): c.set(*p, "#1A1A10")
+    c.outline("#05030A")
+    return c
+
+
+def effect_petrifying(size=18) -> Canvas:
+    """Petrification: a grey stone eye, cracked, with Cybele's square pupil."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#C8B8F0")
+    for (x, y), (col, a) in list(c.px.items()):
+        g = sum(int(col[i:i + 2], 16) for i in (1, 3, 5)) // 3
+        c.set(x, y, mix("#5A5A5E", "#B8B8BC", g / 255), a)
+    c.fill(c.poly([(7, 7), (10, 7), (10, 10), (7, 10)]), "#2A2A2E")
+    for p in c.line((3, 6), (6, 9)): c.set(*p, "#2A2A2E")
+    for p in c.line((12, 11), (15, 9)): c.set(*p, "#2A2A2E")
+    c.outline("#05030A")
+    return c
+
+
+def effect_enthralled(size=18) -> Canvas:
+    """Enchantment: the vampire's golden eye."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#F2C84A")
+    for x in (2, 15):
+        c.set(x, 2, "#FFE9A0"); c.set(x, 16, "#FFE9A0")
+    c.outline("#05030A")
+    return c
+
+
+def effect_eye_rejection(size=18) -> Canvas:
+    """An artificial eye rejected: a jewel-cut iris ringed with inflamed red veins."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#2FC8B8")
+    for a, b in (((1, 9), (5, 8)), ((16, 9), (12, 10)), ((4, 5), (6, 7)), ((13, 13), (11, 11))):
+        for p in c.line(a, b): c.set(*p, "#E0304A")
+    c.outline("#05030A")
+    return c
