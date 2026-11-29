@@ -11,9 +11,9 @@ FGO Paper Moon. The amethyst owl and jade bird have no canon art: they are birds
 stones, as Jewel Magecraft describes them.
 
 Every familiar is a set of part models, each authored with its joint at the model centre (8, 8, 8)
-and facing +Z (south). The birds, wire birds and crest worm are meshes, and Trimmau's hair and skirt
-(familiar_meshes.py, which also builds the GeckoLib rigs the parts ride on); Trimmau's head, bodice
-and limbs are the cube parts built here.
+and facing +Z (south). The birds, wire birds and crest worm are meshes (familiar_meshes.py, which also
+builds the GeckoLib rigs the parts ride on). Trimmau is a full GeckoLib model built with the
+Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -132,192 +132,12 @@ def crest_worm(size=32) -> Canvas:
     return c
 
 
-# ---- Trimmau: a face-sized atlas (blockbench-texturing UV-scale guidance) -------------------
-#
-# One density for every face, TRIMMAU_PX image pixels per model unit, so the dress, hair and skin
-# read at the same scale on every part. Each face gets a region sized from its own dimensions
-# (north/south X x Y, east/west Z x Y, up/down X x Z); identical faces with the same role share
-# pixels (both arms, both legs). Regions are shelf-packed into a 128x128 sheet.
-
-TRIMMAU_PX = 2
-TRIMMAU_SIZE = 128
-SIDES = ("north", "south", "east", "west", "up", "down")
-
-# part -> [(cube, from, to, {face: role or None})]. Joints sit at the model centre (8, 8, 8):
-# hips for legs and torso, shoulders for arms, the neck for the head. Proportions follow a
-# player (12 px legs, 12 px torso, 8 px head); FamiliarRenderer scales her to 0.9.
-TRIMMAU_PARTS = {
-    "head": [   # the hair masses and side locks are a mesh part (familiar_meshes.py: trimmau_hair)
-        ("head", [4, 8, 4], [12, 16, 12], {"south": "face", "north": "hair", "east": "hair_side", "west": "hair_side",
-                                           "up": "hair", "down": "skin"}),
-        ("headdress", [4.5, 15.5, 5.5], [11.5, 17, 9], {f: "cap" for f in SIDES}),
-    ],
-    "torso": [  # the flared skirt is a mesh part (familiar_meshes.py: trimmau_skirt)
-        ("bodice", [4, 8, 6], [12, 20, 10], {"south": "bodice_front", "north": "bodice_back", "east": "dress",
-                                             "west": "dress", "up": "collar", "down": None}),
-    ],
-    "arm_r": [
-        ("sleeve", [6.5, -4, 6.5], [9.5, 8, 9.5], {"south": "sleeve", "north": "sleeve", "east": "sleeve",
-                                                   "west": "sleeve", "up": "dress", "down": "skin"}),
-        ("puff", [6, 5, 6], [10, 8.5, 10], {f: "puff" for f in SIDES}),
-    ],
-    "leg_r": [
-        ("leg", [6.5, -4, 6.5], [9.5, 8, 9.5], {"south": "leg", "north": "leg", "east": "leg", "west": "leg",
-                                               "up": None, "down": "sole"}),
-    ],
-}
-TRIMMAU_PARTS["arm_l"] = TRIMMAU_PARTS["arm_r"]
-TRIMMAU_PARTS["leg_l"] = TRIMMAU_PARTS["leg_r"]
-
-
-# swatches the mesh parts sample (upright unwrap at TRIMMAU_PX): wavy hair, pleated skirt, apron,
-# ruffled hem
-TRIMMAU_MESH_REGIONS = [("hair_mesh", 32, 32), ("skirt_mesh", 32, 24), ("apron_mesh", 24, 24), ("hem_mesh", 32, 8)]
-
-
-def face_dims(frm, to, face):
-    dx, dy, dz = (abs(to[i] - frm[i]) for i in range(3))
-    return {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}[face]
-
-
-def trimmau_layout():
-    """(role, w px, h px) -> (x, y) on the sheet, shelf-packed tallest first."""
-    regions = set(TRIMMAU_MESH_REGIONS)
-    for cubes in TRIMMAU_PARTS.values():
-        for _, frm, to, faces in cubes:
-            for f, role in faces.items():
-                if role:
-                    w, h = face_dims(frm, to, f)
-                    regions.add((role, round(w * TRIMMAU_PX), round(h * TRIMMAU_PX)))
-    place, x, y, shelf = {}, 0, 0, 0
-    for r in sorted(regions, key=lambda r: (-r[2], -r[1], r[0])):
-        if x + r[1] > TRIMMAU_SIZE:
-            x, y, shelf = 0, y + shelf, 0
-        place[r] = (x, y)
-        x += r[1]
-        shelf = max(shelf, r[2])
-    assert y + shelf <= TRIMMAU_SIZE, f"Trimmau atlas overflows: {y + shelf}px"
-    return place
-
-
-SKIN, SKIN_D = "#D8DCE2", "#9EA4AE"
-HAIR, HAIR_D, HAIR_L = "#C4C8D0", "#868C98", "#F0F2F6"
-MAROON, MAROON_D, MAROON_L = "#5A1E22", "#3A1014", "#7A2C30"
-WHITE, WHITE_D = "#F4F4F6", "#C8CCD6"
-RED, GOLD = "#D8283A", "#E7C15C"
-
-
-def _wave(x, y):
-    """Wavy silver hair: curls about 3 px across, the same scale on every face."""
-    w = math.sin(y * 0.8 + x * 0.9) + math.sin(x * 0.5 - y * 0.35)
-    return HAIR_L if w > 1.3 else HAIR_D if w < -1.0 else HAIR
-
-
-def trimmau_paint(role, x, y, w, h):
-    """Colour of pixel (x, y) in a w x h region with this role (2 px per model unit)."""
-    if role == "hair_mesh":
-        return _wave(x, y)
-    if role == "skirt_mesh":     # pleats every 3 units, running down the skirt
-        return MAROON_D if x % 6 == 0 else MAROON_L if x % 6 == 1 else MAROON
-    if role == "apron_mesh":     # the long white apron
-        return WHITE if (x + 2 * y) % 13 else WHITE_D
-    if role == "hem_mesh":       # white ruffle over the maroon hem
-        return WHITE if (x // 2 + y) % 3 else WHITE_D
-    if role in ("hair", "hair_side", "hair_long"):
-        return _wave(x, y)
-    if role == "hair_end":
-        return HAIR_D
-    if role == "face":   # 16 x 16: hair framing the face, closed eyes, small mouth (her portraits)
-        if y < 3 or x < 2 or x > w - 3: return _wave(x, y)
-        if y == 9 and x in (4, 5, 6, 9, 10, 11): return "#6A6E78"
-        if y == 8 and x in (4, 5, 6, 9, 10, 11): return SKIN_D
-        if y == 12 and x in (7, 8): return "#B07A84"
-        return SKIN
-    if role == "skin":
-        return SKIN
-    if role == "cap":    # white frilled maid headdress
-        return WHITE if (x + y) % 4 else WHITE_D
-    if role == "collar":
-        return WHITE if 2 <= y < h - 2 else MAROON
-    if role == "bodice_front":   # 16 x 24: white collar, red bow, white apron bib over the maroon bodice
-        if y < 2: return WHITE
-        if y < 5 and w // 2 - 2 <= x <= w // 2 + 1: return RED
-        if 3 <= x <= w - 4 and y >= 5: return WHITE if (x + y) % 11 else WHITE_D
-        return MAROON
-    if role == "bodice_back":    # the apron's bow tied behind
-        if 14 <= y <= 18 and w // 2 - 2 <= x <= w // 2 + 1: return WHITE
-        return MAROON_D if x % 8 == 0 else MAROON
-    if role == "dress":
-        return MAROON_D if (x + y) % 9 == 0 else MAROON
-    if role == "apron":          # 24 x 22: long apron, pockets edged in maroon, ruffled hem, dress at the edges
-        if x < 3 or x > w - 4: return MAROON_D if x in (0, w - 1) else MAROON
-        if y >= h - 4: return WHITE if (x + y) % 3 else WHITE_D
-        # two pockets, each with a double maroon trim along its opening and a faint seam (FGO portrait)
-        for px0 in (4, w - 10):
-            if px0 <= x <= px0 + 5 and 3 <= y <= 10:
-                if y in (3, 5): return MAROON
-                if x in (px0, px0 + 5) or y == 10: return WHITE_D
-        return WHITE if (x + 2 * y) % 13 else WHITE_D
-    if role == "skirt":          # maroon with pleats every 3 units
-        return MAROON_D if x % 6 == 0 else MAROON_L if x % 6 == 1 else MAROON
-    if role == "hem":
-        return MAROON_D
-    if role == "sleeve":         # 6 x 24: maroon sleeve, red cuff with a gold stripe, silver hand
-        if y >= h - 4: return SKIN
-        if y >= h - 8: return GOLD if y == h - 6 else RED
-        return MAROON_D if x == 0 else MAROON
-    if role == "puff":
-        return MAROON_L if (x + y) % 5 == 0 else MAROON
-    if role == "leg":            # 6 x 24: white stocking, dark Mary Jane at the foot
-        if y >= h - 3: return "#2A1418"
-        if y == h - 4: return "#3A1C20"
-        return WHITE
-    if role == "sole":
-        return "#1A0C10"
-    raise KeyError(role)
-
-
-def trimmau() -> Canvas:
-    c = Canvas(TRIMMAU_SIZE, TRIMMAU_SIZE)
-    for (role, w, h), (x0, y0) in trimmau_layout().items():
-        for y in range(h):
-            for x in range(w):
-                c.set(x0 + x, y0 + y, trimmau_paint(role, x, y, w, h))
-    return c
-
-
 # =============================================================================================
 # Part models
 # =============================================================================================
 
 def tex(kind: str, size: int = 32):
     return f"{NS}:{TEX}/{kind}", ASSETS / f"textures/{TEX}/{kind}.png"
-
-
-def trimmau_models():
-    """Trimmau's six parts, each face mapped to its own region of the face-sized atlas."""
-    k = "trimmau"
-    rid, png = tex(k)
-    place = trimmau_layout()
-    unit = TRIMMAU_SIZE / 16           # image pixels per UV unit
-    parts = []
-    for name, cubes in TRIMMAU_PARTS.items():
-        m = Model(f"{k}_{name}", rid, {"any": (0, 0, 1, 1)}, png)
-        for cube, frm, to, faces in cubes:
-            uvs, mats = {}, {}
-            for f in SIDES:
-                role = faces.get(f)
-                if not role:
-                    mats[f] = None
-                    continue
-                w, h = face_dims(frm, to, f)
-                pw, ph = round(w * TRIMMAU_PX), round(h * TRIMMAU_PX)
-                x0, y0 = place[(role, pw, ph)]
-                uvs[f] = [x0 / unit, y0 / unit, (x0 + pw) / unit, (y0 + ph) / unit]
-                mats[f] = "any"
-            m.cube(cube, frm, to, mats, uv=uvs)
-        parts.append(m)
-    return parts
 
 
 # =============================================================================================
@@ -332,7 +152,6 @@ def textures() -> dict:
         f"{TEX}/zahre": wire("#FFF4FA", "#FF8FC8", 0.9, "zahre"),
         f"{TEX}/wire_eagle": wire("#E6F0FF", "#6E9CFF", 1.0, "eagle"),
         f"{TEX}/crest_worm": crest_worm(),
-        f"{TEX}/trimmau": trimmau(),
         "item/jade": art.gem_icon("jade"),
         "item/3d/gem_jade": art.gem_material("jade"),
     }
@@ -362,10 +181,10 @@ def build_textures(bb: Blockbench) -> int:
 
 
 def build_models(bb: Blockbench):
-    """Trimmau's cube parts and the jade/degen items. The other familiar parts are meshes, and
-    items/familiar_model.json is written by familiar_meshes.py, which also builds the rigs."""
+    """The jade/degen items. Familiar parts are meshes, and items/familiar_model.json is written
+    by familiar_meshes.py, which also builds the rigs. Trimmau is a copilot-built GeckoLib model
+    (tools/blockbench/trimmau_rig.bbmodel)."""
     import familiar_meshes
-    familiar_meshes.build_trimmau_cubes(bb)
     familiar_meshes.write_selector()
     # jade: flat icon in the inventory, the 3D cushion cut elsewhere
     write_json(ASSETS / "models/item/jade_3d.json", {"parent": f"{NS}:item/gem_cushion_3d",

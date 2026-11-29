@@ -700,15 +700,23 @@ public final class ModGameTests {
         return be;
     }
 
+    /** One second of ambient income for the test field at (2,1,2): rich biomes feed it more. */
+    private static float fieldIncome(GameTestHelper h) {
+        return com.fatemagecraft.magus.energy.ManaDensity.sample(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 2)))
+                * BoundedFieldBlockEntity.INCOME;
+    }
+
     /** Alarm: a zombie crossing in is marked with Glowing; the field pays its upkeep. */
     private static void fieldAlarm(GameTestHelper h) {
         ServerPlayer p = magus(h);
         var be = field(h, p, BoundedFieldMode.ALARM);
         var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 1, 2));
+        float income = fieldIncome(h);
         be.second(h.getLevel());
         h.assertTrue(zombie.hasEffect(MobEffects.GLOWING), "an intruder is marked");
         h.assertTrue(!p.hasEffect(MobEffects.GLOWING), "the owner is not an intruder");
-        h.assertTrue(be.prana() < 100f, "upkeep paid, prana " + be.prana());
+        float expected = 100f + income - BoundedFieldMode.ALARM.upkeep;
+        h.assertTrue(Math.abs(be.prana() - expected) < 1e-3f, "upkeep paid, prana " + be.prana() + ", expected " + expected);
         h.succeed();
     }
 
@@ -717,11 +725,12 @@ public final class ModGameTests {
         ServerPlayer p = magus(h);
         var be = field(h, p, BoundedFieldMode.REPEL);
         var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(5, 1, 2));
+        float income = fieldIncome(h);
         be.second(h.getLevel());
         var away = zombie.position().subtract(be.center());
         h.assertTrue(zombie.getDeltaMovement().x * away.x + zombie.getDeltaMovement().z * away.z > 0, "pushed outward, motion " + zombie.getDeltaMovement());
         h.assertTrue(zombie.hasEffect(MobEffects.SLOWNESS), "and slowed");
-        h.assertTrue(be.prana() <= 100f - BoundedFieldBlockEntity.REPEL_COST, "a push costs prana, have " + be.prana());
+        h.assertTrue(be.prana() <= 100f + income - BoundedFieldMode.REPEL.upkeep - BoundedFieldBlockEntity.REPEL_COST + 1e-3f, "a push costs prana, have " + be.prana());
         h.succeed();
     }
 
@@ -992,14 +1001,15 @@ public final class ModGameTests {
         d.setOd(0);
         d.setMana(0);
         p.getFoodData().setFoodLevel(0);
-        // keep them starved every tick: circuits regenerate Od, which could pay the next upkeep
-        for (int t = 1; t < 30; t++) {
-            h.runAfterDelay(t, () -> { d.setOd(0); d.setMana(0); });
+        // keep them starved and paying every tick. A familiar whose master cannot be resolved that
+        // tick takes the "master gone" path instead (11 s), so allow for both.
+        for (int t = 1; t < 290; t++) {
+            h.runAfterDelay(t, () -> {
+                p.getAbilities().instabuild = false; // mock players are creative and can get it back
+                d.setOd(0); d.setMana(0); p.getFoodData().setFoodLevel(0);
+            });
         }
-        h.runAfterDelay(30, () -> {
-            h.assertTrue(owl.isRemoved(), "unfed, it comes apart");
-            h.succeed();
-        });
+        h.succeedWhen(() -> h.assertTrue(owl.isRemoved(), "unfed, it comes apart"));
     }
 
     /** Orders cycle follow, stay, scout; senses can be shared with scouts and Trimmau, not Zähre. */

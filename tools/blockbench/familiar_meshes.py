@@ -5,8 +5,7 @@
 
 Each familiar is
 - part models (items/familiar_model.json selects them by custom model data): OBJ meshes built here
-  (lathed bodies and heads, swept necks, bills, legs, wire and worm segments, slab wings and tails),
-  plus Trimmau's cube head, bodice and limbs (familiars.py) with her mesh hair and skirt;
+  (lathed bodies and heads, swept necks, bills, legs, wire and worm segments, slab wings and tails);
 - a GeckoLib rig and animations, built and keyframed in Blockbench's GeckoLib format and exported to
   geckolib/models/entity/familiar/<kind>.geo.json and geckolib/animations/entity/familiar/<kind>.animation.json.
   The rig has one bone per part; FamiliarRenderer draws each part's item model at its bone.
@@ -19,7 +18,8 @@ a half turn about Y.
 Canon (TYPE-MOON wiki; see familiars.py for the references): Rin's amethyst owl and the jade birds
 are birds carved from those stones; Storch Ritter is a stork and Zähre an ibis of Einzbern wire;
 Irisviel's wire eagle is a raptor of filigree; the Matou crest worm follows FGO Paper Moon (ring of
-teeth, horn, forked tail); Trimmau follows her FGO portrait (long wavy silver hair, maid dress).
+teeth, horn, forked tail). Trimmau is not built here: she is a full GeckoLib model made with the
+Blockbench copilot workflow (trimmau_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -287,36 +287,6 @@ def crest_worm_parts():
 
 
 # =============================================================================================
-# Trimmau: mesh hair and skirt on the cube figure (128 px atlas, 2 px per unit)
-# =============================================================================================
-
-def trimmau_parts():
-    import familiars as fam
-    place = fam.trimmau_layout()
-    reg = {role: (x, y, x + w, y + h) for (role, w, h), (x, y) in place.items() if role.endswith("_mesh")}
-    sw = {r: ("material", rect, "upright") for r, rect in reg.items()}
-    k = "trimmau"
-    hair = Part(k, "hair", (0, 24, 0), sw)
-    m = hair.mesh("hair")
-    # the long back hair: a crescent shell around the back of the head, falling to the waist
-    outer = [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in range(195, 346, 25)]
-    inner = [(0.8 * x, 0.8 * y) for x, y in reversed(outer)]
-    path = [(0, 32.8, -0.6), (0, 30.0, -1.4), (0, 26.0, -2.6), (0, 21.0, -3.6), (0, 16.0, -4.0), (0, 12.5, -4.0)]
-    scales = [(4.7, 4.9), (4.9, 5.0), (5.0, 4.4), (4.6, 2.6), (4.2, 2.0), (3.6, 1.4)]
-    add_part(m, sweep(path, outer + inner, scales, "hair_mesh", up=(0, 0, 1), cap_role="hair_mesh"), path)
-    for x in (-1, 1):   # side locks falling before the shoulders
-        tube(m, [(x * 3.9, 29.0, 2.2), (x * 4.3, 24.0, 2.6), (x * 4.0, 18.0, 2.4), (x * 3.5, 15.0, 2.0)],
-             [0.95, 0.85, 0.7, 0.4], "hair_mesh", sides=6, cap_role="hair_mesh")
-    skirt = Part(k, "skirt", (0, 12, 0), sw)
-    s = skirt.mesh("skirt")
-    lathe_part(s, [(7.0, 2.0), (6.8, 3.2), (6.2, 5.6), (5.4, 8.4), (4.7, 11.0), (4.3, 12.6)], 16, "skirt_mesh",
-               center=(0, 0, 0), phase=math.pi / 16, scale_z=0.72, cap_role="hem_mesh")
-    roles_by_normal(s, lambda n, r: "apron_mesh" if r == "skirt_mesh" and n[2] > 0.5 else r)
-    lathe_part(s, [(7.25, 1.6), (7.3, 2.4)], 16, "hem_mesh", center=(0, 0, 0), phase=math.pi / 16, scale_z=0.74)
-    return [hair.finish(), skirt.finish()]
-
-
-# =============================================================================================
 # Rigs and animations (GeckoLib, built in Blockbench). Pivots in entity space; rotations in degrees
 # as Blockbench's GeckoLib format stores them.
 # =============================================================================================
@@ -361,28 +331,6 @@ def worm_anims():
     return {"idle": (2.0, idle), "move": (0.8, move)}
 
 
-TRIMMAU_BONES = [("torso", None, (0, 12, 0)), ("skirt", "torso", (0, 12, 0)), ("head", "torso", (0, 24, 0)),
-                 ("hair", "head", (0, 24, 0)), ("arm_r", "torso", (5.5, 22, 0)), ("arm_l", "torso", (-5.5, 22, 0)),
-                 ("leg_r", None, (2, 12, 0)), ("leg_l", None, (-2, 12, 0))]
-
-
-def trimmau_anims():
-    rest = 18   # hands folded before her, as in her portraits
-    idle = {"arm_r": [(0, {"rotation": [rest, 0, -6]}), (3.0, {"rotation": [rest, 0, -6]})],
-            "arm_l": [(0, {"rotation": [rest, 0, 6]}), (3.0, {"rotation": [rest, 0, 6]})],
-            "head": [(0, {"rotation": [0, 0, 0]}), (1.5, {"rotation": [3, 0, -3]}), (3.0, {"rotation": [0, 0, 0]})],
-            "hair": [(0, {"rotation": [0, 0, 0]}), (1.5, {"rotation": [-2, 0, 0]}), (3.0, {"rotation": [0, 0, 0]})],
-            "skirt": [(0, {"rotation": [0, 0, 0]}), (1.5, {"rotation": [0, 3, 0]}), (3.0, {"rotation": [0, 0, 0]})]}
-    a = 25
-    walk = {"leg_r": [(0, {"rotation": [a, 0, 0]}), (0.5, {"rotation": [-a, 0, 0]}), (1.0, {"rotation": [a, 0, 0]})],
-            "leg_l": [(0, {"rotation": [-a, 0, 0]}), (0.5, {"rotation": [a, 0, 0]}), (1.0, {"rotation": [-a, 0, 0]})],
-            "arm_r": [(0, {"rotation": [-a * 0.7, 0, -4]}), (0.5, {"rotation": [a * 0.7, 0, -4]}), (1.0, {"rotation": [-a * 0.7, 0, -4]})],
-            "arm_l": [(0, {"rotation": [a * 0.7, 0, 4]}), (0.5, {"rotation": [-a * 0.7, 0, 4]}), (1.0, {"rotation": [a * 0.7, 0, 4]})],
-            "skirt": [(0, {"rotation": [0, 4, 0]}), (0.5, {"rotation": [0, -4, 0]}), (1.0, {"rotation": [0, 4, 0]})],
-            "hair": [(0, {"rotation": [-4, 0, 0]}), (0.5, {"rotation": [-7, 0, 0]}), (1.0, {"rotation": [-4, 0, 0]})]}
-    return {"idle": (3.0, idle), "walk": (1.0, walk)}
-
-
 def bb_pivot(p):
     return [round(-p[0], 4), round(p[1], 4), round(-p[2], 4)]
 
@@ -416,12 +364,11 @@ KINDS = {
     "zahre": (lambda: stork("zahre", 0.85, True), lambda p: bird_rig(p), lambda: bird_anims(0.55)),
     "wire_eagle": (wire_eagle, lambda p: bird_rig(p), lambda: bird_anims(0.9)),
     "crest_worm": (crest_worm_parts, lambda p: WORM_BONES, worm_anims),
-    "trimmau": (trimmau_parts, lambda p: TRIMMAU_BONES, trimmau_anims),
 }
 
 
 def all_part_names():
-    """Every part model the familiar_model item selects (meshes plus Trimmau's cube parts)."""
+    """Every part model the familiar_model item selects."""
     names = []
     for kind, (parts, rig, _) in KINDS.items():
         names += [f"{kind}_{name}" for name, _, _ in rig(parts())]
@@ -437,19 +384,8 @@ def run(kinds):
         for p in parts:
             extra = {"render_type": "minecraft:cutout"} if p.cutout else None
             p.model.write(bb, "familiar", extra=extra)
-        if kind == "trimmau":   # her cube head, bodice and limbs (familiars.py)
-            build_trimmau_cubes(bb)
         build_rig(bb, kind, rig_fn(parts), anims_fn())
     write_selector()
-
-
-def build_trimmau_cubes(bb):
-    import familiars as fam
-    from build_assets import write_json
-    for m in fam.trimmau_models():
-        model = m.build(bb)
-        write_json(ASSETS / f"models/familiar/{m.name}.json", model)
-        print(f"  familiar/{m.name}: {len(model['elements'])} cubes")
 
 
 def write_selector():

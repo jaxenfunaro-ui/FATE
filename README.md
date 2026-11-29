@@ -258,7 +258,7 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 |---|---|
 | Gem icons, Magic Crest, grimoires, ores, Magecraft Table, Boundary Stone, Workshop Core | 32x32 (field gems and the Workshop crystal 16x16) |
 | Mob effect icons (Shadow Pinned, Crest Rejection, Severed, Taboo) | 18x18 |
-| Familiars (Trimmau 128x128), jade, Degen | 32x32 |
+| Familiars (Trimmau 256x256 entity texture), jade, Degen | 32x32 |
 | Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
 | Particle sprites | 16x16 |
 
@@ -270,7 +270,7 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 - The **familiars** are GeckoLib rigs. Each rig was built and keyframed in Blockbench's GeckoLib format (`geckolib/models|animations/entity/familiar/`), and each bone carries one part model drawn at its pivot:
   - Birds have body, head and two wings; they idle with folded wings and fly with beating ones, and the owl swivels its head.
   - The crest worm is a chain of head, four segments and tail, so it writhes and slithers.
-  - Trimmau has cube head, bodice and limbs, with mesh hair and a mesh skirt; she stands with folded hands and walks.
+  - Trimmau is a full GeckoLib model (205 cubes, 256 px texture) built with the Blockbench copilot workflow from the TYPE-MOON wiki art: layered maid dress, pleated A-line skirt and apron, long silver hair on its own bone, closed-eyed face. She stands with folded hands (idle) and walks with them folded, skirt, apron and hair swaying. Source: `tools/blockbench/trimmau_rig.bbmodel`.
   - The parts are meshes: lathed bodies and heads, swept necks, bills, legs and worm segments, and slab wings and tails.
 - The **Boundary Stone** is an 8-cube carved post with a capstone gem and glowing rune inlays; its four modes share one model through a `#gem` texture variable.
 - The **Workshop Core** is an 8-cube pedestal: brass-banded base, a plate engraved with the Workshop's magic circle, four brass posts and a floating focus crystal.
@@ -285,8 +285,9 @@ Pipeline (in `tools/blockbench/`):
   - UVs are at one texel density per model. Faces unwrap flat, or upright so texture rows run down the model, into their role's swatch. The designed exceptions are blade gradients, sphere reflections and eye or mouth decals.
   - Builds and exports through Blockbench's Generic Model format, then writes the OBJ, MTL and loader JSON.
 - `mesh_assets.py`: the gems, blades, Volumen and Gandr meshes (`mesh_assets.py gems` or `codes`).
-- `familiar_meshes.py`: the familiar part meshes, Trimmau's cube parts, and each kind's GeckoLib rig and animations. It also writes `items/familiar_model.json`.
-- `familiars.py`: Phase 7's familiar textures, Trimmau's cube parts, the jade gem and ore, and the Degen.
+- `familiar_meshes.py`: the familiar part meshes and each kind's GeckoLib rig and animations (all but Trimmau). It also writes `items/familiar_model.json`.
+- `familiars.py`: Phase 7's familiar part textures, the jade gem and ore, and the Degen.
+- Copilot workflow (the `blockbench-copilot` MCP server, sosadly/blockbench-mcp): references from the TYPE-MOON wiki, a palette sampled from them, rig and layered geometry from its generators, `compare_reference`, `audit_complexity` and `check_rig` gates, cel texturing, generated and measured animations, and your review in the MCP Copilot panel at each milestone. Exported with the GeckoLib plugin's exporters. Used for Trimmau so far.
 - `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.

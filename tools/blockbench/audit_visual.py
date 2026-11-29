@@ -70,15 +70,12 @@ def mesh_models():
 
 
 def familiar_models():
-    """Every familiar part: the meshes (familiar_meshes.py) and Trimmau's cube parts."""
+    """Every familiar part mesh (familiar_meshes.py)."""
     import familiar_meshes as fm
-    import familiars as fam
     out = {}
     for kind, (parts_fn, _, _) in fm.KINDS.items():
         for i, p in enumerate(parts_fn()):
             out[p.model.name] = (lambda f=parts_fn, j=i: f()[j].model)
-    for i, m in enumerate(fam.trimmau_models()):
-        out[m.name] = (lambda j=i: fam.trimmau_models()[j])
     return out
 
 

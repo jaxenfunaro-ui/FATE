@@ -257,7 +257,10 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     private void attack(ServerLevel sl, LivingEntity target) {
         if (attackCooldown > 0) return;
         double reach = kind == FamiliarKind.ZAHRE ? 14 : kind == FamiliarKind.TRIMMAU ? 4 : 1.8 + getBbWidth();
-        if (distanceToSqr(target) > reach * reach) return;
+        // melee reach counts from the target's body, so a flier hovering over its prey can still strike
+        double d2 = kind == FamiliarKind.ZAHRE ? distanceToSqr(target)
+                : target.getBoundingBox().distanceToSqr(getBoundingBox().getCenter());
+        if (d2 > reach * reach) return;
         switch (kind) {
             case ZAHRE -> {
                 // "the Ibis that shoots bullets": small blasts of magical energy.

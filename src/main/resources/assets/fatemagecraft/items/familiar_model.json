@@ -185,62 +185,6 @@
           "type": "minecraft:model",
           "model": "fatemagecraft:familiar/crest_worm_tail"
         }
-      },
-      {
-        "when": "trimmau_torso",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_torso"
-        }
-      },
-      {
-        "when": "trimmau_skirt",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_skirt"
-        }
-      },
-      {
-        "when": "trimmau_head",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_head"
-        }
-      },
-      {
-        "when": "trimmau_hair",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_hair"
-        }
-      },
-      {
-        "when": "trimmau_arm_r",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_arm_r"
-        }
-      },
-      {
-        "when": "trimmau_arm_l",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_arm_l"
-        }
-      },
-      {
-        "when": "trimmau_leg_r",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_leg_r"
-        }
-      },
-      {
-        "when": "trimmau_leg_l",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_leg_l"
-        }
       }
     ],
     "fallback": {
