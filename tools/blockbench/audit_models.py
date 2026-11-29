@@ -27,6 +27,10 @@ FACE_AXES = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "
 
 def texture_size(model: dict, ref: str, fallback=64) -> int:
     rid = model["textures"].get(ref.lstrip("#"), "")
+    for _ in range(4):  # follow texture variables such as "#gem" to the texture they name
+        if not rid.startswith("#"):
+            break
+        rid = model["textures"].get(rid[1:], "")
     if rid.startswith("#") or ":" not in rid:
         return fallback
     ns, path = rid.split(":")

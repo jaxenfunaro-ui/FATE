@@ -59,7 +59,20 @@ def models():
         "gem_brilliant_3d": lambda: ba.gem_model("brilliant"), "gem_cushion_3d": lambda: ba.gem_model("cushion"),
         "gem_pear_3d": lambda: ba.gem_model("pear"), "gem_step_3d": lambda: ba.gem_model("step"),
         "magecraft_table": ba.magecraft_table,
+        "bounded_field_stone": ba.bounded_field_stone, "workshop_core": ba.workshop_core,
+        **familiar_models(),
     }
+
+
+def familiar_models():
+    """Every familiar part (Phase 7), by model name."""
+    import familiars as fam
+    out = {}
+    for builder in (fam.amethyst_owl, fam.jade_bird, lambda: fam.stork("storch_ritter", 1.0, False),
+                    lambda: fam.stork("zahre", 0.85, True), fam.wire_eagle, fam.crest_worm_model, fam.trimmau_models):
+        for i, m in enumerate(builder()):
+            out[m.name] = (lambda b=builder, j=i: b()[j])
+    return out
 
 
 def audit_model(bb: Blockbench, name: str, builder):

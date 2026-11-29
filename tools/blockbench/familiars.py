@@ -131,66 +131,152 @@ def crest_worm(size=32) -> Canvas:
     return c
 
 
-def trimmau(size=64) -> Canvas:
-    """Trimmau after her FGO portrait: silver skin and long wavy silver hair, a white maid headdress,
-    a red bow at the collar, a maroon long-sleeved dress with red cuffs, a long white apron with a
-    ruffled hem and pockets edged in maroon, white stockings and dark Mary Janes.
+# ---- Trimmau: a face-sized atlas (blockbench-texturing UV-scale guidance) -------------------
+#
+# One density for every face, TRIMMAU_PX image pixels per model unit, so the dress, hair and skin
+# read at the same scale on every part. Each face gets a region sized from its own dimensions
+# (north/south X x Y, east/west Z x Y, up/down X x Z); identical faces with the same role share
+# pixels (both arms, both legs). Regions are shelf-packed into a 128x128 sheet.
 
-    Regions (px): head front 0-16 x 0-16 (closed eyes), hair 16-32 x 0-16, head top 32-48 x 0-16,
-    hair back 48-64 x 0-16; torso front 0-16 x 16-40, torso back 16-32 x 16-40; skirt front
-    32-56 x 16-38; skirt back 0-24 x 40-62; sleeve 24-32 x 40-64; leg 32-40 x 40-64;
-    maroon 40-64 x 40-64; headdress 56-64 x 16-24; silver 56-64 x 24-32."""
-    c = Canvas(size, size)
-    skin, skin_d = "#D8DCE2", "#9EA4AE"
-    hair, hair_d, hair_l = "#C4C8D0", "#868C98", "#F0F2F6"
-    maroon, maroon_d = "#5A1E22", "#3A1014"
-    white, white_d = "#F4F4F6", "#C8CCD6"
-    red, gold = "#D8283A", "#E7C15C"
+TRIMMAU_PX = 2
+TRIMMAU_SIZE = 128
+SIDES = ("north", "south", "east", "west", "up", "down")
 
-    def region(x0, y0, w, h, fn):
+# part -> [(cube, from, to, {face: role or None})]. Joints sit at the model centre (8, 8, 8):
+# hips for legs and torso, shoulders for arms, the neck for the head. Proportions follow a
+# player (12 px legs, 12 px torso, 8 px head); FamiliarRenderer scales her to 0.9.
+TRIMMAU_PARTS = {
+    "head": [
+        ("head", [4, 8, 4], [12, 16, 12], {"south": "face", "north": "hair", "east": "hair_side", "west": "hair_side",
+                                           "up": "hair", "down": "skin"}),
+        ("hair_back", [2.5, -4, 2.5], [13.5, 15, 5], {"south": "hair", "north": "hair_long", "east": "hair_long",
+                                                      "west": "hair_long", "up": "hair", "down": "hair_end"}),
+        ("hair_l", [2.5, 0, 5], [4, 14, 10], {"west": "hair_long", "east": "hair", "south": "hair_long", "up": "hair",
+                                              "down": "hair_end", "north": None}),
+        ("hair_r", [12, 0, 5], [13.5, 14, 10], {"east": "hair_long", "west": "hair", "south": "hair_long", "up": "hair",
+                                                "down": "hair_end", "north": None}),
+        ("headdress", [4.5, 15.5, 5.5], [11.5, 17, 9], {f: "cap" for f in SIDES}),
+    ],
+    "torso": [
+        ("bodice", [4, 8, 6], [12, 20, 10], {"south": "bodice_front", "north": "bodice_back", "east": "dress",
+                                             "west": "dress", "up": "collar", "down": None}),
+        ("skirt", [2, -3, 4], [14, 8, 12], {"south": "apron", "north": "skirt", "east": "skirt", "west": "skirt",
+                                            "up": "dress", "down": "hem"}),
+    ],
+    "arm_r": [
+        ("sleeve", [6.5, -4, 6.5], [9.5, 8, 9.5], {"south": "sleeve", "north": "sleeve", "east": "sleeve",
+                                                   "west": "sleeve", "up": "dress", "down": "skin"}),
+        ("puff", [6, 5, 6], [10, 8.5, 10], {f: "puff" for f in SIDES}),
+    ],
+    "leg_r": [
+        ("leg", [6.5, -4, 6.5], [9.5, 8, 9.5], {"south": "leg", "north": "leg", "east": "leg", "west": "leg",
+                                               "up": None, "down": "sole"}),
+    ],
+}
+TRIMMAU_PARTS["arm_l"] = TRIMMAU_PARTS["arm_r"]
+TRIMMAU_PARTS["leg_l"] = TRIMMAU_PARTS["leg_r"]
+
+
+def face_dims(frm, to, face):
+    dx, dy, dz = (abs(to[i] - frm[i]) for i in range(3))
+    return {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}[face]
+
+
+def trimmau_layout():
+    """(role, w px, h px) -> (x, y) on the sheet, shelf-packed tallest first."""
+    regions = set()
+    for cubes in TRIMMAU_PARTS.values():
+        for _, frm, to, faces in cubes:
+            for f, role in faces.items():
+                if role:
+                    w, h = face_dims(frm, to, f)
+                    regions.add((role, round(w * TRIMMAU_PX), round(h * TRIMMAU_PX)))
+    place, x, y, shelf = {}, 0, 0, 0
+    for r in sorted(regions, key=lambda r: (-r[2], -r[1], r[0])):
+        if x + r[1] > TRIMMAU_SIZE:
+            x, y, shelf = 0, y + shelf, 0
+        place[r] = (x, y)
+        x += r[1]
+        shelf = max(shelf, r[2])
+    assert y + shelf <= TRIMMAU_SIZE, f"Trimmau atlas overflows: {y + shelf}px"
+    return place
+
+
+SKIN, SKIN_D = "#D8DCE2", "#9EA4AE"
+HAIR, HAIR_D, HAIR_L = "#C4C8D0", "#868C98", "#F0F2F6"
+MAROON, MAROON_D, MAROON_L = "#5A1E22", "#3A1014", "#7A2C30"
+WHITE, WHITE_D = "#F4F4F6", "#C8CCD6"
+RED, GOLD = "#D8283A", "#E7C15C"
+
+
+def _wave(x, y):
+    """Wavy silver hair: curls about 3 px across, the same scale on every face."""
+    w = math.sin(y * 0.8 + x * 0.9) + math.sin(x * 0.5 - y * 0.35)
+    return HAIR_L if w > 1.3 else HAIR_D if w < -1.0 else HAIR
+
+
+def trimmau_paint(role, x, y, w, h):
+    """Colour of pixel (x, y) in a w x h region with this role (2 px per model unit)."""
+    if role in ("hair", "hair_side", "hair_long"):
+        return _wave(x, y)
+    if role == "hair_end":
+        return HAIR_D
+    if role == "face":   # 16 x 16: hair framing the face, closed eyes, small mouth (her portraits)
+        if y < 3 or x < 2 or x > w - 3: return _wave(x, y)
+        if y == 9 and x in (4, 5, 6, 9, 10, 11): return "#6A6E78"
+        if y == 8 and x in (4, 5, 6, 9, 10, 11): return SKIN_D
+        if y == 12 and x in (7, 8): return "#B07A84"
+        return SKIN
+    if role == "skin":
+        return SKIN
+    if role == "cap":    # white frilled maid headdress
+        return WHITE if (x + y) % 4 else WHITE_D
+    if role == "collar":
+        return WHITE if 2 <= y < h - 2 else MAROON
+    if role == "bodice_front":   # 16 x 24: white collar, red bow, white apron bib over the maroon bodice
+        if y < 2: return WHITE
+        if y < 5 and w // 2 - 2 <= x <= w // 2 + 1: return RED
+        if 3 <= x <= w - 4 and y >= 5: return WHITE if (x + y) % 11 else WHITE_D
+        return MAROON
+    if role == "bodice_back":    # the apron's bow tied behind
+        if 14 <= y <= 18 and w // 2 - 2 <= x <= w // 2 + 1: return WHITE
+        return MAROON_D if x % 8 == 0 else MAROON
+    if role == "dress":
+        return MAROON_D if (x + y) % 9 == 0 else MAROON
+    if role == "apron":          # 24 x 22: long apron, pockets edged in maroon, ruffled hem, dress at the edges
+        if x < 3 or x > w - 4: return MAROON_D if x in (0, w - 1) else MAROON
+        if y >= h - 4: return WHITE if (x + y) % 3 else WHITE_D
+        # two pockets, each with a double maroon trim along its opening and a faint seam (FGO portrait)
+        for px0 in (4, w - 10):
+            if px0 <= x <= px0 + 5 and 3 <= y <= 10:
+                if y in (3, 5): return MAROON
+                if x in (px0, px0 + 5) or y == 10: return WHITE_D
+        return WHITE if (x + 2 * y) % 13 else WHITE_D
+    if role == "skirt":          # maroon with pleats every 3 units
+        return MAROON_D if x % 6 == 0 else MAROON_L if x % 6 == 1 else MAROON
+    if role == "hem":
+        return MAROON_D
+    if role == "sleeve":         # 6 x 24: maroon sleeve, red cuff with a gold stripe, silver hand
+        if y >= h - 4: return SKIN
+        if y >= h - 8: return GOLD if y == h - 6 else RED
+        return MAROON_D if x == 0 else MAROON
+    if role == "puff":
+        return MAROON_L if (x + y) % 5 == 0 else MAROON
+    if role == "leg":            # 6 x 24: white stocking, dark Mary Jane at the foot
+        if y >= h - 3: return "#2A1418"
+        if y == h - 4: return "#3A1C20"
+        return WHITE
+    if role == "sole":
+        return "#1A0C10"
+    raise KeyError(role)
+
+
+def trimmau() -> Canvas:
+    c = Canvas(TRIMMAU_SIZE, TRIMMAU_SIZE)
+    for (role, w, h), (x0, y0) in trimmau_layout().items():
         for y in range(h):
             for x in range(w):
-                c.set(x0 + x, y0 + y, fn(x, y))
-
-    def wavy(x, y):
-        wave = math.sin(y * 0.7 + x * 0.9) + math.sin(x * 0.45 - y * 0.3)
-        return hair_l if wave > 1.3 else hair_d if wave < -1.0 else hair
-
-    # head front: face framed by hair, closed eyes, small mouth
-    def face(x, y):
-        if y < 3 or x < 2 or x > 13: return wavy(x, y)
-        if y in (8, 9) and x in (4, 5, 6, 9, 10, 11): return skin_d if y == 9 else skin
-        if y == 12 and 7 <= x <= 8: return "#B07A84"
-        return skin
-    region(0, 0, 16, 16, face)
-    for x in (4, 5, 6, 9, 10, 11): c.set(x, 9, "#6A6E78")      # closed lids
-    region(16, 0, 16, 16, wavy)
-    region(32, 0, 16, 16, lambda x, y: white if y < 4 or (4 <= y < 6 and x % 3) else wavy(x, y))
-    region(48, 0, 16, 16, wavy)
-    # torso front: white apron bib over the maroon bodice, red bow at the collar, white collar ruffle
-    def torso_front(x, y):
-        if y < 2: return white
-        if y < 5 and 6 <= x <= 9: return red
-        if 3 <= x <= 12 and y >= 5: return white if not (y == 20 and x in (4, 5, 10, 11)) else maroon
-        return maroon
-    region(0, 16, 16, 24, torso_front)
-    region(16, 16, 16, 24, lambda x, y: white if 6 <= x <= 9 and 14 <= y <= 18 else maroon)   # apron bow behind
-    # skirt front: long apron with pockets edged in maroon, ruffled hem, maroon dress at the sides
-    def skirt_front(x, y):
-        if x < 3 or x > 20: return maroon_d if x in (0, 23) else maroon
-        if y >= 17: return white if (x + y) % 3 else white_d
-        if y in (4, 5) and (4 <= x <= 8 or 15 <= x <= 19): return maroon
-        return white if (x + y) % 9 else white_d
-    region(32, 16, 24, 22, skirt_front)
-    region(0, 40, 24, 22, lambda x, y: maroon_d if x % 6 == 0 else maroon)
-    # sleeve: maroon, red cuff with a gold stripe, silver hand
-    region(24, 40, 8, 24, lambda x, y: skin if y >= 20 else red if y >= 16 else (gold if y == 17 else maroon) if y >= 16 else maroon)
-    for x in range(24, 32): c.set(x, 57, gold)
-    # leg: white stocking, dark Mary Jane
-    region(32, 40, 8, 24, lambda x, y: "#2A1418" if y >= 20 else ("#3A1C20" if y == 19 else white))
-    region(40, 40, 24, 24, lambda x, y: maroon_d if (x + y) % 7 == 0 else maroon)
-    region(56, 16, 8, 8, lambda x, y: white if (x + y) % 4 else white_d)
-    region(56, 24, 8, 8, lambda x, y: skin)
+                c.set(x0 + x, y0 + y, trimmau_paint(role, x, y, w, h))
     return c
 
 
@@ -320,57 +406,29 @@ def crest_worm_model():
     return [m]
 
 
-def uv(px):
-    """Pixel rect on the 64x64 Trimmau sheet to UV units (4 px each)."""
-    x0, y0, x1, y1 = px
-    return [x0 / 4, y0 / 4, x1 / 4, y1 / 4]
-
-
 def trimmau_models():
-    """Trimmau in six parts with player-like proportions (12 px legs, 12 px torso, 8 px head),
-    each joint at the model centre: hips for legs and torso, shoulders for arms, neck for head."""
+    """Trimmau's six parts, each face mapped to its own region of the face-sized atlas."""
     k = "trimmau"
-    rid, png = tex(k, 64)
-    R = {"face": (0, 0, 16, 16), "hair": (16, 0, 32, 16), "top": (32, 0, 48, 16), "hair_back": (48, 0, 64, 16),
-         "torso_f": (0, 16, 16, 40), "torso_b": (16, 16, 32, 40), "skirt_f": (32, 16, 56, 38), "skirt_b": (0, 40, 24, 62),
-         "sleeve": (24, 40, 32, 64), "leg": (32, 40, 40, 64), "maroon": (40, 40, 64, 64), "cap": (56, 16, 64, 24),
-         "silver": (56, 24, 64, 32)}
-    sw = {k2: tuple(v / 4 for v in r) for k2, r in R.items()}
+    rid, png = tex(k)
+    place = trimmau_layout()
+    unit = TRIMMAU_SIZE / 16           # image pixels per UV unit
     parts = []
-
-    def part(name):
-        m = Model(f"{k}_{name}", rid, sw, png)
+    for name, cubes in TRIMMAU_PARTS.items():
+        m = Model(f"{k}_{name}", rid, {"any": (0, 0, 1, 1)}, png)
+        for cube, frm, to, faces in cubes:
+            uvs, mats = {}, {}
+            for f in SIDES:
+                role = faces.get(f)
+                if not role:
+                    mats[f] = None
+                    continue
+                w, h = face_dims(frm, to, f)
+                pw, ph = round(w * TRIMMAU_PX), round(h * TRIMMAU_PX)
+                x0, y0 = place[(role, pw, ph)]
+                uvs[f] = [x0 / unit, y0 / unit, (x0 + pw) / unit, (y0 + ph) / unit]
+                mats[f] = "any"
+            m.cube(cube, frm, to, mats, uv=uvs)
         parts.append(m)
-        return m
-
-    def all_faces(m, cube, frm, to, faces):
-        m.cube(cube, frm, to, {f: r for f, r in faces.items()}, uv={f: uv(R[r]) for f, r in faces.items() if r})
-
-    h = part("head")
-    all_faces(h, "head", [4, 8, 4], [12, 16, 12], {"south": "face", "north": "hair", "east": "hair", "west": "hair",
-                                                    "up": "top", "down": "silver"})
-    all_faces(h, "hair_back", [2.5, -4, 2.5], [13.5, 15, 5], {"south": "hair_back", "north": "hair_back", "east": "hair",
-                                                             "west": "hair", "up": "hair", "down": "hair"})
-    all_faces(h, "hair_l", [2.5, 0, 5], [4, 14, 10], {"west": "hair", "east": "hair", "south": "hair", "up": "hair", "down": "hair"})
-    all_faces(h, "hair_r", [12, 0, 5], [13.5, 14, 10], {"east": "hair", "west": "hair", "south": "hair", "up": "hair", "down": "hair"})
-    all_faces(h, "headdress", [4.5, 15.5, 5.5], [11.5, 17, 9], {"south": "cap", "north": "cap", "east": "cap", "west": "cap",
-                                                               "up": "cap", "down": "cap"})
-    t = part("torso")
-    all_faces(t, "bodice", [4, 8, 6], [12, 20, 10], {"south": "torso_f", "north": "torso_b", "east": "maroon",
-                                                       "west": "maroon", "up": "maroon", "down": None})
-    all_faces(t, "skirt", [2, -3, 4], [14, 8, 12], {"south": "skirt_f", "north": "skirt_b", "east": "skirt_b",
-                                                      "west": "skirt_b", "up": "maroon", "down": "maroon"})
-    for side, name in ((1, "arm_r"), (-1, "arm_l")):
-        a = part(name)
-        x0 = 8 - 1.5 if side > 0 else 8 - 1.5
-        all_faces(a, "sleeve", [x0, -4, 6.5], [x0 + 3, 8, 9.5], {"south": "sleeve", "north": "sleeve", "east": "sleeve",
-                                                                   "west": "sleeve", "up": "maroon", "down": "silver"})
-        all_faces(a, "puff", [x0 - 0.5, 5, 6], [x0 + 3.5, 8.5, 10], {"south": "maroon", "north": "maroon", "east": "maroon",
-                                                                     "west": "maroon", "up": "maroon", "down": "maroon"})
-    for name in ("leg_r", "leg_l"):
-        lg = part(name)
-        all_faces(lg, "leg", [6.5, -4, 6.5], [9.5, 8, 9.5], {"south": "leg", "north": "leg", "east": "leg", "west": "leg",
-                                                               "up": "leg", "down": "maroon"})
     return parts
 
 

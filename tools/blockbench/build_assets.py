@@ -225,7 +225,10 @@ class Model:
         exported = bb.call("export_model", codec_id="java_block", max_content_length=400000)
         meta = json.loads(next(x["text"] for x in exported["content"] if x.get("type") == "text"))
         model = json.loads(meta["content"])
-        (HERE / f"{self.name}.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
+        try:
+            (HERE / f"{self.name}.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
+        except (KeyError, OSError) as e:   # the editable source is a convenience; the export above is what ships
+            print(f"  (could not save {self.name}.bbmodel: {e})")
         for el in model["elements"]:  # faces left untextured on purpose (hidden) export as #missing
             el["faces"] = {f: v for f, v in el["faces"].items() if v.get("texture") != "#missing"}
         if self.textures:
