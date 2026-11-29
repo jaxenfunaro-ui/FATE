@@ -5,34 +5,6 @@
     "index": 0,
     "cases": [
       {
-        "when": "jade_bird_body",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/jade_bird_body"
-        }
-      },
-      {
-        "when": "jade_bird_head",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/jade_bird_head"
-        }
-      },
-      {
-        "when": "jade_bird_wing_r",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/jade_bird_wing_r"
-        }
-      },
-      {
-        "when": "jade_bird_wing_l",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/jade_bird_wing_l"
-        }
-      },
-      {
         "when": "storch_ritter_body",
         "model": {
           "type": "minecraft:model",
@@ -161,7 +133,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "fatemagecraft:familiar/jade_bird_body"
+      "model": "fatemagecraft:familiar/storch_ritter_body"
     }
   }
 }

@@ -33,7 +33,7 @@ import java.util.Map;
 
 /**
  * Draws familiars with GeckoLib. Each kind has a rig and keyframed animations built in Blockbench
- * ({@code geckolib/models|animations/entity/familiar/<kind>}). Trimmau and the amethyst owl are full
+ * ({@code geckolib/models|animations/entity/familiar/<kind>}). Trimmau, the owl and the jade bird are full
  * GeckoLib models with their own cubes and texture. The other kinds' bones carry no geometry; each bone carries one part model, a Blockbench mesh (OBJ) or cube item model of
  * {@code familiar_model} selected by custom model data, authored with its joint at the model centre
  * and facing south, so it is drawn at the bone's pivot turned to face the rig's front (north).
@@ -51,7 +51,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
     static List<String> bonesOf(FamiliarKind kind) {
         return switch (kind) {
             case CREST_WORM -> List.of("head", "seg_0", "seg_1", "seg_2", "seg_3", "tail");
-            case TRIMMAU, AMETHYST_OWL -> List.of(); // full GeckoLib models: their cubes carry their own texture
+            case TRIMMAU, AMETHYST_OWL, JADE_BIRD -> List.of(); // full GeckoLib models: their cubes carry their own texture
             default -> List.of("body", "head", "wing_r", "wing_l");
         };
     }
@@ -103,7 +103,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         super.scaleModelForRender(info, width * f, height * f);
     }
 
-    /** Rig, animations and texture per kind (Trimmau's and the owl's bones hold cubes; the others carry parts). */
+    /** Rig, animations and texture per kind (Trimmau's, the owl's and the jade bird's bones hold cubes; the others carry parts). */
     static final class Model extends GeoModel<FamiliarEntity> {
         private static FamiliarKind kind(GeoRenderState s) {
             return s.getOrDefaultGeckolibData(KIND, FamiliarKind.AMETHYST_OWL);
@@ -121,7 +121,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         @Override
         public Identifier getTextureResource(GeoRenderState s) {
             FamiliarKind k = kind(s);
-            boolean full = k == FamiliarKind.TRIMMAU || k == FamiliarKind.AMETHYST_OWL; // copilot-built, 2 px per UV unit
+            boolean full = k == FamiliarKind.TRIMMAU || k == FamiliarKind.AMETHYST_OWL || k == FamiliarKind.JADE_BIRD; // copilot-built, 2 px per UV unit
             return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID,
                     (full ? "textures/entity/familiar/" : "textures/item/familiar/") + k.id() + ".png");
         }

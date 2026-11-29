@@ -7,14 +7,14 @@
 
 Canon references (TYPE-MOON wiki, see docstrings): Trimmau's FGO portrait and concept art; Illya's
 Storch Ritter in "Winter Crystal"; Irisviel's wire eagle in "Irisviel alchemy"; the Matou worm in
-FGO Paper Moon. The jade bird has no canon art: it is a bird carved from jade, as Jewel Magecraft
-describes it. Rin's owl is a copilot-built GeckoLib model (amethyst_owl_rig.bbmodel) after the Studio Deen
-UBW film (wiki file "Owl familiar.gif").
+FGO Paper Moon. Rin's owl follows the Studio Deen UBW film (wiki file "Owl familiar.gif") and the
+jade bird the faceted violet crystal bird of UBW episode 12 (wiki file "Jade familiar.jpg").
 
-Every familiar is a set of part models, each authored with its joint at the model centre (8, 8, 8)
-and facing +Z (south). The birds, wire birds and crest worm are meshes (familiar_meshes.py, which also
-builds the GeckoLib rigs the parts ride on). Trimmau and the amethyst owl are full GeckoLib models built
-with the Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel).
+The wire birds and crest worm are part models, each authored with its joint at the model centre
+(8, 8, 8) and facing +Z (south), built as meshes by familiar_meshes.py, which also builds the GeckoLib
+rigs the parts ride on. Trimmau, the owl and the jade bird are full GeckoLib models built with the
+Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
+jade_bird_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -39,38 +39,6 @@ TEX = "item/familiar"
 # =============================================================================================
 # Textures
 # =============================================================================================
-
-def gem_bird(deep, base, light, eye, beak, size=32) -> Canvas:
-    """Carved-gem plumage (jade bird). Swatches, 2 px per unit:
-    body (0,0)-(16,16) faceted stone; wing (16,0)-(32,16) layered feather facets;
-    eye (0,16)-(8,24); beak (8,16)-(16,24); light (16,16)-(32,32) polished highlight."""
-    c = Canvas(size, size)
-    for y in range(16):
-        for x in range(16):
-            facet = ((x // 4) + (y // 4)) % 3
-            t = 0.35 + 0.25 * facet + 0.2 * (1 - y / 15)
-            c.set(x, y, mix(deep, light, min(1, t)) if t < 0.7 else mix(base, light, (t - 0.7) * 2))
-            if (x + 2 * y) % 9 == 0: c.set(x, y, mix(light, "#FFFFFF", 0.4))
-    for y in range(16):
-        for x in range(16, 32):
-            row = y // 3
-            t = 0.3 + 0.12 * row + (0.2 if (x - 16) % 4 == 0 else 0)
-            c.set(x, y, mix(deep, base, min(1, t)) if row % 2 else mix(base, light, min(1, t - 0.2)))
-            if (x - 16) % 4 == 3: c.set(x, y, shade(deep, 0.8))
-    for y in range(16, 24):
-        for x in range(8):
-            c.set(x, y, eye if 2 <= x <= 5 and 18 <= y <= 21 else shade(deep, 0.7))
-        c.set(3, 19, "#141010"); c.set(4, 19, "#141010"); c.set(3, 18, "#FFFFFF")
-        for x in range(8, 16):
-            c.set(x, y, mix(beak, "#000000", (y - 16) / 12))
-    for y in range(16, 32):
-        for x in range(16, 32):
-            c.set(x, y, mix(light, base, ((x - 16) + (y - 16)) / 30))
-    for y in range(24, 32):
-        for x in range(16):
-            c.set(x, y, mix(base, deep, (y - 24) / 8))
-    return c
-
 
 def wire(core: str, glow: str, density: float, seed: str, size=32) -> Canvas:
     """Wire-construct lattice: luminous filaments over transparency (Einzbern hair/metal wire).
@@ -147,7 +115,6 @@ def tex(kind: str, size: int = 32):
 
 def textures() -> dict:
     t = {
-        f"{TEX}/jade_bird": gem_bird(*art.GEMS["jade"][:3], "#141810", "#1E3A2A"),
         f"{TEX}/storch_ritter": wire("#FFF4FA", "#FF8FC8", 0.9, "storch"),
         f"{TEX}/zahre": wire("#FFF4FA", "#FF8FC8", 0.9, "zahre"),
         f"{TEX}/wire_eagle": wire("#E6F0FF", "#6E9CFF", 1.0, "eagle"),

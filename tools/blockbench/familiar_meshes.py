@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Familiars as Blockbench meshes on GeckoLib rigs.
 
-    python tools/blockbench/familiar_meshes.py [kind ...]      # all, or e.g. jade_bird crest_worm
+    python tools/blockbench/familiar_meshes.py [kind ...]      # all, or e.g. wire_eagle crest_worm
 
 Each familiar is
 - part models (items/familiar_model.json selects them by custom model data): OBJ meshes built here
@@ -15,11 +15,11 @@ is then moved so its joint (its bone's pivot) sits at the model centre (8, 8, 8)
 GeckoLib space faces north (-Z), so bone pivots go in as (-x, y, -z) and the renderer turns each part
 a half turn about Y.
 
-Canon (TYPE-MOON wiki; see familiars.py for the references): the jade birds are birds carved
-from jade; Storch Ritter is a stork and Zähre an ibis of Einzbern wire;
+Canon (TYPE-MOON wiki; see familiars.py for the references): Storch Ritter is a stork and Zähre an ibis of Einzbern wire;
 Irisviel's wire eagle is a raptor of filigree; the Matou crest worm follows FGO Paper Moon (ring of
-teeth, horn, forked tail). Trimmau and Rin's amethyst owl are not built here: they are full GeckoLib
-models made with the Blockbench copilot workflow (trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel).
+teeth, horn, forked tail). Trimmau, Rin's owl and the jade bird are not built here: they are full GeckoLib
+models made with the Blockbench copilot workflow (trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
+jade_bird_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -89,53 +89,6 @@ def feather_outline(span, chord, notches=3):
         pts.append((span * (0.82 * f + 0.08), -c * 0.55))
     pts.append((0, -c * 0.85))
     return pts
-
-
-# =============================================================================================
-# Carved-gem birds (32 px atlas, 2 px per unit): body, wing, eye, beak, light, dark
-# =============================================================================================
-
-GEM_SW = {"body": ("material", (0, 0, 16, 16), "upright"), "wing": ("material", (16, 0, 32, 16), "upright"),
-          "beak": ("material", (8, 16, 16, 24)), "light": ("material", (16, 16, 32, 32), "upright"),
-          "dark": ("material", (0, 24, 16, 32))}
-EYE_RECT = (0, 16, 8, 24)
-
-
-def eye_disc(part, mesh, role, centre, r, facing):
-    """A round eye set into the head: a thin disc facing `facing`, its swatch projected whole."""
-    f = norm(facing)
-    u = norm(cross((0, 1, 0), f)) if abs(f[1]) < 0.9 else (1, 0, 0)
-    v = cross(f, u)
-    poly = [(r * math.cos(a), r * math.sin(a)) for a in (2 * math.pi * k / 10 for k in range(10))]
-    add_part(mesh, slab(poly, 0.3, role, edge_role="dark", origin=centre, axes=(u, v), normal=f), [add(centre, mul(f, -1))])
-    part.decal(role, EYE_RECT, centre, u, v, 2.6 * r)
-
-
-def jade_bird():
-    """Tokiomi's and Rin's jade bird: a small songbird carved from jade."""
-    k = "jade_bird"
-    body = Part(k, "body", (0, 3.2, 0), GEM_SW)
-    m = body.mesh("body")
-    add_part(m, sweep([(0, 2.4, -2.4), (0, 3.0, -1.0), (0, 3.4, 0.6), (0, 3.8, 1.8), (0, 4.4, 2.4)], circle(8, math.pi / 8),
-                      [0.5, 1.6, 2.0, 1.7, 1.0], "body", cap_role="body"),
-             [(0, 2.4, -2.4), (0, 3.4, 0.6), (0, 4.4, 2.4)])
-    roles_by_normal(m, lambda n, r: "light" if n[1] < -0.3 and n[2] > -0.2 else "dark" if n[1] < -0.7 else r)
-    tail_axes = ((1, 0, 0), norm((0, 0.25, -1)))
-    add_part(m, slab([(-0.8, 0), (0.8, 0), (1.1, 3.2), (0, 2.8), (-1.1, 3.2)], 0.4, "wing", edge_role="dark",
-                     origin=(0, 2.9, -2.0), axes=tail_axes, normal=cross(*tail_axes)), [(0, 2.9, -2.0)])
-    for x in (-0.6, 0.6):
-        tube(m, [(x, 2.2, 0.3), (x, 0.0, 0.5)], [0.22, 0.18], "beak", sides=6)
-    head = Part(k, "head", (0, 4.6, 2.0), GEM_SW)
-    h = head.mesh("head")
-    lathe_part(h, sphere_profile(1.5, 5.6, 6), 8, "body", center=(0, 0, 2.6), phase=math.pi / 8)
-    roles_by_normal(h, lambda n, r: "light" if n[1] < -0.4 else r)
-    tube(h, [(0, 5.5, 3.9), (0, 5.3, 5.2)], [0.4, 0.03], "beak", sides=6)
-    eyes = head.mesh("eye")
-    for x, role in ((-1.32, "eye_l"), (1.32, "eye_r")):
-        eye_disc(head, eyes, role, (x, 5.9, 2.9), 0.45, (x, 0, 0.6))
-    wings = [wing_part(k, f"wing_{s}", (sd * 1.6, 4.0, 0.2), GEM_SW, feather_outline(4.6, 3.6, 2), 0.5, "wing", "dark", sd)
-             for s, sd in (("r", 1), ("l", -1))]
-    return [body.finish(), head.finish(), *wings]
 
 
 # =============================================================================================
@@ -324,7 +277,6 @@ def build_rig(bb, kind, bones, anims):
 # =============================================================================================
 
 KINDS = {
-    "jade_bird": (jade_bird, lambda p: bird_rig(p), lambda: bird_anims(0.3)),
     "storch_ritter": (lambda: stork("storch_ritter", 1.0, False), lambda p: bird_rig(p), lambda: bird_anims(0.6)),
     "zahre": (lambda: stork("zahre", 0.85, True), lambda p: bird_rig(p), lambda: bird_anims(0.55)),
     "wire_eagle": (wire_eagle, lambda p: bird_rig(p), lambda: bird_anims(0.9)),
@@ -361,7 +313,7 @@ def write_selector():
             cases.append({"when": name, "model": {"type": "minecraft:model", "model": f"{NS}:familiar/{name}"}})
     (ASSETS / "items/familiar_model.json").write_text(json.dumps({"model": {
         "type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0, "cases": cases,
-        "fallback": {"type": "minecraft:model", "model": f"{NS}:familiar/jade_bird_body"}}}, indent=2) + "\n", encoding="utf-8")
+        "fallback": {"type": "minecraft:model", "model": f"{NS}:familiar/storch_ritter_body"}}}, indent=2) + "\n", encoding="utf-8")
     print(f"familiar_model: {len(cases)} part models")
 
 

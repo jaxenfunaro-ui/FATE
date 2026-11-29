@@ -32,8 +32,8 @@ package com.fatemagecraft.familiar;
  * @param lifetime    ticks before it unravels, or -1 to last while fed
  */
 public enum FamiliarKind {
-    AMETHYST_OWL("amethyst_owl", 0.3f, 8f, true, true, -1, 0x8E54CF),
-    JADE_BIRD("jade_bird", 0.25f, 6f, true, true, -1, 0x3FAF7A),
+    AMETHYST_OWL("amethyst_owl", 0.3f, 8f, true, true, -1, 0xCDBB8E),
+    JADE_BIRD("jade_bird", 0.25f, 6f, true, true, -1, 0x5A3CD8),
     STORCH_RITTER("storch_ritter", 0.5f, 12f, true, true, -1, 0xE8E8F0),
     ZAHRE("zahre", 0.6f, 10f, true, false, -1, 0xE8E8F0),
     WIRE_EAGLE("wire_eagle", 0f, 20f, true, false, 30 * 20, 0xD8D8E0),
