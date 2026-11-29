@@ -1,0 +1,74 @@
+package com.fatemagecraft.familiar;
+
+/**
+ * The canon familiars (使い魔) a magus can make. TYPE-MOON wiki, Familiar: familiars are "special
+ * assistants used by magi... seen as an extension of the magus"; their "magical energy cannot be
+ * produced independently and must be supplied by the magus through their spiritual connection"
+ * (the {@link #upkeep} each second, drawn from the master's Od).
+ *
+ * <ul>
+ *   <li>{@link #AMETHYST_OWL}: "Amethyst: Rin Tohsaka creates owl Familiars out of it for
+ *       reconnaissance purposes" (Jewel Magecraft).</li>
+ *   <li>{@link #JADE_BIRD}: "Jade: Used to create bird Familiars by both Tokiomi Tohsaka and Rin
+ *       Tohsaka" (Jewel Magecraft).</li>
+ *   <li>{@link #STORCH_RITTER} and {@link #ZAHRE}: Illya's Engel Lied, familiars made from her hair:
+ *       "Storch Ritter: Stork Knight", and "the Ibis that shoots bullets is Zähre... she can also
+ *       transform them into a Degen". "They are autonomous beings that defend her and pursue targets
+ *       automatically" and can restrain a target.</li>
+ *   <li>{@link #WIRE_EAGLE}: Irisviel's Shape ist Leben: wires transmuted "into a giant wiremesh
+ *       eagle as a makeshift homunculus, capable of attacking targets"; she "may also use her weapon
+ *       to immobilize her target".</li>
+ *   <li>{@link #CREST_WORM}: the Matou's worm familiars (Zouken Matou: Specialties Crest Worms,
+ *       Magecraft Familiar, Attribute Absorption).</li>
+ *   <li>{@link #TRIMMAU}: Kayneth's Volumen Hydrargyrum, reprogrammed by Lord El-Melloi II and
+ *       Reines into "a multi-purpose maid golem": bodyguard, tracker ("identifying and tracking
+ *       footprints"), worn as armour by Gray, and a figurine-sized part "sharing their senses".</li>
+ * </ul>
+ *
+ * @param upkeep      Od per second drawn from the master
+ * @param health      max health
+ * @param flying      moves through the air
+ * @param senses      the master can share its senses (see through it)
+ * @param lifetime    ticks before it unravels, or -1 to last while fed
+ */
+public enum FamiliarKind {
+    AMETHYST_OWL("amethyst_owl", 0.3f, 8f, true, true, -1, 0x8E54CF),
+    JADE_BIRD("jade_bird", 0.25f, 6f, true, true, -1, 0x3FAF7A),
+    STORCH_RITTER("storch_ritter", 0.5f, 12f, true, true, -1, 0xE8E8F0),
+    ZAHRE("zahre", 0.6f, 10f, true, false, -1, 0xE8E8F0),
+    WIRE_EAGLE("wire_eagle", 0f, 20f, true, false, 30 * 20, 0xD8D8E0),
+    CREST_WORM("crest_worm", 0f, 4f, false, false, 30 * 20, 0x1E2A4A),
+    TRIMMAU("trimmau", 0.8f, 40f, false, true, -1, 0xC8CCD4);
+
+    private final String id;
+    public final float upkeep;
+    public final float health;
+    public final boolean flying;
+    public final boolean senses;
+    public final int lifetime;
+    public final int color;
+
+    FamiliarKind(String id, float upkeep, float health, boolean flying, boolean senses, int lifetime, int color) {
+        this.id = id;
+        this.upkeep = upkeep;
+        this.health = health;
+        this.flying = flying;
+        this.senses = senses;
+        this.lifetime = lifetime;
+        this.color = color;
+    }
+
+    public String id() { return id; }
+
+    public boolean temporary() { return lifetime > 0; }
+
+    /** Guards and fighters seek out what threatens the master. */
+    public boolean fights() {
+        return this == STORCH_RITTER || this == ZAHRE || this == WIRE_EAGLE || this == CREST_WORM || this == TRIMMAU;
+    }
+
+    /** Scouts fly to where their master looks when ordered out. */
+    public boolean scouts() {
+        return this == AMETHYST_OWL || this == JADE_BIRD || this == STORCH_RITTER;
+    }
+}

@@ -19,7 +19,12 @@ public enum GemGrade {
     EMERALD("emerald", 300f, Element.WIND, 0x3ACF72),
     SAPPHIRE("sapphire", 400f, Element.WATER, 0x3A63E0),
     RUBY("ruby", 400f, Element.FIRE, 0xE0304A),
-    DIAMOND("diamond", 1000f, null, 0xBFF4F2);
+    DIAMOND("diamond", 1000f, null, 0xBFF4F2),
+    /**
+     * Jade: Tokiomi and Rin Tohsaka make bird familiars from it (TYPE-MOON wiki, Jewel Magecraft).
+     * Canon gives it no element or capacity, so it is colourless here with a mid capacity.
+     */
+    JADE("jade", 200f, null, 0x3FAF7A);
 
     private final String name;
     private final float capacity;

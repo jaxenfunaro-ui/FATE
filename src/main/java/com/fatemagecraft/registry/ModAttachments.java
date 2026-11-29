@@ -28,6 +28,12 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** A living animal bound as a familiar (see FamiliarBond). */
+    public static final Supplier<AttachmentType<com.fatemagecraft.familiar.FamiliarBond>> FAMILIAR_BOND = ATTACHMENTS.register("familiar_bond",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.familiar.FamiliarBond.NONE)
+                    .serialize(com.fatemagecraft.familiar.FamiliarBond.CODEC.fieldOf("bond"))
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

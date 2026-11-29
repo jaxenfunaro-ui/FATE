@@ -20,6 +20,10 @@ import com.fatemagecraft.field.BoundedFieldMode;
 import com.fatemagecraft.field.WorkshopBlockEntity;
 import com.fatemagecraft.field.WorkshopService;
 import com.fatemagecraft.magecraft.craft.OriginBullet;
+import com.fatemagecraft.familiar.FamiliarEntity;
+import com.fatemagecraft.familiar.FamiliarKind;
+import com.fatemagecraft.familiar.FamiliarService;
+import com.fatemagecraft.familiar.FamiliarTypes;
 import com.fatemagecraft.magus.Origin;
 import com.fatemagecraft.magus.MagusBalance;
 import com.fatemagecraft.event.OriginEvents;
@@ -112,6 +116,16 @@ public final class ModGameTests {
         TESTS.register("taboo_forbids", () -> ModGameTests::tabooForbids);
         TESTS.register("origin_passives", () -> ModGameTests::originPassives);
         TESTS.register("elemental_crafts", () -> ModGameTests::elementalCrafts);
+        // Phase 7: familiars.
+        TESTS.register("familiar_upkeep", () -> ModGameTests::familiarUpkeep);
+        TESTS.register("familiar_orders_and_senses", () -> ModGameTests::familiarOrdersAndSenses);
+        TESTS.register("jewel_familiars", () -> ModGameTests::jewelFamiliars);
+        TESTS.register("engel_lied_and_degen", () -> ModGameTests::engelLiedAndDegen);
+        TESTS.register("familiars_defend", () -> ModGameTests::familiarsDefend);
+        TESTS.register("crest_worms_absorb", () -> ModGameTests::crestWormsAbsorb);
+        TESTS.register("familiar_binding", () -> ModGameTests::familiarBinding);
+        TESTS.register("trimmau", () -> ModGameTests::trimmauTest);
+        TESTS.register("shape_ist_leben", () -> ModGameTests::shapeIstLeben);
     }
 
     public static void register(IEventBus modBus) {
@@ -948,6 +962,172 @@ public final class ModGameTests {
         p.setDeltaMovement(Vec3.ZERO);
         ModMagecraft.GALE_STEP.get().perform(p, level, d, 1f);
         h.assertTrue(p.getDeltaMovement().horizontalDistance() > 1.5 && p.hasEffect(MobEffects.SLOW_FALLING), "the gale carries me");
+        h.succeed();
+    }
+
+    // =====================================================================================
+    // Phase 7: familiars
+    // =====================================================================================
+
+    /** A magus who pays for things (mock players are creative). */
+    private static ServerPlayer payingMagus(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        p.getAbilities().instabuild = false;
+        return p;
+    }
+
+    private static FamiliarEntity summon(GameTestHelper h, ServerPlayer owner, FamiliarKind kind, BlockPos rel) {
+        return FamiliarEntity.spawn(h.getLevel(), FamiliarTypes.of(kind), owner, h.absoluteVec(Vec3.atCenterOf(rel)));
+    }
+
+    /** A familiar lives on its master's Od, and comes apart when there is none. */
+    private static void familiarUpkeep(GameTestHelper h) {
+        ServerPlayer p = payingMagus(h);
+        MagusData d = ModAttachments.get(p);
+        var owl = summon(h, p, FamiliarKind.AMETHYST_OWL, new BlockPos(1, 2, 1));
+        d.setOd(100);
+        h.assertTrue(FamiliarService.feed(p, owl) && Math.abs(d.od() - (100 - FamiliarKind.AMETHYST_OWL.upkeep)) < 1e-4,
+                "a second of the owl costs its upkeep, Od " + d.od());
+        // Starve the master: no Od, no Mana, and no food to make more.
+        d.setOd(0);
+        d.setMana(0);
+        p.getFoodData().setFoodLevel(0);
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(owl.isRemoved(), "unfed, it comes apart");
+            h.succeed();
+        });
+    }
+
+    /** Orders cycle follow, stay, scout; senses can be shared with scouts and Trimmau, not Zähre. */
+    private static void familiarOrdersAndSenses(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var owl = summon(h, p, FamiliarKind.AMETHYST_OWL, new BlockPos(1, 2, 1));
+        var zahre = summon(h, p, FamiliarKind.ZAHRE, new BlockPos(2, 2, 1));
+        h.assertTrue(FamiliarService.cycleOrders(p) == FamiliarEntity.Order.STAY && owl.order() == FamiliarEntity.Order.STAY, "follow -> stay");
+        h.assertTrue(FamiliarService.cycleOrders(p) == FamiliarEntity.Order.SCOUT && owl.order() == FamiliarEntity.Order.SCOUT, "stay -> scout");
+        h.assertTrue(zahre.order() == FamiliarEntity.Order.FOLLOW, "a gunner does not scout, it guards");
+        h.assertTrue(FamiliarService.cycleOrders(p) == FamiliarEntity.Order.FOLLOW, "scout -> follow");
+        var first = FamiliarService.nextSenses(p, -1);
+        h.assertTrue(first == owl, "share the owl's senses");
+        h.assertTrue(FamiliarService.nextSenses(p, owl.getId()) == null, "then back to my own eyes (Zähre has none to share)");
+        h.succeed();
+    }
+
+    /** A cut amethyst becomes an owl, a jade a bird; two jewel familiars at most. */
+    private static void jewelFamiliars(GameTestHelper h) {
+        ServerPlayer p = payingMagus(h);
+        MagusData d = ModAttachments.get(p);
+        var craft = ModMagecraft.JEWEL_FAMILIAR.get();
+        craft.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p).isEmpty(), "no jewel, no familiar");
+        p.getInventory().add(new ItemStack(ModItems.CUT_AMETHYST.get()));
+        p.getInventory().add(new ItemStack(ModItems.JADE.get(), 2));
+        craft.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p, FamiliarKind.JADE_BIRD).size() == 1, "jade makes a bird");
+        p.getInventory().removeItem(p.getInventory().findSlotMatchingItem(new ItemStack(ModItems.JADE.get())), 1);
+        craft.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p, FamiliarKind.AMETHYST_OWL).size() == 1, "amethyst makes an owl");
+        p.getInventory().add(new ItemStack(ModItems.CUT_AMETHYST.get()));
+        craft.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p).size() == 2, "no more than two jewel familiars");
+        h.succeed();
+    }
+
+    /** Engel Lied makes two Storch Ritter and a Zähre; Zähre can be taken up as the Degen and let fly again. */
+    private static void engelLiedAndDegen(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        ModMagecraft.ENGEL_LIED.get().perform(p, h.getLevel(), d, 1f);
+        ModMagecraft.ENGEL_LIED.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p, FamiliarKind.STORCH_RITTER).size() == 2
+                && FamiliarService.familiars(p, FamiliarKind.ZAHRE).size() == 1, "recasting replaces, never doubles");
+        var zahre = FamiliarService.familiars(p, FamiliarKind.ZAHRE).getFirst();
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        zahre.interact(p, InteractionHand.MAIN_HAND, zahre.position());
+        h.assertTrue(p.getMainHandItem().is(ModItems.DEGEN.get()) && zahre.isRemoved(), "Zähre becomes the Degen");
+        p.setShiftKeyDown(true);
+        p.getMainHandItem().getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getMainHandItem().isEmpty() && FamiliarService.familiars(p, FamiliarKind.ZAHRE).size() == 1, "and flies again");
+        h.succeed();
+    }
+
+    /** Guards go for what threatens their master: Storch Ritter restrain, Zähre shoots. */
+    private static void familiarsDefend(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        ModMagecraft.ENGEL_LIED.get().perform(p, h.getLevel(), ModAttachments.get(p), 1f);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 1, 4));
+        h.succeedWhen(() -> {
+            h.assertTrue(zombie.getHealth() < zombie.getMaxHealth() || !zombie.isAlive(), "the zombie is attacked");
+            h.assertTrue(zombie.hasEffect(MobEffects.SLOWNESS) || !zombie.isAlive(), "and restrained");
+        });
+    }
+
+    /** Crest worms bite, and their master absorbs what they take. */
+    private static void crestWormsAbsorb(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 1));
+        ModMagecraft.CREST_WORMS.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p, FamiliarKind.CREST_WORM).size() == 4, "3 + Mystery worms");
+        d.setOd(10);
+        h.succeedWhen(() -> {
+            h.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "the worms bite");
+            h.assertTrue(d.od() > 10, "and feed their master Od");
+        });
+    }
+
+    /** Binding a living animal makes it a familiar that costs a little Od and can lend its senses. */
+    private static void familiarBinding(GameTestHelper h) {
+        ServerPlayer p = payingMagus(h);
+        MagusData d = ModAttachments.get(p);
+        var bat = h.spawnWithNoFreeWill(EntityTypes.BAT, new BlockPos(0, 2, 3));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 3));
+        h.assertTrue(!FamiliarService.bind(p, zombie), "a monster cannot be bound");
+        h.assertTrue(FamiliarService.bind(p, bat), "Maiya's bat");
+        h.assertTrue(FamiliarService.bond(bat).owner().equals(p.getUUID()), "bound to me");
+        float od = d.od();
+        FamiliarService.tickBound(h.getLevel(), bat, FamiliarService.bond(bat));
+        h.assertTrue(d.od() < od, "it costs Od");
+        h.assertTrue(FamiliarService.nextSenses(p, -1) == bat, "and I can see through it");
+        FamiliarService.dismissAll(p);
+        h.assertTrue(!FamiliarService.bond(bat).bound(), "released");
+        h.succeed();
+    }
+
+    /** The Volumen Hydrargyrum reprogrammed at a table becomes Trimmau; worn as armour; dismissed, the Volumen returns. */
+    private static void trimmauTest(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 1);
+        h.setBlock(rel, ModBlocks.MAGECRAFT_TABLE.get());
+        BlockPos abs = h.absolutePos(rel);
+        ItemStack vol = new ItemStack(ModItems.VOLUMEN_HYDRARGYRUM.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, vol);
+        p.gameMode.useItemOn(p, h.getLevel(), vol, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+        var maids = FamiliarService.familiars(p, FamiliarKind.TRIMMAU);
+        h.assertTrue(maids.size() == 1 && p.getMainHandItem().isEmpty(), "reprogrammed into Trimmau");
+        var t = maids.getFirst();
+        t.wear(p);
+        h.assertTrue(t.isWorn() && t.isInvisible(), "worn as armour");
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(p.hasEffect(MobEffects.RESISTANCE), "worn Trimmau shields her master");
+            FamiliarService.cycleOrders(p);
+            h.assertTrue(!t.isWorn(), "the order key takes her off");
+            FamiliarService.dismissAll(p);
+            h.assertTrue(t.isRemoved() && p.getInventory().countItem(ModItems.VOLUMEN_HYDRARGYRUM.get()) == 1, "dismissed, the Volumen returns");
+            h.succeed();
+        });
+    }
+
+    /** Shape ist Leben turns four gold nuggets of wire into the eagle. */
+    private static void shapeIstLeben(GameTestHelper h) {
+        ServerPlayer p = payingMagus(h);
+        MagusData d = ModAttachments.get(p);
+        ModMagecraft.SHAPE_IST_LEBEN.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p, FamiliarKind.WIRE_EAGLE).isEmpty(), "no wire, no eagle");
+        p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET, 4));
+        ModMagecraft.SHAPE_IST_LEBEN.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(FamiliarService.familiars(p, FamiliarKind.WIRE_EAGLE).size() == 1, "the eagle takes shape");
+        h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.GOLD_NUGGET) == 0, "the wire is spent");
         h.succeed();
     }
 }

@@ -72,6 +72,8 @@ public class MagecraftTableBlock extends Block {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(com.fatemagecraft.registry.ModItems.VOLUMEN_HYDRARGYRUM.get()))
+            return player instanceof ServerPlayer sp ? com.fatemagecraft.familiar.Trimmau.reprogram(sp, stack, pos) : InteractionResult.SUCCESS;
         if (!(stack.getItem() instanceof GemItem gem)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         ServerLevel sl = sp.level();

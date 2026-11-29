@@ -51,6 +51,9 @@ public final class MagusAwakening {
         data.learn(ModMagecraft.REINFORCEMENT.getId());
         data.learn(ModMagecraft.PROJECTION.getId());
         data.learn(ModMagecraft.GANDR.getId());
+        // Familiars are "orthodox" for any magus; every apprentice can bind an animal or make a jewel familiar.
+        data.learn(ModMagecraft.FAMILIAR_BINDING.getId());
+        data.learn(ModMagecraft.JEWEL_FAMILIAR.getId());
         if (data.hasElement(Element.EARTH) || data.hasElement(Element.ETHER) || data.isAverageOne())
             data.learn(ModMagecraft.JEWEL_BARRIER.getId());
         if (data.hasElement(Element.WATER) || data.hasElement(Element.ETHER) || data.isAverageOne())

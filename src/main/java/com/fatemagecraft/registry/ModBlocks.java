@@ -20,6 +20,8 @@ public final class ModBlocks {
     public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_RUBY_ORE = ore("deepslate_ruby_ore", Blocks.DEEPSLATE_DIAMOND_ORE);
     public static final DeferredBlock<DropExperienceBlock> SAPPHIRE_ORE = ore("sapphire_ore", Blocks.DIAMOND_ORE);
     public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_SAPPHIRE_ORE = ore("deepslate_sapphire_ore", Blocks.DEEPSLATE_DIAMOND_ORE);
+    public static final DeferredBlock<DropExperienceBlock> JADE_ORE = ore("jade_ore", Blocks.EMERALD_ORE);
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_JADE_ORE = ore("deepslate_jade_ore", Blocks.DEEPSLATE_EMERALD_ORE);
     public static final DeferredBlock<DropExperienceBlock> TOPAZ_ORE = ore("topaz_ore", Blocks.EMERALD_ORE);
     public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_TOPAZ_ORE = ore("deepslate_topaz_ore", Blocks.DEEPSLATE_EMERALD_ORE);
 

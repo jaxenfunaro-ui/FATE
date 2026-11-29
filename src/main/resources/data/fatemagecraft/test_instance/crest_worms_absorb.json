@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:crest_worms_absorb",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 200,
+  "padding": 16
+}

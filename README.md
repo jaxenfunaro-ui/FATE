@@ -121,7 +121,7 @@ Canon from the TYPE-MOON wiki: a Magic Crest is "an archive of Magecraft capabil
   - Reading costs 1% of max Od per second and stops below 10%.
   - Progress is kept per craft between sittings (and survives logging out), so a tome can be read over several sessions or passed around.
 - **Writing:** at the Magecraft Table, copy a craft you can cast onto a **Blank Grimoire** (shapeless: book + ink sac + cut amethyst). Costs 1 level and 2 × the inscription cost in prana. The tome records you as its author.
-- **Finding:** ancient grimoires turn up in dungeon, mineshaft, desert and jungle temple, stronghold library, mansion, ancient city and end city chests (a global loot modifier, about 54% per chest). They shimmer and read more slowly.
+- **Finding:** ancient grimoires turn up in dungeon, mineshaft, desert and jungle temple, stronghold library, mansion, ancient city and end city chests (a global loot modifier, about 56% per chest). They shimmer and read more slowly.
 
 ### The Magecraft Table screen (lineage)
 
@@ -199,6 +199,27 @@ Every magus learns the craft of each element they hold (older saves pick them up
 
 All eleven new crafts can be chanted with any Aria, engraved into a crest by those who know them, and inscribed into gems, where they fire at Mystery `1 + prana / 100`.
 
+## Phase 7: Familiars (done)
+
+Everything here follows the TYPE-MOON wiki's Familiar, Jewel Magecraft, Illyasviel, Irisviel, Zouken Matou, Maiya Hisau and Trimmau pages. Familiars are "special assistants used by magi... seen as an extension of the magus", and their "magical energy cannot be produced independently and must be supplied by the magus": each draws its upkeep from your Od every second, and one left unfed or without a master comes apart within seconds.
+
+| Familiar | Canon | Made by | Does |
+|---|---|---|---|
+| Amethyst Owl | "Rin Tohsaka creates owl Familiars out of [amethyst] for reconnaissance" | **Jewel Familiar** craft, using a cut amethyst | Scouts; you can share its senses. 0.3 Od/s. |
+| Jade Bird | "Jade: Used to create bird Familiars by both Tokiomi Tohsaka and Rin Tohsaka" | **Jewel Familiar**, using a jade (new gem, with ore) | As the owl, smaller and quicker. 0.25 Od/s. Two jewel familiars at most. |
+| Storch Ritter ×2 | Illya's Engel Lied, hair-wire storks: "autonomous beings that defend her and pursue targets automatically", able to restrain | **Engel Lied** (45 prana; her hair is her own) | Guard you, chase and restrain whatever threatens you (Slowness III); can scout. 0.5 Od/s each. |
+| Zähre | "the Ibis that shoots bullets"; "she can also transform them into a Degen" | **Engel Lied** | Fires small blasts of magical energy (14-block reach). Use it with an empty hand to take it up as the **Degen**, a wire épée; sneak-use the Degen to let it fly again. 0.6 Od/s. |
+| Wire Eagle | Irisviel's "Shape ist Leben!": wire "transmuted into a giant wiremesh eagle as a makeshift homunculus, capable of attacking targets"; she can "immobilize her target" | **Shape ist Leben**, using 4 gold nuggets (Einzbern alchemy shapes precious metals) | Dives at your enemies and pins them (Shadow Pinned) for 30 seconds. |
+| Crest Worms | The Matou's worm familiars (Zouken: Crest Worms; attribute Absorption) | **Crest Worms** (Water), `3 + Mystery` of them | Crawl to your enemies and bite; you absorb twice the life they take as Od (and drain a magus's Od). 30 seconds. |
+| Bound animals | "Actual, living animals can be turned into familiars... quick to create and easy to control" (Maiya Hisau's bats, Waver Velvet's rat) | **Familiar Binding** on a living, non-hostile animal you look at | Follow, stay or scout; you can share their senses. 0.1 Od/s; three at most. |
+| Trimmau | The Volumen Hydrargyrum reprogrammed by Lord El-Melloi II and Reines into "a multi-purpose maid golem": bodyguard, tracker, worn as armour by Gray, a part that shares senses | Use the **Volumen Hydrargyrum** on a Magecraft Table with circuits open (60 prana) | Fights with quicksilver blades, tracks monsters near you (Glowing), shares her senses. Use her with an empty hand to wear her: Resistance II while worn. 0.8 Od/s. Dismissed or destroyed, she becomes the Volumen again. |
+
+Every magus learns Jewel Familiar and Familiar Binding. Engel Lied, Shape ist Leben and Crest Worms are family secrets: they turn up in ancient grimoires.
+
+**Controls:** `K` cycles your familiars' orders (follow, stay, scout where you look; it also takes off a worn Trimmau), and sneak-`K` dismisses them all. `L` shares the senses of your next familiar (owl, jade bird, Storch Ritter, Trimmau or a bound animal within 96 blocks): you see through its eyes, and pressing `L` past the last one returns you to your own.
+
+Models follow the canon art: Trimmau after her FGO portrait (silver skin and wavy silver hair, maroon dress, long white apron, red bow), the Storch Ritter and Zähre as glowing hair-wire filaments after "Winter Crystal", Irisviel's eagle as blue filigree after her Fate/Zero art, and the crest worm after the FGO Paper Moon worm (shell plates, a ring of teeth, a horn, a forked tail). The amethyst owl and jade bird have no canon art: they are birds carved from those stones, as Jewel Magecraft describes them.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -237,6 +258,7 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 |---|---|
 | Gem icons, Magic Crest, grimoires, ores, Magecraft Table, Boundary Stone, Workshop Core | 32x32 (field gems and the Workshop crystal 16x16) |
 | Mob effect icons (Shadow Pinned, Crest Rejection, Severed, Taboo) | 18x18 |
+| Familiars (Trimmau 64x64), jade, Degen | 32x32 |
 | Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
 | Particle sprites | 16x16 |
 
@@ -253,6 +275,7 @@ Pipeline (in `tools/blockbench/`):
 
 - `art.py`: procedural pixel-art designs: faceted gems, blades drawn in blade space, a mercury sphere with environment reflections, runes, magic circles, smoke and more.
 - `preview_art.py`: renders every design to one preview sheet without Blockbench, for fast iteration.
+- `familiars.py`: Phase 7's familiar textures and part models (each part with its joint at the model centre, posed by `FamiliarRenderer`), the jade gem and ore, and the Degen.
 - `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
@@ -267,7 +290,7 @@ Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 21 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core with a Boundary Stone in each mode, a Flame Lance, and the Origin effect icons.
+The screenshot tour (`tools/screenshots/run_tour.py`, 24 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core with a Boundary Stone in each mode, a Flame Lance, the Origin effect icons, every familiar, and a view shared through the owl.
 
 ## Testing
 
@@ -275,9 +298,9 @@ Three automated layers, none of which needs anyone at the keyboard:
 
 | Layer | Command | Covers |
 |---|---|---|
-| Game tests | `./gradlew runGameTestServer` | 38 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, and all six elemental crafts. Expect `All 38 required tests passed`. |
-| Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 21 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and Boundary Stones, a Flame Lance, the Origin effects. A game window shows for about a minute. |
+| Game tests | `./gradlew runGameTestServer` | 47 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, all six elemental crafts, and every familiar (upkeep and starving, orders, sense sharing, jewel familiars, Engel Lied and the Degen, guards defending, crest worms absorbing, binding a bat, Trimmau worn and dismissed, Shape ist Leben). Expect `All 47 required tests passed`. |
+| Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core, jade ore, and a masterless familiar coming apart. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 24 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and Boundary Stones, a Flame Lance, the Origin effects, the familiars, the owl's eyes. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

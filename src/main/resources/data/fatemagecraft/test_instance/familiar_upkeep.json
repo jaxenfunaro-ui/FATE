@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:familiar_upkeep",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 120,
+  "padding": 16
+}

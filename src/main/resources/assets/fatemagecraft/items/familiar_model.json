@@ -1,0 +1,167 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "amethyst_owl_body",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/amethyst_owl_body"
+        }
+      },
+      {
+        "when": "amethyst_owl_wing_r",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/amethyst_owl_wing_r"
+        }
+      },
+      {
+        "when": "amethyst_owl_wing_l",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/amethyst_owl_wing_l"
+        }
+      },
+      {
+        "when": "jade_bird_body",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/jade_bird_body"
+        }
+      },
+      {
+        "when": "jade_bird_wing_r",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/jade_bird_wing_r"
+        }
+      },
+      {
+        "when": "jade_bird_wing_l",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/jade_bird_wing_l"
+        }
+      },
+      {
+        "when": "storch_ritter_body",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/storch_ritter_body"
+        }
+      },
+      {
+        "when": "storch_ritter_wing_r",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/storch_ritter_wing_r"
+        }
+      },
+      {
+        "when": "storch_ritter_wing_l",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/storch_ritter_wing_l"
+        }
+      },
+      {
+        "when": "zahre_body",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/zahre_body"
+        }
+      },
+      {
+        "when": "zahre_wing_r",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/zahre_wing_r"
+        }
+      },
+      {
+        "when": "zahre_wing_l",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/zahre_wing_l"
+        }
+      },
+      {
+        "when": "wire_eagle_body",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/wire_eagle_body"
+        }
+      },
+      {
+        "when": "wire_eagle_wing_r",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/wire_eagle_wing_r"
+        }
+      },
+      {
+        "when": "wire_eagle_wing_l",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/wire_eagle_wing_l"
+        }
+      },
+      {
+        "when": "crest_worm_body",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/crest_worm_body"
+        }
+      },
+      {
+        "when": "trimmau_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_head"
+        }
+      },
+      {
+        "when": "trimmau_torso",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_torso"
+        }
+      },
+      {
+        "when": "trimmau_arm_r",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_arm_r"
+        }
+      },
+      {
+        "when": "trimmau_arm_l",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_arm_l"
+        }
+      },
+      {
+        "when": "trimmau_leg_r",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_leg_r"
+        }
+      },
+      {
+        "when": "trimmau_leg_l",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_leg_l"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "fatemagecraft:familiar/amethyst_owl_body"
+    }
+  }
+}

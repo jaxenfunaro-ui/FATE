@@ -112,6 +112,7 @@ GEMS = {
     "ruby":         ("#7A0A22", "#CC1B40", "#FF6683", "#EE3557", "#3E0410"),
     "sapphire":     ("#132E86", "#2C5ED2", "#77A2FF", "#4A7EF0", "#0A1748"),
     "topaz":        ("#8C4C07", "#E2921A", "#FFCB66", "#F7B43A", "#522A03"),
+    "jade":         ("#1E5A3A", "#3FAF7A", "#8FE0B0", "#5FC890", "#0E3220"),
 }
 GEM_COLOR = {k: v[1] for k, v in GEMS.items()}
 

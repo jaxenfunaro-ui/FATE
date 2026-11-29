@@ -61,6 +61,18 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ElementalCrafts.ImaginaryShadow> IMAGINARY_SHADOW =
             CRAFTS.register("imaginary_shadow", com.fatemagecraft.magecraft.craft.ElementalCrafts.ImaginaryShadow::new);
 
+    // ---- Familiars (Phase 7) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.familiar.FamiliarCrafts.JewelFamiliar> JEWEL_FAMILIAR =
+            CRAFTS.register("jewel_familiar", com.fatemagecraft.familiar.FamiliarCrafts.JewelFamiliar::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.familiar.FamiliarCrafts.Binding> FAMILIAR_BINDING =
+            CRAFTS.register("familiar_binding", com.fatemagecraft.familiar.FamiliarCrafts.Binding::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.familiar.FamiliarCrafts.EngelLied> ENGEL_LIED =
+            CRAFTS.register("engel_lied", com.fatemagecraft.familiar.FamiliarCrafts.EngelLied::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.familiar.FamiliarCrafts.ShapeIstLeben> SHAPE_IST_LEBEN =
+            CRAFTS.register("shape_ist_leben", com.fatemagecraft.familiar.FamiliarCrafts.ShapeIstLeben::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.familiar.FamiliarCrafts.CrestWorms> CREST_WORMS =
+            CRAFTS.register("crest_worms", com.fatemagecraft.familiar.FamiliarCrafts.CrestWorms::new);
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

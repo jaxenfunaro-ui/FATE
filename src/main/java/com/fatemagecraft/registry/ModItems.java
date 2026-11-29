@@ -33,8 +33,15 @@ public final class ModItems {
     public static final DeferredItem<GemItem> SAPPHIRE = gem("sapphire", GemGrade.SAPPHIRE, Rarity.UNCOMMON);
     public static final DeferredItem<GemItem> RUBY = gem("ruby", GemGrade.RUBY, Rarity.UNCOMMON);
     public static final DeferredItem<GemItem> CUT_DIAMOND = gem("cut_diamond", GemGrade.DIAMOND, Rarity.RARE);
+    public static final DeferredItem<GemItem> JADE = gem("jade", GemGrade.JADE, Rarity.UNCOMMON);
+    /** Zähre taken up as Illya's wire épée (see DegenItem). */
+    public static final DeferredItem<com.fatemagecraft.familiar.DegenItem> DEGEN = ITEMS.registerItem("degen",
+            com.fatemagecraft.familiar.DegenItem::new, p -> p.stacksTo(1).sword(net.minecraft.world.item.ToolMaterial.IRON, 2.5f, -1.8f));
+    /** Not obtainable: carries the familiars' body-part models for their renderer. */
+    public static final DeferredItem<net.minecraft.world.item.Item> FAMILIAR_MODEL = ITEMS.registerItem("familiar_model",
+            net.minecraft.world.item.Item::new, p -> p);
 
-    public static final List<DeferredItem<GemItem>> GEMS = List.of(CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND);
+    public static final List<DeferredItem<GemItem>> GEMS = List.of(CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE);
 
     // ---- Mystic Codes ----
     public static final DeferredItem<AzothDaggerItem> AZOTH_DAGGER = ITEMS.registerItem("azoth_dagger",
@@ -61,6 +68,8 @@ public final class ModItems {
     public static final DeferredItem<?> DEEPSLATE_RUBY_ORE = block(ModBlocks.DEEPSLATE_RUBY_ORE);
     public static final DeferredItem<?> SAPPHIRE_ORE = block(ModBlocks.SAPPHIRE_ORE);
     public static final DeferredItem<?> DEEPSLATE_SAPPHIRE_ORE = block(ModBlocks.DEEPSLATE_SAPPHIRE_ORE);
+    public static final DeferredItem<?> JADE_ORE = block(ModBlocks.JADE_ORE);
+    public static final DeferredItem<?> DEEPSLATE_JADE_ORE = block(ModBlocks.DEEPSLATE_JADE_ORE);
     public static final DeferredItem<?> TOPAZ_ORE = block(ModBlocks.TOPAZ_ORE);
     public static final DeferredItem<?> DEEPSLATE_TOPAZ_ORE = block(ModBlocks.DEEPSLATE_TOPAZ_ORE);
 
@@ -73,9 +82,9 @@ public final class ModItems {
     }
 
     public static List<DeferredItem<?>> all() {
-        return List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND,
+        return List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
                 AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
-                MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE);
+                MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN);
     }
 
     public static void register(IEventBus modBus) {

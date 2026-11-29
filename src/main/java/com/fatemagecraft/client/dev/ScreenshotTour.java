@@ -346,6 +346,52 @@ public final class ScreenshotTour {
             mc.gui.setScreen(new InventoryScreen(mc.player));
         }));
         s.add(shot(10, "21_origin_effects"));
+
+        // ---- Phase 7: the familiars, held still in a line; then Trimmau; then the owl's eyes ----
+        s.add(new Step(4, () -> {
+            mc.gui.setScreen(null);
+            cmd("effect clear @p");
+            cmd("gamemode creative @p");
+            cmd("kill @e[type=!player]");
+            cmd("tp @p 0.5 -60 -3.5 0 12");
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().getFirst();
+                var kinds = com.fatemagecraft.familiar.FamiliarKind.values();
+                for (int i = 0; i < kinds.length; i++) {
+                    var at = new net.minecraft.world.phys.Vec3(-4.5 + i * 1.5, -60 + (kinds[i].flying ? 1.2 : 0), 2.5);
+                    var f = com.fatemagecraft.familiar.FamiliarEntity.spawn(sp.level(),
+                            com.fatemagecraft.familiar.FamiliarTypes.of(kinds[i]), sp, at);
+                    f.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.STAY, at);
+                    f.setYRot(180); f.yBodyRot = 180; f.yHeadRot = 180;
+                }
+            });
+        }));
+        s.add(shot(40, "22_familiars"));
+        s.add(new Step(2, () -> cmd("tp @p 2.5 -60 -0.2 0 15")));
+        s.add(shot(20, "23_trimmau"));
+        s.add(new Step(2, () -> {
+            var owl = mc.level.getEntitiesOfClass(com.fatemagecraft.familiar.FamiliarEntity.class,
+                    mc.player.getBoundingBox().inflate(20), f -> f.kind() == com.fatemagecraft.familiar.FamiliarKind.AMETHYST_OWL);
+            if (!owl.isEmpty()) {
+                var o = owl.getFirst();
+                var server = mc.getSingleplayerServer();
+                int id = o.getId();
+                server.execute(() -> {   // turn the owl back toward the line so its view shows the familiars
+                    var so = server.overworld().getEntity(id);
+                    if (so instanceof com.fatemagecraft.familiar.FamiliarEntity f) {
+                        f.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.STAY, f.position().add(0.01, 0, 0));
+                        f.setYRot(-90); f.yBodyRot = -90; f.yHeadRot = -90; f.setXRot(10);
+                    }
+                });
+                mc.setCameraEntity(o);
+            }
+        }));
+        s.add(shot(10, "24_owl_senses"));
+        s.add(new Step(2, () -> {
+            mc.setCameraEntity(mc.player);
+            cmd("kill @e[type=!player]");
+        }));
         s.add(new Step(2, () -> {
             mc.gui.setScreen(null);
             cmd("effect clear @p");

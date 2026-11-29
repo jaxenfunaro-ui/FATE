@@ -27,6 +27,7 @@ public final class FateMagecraft {
         com.fatemagecraft.registry.ModBlockEntities.register(modBus);
         ModItems.register(modBus);
         ModEntities.register(modBus);
+        com.fatemagecraft.familiar.FamiliarTypes.register(modBus);
         ModEffects.register(modBus);
         ModParticles.register(modBus);
         ModCreativeTabs.register(modBus);

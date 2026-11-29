@@ -46,6 +46,15 @@ public final class FateMagecraftClient {
             "key.fatemagecraft.next_aria", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY);
 
+    /** 使い魔 — cycle your familiars' orders (follow, stay, scout); sneak to dismiss them all. */
+    public static final KeyMapping FAMILIAR_ORDER = new KeyMapping(
+            "key.fatemagecraft.familiar_order", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY);
+    /** Share a familiar's senses: look through the next one, then back through your own eyes. */
+    public static final KeyMapping SHARE_SENSES = new KeyMapping(
+            "key.fatemagecraft.share_senses", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_L, CATEGORY);
+
     public FateMagecraftClient(IEventBus modBus) {
         modBus.addListener(FateMagecraftClient::registerKeys);
         modBus.addListener(FateMagecraftClient::registerPayloadHandlers);
@@ -55,6 +64,11 @@ public final class FateMagecraftClient {
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::tick);
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::submit);
         NeoForge.EVENT_BUS.addListener(FateMagecraftClient::onClientTick);
+        // Sharing a familiar's senses: you see what it sees, not your own hands.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.getCameraEntity() != null && mc.getCameraEntity() != mc.player) e.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener(VesselTooltips::onTooltip);
         com.fatemagecraft.client.dev.ScreenshotTour.register();
     }
@@ -65,11 +79,15 @@ public final class FateMagecraftClient {
         event.register(CHANT);
         event.register(NEXT_CRAFT);
         event.register(NEXT_ARIA);
+        event.register(FAMILIAR_ORDER);
+        event.register(SHARE_SENSES);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
         event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
+        com.fatemagecraft.familiar.FamiliarTypes.all().values().forEach(h ->
+                event.registerEntityRenderer(h.get(), com.fatemagecraft.client.vfx.FamiliarRenderer::new));
     }
 
     private static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
@@ -92,6 +110,11 @@ public final class FateMagecraftClient {
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(MagusSyncPayload.TYPE, FateMagecraftClient::handleSync);
         event.register(com.fatemagecraft.network.VfxPayload.TYPE, com.fatemagecraft.client.vfx.VfxRenderer::handle);
+        event.register(com.fatemagecraft.network.FamiliarPayloads.ViewThrough.TYPE, (payload, ctx) -> {
+            Minecraft mc = Minecraft.getInstance();
+            var e = payload.entity() < 0 || mc.level == null ? null : mc.level.getEntity(payload.entity());
+            mc.setCameraEntity(e != null ? e : mc.player);
+        });
         event.register(com.fatemagecraft.network.OpenTablePayload.TYPE,
                 (payload, ctx) -> Minecraft.getInstance().gui.setScreen(new com.fatemagecraft.client.screen.MagecraftTableScreen()));
     }
@@ -139,5 +162,21 @@ public final class FateMagecraftClient {
         while (NEXT_ARIA.consumeClick()) {
             if (inGame) ClientPacketDistributor.sendToServer(new ChantPayload(ChantPayload.Action.NEXT_ARIA));
         }
+        Minecraft mc = Minecraft.getInstance();
+        while (FAMILIAR_ORDER.consumeClick()) {
+            if (inGame) ClientPacketDistributor.sendToServer(new com.fatemagecraft.network.FamiliarPayloads.Command(
+                    mc.player.isShiftKeyDown() ? com.fatemagecraft.network.FamiliarPayloads.Command.DISMISS
+                            : com.fatemagecraft.network.FamiliarPayloads.Command.ORDER, -1));
+        }
+        while (SHARE_SENSES.consumeClick()) {
+            if (inGame) {
+                var cam = mc.getCameraEntity();
+                ClientPacketDistributor.sendToServer(new com.fatemagecraft.network.FamiliarPayloads.Command(
+                        com.fatemagecraft.network.FamiliarPayloads.Command.SENSES, cam == null || cam == mc.player ? -1 : cam.getId()));
+            }
+        }
+        // The shared view ends when the familiar is gone.
+        if (inGame && mc.getCameraEntity() != null && mc.getCameraEntity() != mc.player && !mc.getCameraEntity().isAlive())
+            mc.setCameraEntity(mc.player);
     }
 }

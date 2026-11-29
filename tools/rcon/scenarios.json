@@ -171,7 +171,7 @@
     },
     {
       "name": "grimoires_in_dungeon_loot",
-      "description": "The global loot modifier slips ancient grimoires into vanilla dungeon chests (about 54% per chest; 20 chests rolled).",
+      "description": "The global loot modifier slips ancient grimoires into vanilla dungeon chests (about 56% per chest; 20 chests rolled).",
       "steps": [
         {
           "cmd": "kill @e[type=item,x=20.5,y=-59,z=20.5,distance=..6]"
@@ -291,6 +291,37 @@
         },
         {
           "cmd": "kill @e[type=item,x=-8,y=-59,z=-8,distance=..8]"
+        }
+      ]
+    },
+    {
+      "name": "jade_ore_and_masterless_familiar",
+      "description": "Jade ore drops jade; a familiar with no master to feed it comes apart within about ten seconds.",
+      "steps": [
+        {
+          "cmd": "setblock 12 -60 -8 fatemagecraft:jade_ore"
+        },
+        {
+          "cmd": "loot spawn 12.5 -58 -7.5 mine 12 -60 -8 minecraft:iron_pickaxe",
+          "expect": "fatemagecraft:jade|Jade"
+        },
+        {
+          "cmd": "setblock 12 -60 -8 air"
+        },
+        {
+          "cmd": "kill @e[type=item,x=12,y=-59,z=-8,distance=..4]"
+        },
+        {
+          "cmd": "summon fatemagecraft:amethyst_owl 14.5 -58 -8.5 {Tags:[\"fo\"]}"
+        },
+        {
+          "cmd": "execute if entity @e[type=fatemagecraft:amethyst_owl,tag=fo]",
+          "expect": "passed",
+          "wait": 13
+        },
+        {
+          "cmd": "execute if entity @e[type=fatemagecraft:amethyst_owl,tag=fo]",
+          "expect": "failed"
         }
       ]
     }

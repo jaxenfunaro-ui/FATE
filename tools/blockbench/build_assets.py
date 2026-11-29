@@ -96,7 +96,7 @@ def textures() -> dict[str, art.Canvas]:
     for k in ("azoth_dagger", "black_key", "jeweled_sword_zelretch", "volumen_hydrargyrum"):
         t[f"item/3d/{k}"] = art.code_material(k)
     t["item/3d/gandr_orb"] = art.gandr_material()
-    for i, gem in enumerate(("ruby", "sapphire", "topaz")):           # 32x32 blocks
+    for i, gem in enumerate(("ruby", "sapphire", "topaz", "jade")):           # 32x32 blocks
         t[f"block/{gem}_ore"] = art.ore(stone, gem, i)
         t[f"block/deepslate_{gem}_ore"] = art.ore(deep, gem, i)
     t["block/magecraft_table_top"] = art.table_top(planks)
@@ -445,7 +445,7 @@ def gem_model(cut: str) -> Model:
 
 
 GEM_CUT = {"cut_quartz": "brilliant", "cut_diamond": "brilliant", "cut_amethyst": "pear", "cut_emerald": "step",
-           "ruby": "cushion", "sapphire": "cushion", "topaz": "cushion"}
+           "ruby": "cushion", "sapphire": "cushion", "topaz": "cushion", "jade": "cushion"}
 
 
 def magecraft_table() -> Model:
