@@ -60,9 +60,58 @@ public final class FateMagecraftClient {
         modBus.addListener(FateMagecraftClient::registerPayloadHandlers);
         modBus.addListener(FateMagecraftClient::registerGuiLayers);
         modBus.addListener(FateMagecraftClient::registerRenderers);
+        // Open Mystic Eyes over the player's face (EyeFaceLayer).
+        modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
+                e.registerAvatarEntityModifier(new net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier() {
+                    @Override
+                    public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(T avatar, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+                        com.fatemagecraft.client.vfx.EyeFaceLayer.extract(avatar, state);
+                        com.fatemagecraft.client.vfx.CircuitBodyLayer.extract(avatar, state);
+                    }
+                }));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
+            for (var skin : e.getSkins()) {
+                net.minecraft.client.renderer.entity.player.AvatarRenderer<?> r = e.getPlayerRenderer(skin);
+                if (r != null) {
+                    r.addLayer(new com.fatemagecraft.client.vfx.EyeFaceLayer(r));
+                    r.addLayer(new com.fatemagecraft.client.vfx.CircuitBodyLayer(r));
+                    addStoneLayer(r);
+                }
+            }
+            // Petrification shows on every living model; villager-likes get stand-ins without hat and brim.
+            var villagerScale = net.minecraft.client.model.geom.builders.MeshTransformer.scaling(0.9375F);   // as vanilla's villager layer
+            for (var type : e.getEntityTypes()) {
+                if (type == net.minecraft.world.entity.EntityTypes.VILLAGER || type == net.minecraft.world.entity.EntityTypes.WANDERING_TRADER)
+                    addStoneLayer(e.getRenderer(type),
+                            new net.minecraft.client.model.npc.VillagerModel(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.npc.VillagerModel.createBodyModel(), 64, 64).apply(villagerScale))),
+                            type == net.minecraft.world.entity.EntityTypes.VILLAGER ? new net.minecraft.client.model.npc.BabyVillagerModel(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.npc.BabyVillagerModel.createBodyModel(), 64, 64))) : null);
+                else if (type == net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER)
+                    addStoneLayer(e.getRenderer(type),
+                            new net.minecraft.client.model.monster.zombie.ZombieVillagerModel<>(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.monster.zombie.ZombieVillagerModel.createBodyLayer())),
+                            new net.minecraft.client.model.monster.zombie.BabyZombieVillagerModel<>(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.monster.zombie.BabyZombieVillagerModel.createBodyLayer())));
+                else addStoneLayer(e.getRenderer(type));
+            }
+        });
+        modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
+                e.registerEntityModifier(new com.google.common.reflect.TypeToken<net.minecraft.client.renderer.entity.LivingEntityRenderer<
+                                net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, ?>>() {},
+                        (entity, state) -> {
+                            int stage = com.fatemagecraft.client.vfx.VfxRenderer.stoneStage(entity.getId());
+                            state.setRenderData(com.fatemagecraft.client.vfx.StoneLayer.STAGE, stage > 0 ? stage : null);
+                        }));
         modBus.addListener(FateMagecraftClient::registerParticles);
+        ProjectionClient.register(modBus);   // Phase 9: armory key, thrown and planted blades
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(com.fatemagecraft.registry.ModMenus.EYES.get(), com.fatemagecraft.client.screen.EyeScreen::new));
+        NeoForge.EVENT_BUS.addListener(EyeClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::tick);
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::submit);
+        NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.EyeVfx::tick);
+        NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.EyeVfx::submit);
         NeoForge.EVENT_BUS.addListener(FateMagecraftClient::onClientTick);
         // Sharing a familiar's senses: you see what it sees, not your own hands.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e) -> {
@@ -74,6 +123,18 @@ public final class FateMagecraftClient {
         com.fatemagecraft.client.dev.ScreenshotTour.register();
     }
 
+    private static void addStoneLayer(net.minecraft.client.renderer.entity.@org.jspecify.annotations.Nullable EntityRenderer<?, ?> r) {
+        addStoneLayer(r, null, null);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void addStoneLayer(net.minecraft.client.renderer.entity.@org.jspecify.annotations.Nullable EntityRenderer<?, ?> r,
+                                      net.minecraft.client.model.@org.jspecify.annotations.Nullable EntityModel adult,
+                                      net.minecraft.client.model.@org.jspecify.annotations.Nullable EntityModel baby) {
+        if (r instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer lr)
+            lr.addLayer(new com.fatemagecraft.client.vfx.StoneLayer(lr, adult, baby));
+    }
+
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
         event.register(TOGGLE_CIRCUITS);
@@ -82,11 +143,14 @@ public final class FateMagecraftClient {
         event.register(NEXT_ARIA);
         event.register(FAMILIAR_ORDER);
         event.register(SHARE_SENSES);
+        event.register(EyeClient.TOGGLE_EYES);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
         event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
+        event.registerEntityRenderer(ModEntities.EYE_MERCHANT.get(), com.fatemagecraft.client.vfx.EyeMerchantRenderer::new);
+        event.registerBlockEntityRenderer(com.fatemagecraft.registry.ModBlockEntities.RITUAL_PEDESTAL.get(), com.fatemagecraft.client.vfx.PedestalRenderer::new);
         com.fatemagecraft.familiar.FamiliarTypes.all().values().forEach(h ->
                 event.registerEntityRenderer(h.get(), com.fatemagecraft.client.vfx.FamiliarRenderer::new));
     }
@@ -100,6 +164,18 @@ public final class FateMagecraftClient {
                 s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.MERCURY_DROP));
         event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.CURSE_SMOKE.get(),
                 s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.CURSE_SMOKE));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.HEART.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.HEART));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.JINX_CLOUD.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.JINX_CLOUD));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.INK_DROP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.INK_DROP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.STONE_CHIP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.STONE_CHIP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.FLAME_WISP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.FLAME_WISP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.WATER_DROP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.WATER_DROP));
     }
 
     private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,
@@ -164,6 +240,7 @@ public final class FateMagecraftClient {
             if (inGame) ClientPacketDistributor.sendToServer(new ChantPayload(ChantPayload.Action.NEXT_ARIA));
         }
         Minecraft mc = Minecraft.getInstance();
+        EyeClient.onKeys(mc);
         while (FAMILIAR_ORDER.consumeClick()) {
             if (inGame) ClientPacketDistributor.sendToServer(new com.fatemagecraft.network.FamiliarPayloads.Command(
                     mc.player.isShiftKeyDown() ? com.fatemagecraft.network.FamiliarPayloads.Command.DISMISS

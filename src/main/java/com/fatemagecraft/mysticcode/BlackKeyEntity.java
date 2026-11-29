@@ -51,8 +51,8 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
         boolean unholy = target.is(EntityTypeTags.UNDEAD) || target.is(ModTags.VAMPIRIC);
         float damage = BASE_DAMAGE * (unholy ? UNDEAD_MULTIPLIER : 1f);
         target.hurtServer(sl, damageSources().thrown(this, getOwner()), damage);
-        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PIN_TICKS, 3));
-        target.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, PIN_TICKS, 0));
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PIN_TICKS, 3, false, false, true));
+        target.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, PIN_TICKS, 0, false, false, true));
         if (unholy) MagicFx.glyphs(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 10, 0.3, HOLY);
     }
 

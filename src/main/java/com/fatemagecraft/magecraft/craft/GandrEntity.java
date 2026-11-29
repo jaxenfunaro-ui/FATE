@@ -70,8 +70,8 @@ public class GandrEntity extends ThrowableItemProjectile {
         target.damageCooldownTime = 0;
         target.hurtServer(sl, damageSources().indirectMagic(this, getOwner()), damage(mystery));
         int duration = (int) (100 + 60 * mystery);
-        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, mystery >= 2.5f ? 1 : 0));
-        if (mystery >= 2f) target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 80, 0));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, mystery >= 2.5f ? 1 : 0, false, false, true));
+        if (mystery >= 2f) target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 80, 0, false, false, true));
     }
 
     @Override

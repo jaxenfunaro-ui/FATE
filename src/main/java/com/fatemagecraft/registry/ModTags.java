@@ -27,6 +27,8 @@ public final class ModTags {
      * Phantasmal Species or a Mystic Code (TYPE-MOON wiki, Magic Crest: Creation).
      */
     public static final TagKey<net.minecraft.world.item.Item> CREST_CORES = TagKey.create(Registries.ITEM, id("crest_cores"));
+    /** Archer's projected Noble Phantasms (Phase 9): graspable though not plain melee weapons, and traced one rank lower. */
+    public static final TagKey<net.minecraft.world.item.Item> NOBLE_PHANTASMS = TagKey.create(Registries.ITEM, id("noble_phantasms"));
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, path);

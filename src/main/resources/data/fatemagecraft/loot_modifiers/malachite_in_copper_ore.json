@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_table",
+  "condition": {
+    "type": "minecraft:any_of",
+    "terms": [
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "minecraft:blocks/copper_ore"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "minecraft:blocks/deepslate_copper_ore"
+      }
+    ]
+  },
+  "table": "fatemagecraft:blocks/malachite_bonus"
+}

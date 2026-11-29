@@ -28,8 +28,8 @@ public final class JewelBarrier extends Magecraft {
         int duration = Mth.clamp((int) (ctx.prana() * 1.5f), 200, 2400);
         if (ctx.element() == Element.EARTH) duration = (int) (duration * 1.5f);
         for (ServerPlayer ally : ctx.level().getEntitiesOfClass(ServerPlayer.class, ctx.caster().getBoundingBox().inflate(RADIUS))) {
-            ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, duration, absorption));
-            ally.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, duration, ctx.prana() >= 400 ? 1 : 0));
+            ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, duration, absorption, false, false, true));
+            ally.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, duration, ctx.prana() >= 400 ? 1 : 0, false, false, true));
         }
         var c = ctx.center();
         MagicFx.shockwave(ctx.level(), ctx.caster().position().add(0, 0.05, 0), (float) RADIUS, 0xE8D27A);

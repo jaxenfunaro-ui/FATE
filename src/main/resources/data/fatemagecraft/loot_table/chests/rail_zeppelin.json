@@ -1,0 +1,89 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "fatemagecraft:chests/rail_zeppelin",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "type": "minecraft:random_chance",
+          "chance": 0.3
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_binding"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_flame"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_precognition"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_illusion"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_jinx"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_retrocognition"
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:ruby",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:sapphire",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:cut_quartz",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mystic_eye_killers",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

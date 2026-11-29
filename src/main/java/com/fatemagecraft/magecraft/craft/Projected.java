@@ -23,6 +23,9 @@ public record Projected(long expiresAt, boolean traced) {
             ByteBufCodecs.BOOL, Projected::traced,
             Projected::new);
 
+    /** Traced copies "seemingly indefinitely" stay (TYPE-MOON wiki, Projection): they never reach this. */
+    public static final long NEVER = Long.MAX_VALUE / 4;
+
     public boolean expiredAt(long gameTime) {
         return gameTime >= expiresAt;
     }

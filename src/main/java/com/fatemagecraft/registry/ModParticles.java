@@ -33,6 +33,18 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MERCURY_DROP = TYPES.register("mercury_drop", () -> new SimpleParticleType(false));
     /** Black-red curse smoke shed by Gandr. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CURSE_SMOKE = TYPES.register("curse_smoke", () -> new SimpleParticleType(false));
+    /** A rose heart rising off the charmed (Charm, gap-fill). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HEART = TYPES.register("heart", () -> new SimpleParticleType(false));
+    /** A puff of the dark cloud over the jinxed (Jinx, gap-fill). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> JINX_CLOUD = TYPES.register("jinx_cloud", () -> new SimpleParticleType(false));
+    /** A drop of black ink falling from that cloud. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> INK_DROP = TYPES.register("ink_drop", () -> new SimpleParticleType(false));
+    /** A chip of stone flaking off a body turning to stone (Petrification). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STONE_CHIP = TYPES.register("stone_chip", () -> new SimpleParticleType(false));
+    /** A tongue of flame (Flame Lance's stream). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLAME_WISP = TYPES.register("flame_wisp", () -> new SimpleParticleType(false));
+    /** A drop of water breaking into spray (Torrent's stream). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WATER_DROP = TYPES.register("water_drop", () -> new SimpleParticleType(false));
 
     private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> colored(String name) {
         return TYPES.register(name, () -> new ParticleType<ColorParticleOption>(false) {

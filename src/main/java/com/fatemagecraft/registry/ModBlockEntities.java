@@ -16,9 +16,13 @@ public final class ModBlockEntities {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, FateMagecraft.MOD_ID);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoundedFieldBlockEntity>> BOUNDED_FIELD =
-            TYPES.register("bounded_field", () -> new BlockEntityType<>(BoundedFieldBlockEntity::new, ModBlocks.BOUNDED_FIELD_STONE.get()));
+            TYPES.register("bounded_field", () -> new BlockEntityType<>(BoundedFieldBlockEntity::new,
+                    ModBlocks.BOUNDED_FIELD_STONE.get(), ModBlocks.JEWEL_BARRIER.get(), ModBlocks.RITUAL_CIRCLE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorkshopBlockEntity>> WORKSHOP =
             TYPES.register("workshop", () -> new BlockEntityType<>(WorkshopBlockEntity::new, ModBlocks.WORKSHOP_CORE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.eye.RitualPedestalBlockEntity>> RITUAL_PEDESTAL =
+            TYPES.register("ritual_pedestal", () -> new BlockEntityType<>(com.fatemagecraft.eye.RitualPedestalBlockEntity::new, ModBlocks.RITUAL_PEDESTAL.get()));
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);

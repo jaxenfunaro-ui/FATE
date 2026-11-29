@@ -143,14 +143,21 @@ Use the table with an empty hand to open it. It shows your crest's lineage, tier
 
 Canon from the TYPE-MOON wiki: a Bounded Field (結界) is "a barrier that separates the inside from the outside", from the Emiya house's field that "only rings like an alarm bell" to People-Clearing fields; a Workshop (工房) is a magus's base, "where a magus is at their strongest", best raised on a Spiritual Ground.
 
-### Boundary Stone (Bounded Fields)
+### Bounded Field anchors
 
-Crafted from a cut quartz over an amethyst shard set in chiselled stone bricks (makes 2). The placer owns it.
+A field can be anchored three canon ways, each with its tradition's strengths. The placer owns the anchor.
 
-- **Sneak-use (empty hand):** cycle the mode: Dormant, Alarm, Repelling, People-Clearing. The stone's gem and rune inlays take the mode's colour.
+| Anchor | Canon (TYPE-MOON wiki) | Recipe | Prana | Radius | Ambient income | Upkeep |
+|---|---|---|---|---|---|---|
+| **Runestone** | Rune Magecraft: a rune "takes time to engrave", then is released as a Single-Action; Tiwaz is the rune of protection ("Runestones", Cú's rune-marked stones) | amethyst shard over 3 chiselled stone bricks (makes 2) | 200 | 10 | ×1 | ×1 |
+| **Jewel Barrier** | Jewel Magecraft: jewels are "excellent vessels" that accumulate magical energy ("Jewel barrier") | ruby in a ring of gold ingots over an iron block | 1200 | 12 | none: it holds a charged gem's Od at ×1.5 | ×1 |
+| **Ritual Circle** | A field made by "encircling a prepared component": drawn magic circles (FGO "Great Bounded Field Sealing Circle") | 2 redstone, lapis, ink sac | 400 | 16 | ×2 | ×0.75 |
+
+- **Sneak-use (empty hand):** cycle the mode: Dormant, Alarm, Repelling, People-Clearing. The runestone's rune, the Jewel Barrier's jewel and the drawn circle take the mode's colour.
 - **Use with circuits open:** channel 40 prana into it. **Use with a charged gem:** pour the gem's Od in. Otherwise use shows mode, prana and radius.
-- **Prana:** holds 400. It feeds itself from ambient Mana (0.5 × density per second: about 0.18/s in plain Overworld, up to 0.45/s on a leyline) and pays its mode's upkeep every second; an empty field falls dormant and tells its owner.
-- **Radius:** 12 blocks; 20 inside its owner's Workshop, where it also draws twice the Mana.
+- **Ritual Circle:** drawn on the ground and walked over; it stays inert until its owner stands in it with circuits open for 10 seconds (stepping out starts over), then works the circle into the land.
+- **Prana:** it feeds itself from ambient Mana (0.5 × density per second × the anchor's income: about 0.18/s for a runestone in plain Overworld, up to 0.45/s on a leyline) and pays its mode's upkeep every second; an empty field falls dormant and tells its owner.
+- Inside its owner's Workshop an anchor reaches 8 blocks further and draws twice the Mana.
 - Intruders are hostile mobs and players other than the owner (not spectators).
 
 | Mode | Upkeep | Effect |
@@ -159,14 +166,14 @@ Crafted from a cut quartz over an amethyst shard set in chiselled stone bricks (
 | Repelling | 0.6/s | Hostile mobs inside are thrust back out across the boundary and slowed (1 prana each). Trespassing players feel it as Slowness and Mining Fatigue. |
 | People-Clearing | 0.4/s | Nothing outside the field can take anyone inside as its target; mobs already locked on lose interest. |
 
-Breaking a raised stone that isn't yours tells its owner who did it.
+Breaking a raised anchor that isn't yours tells its owner who did it. (Older worlds' Boundary Stones are now Runestones.)
 
 ### Workshop Core
 
 Crafted around a Magecraft Table (books, a cut diamond, lapis blocks, polished deepslate). Placing it claims a Workshop: a box 16 blocks out and 10 up and down. Each magus keeps one; claiming a new core abandons the old one.
 
 - While its owner stands inside: ambient Mana +0.25 (+0.15 more on a Spiritual Ground, where the leyline at the core is at least 0.15), Od regenerates ×1.5, and all magecraft costs ×0.85 (stacking with Mystic Codes).
-- The owner's Boundary Stones inside reach 20 blocks and feed twice as fast.
+- The owner's field anchors inside reach 8 blocks further and feed twice as fast.
 - Entering and leaving are announced on the action bar. Using the core shows its owner, ground, leyline strength and how many of the owner's fields it holds.
 
 ## Phase 6: Origins awakened & elemental crafts (done)
@@ -220,6 +227,66 @@ Every magus learns Jewel Familiar and Familiar Binding. Engel Lied, Shape ist Le
 
 Models follow the canon art: Trimmau after her FGO portrait (silver skin and wavy silver hair, maroon dress, long white apron, red bow), the Storch Ritter as the glowing dove-shaped wire bird of its FGO card and the UBW anime (each feather a wire outline full of spiral filigree), Zähre as the paler, longer-winged wire ibis of the UBW anime, Irisviel's eagle as blue filigree after her Fate/Zero art, and the crest worm after the FGO Paper Moon worm (shell plates, a ring of teeth, a horn, a forked tail). Rin's owl ("small statues of amethyst in form of Owls", Fate/stay night) follows its appearance in the Studio Deen UBW film: a carved tan-stone owl with banded brown wings that shatters when struck. Rin's jade bird follows UBW episode 12 (ufotable): a faceted, see-through violet crystal bird that hovers nose-up with its long tail hanging.
 
+## Phase 8: Mystic Eyes (done)
+
+After the TYPE-MOON wiki's "Mystic Eyes" page: "a form of supernatural power concentrated in the eyes", working "like Single Action spells" on magical energy. Code in `.eye` (and `.eye.zeppelin`).
+
+### Eyes are items
+
+- You wear one Mystic Eye in the **eye slot**: the eye button on the inventory screen, or sneak + `B`. Eyes swap freely.
+- An eye must be **attuned** to your body once (ritual or transplant) before it opens for you. Inborn eyes start attuned.
+- `B` opens or closes your eyes. Open eyes cost Od every second by rank and act on what you look at within 16 blocks. Open eyes are drawn over your skin's eyes at 64× the skin's resolution (iris fibres, separate lashes); the lids sweep open with a flare of light, and shut again, with the skin's own eye pixels covered by eyelid skin taken from beside them; while an eye is worn but closed, the closed lids stay on the face, in the eye's own colour (Cybele's square pupils for Petrification), and glow; the HUD shows which eye is open.
+- Ranks (the Clock Tower's Noble Colors): Red 1 Od/s, Noble Color 2, Gold 4, Jewel 5, Rainbow 6.
+- Eyes that need **eye contact** (Charm, Binding, Illusion, Compulsion, Enchantment) only work on a player who is looking back at you.
+
+| Eye | Rank | Source | Effect |
+|---|---|---|---|
+| Charm | Red | inborn 20%, Spiritual Surgery | Hostile mobs you look at stop targeting you for 10 s |
+| Binding | Noble | inborn 30% | While held in your gaze: Slowness IV and no jumping |
+| Flame | Noble | inborn 12%, Lehrman ruby | After 1 s of gaze the target ignites, under Yvette's three-triangle sign |
+| Precognition | Noble (passive) | inborn 10% | 25% chance to dodge a blow; after 30 s, information overload (nausea, double cost) |
+| Illusion | Noble | inborn 8% | A mob loses track of players; a player gets Darkness and Nausea |
+| Jinx | Noble | inborn 8% | Misfortune for 15 s: 30% of the target's blows miss |
+| Retrocognition | Noble (passive) | inborn 6% | Faint trails of where creatures moved in the last minute |
+| Compulsion | Noble | inborn 4%, Lehrman gold | The mob turns on the nearest other hostile |
+| Distortion | Noble | inborn 1% | Twisting damage (2/s) and slowness on what you look at |
+| Enchantment | Gold | inborn 1% | The mob becomes your thrall for 30 s; a player is held facing you |
+| Seeing Emotions | Noble (Lehrman) | Lehrman malachite | Mobs that mean you harm show red, the rest green |
+| Petrification | Jewel | Rail Zeppelin only | Stones the target in five stages and draws its life back as Od; a target looking back resists at half the rate |
+| Death Perception | Rainbow | Rail Zeppelin only | Melee on what you look at does triple damage ignoring armour; the block you look at breaks at once; headaches after 20 s |
+
+**What the eyes look like in use**, matched to canon where TYPE-MOON shows it:
+
+- **Iris colours** follow the canon rule that "Normal Mystic Eyes shine red or green, strong ones glow a luminous Gold": Charm, Binding and Jinx red; Illusion, Precognition and Retrocognition green; Compulsion glows orange (Faker); Distortion blood-red (Fujino); Flame ruby and Seeing Emotions malachite (Yvette's jewel eyes); Enchantment gold; Petrification pale violet with square pupils; Death Perception blue.
+- **Death Perception** (seen by you only): black zigzag crack-lines over whatever you look at, shifting on living things, with a faint glow at night; a dark point of death where your blow lands.
+- **Petrification**: stone spreads over the victim's own model, thicker at each stage.
+- **Distortion**: red and green spirals at the axis on the target, turning opposite ways.
+- **Flame**: Yvette's three overlapping triangles projected on the target before it ignites.
+- **Retrocognition** (you only): where creatures went in the last minute, as drifting bubbles (Karabo's Transience).
+- **Seeing Emotions** (you only): a soft red or green glow over each creature.
+- Gap-fills where canon shows nothing: hearts off the charmed (Charm), chain rings closing in (Binding), a green haze (Illusion), a dark cloud dripping ink (Jinx), a violet shimmer on a dodge (Precognition), a golden ring over each thrall (Enchantment). Compulsion shows only its orange eyes.
+
+### Getting eyes
+
+- **Inborn:** 5% of new magi awaken with Mystic Eyes, weighted as above.
+- **Attunement ritual** (layout approved as a gap-fill): stand in a Ritual Circle with a **Ritual Pedestal** two blocks out on each side, each holding a reagent of the eye's tier (cut quartz or amethyst for Red; ruby or sapphire for Noble; cut diamond for Gold and above). Open your circuits, use the eye, and stay in the circle holding it for 10 s.
+- **Spiritual Surgery:** the same ritual holding a cut diamond (pedestals of ruby or sapphire). "Only artificial Mystic Eyes of charm... can be produced through these methods, and it's not like their success rate is a hundred percent": 70% you get an artificial Charm eye; otherwise 5 minutes of blindness.
+- **Lehrman jewel eyes:** the Magecraft Table's **Cut Eye** button cuts the item in your main hand (10 levels): ruby to Flame, gold ingot to Compulsion, malachite to Seeing Emotions (Yvette L. Lehrman's eyes). **Malachite** is a 3% extra find in copper ore.
+- Artificial eyes (surgery and Lehrman) bring **Eye Rejection** when attuned: 10 minutes of slower Od regeneration.
+- Inborn eyes **misfire**: about once every five minutes they open on their own and draw Od for 5 s.
+- **Mystic Eye Killers** (gold nuggets, glass panes and a cut amethyst; the recipe is a gap-fill): glasses worn on the head, drawn on the face at the same resolution as the eyes (thin dark rims, near-clear lenses, in front of the skin's hat layer). They hold your own eyes shut and block others' eye-contact eyes, as Lord El-Melloi II's glasses block Faker's Compulsion.
+  - Five styles, all working the same: **Shiki Tohno's** (the canon pair: thin rounded frames), **Ciel's** (thin ovals), **Mikiya Kokutou's** (thick black frames), **Touko Aozaki's** (narrow, low on the nose) and **Mash Kyrielight's** (half-rim). Any pair plus a dye restyles it: grey for Shiki's, blue for Ciel's, black for Mikiya's, orange for Touko's, purple for Mash's (styles and dyes are gap-fills).
+
+### The Rail Zeppelin
+
+The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk region at most). A black streamlined locomotive with a Y-shaped ridge between two blue light strips, and three dark carriages: the **Pandemonium Room** lined with glass cylinders, the lobby car, and a freight car whose chest may hold an eye. **Rodin**, its conductor:
+
+- sells five eyes from the auction, sometimes Petrification (25%) or Death Perception (10%), for emeralds and gems;
+- buys three kinds of eye;
+- sneak-use him holding an eye: he **transplants** it for 8 emeralds, with no ritual and no rejection ("capable of transplanting Mystic Eyes directly into a new host without risk of failure").
+
+`/magus eyes <player> give <eye> | clear` puts an attuned eye in the slot; `/magus info` shows it.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -240,9 +307,9 @@ Models follow the canon art: Trimmau after her FGO portrait (silver skin and wav
 
 ## Visual effects
 
-The mod uses no vanilla particles. Everything goes through `vfx/MagicFx` (server side):
+The mod uses no vanilla particles, and the status effects it applies hide vanilla's effect swirls (their HUD icons stay). Everything goes through `vfx/MagicFx` (server side), all in HD:
 
-- **Custom particles** (`registry/ModParticles`, `client/vfx/MagicParticle`), each with its own sprite sheet: `circuit_spark`, `prana_mote`, `gem_shard`, `aria_glyph` (all tinted per use), `mercury_drop`, `curse_smoke`.
+- **Custom particles** (`registry/ModParticles`, `client/vfx/MagicParticle`), each with its own 64x64 sprite sheet: `circuit_spark`, `prana_mote`, `gem_shard`, `aria_glyph` (all tinted per use), `mercury_drop`, `curse_smoke`, and in place of vanilla's: `heart` (Charm), `jinx_cloud` and `ink_drop` (Jinx), `stone_chip` (Petrification), `flame_wisp` (Flame Lance), `water_drop` (Torrent).
 - **Rendered effects** (`network/VfxPayload` → `client/vfx/VfxRenderer`, drawn through `SubmitCustomGeometryEvent`):
   - A magic circle under a chanting magus. Two counter-rotating rune circles last exactly as long as the chant and stop early if it's cancelled or broken.
   - The Jeweled Sword's prismatic beam, a camera-facing ribbon from the hand to the target.
@@ -256,16 +323,18 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 
 | Assets | Size |
 |---|---|
-| Gem icons, Magic Crest, grimoires, ores, Magecraft Table, Boundary Stone, Workshop Core | 32x32 (field gems and the Workshop crystal 16x16) |
+| Gem icons, Magic Crest, grimoires, ores | 32x32 (field gems 16x16) |
+| Copilot-built blocks (Runestone, Jewel Barrier, Workshop Core, Magecraft Table) | 1 px per model unit (64x256 or 128x128); the drawn circles 128x128 |
 | Mob effect icons (Shadow Pinned, Crest Rejection, Severed, Taboo) | 18x18 |
 | Familiars (Trimmau 256x256 entity texture), jade, Degen | 32x32 |
-| Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
-| Particle sprites | 16x16 |
+| Mystic Code icons, all 3D-model textures | 64x64 |
+| Rendered VFX textures (magic circle, aria ring, shockwave; glow, beam; Gandr trail) | 256x256; 128x128; 128x64 |
+| Particle sprites | 64x64, anti-aliased |
 
 3D models. Round, curved and organic shapes are Blockbench meshes, exported as OBJ and loaded with NeoForge's OBJ loader (`"loader": "neoforge:obj"`). Boxy ones are Blockbench cubes with per-face UVs into a material atlas.
 
-- The **Azoth Dagger**, **Black Key** and **Jeweled Sword Zelretch** are meshes: lens-section blades swept to a point on the sprite diagonal, lathed grips and pommels, and swept guards. **Volumen Hydrargyrum** is a lathed porcelain vase with a brass shoulder band, a mirror ball of quicksilver and swept tendrils. All four show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames), through a `display_context` select in `items/*.json`.
-- The **7 gems** work the same way, with true faceted stones in four cuts: brilliant, cushion, pear and step cut. Seven gems share the four meshes through a `#gem` texture variable.
+- The **Azoth Dagger**, **Black Key** and **Jeweled Sword Zelretch** are meshes: lens-section blades swept to a point on the sprite diagonal, lathed grips and pommels, and swept guards. Their blades' outlines are measured off the wiki's straight-on drawings ("Azoth.png", "Black keys.png"). **Volumen Hydrargyrum** is a lathed glass test tube, two thirds quicksilver, with a cork stopper. All four show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames), through a `display_context` select in `items/*.json`.
+- The **8 gems** work the same way, all in the one cut every jewel has in Ufotable's UBW jewel scenes (wiki "Rin jewel nullify.gif", "Rin jewel attacks.gif"): an oval stone with a big flat table, one ring of trapezoid crown facets and a deep pavilion. They share the `gem_oval_3d` mesh through a `#gem` texture variable, and their 32x32 icons show the same cut.
 - The **Gandr bolt** is a sphere mesh, a hazy black orb.
 - The **familiars** are GeckoLib models built and keyframed in Blockbench's GeckoLib format (`geckolib/models|animations/entity/familiar/`). Each is a full model with its own cubes and texture.
   - Trimmau is a full GeckoLib model (205 cubes, 256 px texture) built with the Blockbench copilot workflow from the TYPE-MOON wiki art: layered maid dress, pleated A-line skirt and apron, long silver hair on its own bone, closed-eyed face. She stands with folded hands (idle) and walks with them folded, skirt, apron and hair swaying. Source: `tools/blockbench/trimmau_rig.bbmodel`.
@@ -275,9 +344,12 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
   - Zähre is a full GeckoLib model in the same wire style (50 plates and cages), after the UBW anime: pale blue-white, with long broad gliding wings (a scalloped covert row over long secondaries, six rooted primaries), a feather-fan tail, a small cage head and a curved ibis bill. It glides in place on almost still wings (idle) and flies on slow deep beats. Source: `tools/blockbench/zahre_rig.bbmodel`.
   - The crest worm is a full GeckoLib model (130 cubes) after the FGO Paper Moon worm: a broad pale sea-green hood over a wide dark maw with ten long ivory fangs and an inner ring set in a dark-red gum, a long slim horn, whisker tendrils, a darker teal-grey ribbed body of four plated segments, and a thin tail stalk ending in a curved fork. It stays flat on the ground: a sideways wave runs head to tail as it crawls, and its head sweeps about at rest. Source: `tools/blockbench/crest_worm_rig.bbmodel`.
   - Irisviel's wire eagle is a full GeckoLib model in the same wire style (63 plates and cages), after "Irisviel alchemy" and the Fate/Zero anime: blue-white wire, broad raptor wings of covert rows, secondaries and six rooted primaries, a feather-fan tail, cage body and head, a hooked beak, and feathered legs with talons. It glides in place on slow shallow beats (idle) and flies nearly level on slow deep beats. Source: `tools/blockbench/wire_eagle_rig.bbmodel`.
-- The **Boundary Stone** is an 8-cube carved post with a capstone gem and glowing rune inlays; its four modes share one model through a `#gem` texture variable.
-- The **Workshop Core** is an 8-cube pedestal: brass-banded base, a plate engraved with the Workshop's magic circle, four brass posts and a floating focus crystal.
-- The **Magecraft Table** is a 28-cube desk: crimson magic circle, gold-and-ruby trim, turned legs, a drawer, a shelf, an open grimoire, a candle, and a ruby on a stand. Its collision shape matches.
+- The blocks are built with the Blockbench copilot workflow in the Java block format (arbitrary rotations, 26.3) and finished by `finish_block_model.py`; their collision shapes match:
+  - **Runestone** (35 cubes, `runestone.bbmodel`): a smooth rounded dark stone, its lens profile stacked from 16-sided discs, carved on top with Tiwaz (↑) in the mode colour.
+  - **Jewel Barrier** (154 cubes, `jewel_barrier.bbmodel`): the wiki's armillary sphere of steel-blue rings (front, side, two meridians and the X across the front, each ring 16 rotated segments) with the red jewel at its bottom pole, on a dark ridged goblet pedestal.
+  - **Ritual Circle** (`ritual_circle.bbmodel`): one plane drawn by `ritual_circle.py` after the FGO sealing circle (outer ring, emblems on the quarters, a square through them, a script band, a pentagram), cut out and full-bright, one texture per mode.
+  - **Workshop Core** (17 cubes, `workshop_core.bbmodel`): a low round dark-stone dais with the sealing circle glowing on top in its own red-pink.
+  - **Magecraft Table** (71 cubes, `magecraft_table.bbmodel`): the Einzbern workshop table of UBW episode 15 ("Einzbern Workshop"): a tan cloth draping to the floor in folds, two steel trays of instruments, a lidded porcelain jar, a stoppered glass bottle, a leather case and a bandage roll.
 
 Pipeline (in `tools/blockbench/`):
 
@@ -291,7 +363,9 @@ Pipeline (in `tools/blockbench/`):
 - `familiars.py`: the jade gem and ore, and the Degen.
 - `wire_filigree.py`: the Einzbern wire birds' textures and glowmasks, drawn from each model's saved UV layout.
 - Copilot workflow (the `blockbench-copilot` MCP server, sosadly/blockbench-mcp): references from the TYPE-MOON wiki, a palette sampled from them, rig and layered geometry from its generators, `compare_reference`, `audit_complexity` and `check_rig` gates, cel texturing, generated and measured animations, and your review in the MCP Copilot panel at each milestone. Exported with the GeckoLib plugin's exporters. Used for every familiar. References come from the TYPE-MOON wiki, including its anime screenshots (File pages).
-- `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
+- `build_assets.py`: Blockbench paints every texture with its own brush (HD ones over 32x32 go in as one image import, since a brush call per colour would run to thousands), exports them into the mod and checks each pixel against the design. It then builds the item 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`).
+- `finish_block_model.py`: turns a copilot block export into the mod's model and texture (the `#gem` mode variable on named parts, full-bright parts, cutout).
+- `ritual_circle.py`: draws the sealing circle for the Ritual Circle (one per mode) and the Workshop Core.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
 - `audit_obj.py`: the same UV audit for the OBJ meshes (image pixels per model unit along every edge), skipping declared designed mappings by object name.
@@ -299,14 +373,14 @@ Pipeline (in `tools/blockbench/`):
 - `audit_visual.py`: rebuilds each model in Blockbench and renders perspective, north, east and top views. It renders them again with an orientation-coded checker swapped in, writing contact sheets to `tools/blockbench/audit/`.
 
 Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki/Fate_series):
-- **Azoth Sword:** a broad steel blade, dark bronze guard and grip, and a red pommel jewel carved "AZOTH".
-- **Black Key:** a needle blade over a metre long with an extremely short crimson hilt.
-- **Volumen Hydrargyrum:** quicksilver carried in a porcelain vase, forming a mirror ball with tentacles; brass is Kayneth's image colour.
-- **Jeweled Sword Zelretch:** a leaf-shaped crystal blade on a staff-like silver shaft, with no guard.
+- **Azoth Sword** (wiki "Azoth.png"): a white-to-violet blade with a dark plate engraved in red at its base, an olive braided grip whose wrap climbs over the blade, a dark guard with round end discs, and the red jewel carved "AZOTH" in a dark cup.
+- **Black Key** (wiki "Black keys.png"): a needle blade with a centre ridge, a single straight crimson guard carved with black script, and a ringed crimson grip with no pommel.
+- **Volumen Hydrargyrum:** the test tube Kayneth carries it in in the Fate/Zero anime (ep. 7) and his FGO Craft Essence (the novels use a porcelain vase); the cork stopper is assumed.
+- **Jeweled Sword Zelretch** (FGO Craft Essence, Ufotable UBW art): a faceted prismatic crystal blade set in a rough cluster of dark crystal, on a slender dark steel grip with a flared pommel.
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 24 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core with a Boundary Stone in each mode, a Flame Lance, the Origin effect icons, every familiar, and a view shared through the owl.
+The screenshot tour (`tools/screenshots/run_tour.py`, 43 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core, a Runestone in each mode, a Jewel Barrier and a Ritual Circle, a Flame Lance, the Origin effect icons, every familiar, a view shared through the owl, the circuits on the arm, the Mystic Eye ritual with Rodin, open and closed Mystic Eyes, seven eyes' effects on a villager, the Mystic Eye Killers worn in each style, and the Rail Zeppelin.
 
 ## Testing
 
@@ -316,7 +390,7 @@ Three automated layers, none of which needs anyone at the keyboard:
 |---|---|---|
 | Game tests | `./gradlew runGameTestServer` | 47 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, all six elemental crafts, and every familiar (upkeep and starving, orders, sense sharing, jewel familiars, Engel Lied and the Degen, guards defending, crest worms absorbing, binding a bat, Trimmau worn and dismissed, Shape ist Leben). Expect `All 47 required tests passed`. |
 | Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core, jade ore, and a masterless familiar coming apart. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 24 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and Boundary Stones, a Flame Lance, the Origin effects, the familiars, the owl's eyes. A game window shows for about a minute. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 43 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and the field anchors, a Flame Lance, the Origin effects, the familiars, the owl's eyes, the circuits on the arm, Mystic Eyes and the Rail Zeppelin. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

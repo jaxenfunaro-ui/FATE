@@ -1,0 +1,6 @@
+{
+  "parent": "fatemagecraft:block/ritual_circle",
+  "textures": {
+    "circle": "fatemagecraft:block/ritual_circle_repel"
+  }
+}

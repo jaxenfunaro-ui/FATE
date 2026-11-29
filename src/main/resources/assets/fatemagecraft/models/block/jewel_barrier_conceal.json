@@ -1,0 +1,6 @@
+{
+  "parent": "fatemagecraft:block/jewel_barrier",
+  "textures": {
+    "gem": "fatemagecraft:block/field_gem_conceal"
+  }
+}

@@ -29,7 +29,7 @@ public final class JewelHealing extends Magecraft {
             ally.heal(heal);
             ally.removeEffect(MobEffects.POISON);
             ally.removeEffect(MobEffects.WITHER);
-            ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100 + (int) ctx.prana() / 4, 0));
+            ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100 + (int) ctx.prana() / 4, 0, false, false, true));
         }
         var c = ctx.center();
         MagicFx.motes(ctx.level(), c, 40, RADIUS / 3, 0.04, 0x7CF2B0);

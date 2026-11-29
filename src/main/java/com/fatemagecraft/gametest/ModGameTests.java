@@ -17,6 +17,7 @@ import com.fatemagecraft.lineage.LineageService;
 import com.fatemagecraft.field.BoundedFieldBlock;
 import com.fatemagecraft.field.BoundedFieldBlockEntity;
 import com.fatemagecraft.field.BoundedFieldMode;
+import com.fatemagecraft.field.FieldAnchor;
 import com.fatemagecraft.field.WorkshopBlockEntity;
 import com.fatemagecraft.field.WorkshopService;
 import com.fatemagecraft.magecraft.craft.OriginBullet;
@@ -106,6 +107,7 @@ public final class ModGameTests {
         TESTS.register("field_repel", () -> arena(ModGameTests::fieldRepel));
         TESTS.register("field_conceal", () -> arena(ModGameTests::fieldConceal));
         TESTS.register("field_upkeep", () -> arena(ModGameTests::fieldUpkeep));
+        TESTS.register("field_anchors", () -> arena(ModGameTests::fieldAnchors));
         TESTS.register("workshop_bonus", () -> arena(ModGameTests::workshopBonus));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
@@ -127,6 +129,14 @@ public final class ModGameTests {
         TESTS.register("trimmau", () -> arena(ModGameTests::trimmauTest));
         TESTS.register("shape_ist_leben", () -> arena(ModGameTests::shapeIstLeben));
         TESTS.register("circuit_pattern", () -> ModGameTests::circuitPattern);
+        // Phase 8: Mystic Eyes.
+        TESTS.register("eye_slot_toggle", () -> arena(ModGameTests::eyeSlotToggle));
+        TESTS.register("eye_gaze", () -> arena(ModGameTests::eyeGaze));
+        TESTS.register("eye_death_perception", () -> arena(ModGameTests::eyeDeathPerception));
+        TESTS.register("eye_ritual", () -> arena(ModGameTests::eyeRitual));
+        TESTS.register("eye_lehrman_and_rejection", () -> arena(ModGameTests::eyeLehrmanAndRejection));
+        TESTS.register("eye_merchant", () -> arena(ModGameTests::eyeMerchant));
+        TESTS.register("eye_inborn", () -> arena(ModGameTests::eyeInborn));
     }
 
     /**
@@ -712,7 +722,7 @@ public final class ModGameTests {
     // Phase 5: Bounded Fields and Workshops
     // =====================================================================================
 
-    /** A boundary stone at (2,1,2) owned by {@code owner}, raised in {@code mode} with 100 prana. */
+    /** A runestone at (2,1,2) owned by {@code owner}, raised in {@code mode} with 100 prana. */
     private static BoundedFieldBlockEntity field(GameTestHelper h, ServerPlayer owner, BoundedFieldMode mode) {
         BlockPos rel = new BlockPos(2, 1, 2);
         h.setBlock(rel, ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, mode));
@@ -761,7 +771,7 @@ public final class ModGameTests {
         ServerPlayer p = magus(h);
         var be = field(h, p, BoundedFieldMode.CONCEAL);
         var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 2));
-        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2 + BoundedFieldBlockEntity.RADIUS + 4));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2 + FieldAnchor.RUNESTONE.radius + 4));
         h.startSequence()
                 .thenWaitUntil(() -> { // the stone joins the field registry on its first tick
                     zombie.setTarget(villager);
@@ -789,6 +799,45 @@ public final class ModGameTests {
         h.succeed();
     }
 
+    /**
+     * The three anchors: a Jewel Barrier holds the most and takes a jewel's Od at 1.5x but draws no
+     * Mana; a ritual circle stays inert until its owner works it for 10 s, then reaches furthest.
+     */
+    private static void fieldAnchors(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        BlockPos jewelAt = new BlockPos(3, 1, 3);
+        h.setBlock(jewelAt, ModBlocks.JEWEL_BARRIER.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.ALARM));
+        var jewel = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(jewelAt));
+        jewel.claim(p);
+        h.assertTrue(jewel.capacity() == 1200f && jewel.radius() == 12, "a Jewel Barrier holds 1200 and reaches 12");
+        jewel.second(h.getLevel());
+        h.assertTrue(jewel.prana() == 0f, "jewels draw nothing from the land, have " + jewel.prana());
+        ItemStack ruby = new ItemStack(ModItems.RUBY.get());
+        ModItems.RUBY.get().setStoredOd(ruby, 100);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ruby);
+        var hit = new net.minecraft.world.phys.BlockHitResult(jewel.center(), net.minecraft.core.Direction.UP, jewel.getBlockPos(), false);
+        jewel.getBlockState().useItemOn(ruby, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        h.assertTrue(Math.abs(jewel.prana() - 150f) < 1e-3f && ModItems.RUBY.get().storedOd(ruby) < 1e-3f,
+                "a poured jewel gives 1.5x its Od, have " + jewel.prana());
+
+        BlockPos circleAt = new BlockPos(0, 1, 0);   // where the magus stands
+        h.setBlock(circleAt, ModBlocks.RITUAL_CIRCLE.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.ALARM));
+        var circle = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(circleAt));
+        circle.claim(p);
+        circle.setPrana(100);
+        h.assertTrue(!circle.isPowered() && !circle.consecrated(), "an unworked circle is inert");
+        for (int i = 0; i < FieldAnchor.RITUAL_SECONDS; i++) circle.second(h.getLevel());
+        h.assertTrue(circle.consecrated() && circle.isPowered(), "ten seconds of ritual and it holds");
+        h.assertTrue(circle.radius() == 16, "a ritual circle reaches 16");
+        float before = circle.prana();
+        circle.second(h.getLevel());
+        float income = com.fatemagecraft.magus.energy.ManaDensity.sample(h.getLevel(), circle.getBlockPos()) * BoundedFieldBlockEntity.INCOME * 2f;
+        float expected = Math.min(400f, before + income) - BoundedFieldMode.ALARM.upkeep * 0.75f;
+        h.assertTrue(Math.abs(circle.prana() - expected) < 1e-3f, "twice the income, 3/4 the upkeep: " + circle.prana() + " vs " + expected);
+        h.assertTrue(FieldAnchor.RUNESTONE.capacity == 200f && FieldAnchor.RUNESTONE.radius == 10, "a runestone holds 200 and reaches 10");
+        h.succeed();
+    }
+
     /** Workshop: its owner draws more Mana and casts for less inside; fields reach further; one per magus. */
     private static void workshopBonus(GameTestHelper h) {
         ServerPlayer p = magus(h);
@@ -803,7 +852,7 @@ public final class ModGameTests {
             h.assertTrue(WorkshopService.inside(p) == ws, "standing in my Workshop");
             h.assertTrue(Math.abs(PranaService.costMultiplier(p) - WorkshopService.COST) < 1e-4, "casting is cheaper at home");
             h.assertTrue(WorkshopService.densityBonus(p) >= WorkshopService.DENSITY_BONUS, "more Mana at home");
-            h.assertTrue(be.radius() == BoundedFieldBlockEntity.WORKSHOP_RADIUS, "my fields reach further in my Workshop");
+            h.assertTrue(be.radius() == FieldAnchor.RUNESTONE.radius + FieldAnchor.WORKSHOP_BONUS, "my fields reach further in my Workshop");
 
             BlockPos rel2 = new BlockPos(4, 1, 0);
             h.setBlock(rel2, ModBlocks.WORKSHOP_CORE.get());
@@ -823,6 +872,10 @@ public final class ModGameTests {
 
     private static void aimAt(ServerPlayer p, net.minecraft.world.entity.Entity e) {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, e.getBoundingBox().getCenter());
+        // ServerPlayer.lookAt only tells the client; turn the mock player on the server too.
+        Vec3 d = e.getBoundingBox().getCenter().subtract(p.getEyePosition());
+        p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+        p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
     }
 
     /** Origin Bullet: a magus defending with open circuits is short-circuited; anything else is Severed. */
@@ -1178,12 +1231,83 @@ public final class ModGameTests {
         int few = lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 1, 1.2f, false));
         int many = lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 100, 1.2f, false));
         h.assertTrue(few > 0 && many > few, "more circuits light more of the arm: " + few + " vs " + many);
-        for (boolean slim : new boolean[]{false, true}) {
-            int[] px = com.fatemagecraft.magus.circuit.CircuitPattern.glow(com.fatemagecraft.magus.circuit.CircuitPattern.paint(7L, 100, 3f, slim), slim);
-            int around = com.fatemagecraft.magus.circuit.CircuitPattern.around(slim);
+        // Where circuits run differs between people, always somewhere, and more circuits reach further.
+        java.util.Set<String> layouts = new java.util.HashSet<>();
+        int fewRegions = 0, manyRegions = 0;
+        for (long s = 0; s < 64; s++) {
+            boolean[] lit = com.fatemagecraft.magus.circuit.CircuitPattern.regions(s, 24);
+            h.assertTrue(java.util.Arrays.equals(lit, com.fatemagecraft.magus.circuit.CircuitPattern.regions(s, 24)), "same magus, same regions");
+            int n = 0;
+            for (boolean b : lit) if (b) n++;
+            h.assertTrue(n >= 1, "every magus has circuits somewhere");
+            layouts.add(java.util.Arrays.toString(lit));
+            fewRegions += n;
+            for (boolean b : com.fatemagecraft.magus.circuit.CircuitPattern.regions(s, 90)) if (b) manyRegions++;
+        }
+        h.assertTrue(layouts.size() > 10, "regions vary between magi: " + layouts.size() + " layouts in 64");
+        h.assertTrue(manyRegions > fewRegions, "more circuits reach more of the body");
+        // A chest-only torso starts its trunks on the front face.
+        int tw = 8 * com.fatemagecraft.magus.circuit.CircuitPattern.RES, d = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+        h.assertTrue(lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(5L, 24, 1.2f, tw, d, d + tw)) > 0, "chest-only torso has traces");
+        // Every magus's circuits form one network on each part, whatever the stats.
+        for (long s = 0; s < 40; s++) {
+            int w = (s % 3 == 0 ? 8 : s % 3 == 1 ? 4 : 3) * com.fatemagecraft.magus.circuit.CircuitPattern.RES;
+            int[] core = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s, 1 + (int) (s * 7 % 100), 0.5f + (s % 6) * 0.5f, w);
+            h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(core, w), "circuits connect (seed " + s + ", width " + w + ")");
+        }
+        int chestW = 8 * com.fatemagecraft.magus.circuit.CircuitPattern.RES, dd = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+        h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(
+                com.fatemagecraft.magus.circuit.CircuitPattern.paint(9L, 90, 2f, chestW, dd, dd + chestW), chestW), "chest-only circuits connect");
+        // At the hips, every torso trace that lands on a leg carries on down it.
+        for (long s = 0; s < 12; s++) {
+            int hipTw = com.fatemagecraft.magus.circuit.CircuitPattern.TORSO_W, hipLw = com.fatemagecraft.magus.circuit.CircuitPattern.LEG_W;
+            int[] torso = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s, 60, 2f, hipTw);
+            int top = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+            for (boolean leftLeg : new boolean[]{false, true}) {
+                int[] starts = com.fatemagecraft.magus.circuit.CircuitPattern.legStarts(torso, leftLeg);
+                int[] leg = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s + 100, 60, 2f, hipLw, starts);
+                for (int c : starts)
+                    h.assertTrue(leg[top * com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(hipLw) + c] != 0,
+                            "leg trace starts under the torso trace at column " + c);
+                for (int u = 0; u < com.fatemagecraft.magus.circuit.CircuitPattern.around(hipTw); u++) {
+                    int c = com.fatemagecraft.magus.circuit.CircuitPattern.legColumn(u, leftLeg);
+                    if (c < 0) continue;
+                    h.assertTrue(c >= 0 && c < com.fatemagecraft.magus.circuit.CircuitPattern.around(hipLw), "hip column in range: " + u + " -> " + c);
+                }
+                h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(leg, hipLw), "leg circuits connect");
+            }
+        }
+        // At the shoulders, the torso's and the arm's links sit on the same row, reach the shared edge,
+        // and keep each part one network.
+        for (long s = 0; s < 12; s++) {
+            int sw = com.fatemagecraft.magus.circuit.CircuitPattern.TORSO_W, aw = com.fatemagecraft.magus.circuit.CircuitPattern.width(s % 2 == 0);
+            int stop = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+            for (boolean leftArm : new boolean[]{false, true}) {
+                for (boolean back : new boolean[]{false, true}) {
+                    int row = com.fatemagecraft.magus.circuit.CircuitPattern.shoulderRow(s, leftArm, back);
+                    var tp = com.fatemagecraft.magus.circuit.CircuitPattern.torsoPort(row, leftArm, back);
+                    var ap = com.fatemagecraft.magus.circuit.CircuitPattern.armPort(row, leftArm, back, aw);
+                    int[] torso = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s, 50, 2f, sw, 0,
+                            com.fatemagecraft.magus.circuit.CircuitPattern.around(sw), null, java.util.List.of(tp));
+                    int[] arm = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s + 7, 50, 2f, aw, 0,
+                            com.fatemagecraft.magus.circuit.CircuitPattern.around(aw), null, java.util.List.of(ap));
+                    h.assertTrue(torso[(stop + row) * com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(sw) + tp.edge()] != 0, "torso shoulder line reaches its edge");
+                    h.assertTrue(arm[(stop + row) * com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(aw) + ap.edge()] != 0, "arm shoulder line reaches its edge");
+                    h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(torso, sw), "torso with shoulder link connects");
+                    h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(arm, aw), "arm with shoulder link connects");
+                }
+            }
+        }
+        // Slim arm, wide arm or leg, torso.
+        for (int w : new int[]{3 * com.fatemagecraft.magus.circuit.CircuitPattern.RES, 4 * com.fatemagecraft.magus.circuit.CircuitPattern.RES,
+                8 * com.fatemagecraft.magus.circuit.CircuitPattern.RES}) {
+            boolean slim = w < 4 * com.fatemagecraft.magus.circuit.CircuitPattern.RES;
+            int[] px = com.fatemagecraft.magus.circuit.CircuitPattern.glow(com.fatemagecraft.magus.circuit.CircuitPattern.paint(7L, 100, 3f, w), w);
+            int around = com.fatemagecraft.magus.circuit.CircuitPattern.around(w);
             int top = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
             int bottom = top + com.fatemagecraft.magus.circuit.CircuitPattern.LENGTH;
-            int size = com.fatemagecraft.magus.circuit.CircuitPattern.SIZE;
+            int size = com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(w);
+            h.assertTrue(px.length == size * com.fatemagecraft.magus.circuit.CircuitPattern.SIZE, "texture size for width " + w);
             for (int i = 0; i < px.length; i++) {
                 if (px[i] == 0) continue;
                 int x = i % size, y = i / size;
@@ -1197,5 +1321,148 @@ public final class ModGameTests {
         int n = 0;
         for (int p : px) if (p != 0) n++;
         return n;
+    }
+
+    // =====================================================================================
+    // Phase 8: Mystic Eyes
+    // =====================================================================================
+
+    private static ItemStack eye(ServerPlayer p, com.fatemagecraft.eye.MysticEyeType t) {
+        return com.fatemagecraft.eye.EyeService.eyeItem(t, com.fatemagecraft.eye.EyeBond.NONE.attunedTo(p.getUUID()));
+    }
+
+    private static void runEyes(ServerPlayer p, int ticks) {
+        for (int i = 0; i < ticks; i++) com.fatemagecraft.eye.EyeService.tick(p);
+    }
+
+    /** Eyes open only when attuned and unguarded, and cost their rank's Od each second. */
+    private static void eyeSlotToggle(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        com.fatemagecraft.eye.EyeService.setEye(p, com.fatemagecraft.eye.EyeService.eyeItem(
+                com.fatemagecraft.eye.MysticEyeType.BINDING, com.fatemagecraft.eye.EyeBond.NONE));
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(!com.fatemagecraft.eye.EyeService.state(p).active(), "an unattuned eye stays shut");
+        com.fatemagecraft.eye.EyeService.setEye(p, eye(p, com.fatemagecraft.eye.MysticEyeType.BINDING));
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(com.fatemagecraft.eye.EyeService.open(p) == com.fatemagecraft.eye.MysticEyeType.BINDING, "an attuned eye opens");
+        float od = d.od();
+        runEyes(p, 20);
+        h.assertTrue(Math.abs(od - d.od() - 2f) < 1e-3f, "Noble Color costs 2 Od a second, spent " + (od - d.od()));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.MYSTIC_EYE_KILLERS.get()));
+        runEyes(p, 1);
+        h.assertTrue(!com.fatemagecraft.eye.EyeService.state(p).active(), "Mystic Eye Killers hold them shut");
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(!com.fatemagecraft.eye.EyeService.state(p).active(), "and they cannot be opened");
+        h.succeed();
+    }
+
+    /** Binding, Flame, Charm, Jinx and Petrification act on the creature in view. */
+    private static void eyeGaze(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 4));
+        aimAt(p, zombie);
+        java.util.function.Consumer<com.fatemagecraft.eye.MysticEyeType> open = t -> {
+            com.fatemagecraft.eye.EyeService.close(p, null);
+            com.fatemagecraft.eye.EyeService.setEye(p, eye(p, t));
+            ModAttachments.get(p).setOd(ModAttachments.get(p).odMax());
+            com.fatemagecraft.eye.EyeService.toggle(p);
+        };
+        open.accept(com.fatemagecraft.eye.MysticEyeType.BINDING);
+        runEyes(p, 2);
+        h.assertTrue(zombie.hasEffect(ModEffects.BOUND) && zombie.hasEffect(MobEffects.SLOWNESS), "Binding cripples");
+        open.accept(com.fatemagecraft.eye.MysticEyeType.CHARM);
+        runEyes(p, 2);
+        h.assertTrue(zombie.hasEffect(ModEffects.BEGUILED), "Charm beguiles");
+        open.accept(com.fatemagecraft.eye.MysticEyeType.JINX);
+        runEyes(p, 2);
+        h.assertTrue(zombie.hasEffect(ModEffects.MISFORTUNE), "Jinx brings misfortune");
+        open.accept(com.fatemagecraft.eye.MysticEyeType.FLAME);
+        runEyes(p, 21);
+        h.assertTrue(zombie.isOnFire(), "Flame ignites what is held in the gaze");
+        zombie.clearFire();
+        open.accept(com.fatemagecraft.eye.MysticEyeType.PETRIFICATION);
+        runEyes(p, 40);
+        h.assertTrue(zombie.hasEffect(ModEffects.PETRIFYING), "Petrification stones by stages");
+        runEyes(p, 80);
+        h.assertTrue(!zombie.isAlive(), "and the fifth stage turns it to stone");
+        h.succeed();
+    }
+
+    /** Death Perception: a blow along the lines of death does triple damage. */
+    private static void eyeDeathPerception(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 4));
+        aimAt(p, pig);
+        com.fatemagecraft.eye.EyeService.setEye(p, eye(p, com.fatemagecraft.eye.MysticEyeType.DEATH_PERCEPTION));
+        com.fatemagecraft.eye.EyeService.toggle(p);
+        h.assertTrue(com.fatemagecraft.eye.EyeService.open(p) == com.fatemagecraft.eye.MysticEyeType.DEATH_PERCEPTION, "the eyes are open");
+        var tr = com.fatemagecraft.util.Aim.trace(p, 16);
+        h.assertTrue(tr.entity() == pig, "and see the pig, hit " + tr.location());
+        float hp = pig.getHealth();
+        pig.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 2f);
+        h.assertTrue(Math.abs(hp - pig.getHealth() - 6f) < 1e-3f, "x3 damage, took " + (hp - pig.getHealth()));
+        h.succeed();
+    }
+
+    /** The ritual: a Ritual Circle ringed by four reagent pedestals roots the held eye in 10 s. */
+    private static void eyeRitual(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        BlockPos c = new BlockPos(0, 1, 0);
+        h.setBlock(c, ModBlocks.RITUAL_CIRCLE.get().defaultBlockState());
+        for (BlockPos ped : com.fatemagecraft.eye.EyeRitual.pedestals(c)) {
+            h.setBlock(ped, ModBlocks.RITUAL_PEDESTAL.get().defaultBlockState());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(ped)))
+                    .setItem(new ItemStack(ModItems.CUT_QUARTZ.get()));
+        }
+        ItemStack binding = com.fatemagecraft.eye.EyeService.eyeItem(com.fatemagecraft.eye.MysticEyeType.BINDING, com.fatemagecraft.eye.EyeBond.NONE);
+        p.setItemInHand(InteractionHand.MAIN_HAND, binding);
+        h.assertTrue(!com.fatemagecraft.eye.EyeRitual.begin(p, binding), "a Noble Color needs rubies or sapphires, not quartz");
+        for (BlockPos ped : com.fatemagecraft.eye.EyeRitual.pedestals(c))
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(ped)))
+                    .setItem(new ItemStack(ModItems.RUBY.get()));
+        h.assertTrue(com.fatemagecraft.eye.EyeRitual.begin(p, binding), "the ritual begins");
+        for (int i = 0; i < com.fatemagecraft.eye.EyeRitual.SECONDS * 20; i++) com.fatemagecraft.eye.EyeRitual.tick(p);
+        h.assertTrue(com.fatemagecraft.eye.MysticEyeItem.bond(p.getMainHandItem()).isAttunedTo(p.getUUID()), "the eye is attuned");
+        var first = (com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(c.north(2)));
+        h.assertTrue(first.item().isEmpty(), "the reagents are spent");
+        h.succeed();
+    }
+
+    /** Lehrman jewel eyes are cut from ruby, gold and malachite; artificial eyes are rejected at first. */
+    private static void eyeLehrmanAndRejection(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        h.assertTrue(com.fatemagecraft.lineage.LineageService.lehrmanCut(new ItemStack(ModItems.MALACHITE.get()))
+                == com.fatemagecraft.eye.MysticEyeType.SEEING_EMOTIONS, "malachite: Seeing Emotions");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.RUBY.get()));
+        h.assertTrue(com.fatemagecraft.lineage.LineageService.cutEye(p), "the ruby is cut");
+        ItemStack flame = ItemStack.EMPTY;
+        for (ItemStack s : p.getInventory()) if (s.is(ModItems.MYSTIC_EYES.get(com.fatemagecraft.eye.MysticEyeType.FLAME).get())) flame = s;
+        h.assertTrue(!flame.isEmpty() && com.fatemagecraft.eye.MysticEyeItem.bond(flame).artificial(), "into an artificial Flame eye");
+        com.fatemagecraft.eye.EyeRitual.attune(p, flame);
+        h.assertTrue(p.hasEffect(ModEffects.EYE_REJECTION), "the body rejects an artificial eye");
+        h.succeed();
+    }
+
+    /** Rodin sells eyes, buys them, and transplants with no ritual and no rejection. */
+    private static void eyeMerchant(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        var rodin = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.EYE_MERCHANT.get(), new BlockPos(2, 1, 2));
+        h.assertTrue(rodin.getOffers().size() >= 8, "five lots and three buys, have " + rodin.getOffers().size());
+        ItemStack flame = com.fatemagecraft.eye.EyeService.eyeItem(com.fatemagecraft.eye.MysticEyeType.FLAME, com.fatemagecraft.eye.EyeBond.ARTIFICIAL);
+        rodin.transplant(p, flame);
+        h.assertTrue(com.fatemagecraft.eye.MysticEyeItem.bond(flame).isAttunedTo(p.getUUID()) && !p.hasEffect(ModEffects.EYE_REJECTION),
+                "transplanted, and not rejected");
+        h.succeed();
+    }
+
+    /** Inborn eyes are never the Lehrman or Rail Zeppelin ones. */
+    private static void eyeInborn(GameTestHelper h) {
+        var r = net.minecraft.util.RandomSource.create(1);
+        for (int i = 0; i < 2000; i++) {
+            var t = com.fatemagecraft.eye.EyeService.weighted(r);
+            h.assertTrue(t.inbornWeight() > 0, "never born with " + t);
+        }
+        h.succeed();
     }
 }

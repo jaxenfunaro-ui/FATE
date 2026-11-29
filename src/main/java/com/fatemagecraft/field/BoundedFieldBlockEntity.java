@@ -34,20 +34,20 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A Bounded Field (結界) anchored on a boundary stone. It stores prana, fed slowly by the ambient
- * Mana where it stands (so a field on a leyline sustains itself) and by its owner, and pays
- * {@link BoundedFieldMode#upkeep} every second while raised.
+ * A Bounded Field (結界) on one of its canon anchors ({@link FieldAnchor}: runestone, Jewel Barrier,
+ * ritual circle). It stores prana, fed by the ambient Mana where it stands (so a field on a leyline
+ * sustains itself) and by its owner, and pays {@link BoundedFieldMode#upkeep} every second while raised.
+ * Capacity, reach, income and upkeep come from the anchor.
  *
  * <ul>
- *   <li>Radius {@value #RADIUS}; {@value #WORKSHOP_RADIUS} inside its owner's Workshop, where it
- *       also draws twice the Mana.</li>
+ *   <li>Inside its owner's Workshop it reaches {@value FieldAnchor#WORKSHOP_BONUS} blocks further and
+ *       draws twice the Mana.</li>
+ *   <li>A ritual circle stays inert until its owner stands in it with circuits open for
+ *       {@value FieldAnchor#RITUAL_SECONDS} seconds.</li>
  *   <li>An intruder is a hostile mob or a player other than the owner (spectators excepted).</li>
  * </ul>
  */
 public class BoundedFieldBlockEntity extends BlockEntity {
-    public static final int RADIUS = 12;
-    public static final int WORKSHOP_RADIUS = 20;
-    public static final float CAPACITY = 400f;
     /** Prana per second per unit of ambient Mana density (0.35 in a plain Overworld field: 0.175/s). */
     public static final float INCOME = 0.5f;
     public static final float REPEL_COST = 1f;
@@ -57,6 +57,8 @@ public class BoundedFieldBlockEntity extends BlockEntity {
     private String ownerName = "";
     private float prana;
     private boolean starved;
+    private boolean consecrated;
+    private int ritualSeconds;
     private long lastAlarm = Long.MIN_VALUE;
     private final Set<UUID> inside = new HashSet<>();
 
@@ -71,13 +73,22 @@ public class BoundedFieldBlockEntity extends BlockEntity {
     public float prana() { return prana; }
     public boolean isOwner(Player p) { return owner != null && owner.equals(p.getUUID()); }
 
+    public FieldAnchor anchor() {
+        return getBlockState().getBlock() instanceof BoundedFieldBlock b ? b.anchor : FieldAnchor.RUNESTONE;
+    }
+
+    public float capacity() { return anchor().capacity; }
+
+    /** A ritual circle's ritual is done (other anchors need none). */
+    public boolean consecrated() { return consecrated || !anchor().ritual; }
+
     public BoundedFieldMode mode() {
         return getBlockState().getValue(BoundedFieldBlock.MODE);
     }
 
     /** Raised, owned and paid for. */
     public boolean isPowered() {
-        return owner != null && mode() != BoundedFieldMode.OFF && !starved;
+        return owner != null && mode() != BoundedFieldMode.OFF && !starved && consecrated();
     }
 
     public void claim(ServerPlayer player) {
@@ -88,13 +99,13 @@ public class BoundedFieldBlockEntity extends BlockEntity {
 
     /** Adds prana, returns how much was accepted. */
     public float addPrana(float amount) {
-        float accepted = Math.max(0, Math.min(amount, CAPACITY - prana));
+        float accepted = Math.max(0, Math.min(amount, capacity() - prana));
         prana += accepted;
         if (accepted > 0) { starved = false; setChanged(); }
         return accepted;
     }
 
-    public void setPrana(float v) { prana = Math.max(0, Math.min(CAPACITY, v)); setChanged(); }
+    public void setPrana(float v) { prana = Math.max(0, Math.min(capacity(), v)); setChanged(); }
 
     public @Nullable WorkshopBlockEntity workshop() {
         if (level == null) return null;
@@ -103,7 +114,7 @@ public class BoundedFieldBlockEntity extends BlockEntity {
     }
 
     public int radius() {
-        return workshop() != null ? WORKSHOP_RADIUS : RADIUS;
+        return anchor().radius + (workshop() != null ? FieldAnchor.WORKSHOP_BONUS : 0);
     }
 
     public Vec3 center() {
@@ -133,14 +144,17 @@ public class BoundedFieldBlockEntity extends BlockEntity {
     /** One second of the field's life. Public for tests. */
     public void second(ServerLevel sl) {
         if (owner == null) return;
+        FieldAnchor anchor = anchor();
         WorkshopBlockEntity ws = workshop();
-        float income = ManaDensity.sample(sl, getBlockPos()) * INCOME * (ws != null ? 2f : 1f);
-        prana = Math.min(CAPACITY, prana + income);
+        float income = ManaDensity.sample(sl, getBlockPos()) * INCOME * anchor.income * (ws != null ? 2f : 1f);
+        prana = Math.min(anchor.capacity, prana + income);
         setChanged();
+        if (!consecrated()) { ritual(sl); return; }
 
         BoundedFieldMode mode = mode();
+        float upkeep = mode.upkeep * anchor.upkeep;
         if (mode == BoundedFieldMode.OFF) { inside.clear(); return; }
-        if (prana < mode.upkeep) {
+        if (prana < upkeep) {
             if (!starved) notifyOwner(sl, Component.translatable("message.fatemagecraft.field_starved", where())
                     .withStyle(ChatFormatting.GRAY), false);
             starved = true;
@@ -148,9 +162,9 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             return;
         }
         starved = false;
-        prana -= mode.upkeep;
+        prana -= upkeep;
 
-        int r = ws != null ? WORKSHOP_RADIUS : RADIUS;
+        int r = radius();
         Vec3 c = center();
         List<LivingEntity> near = sl.getEntitiesOfClass(LivingEntity.class, new AABB(getBlockPos()).inflate(r + 24),
                 e -> e.isAlive());
@@ -163,6 +177,34 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         if (sl.getGameTime() % 60 < 20) shimmer(sl, c, r, mode.color);
     }
 
+    /**
+     * A second of the circle's ritual: its owner stands in it with circuits open. Stepping out or
+     * closing the circuits starts it over.
+     */
+    private void ritual(ServerLevel sl) {
+        ServerPlayer p = sl.getServer().getPlayerList().getPlayer(owner);
+        Vec3 c = center();
+        boolean tending = p != null && p.level() == sl && p.position().distanceToSqr(c.x, p.getY(), c.z) <= 2.25
+                && Math.abs(p.getY() - getBlockPos().getY()) < 2
+                && com.fatemagecraft.registry.ModAttachments.get(p).circuitsActive();
+        if (!tending) { ritualSeconds = 0; return; }
+        ritualSeconds++;
+        MagicFx.motes(sl, c, 6 + ritualSeconds * 2, 0.8, 0.02, RITUAL_COLOR);
+        if (ritualSeconds < FieldAnchor.RITUAL_SECONDS) {
+            p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_ritual", ritualSeconds, FieldAnchor.RITUAL_SECONDS)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            return;
+        }
+        consecrated = true;
+        setChanged();
+        sl.playSound(null, getBlockPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 0.8f);
+        MagicFx.shockwave(sl, c.add(0, -0.4, 0), radius(), RITUAL_COLOR);
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_consecrated").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+    }
+
+    /** The sealing circle's red glow. */
+    private static final int RITUAL_COLOR = 0xE04050;
+
     private void alarm(ServerLevel sl, Vec3 c, int r, List<LivingEntity> near) {
         Set<UUID> now = new HashSet<>();
         LivingEntity first = null;
@@ -170,7 +212,7 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             if (!isIntruder(e) || e.position().distanceToSqr(c) > (double) r * r) continue;
             now.add(e.getUUID());
             if (!inside.contains(e.getUUID())) {
-                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0));
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false, true));
                 if (first == null) first = e;
             }
         }
@@ -189,8 +231,8 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             if (!isIntruder(e) || e.position().distanceToSqr(c) > (double) r * r) continue;
             if (e instanceof Player p) {
                 if (p.isCreative()) continue;
-                p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0));
-                p.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 0));
+                p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 0, false, false, true));
                 continue;
             }
             if (prana < REPEL_COST) break;
@@ -199,7 +241,7 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             Vec3 h = new Vec3(d.x, 0, d.z);
             h = h.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : h.normalize();
             e.push(h.x * 0.9, 0.35, h.z * 0.9);
-            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
+            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, false, false, true));
             MagicFx.sparks(sl, e.position().add(0, e.getBbHeight() * 0.5, 0), 6, 0.3, 0.4, 0.3, BoundedFieldMode.REPEL.color);
         }
     }
@@ -277,6 +319,7 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         ownerName = input.getStringOr("owner_name", "");
         prana = input.getFloatOr("prana", 0f);
         starved = input.getBooleanOr("starved", false);
+        consecrated = input.getBooleanOr("consecrated", false);
     }
 
     @Override
@@ -286,5 +329,6 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         output.putString("owner_name", ownerName);
         output.putFloat("prana", prana);
         output.putBoolean("starved", starved);
+        output.putBoolean("consecrated", consecrated);
     }
 }

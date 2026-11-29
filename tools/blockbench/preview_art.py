@@ -26,8 +26,6 @@ def to_image(c: art.Canvas) -> Image.Image:
 def all_designs():
     stone = Image.open(io.BytesIO(vanilla_texture("stone")))
     deep = Image.open(io.BytesIO(vanilla_texture("deepslate")))
-    planks = Image.open(io.BytesIO(vanilla_texture("dark_oak_planks")))
-    log = Image.open(io.BytesIO(vanilla_texture("stripped_dark_oak_log")))
     d = {}
     for g in art.GEMS: d[g] = art.gem_icon(g)
     d["magic_crest"] = art.magic_crest()
@@ -38,9 +36,6 @@ def all_designs():
     for i, gem in enumerate(("ruby", "sapphire", "topaz")):
         d[f"{gem}_ore"] = art.ore(stone, gem, i)
         d[f"deepslate_{gem}_ore"] = art.ore(deep, gem, i)
-    d["table_top"] = art.table_top(planks)
-    d["table_side"] = art.table_side(log)
-    d["table_detail"] = art.table_detail()
     for i in range(4): d[f"prana_mote_{i}"] = art.prana_mote(i)
     for i in range(4): d[f"circuit_spark_{i}"] = art.circuit_spark(i)
     for i in range(4): d[f"gem_shard_{i}"] = art.gem_shard(i)

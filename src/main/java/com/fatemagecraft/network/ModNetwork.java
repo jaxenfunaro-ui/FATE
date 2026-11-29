@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
     private ModNetwork() {}
 
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "8";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -31,6 +31,17 @@ public final class ModNetwork {
                 }
                 default -> {}
             }
+        });
+
+        registrar.playToServer(com.fatemagecraft.projection.ArmoryPayload.TYPE, com.fatemagecraft.projection.ArmoryPayload.STREAM_CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) com.fatemagecraft.projection.ArmoryPayload.handle(sp, payload);
+        });
+        registrar.playToServer(EyePayload.TYPE, EyePayload.STREAM_CODEC, (payload, ctx) -> {
+            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (payload.action() == EyePayload.TOGGLE) com.fatemagecraft.eye.EyeService.toggle(sp);
+            else if (payload.action() == EyePayload.SLOT)
+                sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, p) -> new com.fatemagecraft.eye.EyeMenu(id, inv,
+                        com.fatemagecraft.eye.EyeMenu.slotFor(p)), net.minecraft.network.chat.Component.translatable("container.fatemagecraft.eyes")));
         });
 
         registrar.playToServer(TableActionPayload.TYPE, TableActionPayload.STREAM_CODEC,

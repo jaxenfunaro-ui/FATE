@@ -1,0 +1,122 @@
+package com.fatemagecraft.gametest;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.magecraft.craft.Projected;
+import com.fatemagecraft.magecraft.craft.Projection;
+import com.fatemagecraft.magus.Element;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.projection.Armory;
+import com.fatemagecraft.projection.EmbeddedBlade;
+import com.fatemagecraft.projection.PhantasmEntity;
+import com.fatemagecraft.projection.ProjectionRegistry;
+import com.fatemagecraft.projection.StructuralGrasp;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModDataComponents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumSet;
+import java.util.function.Consumer;
+
+/** In-game tests for Phase 9 (Projection & Unlimited Blade Works), each bound to a test_instance JSON. */
+public final class ProjectionGameTests {
+    private ProjectionGameTests() {}
+
+    private static final DeferredRegister<Consumer<GameTestHelper>> TESTS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, FateMagecraft.MOD_ID);
+
+    static {
+        TESTS.register("armory_grasp_and_trace", () -> ProjectionGameTests::armoryGraspAndTrace);
+        TESTS.register("broken_phantasm_burst", () -> ProjectionGameTests::brokenPhantasmBurst);
+        TESTS.register("planted_blade_pull", () -> ProjectionGameTests::plantedBladePull);
+        TESTS.register("traced_copy_dismissed", () -> ProjectionGameTests::tracedCopyDismissed);
+    }
+
+    public static void register(IEventBus modBus) {
+        TESTS.register(modBus);
+    }
+
+    private static ServerPlayer tracer(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 0.5));
+        p.snapTo(at.x, at.y, at.z, 0, 90);   // looking at the floor: nothing in the crosshair to copy
+        MagusData d = ModAttachments.get(p);
+        d.setAwakened(true);
+        d.setCircuitQuantity(30);
+        d.setCircuitQuality(1.0f);
+        d.setElements(EnumSet.of(Element.SWORD));
+        return p;
+    }
+
+    /** A blade seen once is recorded once, then traced from memory with nothing in hand; the copy never fades. */
+    private static void armoryGraspAndTrace(GameTestHelper h) {
+        var sharpness = h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+        ItemStack blade = new ItemStack(Items.DIAMOND_SWORD);
+        blade.enchant(sharpness, 2);
+        blade.setDamageValue(300);
+        ServerPlayer p = tracer(h);
+        h.assertTrue(StructuralGrasp.grasp(p, blade), "a new blade is recorded");
+        h.assertFalse(StructuralGrasp.grasp(p, blade.copy()), "the same blade is not recorded twice");
+        Armory a = ProjectionRegistry.armory(p);
+        h.assertTrue(a.size() == 1 && a.selectedBlade().getDamageValue() == 0, "recorded once, without its wear");
+
+        ItemStack copy = Projection.project(p, ModAttachments.get(p), 1f);
+        h.assertTrue(copy.is(Items.DIAMOND_SWORD), "traced the remembered blade, got " + copy);
+        h.assertTrue(copy.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(sharpness) == 2, "its history (Sharpness II) comes with it");
+        Projected tag = copy.get(ModDataComponents.PROJECTED.get());
+        h.assertTrue(tag != null && tag.traced() && tag.expiresAt() == Projected.NEVER, "a traced copy does not fade");
+        h.succeed();
+    }
+
+    /** The blast grows with the blade, and hurts what stands near. */
+    private static void brokenPhantasmBurst(GameTestHelper h) {
+        var sharpness = h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+        ItemStack plain = new ItemStack(Items.IRON_SWORD);
+        ItemStack strong = new ItemStack(Items.NETHERITE_SWORD);
+        strong.enchant(sharpness, 5);
+        h.assertTrue(PhantasmEntity.power(strong) > PhantasmEntity.power(plain), "a stronger blade bursts harder");
+
+        Pig pig = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(2, 1, 2));
+        Vec3 at = pig.position();
+        float before = pig.getHealth();
+        PhantasmEntity.burst(h.getLevel(), at.add(0.5, 0.3, 0), PhantasmEntity.power(plain), null);
+        h.assertTrue(pig.getHealth() < before, "the burst hurts what stands near");
+        h.succeed();
+    }
+
+    /** A pullable planted blade comes free into the hand; one held fast stays. */
+    private static void plantedBladePull(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
+        EmbeddedBlade free = EmbeddedBlade.plant(h.getLevel(), at, new ItemStack(Items.IRON_SWORD), 0, 8, true);
+        EmbeddedBlade fast = EmbeddedBlade.plant(h.getLevel(), at.add(1, 0, 0), new ItemStack(Items.GOLDEN_SWORD), 0, -6, false);
+        h.getLevel().addFreshEntity(free);
+        h.getLevel().addFreshEntity(fast);
+        free.interact(p, InteractionHand.MAIN_HAND, at);
+        fast.interact(p, InteractionHand.MAIN_HAND, at);
+        h.assertTrue(free.isRemoved() && p.getInventory().contains(new ItemStack(Items.IRON_SWORD)), "the free blade is pulled out");
+        h.assertTrue(!fast.isRemoved() && !p.getInventory().contains(new ItemStack(Items.GOLDEN_SWORD)), "the other is held fast");
+        h.succeed();
+    }
+
+    /** Throwing a traced copy away dismisses it: nothing lands. */
+    private static void tracedCopyDismissed(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        ItemStack copy = new ItemStack(Items.IRON_SWORD);
+        copy.set(ModDataComponents.PROJECTED.get(), new Projected(Projected.NEVER, true));
+        var dropped = p.drop(copy, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        h.assertTrue(dropped == null || dropped.isRemoved(), "a traced copy thrown away is dismissed");
+        h.succeed();
+    }
+}

@@ -68,7 +68,7 @@ public final class LineageService {
     public static final int REFINE_ON_CAST = 2;
     public static final double TABLE_REACH = 6.0;
 
-    public enum Action { FOUND, ENGRAVE, REFINE, WRITE, SPLIT, AWAKEN_ORIGIN }
+    public enum Action { FOUND, ENGRAVE, REFINE, WRITE, SPLIT, AWAKEN_ORIGIN, CUT_EYE }
 
     public static final int AWAKEN_LEVELS = 30;
 
@@ -98,6 +98,7 @@ public final class LineageService {
             case WRITE -> craft != null && write(player, data, craft);
             case SPLIT -> split(player, data);
             case AWAKEN_ORIGIN -> awakenOrigin(player, data);
+            case CUT_EYE -> cutEye(player);
         };
         if (done) MagusSync.sendNow(player);
         return done;
@@ -172,11 +173,43 @@ public final class LineageService {
             return fail(player, "message.fatemagecraft.not_enough_levels", AWAKEN_LEVELS);
         if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-AWAKEN_LEVELS);
         var origin = com.fatemagecraft.magus.MagusAwakening.awakenOrigin(data, player.getRandom());
-        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false, true));
         ritualFx(player, 0xF4F4FF);
         player.sendSystemMessage(Component.translatable("message.fatemagecraft.origin_awakened",
                 Component.translatable(origin.translationKey())).withStyle(ChatFormatting.LIGHT_PURPLE));
+        return true;
+    }
+
+    /** Levels a Lehrman jewel eye costs to cut. */
+    public static final int CUT_EYE_LEVELS = 10;
+
+    /**
+     * The Lehrman family "use a specific cut of gemstones to create artificial Mystic Eyes" (TYPE-MOON
+     * wiki): Yvette's Flame eye is cut from ruby, her Compulsion eye from gold, her Seeing Emotions
+     * eye from malachite. Cuts the gem (or gold) in the main hand into an unattuned artificial eye.
+     */
+    public static com.fatemagecraft.eye.@Nullable MysticEyeType lehrmanCut(ItemStack material) {
+        if (material.is(ModItems.RUBY.get())) return com.fatemagecraft.eye.MysticEyeType.FLAME;
+        if (material.is(net.minecraft.world.item.Items.GOLD_INGOT)) return com.fatemagecraft.eye.MysticEyeType.COMPULSION;
+        if (material.is(ModItems.MALACHITE.get())) return com.fatemagecraft.eye.MysticEyeType.SEEING_EMOTIONS;
+        return null;
+    }
+
+    public static boolean cutEye(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        var type = lehrmanCut(held);
+        if (type == null) return fail(player, "message.fatemagecraft.cut_eye_material");
+        if (!player.hasInfiniteMaterials() && player.experienceLevel < CUT_EYE_LEVELS)
+            return fail(player, "message.fatemagecraft.not_enough_levels", CUT_EYE_LEVELS);
+        if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-CUT_EYE_LEVELS);
+        held.shrink(1);
+        player.getInventory().placeItemBackInInventory(com.fatemagecraft.eye.EyeService.eyeItem(type, com.fatemagecraft.eye.EyeBond.ARTIFICIAL),
+                Prediction.SERVER_ONLY);
+        player.level().playSound(null, player, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1f, 1.3f);
+        ritualFx(player, type.rank().color(0));
+        player.sendOverlayMessage(Component.translatable("message.fatemagecraft.eye_cut", Component.translatable(type.translationKey()))
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
         return true;
     }
 
@@ -236,9 +269,9 @@ public final class LineageService {
     }
 
     private static void reject(ServerPlayer player, int ticks, int amplifier) {
-        player.addEffect(new MobEffectInstance(ModEffects.CREST_REJECTION, ticks, amplifier));
-        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.min(ticks, 2400), amplifier));
-        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 160, 0));
+        player.addEffect(new MobEffectInstance(ModEffects.CREST_REJECTION, ticks, amplifier, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.min(ticks, 2400), amplifier, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 160, 0, false, false, true));
     }
 
     /** Cooldown between preservations: 20 min at tier 1, 5 min at tier 10. */
@@ -269,8 +302,8 @@ public final class LineageService {
         data.setLastPreservation(now);
         player.setHealth(Math.min(player.getMaxHealth(), 4f + crest.tier()));
         player.removeAllEffects();
-        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
-        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2));
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2, false, false, true));
         ServerLevel level = player.level();
         level.playSound(null, player, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
         MagicFx.sparks(level, player.position().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0x3BE8A0);

@@ -8,8 +8,10 @@
     "fatemagecraft:deepslate_topaz_ore",
     "fatemagecraft:magecraft_table",
     "fatemagecraft:bounded_field_stone",
+    "fatemagecraft:jewel_barrier",
     "fatemagecraft:workshop_core",
     "fatemagecraft:jade_ore",
-    "fatemagecraft:deepslate_jade_ore"
+    "fatemagecraft:deepslate_jade_ore",
+    "fatemagecraft:ritual_pedestal"
   ]
 }

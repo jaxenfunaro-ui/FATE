@@ -63,6 +63,11 @@ public final class MagicFx {
         level.sendParticles(ModParticles.CURSE_SMOKE.get(), at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
+    /** Any of the mod's untinted particles (hearts, cloud, ink, stone chips, flame, water) at {@code at}. */
+    public static void puff(ServerLevel level, net.minecraft.core.particles.SimpleParticleType type, Vec3 at, int count, double spread, double speed) {
+        level.sendParticles(type, at.x, at.y, at.z, count, spread, spread * 0.5, spread, speed);
+    }
+
     /** A line of particles from {@code from} to {@code to}, about {@code perBlock} per block. */
     public static void stream(ServerLevel level, ParticleOptions particle, Vec3 from, Vec3 to, double perBlock) {
         Vec3 d = to.subtract(from);
@@ -106,6 +111,18 @@ public final class MagicFx {
     /** An expanding ring and flash at {@code at} reaching {@code radius} blocks. */
     public static void shockwave(ServerLevel level, Vec3 at, float radius, int rgb) {
         send(level, at, new VfxPayload(VfxPayload.Kind.SHOCKWAVE, -1, at, Vec3.ZERO, 0xFF000000 | rgb, radius, 14));
+    }
+
+    /** A Mystic Eye effect on {@code target}, for everyone near it. */
+    public static void eye(VfxPayload.Kind kind, net.minecraft.world.entity.LivingEntity target, int rgb, float size, int ticks) {
+        if (target.level() instanceof ServerLevel level)
+            send(level, target.position(), new VfxPayload(kind, target.getId(), target.position(), Vec3.ZERO, 0xFF000000 | rgb, size, ticks));
+    }
+
+    /** A Mystic Eye effect only {@code viewer} sees (eyes whose sight is the seer's own). */
+    public static void eyeFor(ServerPlayer viewer, VfxPayload.Kind kind, int entity, Vec3 at, int rgb, float size, int ticks) {
+        if (viewer.connection != null && viewer.connection.hasChannel(VfxPayload.TYPE))
+            PacketDistributor.sendToPlayer(viewer, new VfxPayload(kind, entity, at, Vec3.ZERO, 0xFF000000 | rgb, size, ticks));
     }
 
     /** Sends to nearby players whose client speaks our channel (skips fake and mock players). */

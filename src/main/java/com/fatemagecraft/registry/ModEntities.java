@@ -26,7 +26,15 @@ public final class ModEntities {
                     .sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(2)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Rodin, the Rail Zeppelin's conductor and eye merchant (Phase 8). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.eye.zeppelin.EyeMerchant>> EYE_MERCHANT = ENTITIES.register("eye_merchant",
+            id -> EntityType.Builder.<com.fatemagecraft.eye.zeppelin.EyeMerchant>of(com.fatemagecraft.eye.zeppelin.EyeMerchant::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
+                e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build()));
     }
 }

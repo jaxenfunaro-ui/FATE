@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GRG",
+    " I "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "fatemagecraft:ruby",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "fatemagecraft:jewel_barrier",
+    "count": 1
+  }
+}

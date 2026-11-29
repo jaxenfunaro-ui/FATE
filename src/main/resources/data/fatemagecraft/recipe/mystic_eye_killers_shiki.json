@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "#fatemagecraft:mystic_eye_killers",
+    "minecraft:gray_dye"
+  ],
+  "result": {
+    "id": "fatemagecraft:mystic_eye_killers",
+    "count": 1
+  }
+}

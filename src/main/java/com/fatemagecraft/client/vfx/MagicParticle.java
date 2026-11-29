@@ -24,7 +24,13 @@ public class MagicParticle extends SingleQuadParticle {
         GEM_SHARD    (18, 30, 0.04f, 0.08f, 0.7f,  0.96f, true,  false, true,   false, 0f),
         ARIA_GLYPH   (28, 40, 0.07f, 0.11f, -0.012f, 0.92f, true, false, false, true,  0f),
         MERCURY_DROP (14, 24, 0.06f, 0.11f, 0.45f, 0.97f, true,  true,  true,   false, 0f),
-        CURSE_SMOKE  (18, 28, 0.10f, 0.18f, -0.03f, 0.90f, false, true, false,  true,  1.2f);
+        CURSE_SMOKE  (18, 28, 0.10f, 0.18f, -0.03f, 0.90f, false, true, false,  true,  1.2f),
+        HEART        (20, 30, 0.08f, 0.12f, -0.02f, 0.90f, false, true,  false,  true,  0f),
+        JINX_CLOUD   (24, 36, 0.14f, 0.22f, -0.005f, 0.90f, false, true, false,  true,  0.8f),
+        INK_DROP     (14, 22, 0.05f, 0.08f, 0.5f,  0.97f, false, true,  true,   false, 0f),
+        STONE_CHIP   (18, 30, 0.05f, 0.09f, 0.7f,  0.96f, false, false, true,   false, 0f),
+        FLAME_WISP   (8, 14,  0.08f, 0.14f, -0.04f, 0.90f, true,  true,  false,  false, -0.3f),
+        WATER_DROP   (10, 18, 0.05f, 0.09f, 0.4f,  0.96f, false, true,  true,   false, 0f);
 
         final int minLife, maxLife;
         final float minSize, maxSize, gravity, friction, growth;
@@ -59,8 +65,9 @@ public class MagicParticle extends SingleQuadParticle {
         this.gravity = style.gravity;
         this.friction = style.friction;
         this.hasPhysics = style.physics;
-        this.spin = style == Style.GEM_SHARD ? (random.nextFloat() - 0.5f) * 0.6f : 0f;
-        this.roll = random.nextFloat() * Mth.TWO_PI * (style == Style.GEM_SHARD || style == Style.CURSE_SMOKE ? 1 : 0);
+        boolean tumbles = style == Style.GEM_SHARD || style == Style.STONE_CHIP;
+        this.spin = tumbles ? (random.nextFloat() - 0.5f) * 0.6f : 0f;
+        this.roll = random.nextFloat() * Mth.TWO_PI * (tumbles || style == Style.CURSE_SMOKE || style == Style.JINX_CLOUD ? 1 : 0);
         this.oRoll = roll;
         if (style.animated) setSpriteFromAge(sprites);
         else setSprite(sprites.get(random));

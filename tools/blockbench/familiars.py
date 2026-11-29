@@ -71,8 +71,8 @@ def build_textures(bb: Blockbench) -> int:
 
 def build_models(bb: Blockbench):
     """The jade/degen items."""
-    # jade: flat icon in the inventory, the 3D cushion cut elsewhere
-    write_json(ASSETS / "models/item/jade_3d.json", {"parent": f"{NS}:item/gem_cushion_3d",
+    # jade: flat icon in the inventory, the 3D oval cut elsewhere
+    write_json(ASSETS / "models/item/jade_3d.json", {"parent": f"{NS}:item/gem_oval_3d",
                                                     "textures": {"gem": f"{NS}:item/3d/gem_jade", "particle": f"{NS}:item/3d/gem_jade"}})
     item_definition("jade", f"{NS}:item/jade", f"{NS}:item/jade_3d")
     write_json(ASSETS / "models/item/degen.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/degen"}})

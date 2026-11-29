@@ -1,12 +1,17 @@
 package com.fatemagecraft.registry;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.field.BoundedFieldBlock;
+import com.fatemagecraft.field.BoundedFieldMode;
+import com.fatemagecraft.field.FieldAnchor;
 import com.fatemagecraft.jewel.MagecraftTableBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,13 +33,27 @@ public final class ModBlocks {
     public static final DeferredBlock<MagecraftTableBlock> MAGECRAFT_TABLE = BLOCKS.registerBlock("magecraft_table",
             MagecraftTableBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.ENCHANTING_TABLE).lightLevel(s -> 7));
 
-    public static final DeferredBlock<com.fatemagecraft.field.BoundedFieldBlock> BOUNDED_FIELD_STONE = BLOCKS.registerBlock(
-            "bounded_field_stone", com.fatemagecraft.field.BoundedFieldBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CHISELED_STONE_BRICKS).noOcclusion()
-                    .lightLevel(s -> s.getValue(com.fatemagecraft.field.BoundedFieldBlock.MODE) == com.fatemagecraft.field.BoundedFieldMode.OFF ? 0 : 6));
+    /** The Runestone (its id predates the other anchors, so old worlds keep their stones). */
+    public static final DeferredBlock<BoundedFieldBlock> BOUNDED_FIELD_STONE = anchor("bounded_field_stone", FieldAnchor.RUNESTONE,
+            Shapes.or(Block.box(3, 0, 3, 13, 3, 13), Block.box(4, 3, 4, 12, 5, 12)), Blocks.CHISELED_STONE_BRICKS);
+    public static final DeferredBlock<BoundedFieldBlock> JEWEL_BARRIER = anchor("jewel_barrier", FieldAnchor.JEWEL_BARRIER,
+            Shapes.or(Block.box(4.5, 0, 4.5, 11.5, 7, 11.5), Block.box(3.5, 7, 3.5, 12.5, 15.75, 12.5)), Blocks.IRON_BLOCK);
+    public static final DeferredBlock<BoundedFieldBlock> RITUAL_CIRCLE = anchor("ritual_circle", FieldAnchor.RITUAL_CIRCLE,
+            Block.box(0, 0, 0, 16, 1, 16), Blocks.REDSTONE_WIRE);   // drawn on the ground: walk-through, breaks by hand
     public static final DeferredBlock<com.fatemagecraft.field.WorkshopBlock> WORKSHOP_CORE = BLOCKS.registerBlock(
             "workshop_core", com.fatemagecraft.field.WorkshopBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LODESTONE).noOcclusion().lightLevel(s -> 9));
+
+    /** Phase 8: holds a reagent for the Mystic Eye ritual at the Ritual Circle it rings. */
+    public static final DeferredBlock<com.fatemagecraft.eye.RitualPedestalBlock> RITUAL_PEDESTAL = BLOCKS.registerBlock(
+            "ritual_pedestal", com.fatemagecraft.eye.RitualPedestalBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).noOcclusion());
+
+    private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
+        return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),
+                () -> BlockBehaviour.Properties.ofFullCopy(copy).noOcclusion()
+                        .lightLevel(s -> s.getValue(BoundedFieldBlock.MODE) == BoundedFieldMode.OFF ? 0 : 6));
+    }
 
     private static DeferredBlock<DropExperienceBlock> ore(String name, Block copy) {
         return BLOCKS.registerBlock(name, p -> new DropExperienceBlock(UniformInt.of(3, 7), p),

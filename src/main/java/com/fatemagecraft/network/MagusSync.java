@@ -16,7 +16,11 @@ public final class MagusSync {
     private static final int INTERVAL = 5;
 
     public static void tick(ServerPlayer player, MagusData data) {
-        if (player.tickCount % INTERVAL == 0 && data.consumeDirty()) send(player, data);
+        if (player.tickCount % INTERVAL != 0) return;
+        if (data.consumeDirty()) send(player, data);
+        // Watchers see the circuits on this player's body; the attachment syncs only when it changes.
+        var look = com.fatemagecraft.magus.circuit.CircuitLook.of(data);
+        if (!look.equals(player.getData(ModAttachments.CIRCUIT_LOOK))) player.setData(ModAttachments.CIRCUIT_LOOK, look);
     }
 
     public static void sendNow(ServerPlayer player) {

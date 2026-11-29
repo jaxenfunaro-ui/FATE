@@ -305,7 +305,7 @@ public final class ScreenshotTour {
         s.add(shot(10, "18_lineage_table_screen"));
         s.add(new Step(2, () -> mc.gui.setScreen(null)));
 
-        // ---- Phase 5: a Workshop core and boundary stones in each mode ----
+        // ---- Phase 5: a Workshop core and the three field anchors (runestones in each mode) ----
         s.add(new Step(10, () -> {
             cmd("item replace entity @p weapon.mainhand with air");
             cmd("item replace entity @p weapon.offhand with air");
@@ -314,6 +314,8 @@ public final class ScreenshotTour {
             String[] modes = {"off", "alarm", "repel", "conceal"};
             for (int i = 0; i < modes.length; i++)
                 cmd("setblock " + (-3 + i * 2) + " -60 3 fatemagecraft:bounded_field_stone[mode=" + modes[i] + "]");
+            cmd("setblock -2 -60 6 fatemagecraft:jewel_barrier[mode=alarm]");
+            cmd("setblock 2 -60 6 fatemagecraft:ritual_circle[mode=conceal]");
             cmd("tp @p 0.5 -59.2 -0.8 0 30");
         }));
         s.add(shot(30, "19_workshop_and_fields"));
@@ -419,6 +421,108 @@ public final class ScreenshotTour {
             server.execute(() -> com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid)).setCircuitHeat(130));
         }));
         s.add(shot(10, "27_circuits_arm_overheat"));
+        // Seen from outside: the same circuits on the player model, as other players see them.
+        s.add(new Step(2, () -> {
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid)).setCircuitHeat(0));
+            server.execute(() -> com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid)).clearAria());
+            cmd("tp @p 0.5 -60 0.5 180 10");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(30, "27_circuits_body_third_person"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        s.add(shot(10, "27_circuits_body_back"));
+
+        // ---- Phase 8: Mystic Eyes: the attunement ritual and Rodin; open eyes; the Killers; the Rail Zeppelin ----
+        s.add(new Step(2, () -> {
+            cmd("clear @p");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("setblock 40 -60 0 fatemagecraft:ritual_circle");
+            for (String at : new String[]{"40 -60 -2", "42 -60 0", "40 -60 2", "38 -60 0"}) {
+                cmd("setblock " + at + " fatemagecraft:ritual_pedestal");
+                cmd("data merge block " + at + " {item:{id:\"fatemagecraft:ruby\",count:1}}");
+            }
+            cmd("summon fatemagecraft:eye_merchant 43.5 -60 -1.5 {Rotation:[120f,0f]}");
+            cmd("tp @p 40.5 -59.4 -5.5 -10 30");
+        }));
+        s.add(shot(40, "28_eye_ritual_and_rodin"));
+        s.add(new Step(2, () -> {
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayer(uuid);
+                com.fatemagecraft.eye.EyeService.setEye(sp, com.fatemagecraft.eye.EyeService.eyeItem(com.fatemagecraft.eye.MysticEyeType.ENCHANTMENT,
+                        com.fatemagecraft.eye.EyeBond.NONE.attunedTo(uuid)));
+                com.fatemagecraft.registry.ModAttachments.get(sp).setOd(com.fatemagecraft.registry.ModAttachments.get(sp).odMax());
+                com.fatemagecraft.eye.EyeService.toggle(sp);
+            });
+            cmd("tp @p 40.5 -60 -8.5 0 0");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(30, "29_mystic_eyes_open"));
+        s.add(new Step(2, () -> {   // the same eye, closed: the lids stay over the skin's eyes
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> com.fatemagecraft.eye.EyeService.toggle(server.getPlayerList().getPlayer(uuid)));
+        }));
+        s.add(shot(20, "29_mystic_eyes_closed"));
+        // Each eye's effect on a villager (the tour world is peaceful) held four blocks ahead, seen through the caster's eyes.
+        // One villager for all of them (a kill's death puff would cloud the next shot); harmless eyes first.
+        s.add(new Step(2, () -> {
+            cmd("summon minecraft:villager 40.5 -60 -4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}");
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {   // circuits off: their overheat particles crowd a first-person view
+                var d = com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid));
+                d.setCircuitHeat(0);
+                d.setCircuitsActive(false);
+            });
+        }));
+        String[][] eyeShots = {{"SEEING_EMOTIONS", "20"}, {"BINDING", "20"}, {"ENCHANTMENT", "30"}, {"DEATH_PERCEPTION", "20"},
+                {"PETRIFICATION", "70"}, {"DISTORTION", "30"}, {"FLAME", "30"}};
+        for (String[] es : eyeShots) {
+            com.fatemagecraft.eye.MysticEyeType type = com.fatemagecraft.eye.MysticEyeType.valueOf(es[0]);
+            s.add(new Step(2, () -> {
+                cmd("tp @p 40.5 -60 -8.5 0 0");
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                var server = mc.getSingleplayerServer();
+                var uuid = mc.player.getUUID();
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayer(uuid);
+                    com.fatemagecraft.eye.EyeService.setEye(sp, com.fatemagecraft.eye.EyeService.eyeItem(type,
+                            com.fatemagecraft.eye.EyeBond.NONE.attunedTo(uuid)));
+                    com.fatemagecraft.registry.ModAttachments.get(sp).setOd(com.fatemagecraft.registry.ModAttachments.get(sp).odMax());
+                    if (!com.fatemagecraft.eye.EyeService.state(sp).active()) com.fatemagecraft.eye.EyeService.toggle(sp);
+                });
+            }));
+            s.add(shot(Integer.parseInt(es[1]), "29_eye_" + type.getSerializedName()));
+        }
+        s.add(new Step(2, () -> {
+            cmd("kill @e[type=minecraft:villager]");
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayer(uuid);
+                if (com.fatemagecraft.eye.EyeService.state(sp).active()) com.fatemagecraft.eye.EyeService.toggle(sp);
+            });
+            cmd("tp @p 40.5 -60 -8.5 0 0");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers")));
+        s.add(shot(20, "30_mystic_eye_killers"));
+        for (String style : new String[]{"ciel", "mikiya", "touko", "mash"}) {   // the other styles
+            s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers_" + style)));
+            s.add(shot(10, "30_mystic_eye_killers_" + style));
+        }
+        s.add(new Step(2, () -> {
+            cmd("item replace entity @p armor.head with air");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("place structure fatemagecraft:rail_zeppelin 100 -60 0");
+            cmd("gamemode spectator @p");
+            cmd("tp @p 92.5 -44 -22.5 -25 25");
+        }));
+        s.add(shot(60, "31_rail_zeppelin"));
 
         // ---- done ----
         s.add(new Step(20, () -> {

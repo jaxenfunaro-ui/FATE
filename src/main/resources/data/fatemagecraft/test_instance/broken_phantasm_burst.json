@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:broken_phantasm_burst",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 80,
+  "padding": 6
+}

@@ -40,6 +40,17 @@ NS = "fatemagecraft"
 # =============================================================================================
 
 def paint_canvas(bb: Blockbench, name: str, c: art.Canvas):
+    if c.w * c.h > 32 * 32:
+        # HD textures (smooth gradients, thousands of distinct colours) go in as one image rather
+        # than one brush call per colour; they are exported and verified like the rest.
+        im = Image.new("RGBA", (c.w, c.h), (0, 0, 0, 0))
+        for (x, y), (col, a) in c.px.items():
+            im.putpixel((x, y), (*art.rgb(col), a))
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        bb.call("create_texture", name=name, width=c.w, height=c.h,
+                data="data:image/png;base64," + base64.b64encode(buf.getvalue()).decode())
+        return
     bb.call("create_texture", name=name, width=c.w, height=c.h, fill_color=[0, 0, 0, 0])
     groups = defaultdict(list)
     for (x, y), (col, a) in c.px.items():
@@ -76,8 +87,6 @@ def textures() -> dict[str, art.Canvas]:
     """resource path (under textures/) -> design."""
     stone = Image.open(io.BytesIO(vanilla_texture("stone")))
     deep = Image.open(io.BytesIO(vanilla_texture("deepslate")))
-    planks = Image.open(io.BytesIO(vanilla_texture("dark_oak_planks")))
-    log = Image.open(io.BytesIO(vanilla_texture("stripped_dark_oak_log")))
     t: dict[str, art.Canvas] = {}
     for g in art.GEMS:                                                 # 32x32 icons
         t[f"item/{g}"] = art.gem_icon(g)
@@ -89,6 +98,15 @@ def textures() -> dict[str, art.Canvas]:
     t["mob_effect/crest_rejection"] = art.effect_crest_rejection()
     t["mob_effect/severed"] = art.effect_severed()
     t["mob_effect/taboo"] = art.effect_taboo()
+    for k in art.EYE_IRIS:                                            # Phase 8: Mystic Eyes
+        t[f"item/mystic_eye_{k}"] = art.mystic_eye_icon(k)
+    t["item/malachite"] = art.malachite_icon()
+    t["item/mystic_eye_killers"] = art.eye_killers_icon()
+    for k in ("ciel", "mikiya", "touko", "mash"):
+        t[f"item/mystic_eye_killers_{k}"] = art.eye_killers_icon(k)
+    t["entity/petrified_stone"] = art.petrified_stone()                 # Petrification overlay
+    for k in ("beguiled", "bound", "misfortune", "petrifying", "enthralled", "eye_rejection"):
+        t[f"mob_effect/{k}"] = getattr(art, f"effect_{k}")()
     t["item/azoth_dagger"] = art.azoth_dagger()                       # 64x64 icons
     t["item/black_key"] = art.black_key()
     t["item/jeweled_sword_zelretch"] = art.zelretch()
@@ -99,24 +117,12 @@ def textures() -> dict[str, art.Canvas]:
     for i, gem in enumerate(("ruby", "sapphire", "topaz", "jade")):           # 32x32 blocks
         t[f"block/{gem}_ore"] = art.ore(stone, gem, i)
         t[f"block/deepslate_{gem}_ore"] = art.ore(deep, gem, i)
-    t["block/magecraft_table_top"] = art.table_top(planks)
-    t["block/magecraft_table_side"] = art.table_side(log)
-    t["block/magecraft_table_detail"] = art.table_detail()
-    t["block/magecraft_table_jewel"] = art.gem_material("ruby")
-    t["block/bounded_field_stone"] = art.field_stone(Image.open(io.BytesIO(vanilla_texture("chiseled_stone_bricks"))),
-                                                     Image.open(io.BytesIO(vanilla_texture("stone_bricks"))))
     for mode in art.FIELD_GEMS:                                        # 16x16 gem per field mode
         t[f"block/field_gem_{mode}"] = art.field_gem(mode)
-    slate = Image.open(io.BytesIO(vanilla_texture("polished_deepslate")))
-    t["block/workshop_core_top"] = art.workshop_top(slate)
-    t["block/workshop_core_side"] = art.workshop_side(slate)
-    t["block/workshop_crystal"] = art.workshop_crystal()
-    for i in range(4):                                                 # particles
-        t[f"particle/prana_mote_{i}"] = art.prana_mote(i)
-        t[f"particle/circuit_spark_{i}"] = art.circuit_spark(i)
-        t[f"particle/gem_shard_{i}"] = art.gem_shard(i)
-        t[f"particle/mercury_drop_{i}"] = art.mercury_drop(i)
-        t[f"particle/curse_smoke_{i}"] = art.curse_smoke(i)
+    for i in range(4):                                                 # particles (64x64 HD)
+        for k in PARTICLE_FRAMES:
+            if PARTICLE_FRAMES[k] == 4:
+                t[f"particle/{k}_{i}"] = getattr(art, k)(i)
     for i in range(6):
         t[f"particle/aria_glyph_{i}"] = art.aria_glyph(i)
     t["vfx/magic_circle"] = art.magic_circle()                        # rendered VFX
@@ -156,11 +162,15 @@ def build_textures(bb: Blockbench, only: list[str] | None = None) -> int:
     return failures
 
 
+# The mod's particles and their sprite frames (painted in art.py).
+PARTICLE_FRAMES = {"prana_mote": 4, "circuit_spark": 4, "gem_shard": 4, "mercury_drop": 4, "curse_smoke": 4, "aria_glyph": 6,
+                   "heart": 4, "jinx_cloud": 4, "ink_drop": 4, "stone_chip": 4, "flame_wisp": 4, "water_drop": 4}
+
+
 def write_particle_definitions():
-    frames = {"prana_mote": 4, "circuit_spark": 4, "gem_shard": 4, "mercury_drop": 4, "curse_smoke": 4, "aria_glyph": 6}
     out = ASSETS / "particles"
     out.mkdir(exist_ok=True)
-    for name, n in frames.items():
+    for name, n in PARTICLE_FRAMES.items():
         (out / f"{name}.json").write_text(json.dumps(
             {"textures": [f"{NS}:{name}_{i}" for i in range(n)]}, indent=2) + "\n", encoding="utf-8")
 
@@ -412,148 +422,10 @@ def gandr_orb() -> Model:
     return m
 
 
-def gem_model(cut: str) -> Model:
-    """3D stones for the four cuts. Texture is a variable (#gem) so seven gems share four models."""
-    m = Model(f"gem_{cut}_3d", "#gem", GEM_SWATCHES, ASSETS / "textures/item/3d/gem_ruby.png")
-    oct_ = lambda name, x0, y0, z0, x1, y1, z1: (
-        m.cube(name, [x0, y0, z0], [x1, y1, z1], GEM_FACES),
-        m.cube(name + "_45", [x0, y0, z0], [x1, y1, z1], GEM_FACES, [0, 45, 0], [8, (y0 + y1) / 2, 8]))
-    if cut == "brilliant":   # crown above a wide girdle, pavilion tapering to a point
-        crown = [(3.4, 8.0, 8.8), (2.8, 8.8, 9.6), (2.0, 9.6, 10.2)]
-        for i, (h, a, b) in enumerate([(4.4, 7.0, 7.8)] + crown):
-            oct_(f"crown_{i}", 8 - h, a, 8 - h, 8 + h, b, 8 + h)
-        for i in range(6):
-            h = 4.2 * (1 - (i + 1) / 7)
-            oct_(f"pavilion_{i}", 8 - h, 7.0 - (i + 1) * 0.85, 8 - h, 8 + h, 7.0 - i * 0.85, 8 + h)
-    elif cut == "cushion":   # flatter, rounder top-view stone
-        for i, (rx, rz, a, b) in enumerate([(4.6, 3.8, 5.2, 6.4), (4.2, 3.5, 6.4, 7.6), (3.2, 2.6, 7.6, 8.4), (2.0, 1.6, 8.4, 8.9),
-                                            (3.8, 3.1, 4.4, 5.2), (2.6, 2.1, 3.8, 4.4)]):
-            m.cube(f"layer_{i}", [8 - rx, a, 8 - rz], [8 + rx, b, 8 + rz], GEM_FACES)
-            m.cube(f"layer45_{i}", [8 - rx * 0.86, a, 8 - rz * 0.86], [8 + rx * 0.86, b, 8 + rz * 0.86], GEM_FACES, [0, 45, 0], [8, (a + b) / 2, 8])
-    elif cut == "pear":      # a teardrop: round body tapering to a point along +Z, domed on top
-        slices = [(10.6, 3.0), (9.4, 3.4), (8.2, 3.2), (7.0, 2.7), (5.8, 2.0), (4.8, 1.3), (4.0, 0.7)]
-        for i, (cz, r) in enumerate(slices):
-            m.cube(f"body_{i}", [8 - r, 5.0, cz - 0.7], [8 + r, 7.4, cz + 0.7], GEM_FACES)
-            m.cube(f"dome_{i}", [8 - r * 0.7, 7.4, cz - 0.6], [8 + r * 0.7, 8.4, cz + 0.6], GEM_FACES)
-            m.cube(f"base_{i}", [8 - r * 0.6, 4.2, cz - 0.6], [8 + r * 0.6, 5.0, cz + 0.6], GEM_FACES)
-    else:                    # step cut: stacked chamfered rectangles
-        for i, (rx, rz, a, b) in enumerate([(4.8, 3.4, 5.0, 6.2), (4.4, 3.0, 6.2, 7.2), (3.6, 2.3, 7.2, 8.0), (2.6, 1.5, 8.0, 8.6),
-                                            (4.0, 2.7, 4.2, 5.0), (3.0, 1.9, 3.6, 4.2)]):
-            m.cube(f"step_{i}", [8 - rx, a, 8 - rz], [8 + rx, b, 8 + rz], GEM_FACES)
-            c = min(rx, rz) * 0.5
-            for j, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-                x, z = 8 + sx * (rx - c * 0.35), 8 + sz * (rz - c * 0.35)
-                m.cube(f"chamfer_{i}_{j}", [x - c * 0.5, a, z - c * 0.5], [x + c * 0.5, b, z + c * 0.5], GEM_FACES, [0, 45, 0], [x, (a + b) / 2, z])
-    return m
+GEM_CUT = {g: "oval" for g in ("cut_quartz", "cut_diamond", "cut_amethyst", "cut_emerald", "ruby", "sapphire", "topaz", "jade")}
+# every gem takes Ufotable's oval table cut (mesh_assets.gem builds the shared gem_oval_3d mesh)
 
 
-GEM_CUT = {"cut_quartz": "brilliant", "cut_diamond": "brilliant", "cut_amethyst": "pear", "cut_emerald": "step",
-           "ruby": "cushion", "sapphire": "cushion", "topaz": "cushion", "jade": "cushion"}
-
-
-def magecraft_table() -> Model:
-    """Dark-oak workshop desk: crimson magic circle top, gold-and-ruby trim, turned legs, drawer,
-    shelf, open grimoire, candle, ruby on a stand. Four 32x32/64x64 textures, proportional UVs
-    (32 px textures give 2 px per model unit, 1 UV unit per unit)."""
-    tex = {k: (f"{NS}:block/magecraft_table_{k}", ASSETS / f"textures/block/magecraft_table_{k}.png")
-           for k in ("top", "side", "detail", "jewel")}
-    sw = {"top": ("top", (0, 0, 16, 16)), "trim": ("side", (0, 0, 16, 3)), "wood": ("side", (0, 3, 16, 16)),
-          "book": ("detail", (0, 0, 8, 8)), "pages": ("detail", (8, 0, 16, 8)), "wax": ("detail", (0, 8, 8, 16)),
-          "flame": ("detail", (8, 8, 16, 16)), "jewel": ("jewel", (0, 0, 8, 8))}
-    m = Model("magecraft_table", None, sw, None, textures=tex)
-    m.cube("top", [0, 13, 0], [16, 15, 16], {"up": "top", "down": "top", "side": "trim"})
-    m.cube("apron", [1, 11.5, 1], [15, 13, 15], {"side": "trim", "down": "wood", "up": None})
-    for i, (x, z) in enumerate([(1.5, 1.5), (12.5, 1.5), (1.5, 12.5), (12.5, 12.5)]):
-        m.cube(f"foot_{i}", [x - 0.3, 0, z - 0.3], [x + 2.3, 1.2, z + 2.3], {"side": "wood", "up": "wood"})
-        m.cube(f"leg_{i}", [x, 1.2, z], [x + 2, 10.6, z + 2], {"side": "wood"})
-        m.cube(f"collar_{i}", [x - 0.2, 10.6, z - 0.2], [x + 2.2, 11.5, z + 2.2], {"side": "trim"})
-    m.cube("stretcher_n", [3.5, 3.0, 2.0], [12.5, 3.8, 3.0], "wood")
-    m.cube("stretcher_s", [3.5, 3.0, 13.0], [12.5, 3.8, 14.0], "wood")
-    m.cube("shelf", [3.0, 3.8, 3.0], [13.0, 4.4, 13.0], "wood")
-    m.cube("drawer", [4.0, 11.6, 0.6], [12.0, 12.9, 1.0], {"north": "wood", "east": "wood", "west": "wood", "down": "wood"})
-    m.cube("drawer_pull", [7.4, 12.0, 0.2], [8.6, 12.5, 0.6], "trim")
-    book_rot = ([0, -22.5, 0], [11.5, 15, 5.5])
-    m.cube("book_cover", [8.6, 15.0, 2.6], [14.4, 15.4, 8.4], "book", *book_rot)
-    m.cube("book_pages_l", [8.9, 15.4, 2.9], [11.4, 15.9, 8.1], "pages", *book_rot)
-    m.cube("book_pages_r", [11.6, 15.4, 2.9], [14.1, 15.9, 8.1], "pages", *book_rot)
-    m.cube("candle", [12.2, 15.0, 11.2], [13.8, 17.8, 12.8], {"side": "wax", "up": "wax"})
-    m.cube("flame", [12.7, 17.8, 11.7], [13.3, 18.9, 12.3], "flame")
-    m.cube("stand_base", [2.0, 15.0, 10.5], [5.6, 15.5, 14.1], {"side": "trim", "up": "trim"})
-    m.cube("stand_post", [3.4, 15.5, 11.9], [4.2, 16.4, 12.7], {"side": "trim"})
-    m.cube("jewel", [2.9, 16.4, 11.4], [4.7, 18.2, 13.2], "jewel", [0, 45, 0], [3.8, 17.3, 12.3])
-    m.cube("jewel_top", [3.3, 18.2, 11.8], [4.3, 18.7, 12.8], "jewel", [0, 45, 0], [3.8, 18.4, 12.3])
-    return m
-
-
-FIELD_MODES = ("off", "alarm", "repel", "conceal")
-
-
-def bounded_field_stone() -> Model:
-    """Boundary stone (結界の基点): a waist-high carved post on a plinth, a capstone, and a small
-    gem that takes the field's colour; thin rune inlays on all four shaft faces glow with it.
-    The gem texture is a variable (#gem) so the four modes share one model."""
-    tex = {"stone": (f"{NS}:block/bounded_field_stone", ASSETS / "textures/block/bounded_field_stone.png"),
-           "gem": (f"{NS}:block/field_gem_alarm", ASSETS / "textures/block/field_gem_alarm.png")}
-    sw = {"shaft": ("stone", (0, 0, 8, 16)), "cap": ("stone", (8, 0, 16, 8)), "plinth": ("stone", (8, 8, 16, 16)),
-          "gem": ("gem", (0, 0, 16, 16))}
-    m = Model("bounded_field_stone", None, sw, None, textures=tex)
-    m.cube("plinth", [3, 0, 3], [13, 2, 13], "plinth")
-    m.cube("shaft", [5, 2, 5], [11, 13, 11], {"side": "shaft", "up": None, "down": None})
-    m.cube("cap", [4, 13, 4], [12, 15, 12], "cap")
-    m.cube("gem", [6.5, 15, 6.5], [9.5, 18, 9.5], "gem", [0, 45, 0], [8, 16.5, 8],
-           uv={f: [2, 2, 8, 8] for f in ("north", "south", "east", "west", "up", "down")})
-    # rune inlays: 1 x 7 strips standing 0.05 proud of each shaft face
-    for name, frm, to, face in (("inlay_n", [7.5, 4, 4.95], [8.5, 11, 5], "north"), ("inlay_s", [7.5, 4, 11], [8.5, 11, 11.05], "south"),
-                                ("inlay_w", [4.95, 4, 7.5], [5, 11, 8.5], "west"), ("inlay_e", [11, 4, 7.5], [11.05, 11, 8.5], "east")):
-        m.cube(name, frm, to, {face: "gem"}, uv={face: [6, 2, 7, 9]})
-    return m
-
-
-def workshop_core() -> Model:
-    """Workshop core (工房): a slab base, a brass-banded pedestal, a plate engraved with the
-    Workshop's magic circle, four brass posts, and a focus crystal hovering over the centre."""
-    tex = {k: (f"{NS}:block/workshop_{k}", ASSETS / f"textures/block/workshop_{k}.png")
-           for k in ("core_top", "core_side", "crystal")}
-    sw = {"top": ("core_top", (0, 0, 16, 16)), "band": ("core_side", (0, 0, 16, 3)), "stone": ("core_side", (0, 3, 16, 16)),
-          "crystal": ("crystal", (0, 0, 16, 16))}
-    m = Model("workshop_core", None, sw, None, textures=tex)
-    m.cube("base", [1, 0, 1], [15, 2, 15], {"side": "band", "up": "stone", "down": "stone"})
-    m.cube("pedestal", [4, 2, 4], [12, 10, 12], {"side": "stone", "up": None, "down": None})
-    m.cube("plate", [2, 10, 2], [14, 12, 14], {"up": "top", "down": "stone", "side": "band"}, uv={"up": [0, 0, 16, 16]})  # whole circle
-    for i, (x, z) in enumerate(((2.5, 2.5), (12.5, 2.5), (2.5, 12.5), (12.5, 12.5))):
-        m.cube(f"post_{i}", [x, 12, z], [x + 1, 14, z + 1], {"side": "band", "up": "band"})
-    m.cube("crystal", [6.75, 14, 6.75], [9.25, 19, 9.25], "crystal", [0, 45, 0], [8, 16.5, 8],
-           uv={f: [2, 2, 7, 12] if f not in ("up", "down") else [2, 2, 7, 7] for f in ("north", "south", "east", "west", "up", "down")})
-    return m
-
-
-def build_field_blocks(bb: Blockbench):
-    model = bounded_field_stone().build(bb)
-    gem_key = next(k for k, v in model["textures"].items() if v.endswith("field_gem_alarm") and k != "particle")
-    model["textures"][gem_key] = "#gem"
-    model["textures"]["gem"] = f"{NS}:block/field_gem_off"
-    model["textures"]["particle"] = f"{NS}:block/bounded_field_stone"
-    write_json(ASSETS / "models/block/bounded_field_stone.json", {"parent": "minecraft:block/block", **model})
-    for mode in FIELD_MODES:
-        write_json(ASSETS / f"models/block/bounded_field_stone_{mode}.json", {
-            "parent": f"{NS}:block/bounded_field_stone", "textures": {"gem": f"{NS}:block/field_gem_{mode}"}})
-    write_json(ASSETS / "blockstates/bounded_field_stone.json", {"variants": {
-        f"mode={mode}": {"model": f"{NS}:block/bounded_field_stone_{mode}"} for mode in FIELD_MODES}})
-    write_json(ASSETS / "items/bounded_field_stone.json", {"model": {"type": "minecraft:model",
-                                                                     "model": f"{NS}:block/bounded_field_stone_alarm"}})
-    print(f"  bounded_field_stone: {len(model['elements'])} cubes, 4 mode variants")
-    model = workshop_core().build(bb)
-    model["textures"]["particle"] = f"{NS}:block/workshop_core_side"
-    write_json(ASSETS / "models/block/workshop_core.json", {"parent": "minecraft:block/block", **model})
-    write_json(ASSETS / "blockstates/workshop_core.json", {"variants": {"": {"model": f"{NS}:block/workshop_core"}}})
-    write_json(ASSETS / "items/workshop_core.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/workshop_core"}})
-    print(f"  workshop_core: {len(model['elements'])} cubes")
-
-
-def build_table(bb: Blockbench) -> dict:
-    model = magecraft_table().build(bb)
-    model["textures"]["particle"] = f"{NS}:block/magecraft_table_side"
-    return {"parent": "minecraft:block/block", **model}
 
 
 # ---- display transforms --------------------------------------------------------------------
@@ -615,21 +487,11 @@ def build_models(bb: Blockbench):
     write_json(ASSETS / "models/item/gandr_orb.json", model)  # the bolt is only ever seen in 3D
     write_json(ASSETS / "items/gandr_orb.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/gandr_orb"}})
     print(f"  gandr_orb: {len(model['elements'])} cubes")
-    for cut in ("brilliant", "cushion", "pear", "step"):
-        model = gem_model(cut).build(bb)
-        model["textures"] = {k: "#gem" for k in model["textures"]}
-        model["display"] = GEM_DISPLAY
-        write_json(ASSETS / f"models/item/gem_{cut}_3d.json", model)
-        print(f"  gem_{cut}_3d: {len(model['elements'])} cubes")
     for gem, cut in GEM_CUT.items():
         write_json(ASSETS / f"models/item/{gem}_3d.json", {
             "parent": f"{NS}:item/gem_{cut}_3d",
             "textures": {"gem": f"{NS}:item/3d/gem_{gem}", "particle": f"{NS}:item/3d/gem_{gem}"}})
         item_definition(gem, f"{NS}:item/{gem}", f"{NS}:item/{gem}_3d")
-    model = build_table(bb)
-    write_json(ASSETS / "models/block/magecraft_table.json", model)
-    print(f"  magecraft_table: {len(model['elements'])} cubes")
-    build_field_blocks(bb)
 
 
 def main(argv):
@@ -639,8 +501,6 @@ def main(argv):
     if what in ("all", "textures") or what.startswith("textures:"):
         print("textures:")  # textures:<prefix>,<prefix> builds only matching paths
         failures += build_textures(bb, what.split(":", 1)[1].split(",") if ":" in what else None)
-    if what == "fields":  # Phase 5 blocks only
-        build_field_blocks(bb)
     if what in ("all", "models"):
         print("models:")
         build_models(bb)

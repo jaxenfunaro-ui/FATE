@@ -27,11 +27,15 @@ public final class FateMagecraft {
         com.fatemagecraft.registry.ModBlockEntities.register(modBus);
         ModItems.register(modBus);
         ModEntities.register(modBus);
+        com.fatemagecraft.projection.ProjectionRegistry.register(modBus);
         com.fatemagecraft.familiar.FamiliarTypes.register(modBus);
         ModEffects.register(modBus);
+        com.fatemagecraft.registry.ModMenus.register(modBus);
+        com.fatemagecraft.registry.ModStructures.register(modBus);
         ModParticles.register(modBus);
         ModCreativeTabs.register(modBus);
         ModGameTests.register(modBus);
+        com.fatemagecraft.gametest.ProjectionGameTests.register(modBus);
         modBus.addListener(ModNetwork::register);
     }
 }

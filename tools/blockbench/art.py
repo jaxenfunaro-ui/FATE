@@ -162,62 +162,22 @@ def faceted_top(c: Canvas, name: str, girdle, table):
 
 
 def gem_icon(name: str, size=32) -> Canvas:
+    """Every gem in Ufotable's oval table cut (as the 3D gem): seen from above and in front, an
+    elongated octagon girdle around a big table and its ring of crown facets, with the deep
+    pavilion narrowing below to its keel."""
     c = Canvas(size, size)
     s = size / 32
-    if name in ("cut_quartz", "cut_diamond"):          # brilliant, side profile
-        _, base, light, table_c, edge = GEMS[name]
-        top, girdle_y, point = 7 * s, 13 * s, 28 * s
-        xl, xr, tl, tr = 2 * s, 29 * s, 8 * s, 23 * s
-        crown = c.poly([(tl, top), (tr, top), (xr, girdle_y), (xl, girdle_y)])
-        pav = c.poly([(xl, girdle_y + 1 * s), (xr, girdle_y + 1 * s), (15.5 * s, point)])
-        for (x, y) in crown:
-            u = (x - xl) / (xr - xl)
-            band = int(u * 6)
-            t = [0.95, 0.75, 0.9, 0.62, 0.45, 0.3][min(5, band)]
-            if y < top + 2 * s and tl + 1 <= x <= tr - 1: t = 1.1
-            c.set(x, y, table_c if t > 1 else gem_tone(name, t))
-        for (x, y) in pav:
-            u = (x - xl) / (xr - xl)
-            band = int(u * 5)
-            t = [0.72, 0.55, 0.42, 0.3, 0.18][min(4, band)]
-            c.set(x, y, gem_tone(name, t))
-        for x in range(int(xl), int(xr) + 1):
-            c.set(x, girdle_y, light)
-        c.outline(edge)
-        c.sparkle(int(25 * s), int(4 * s), arm=2 if size >= 32 else 1)
-        c.set(int(11 * s), int(9 * s), "#FFFFFF")
-    elif name == "cut_emerald":                         # step cut
-        outer = [(4, 6), (27, 6), (29, 8), (29, 24), (27, 26), (4, 26), (2, 24), (2, 8)]
-        mid_ = [(7, 9), (24, 9), (26, 11), (26, 21), (24, 23), (7, 23), (5, 21), (5, 11)]
-        table = [(10, 12), (21, 12), (22, 13), (22, 19), (21, 20), (10, 20), (9, 19), (9, 13)]
-        sc = lambda pts: [(x * s, y * s) for x, y in pts]
-        faceted_top(c, name, sc(outer), sc(mid_))
-        faceted_top_inner = Canvas(size, size)
-        faceted_top(faceted_top_inner, name, sc(mid_), sc(table))
-        for p, v in faceted_top_inner.px.items():
-            if p in c.px and v[0] != GEMS[name][4]:
-                c.px[p] = v
-        c.sparkle(int(27 * s), int(3 * s), arm=2)
-    elif name == "cut_amethyst":                        # pear
-        girdle = []
-        for i in range(16):
-            a = 2 * math.pi * i / 16 - math.pi / 2
-            r = 1.0
-            x, y = math.cos(a), math.sin(a)
-            if y < 0:  # narrow toward the tip at the top
-                x *= 1 + y * 0.55
-                y *= 1.35
-            girdle.append((15.5 * s + x * 11 * s * r, 17 * s + y * 11 * s))
-        table = [(15.5 * s + (gx - 15.5 * s) * 0.45, 17.5 * s + (gy - 17 * s) * 0.45) for gx, gy in girdle]
-        faceted_top(c, name, girdle, table)
-        c.sparkle(int(24 * s), int(5 * s), arm=2)
-    else:                                               # ruby / sapphire / topaz: faceted cushion
-        girdle = regular(15.5 * s, 16 * s, 13.5 * s, 12 * s, 16, rot=math.pi / 16)
-        table = regular(15.5 * s, 15.5 * s, 6.5 * s, 5.5 * s, 16, rot=math.pi / 16)
-        # octagonal table reads better than a 16-gon at this size
-        table = [table[i - (i % 2)] for i in range(16)]
-        faceted_top(c, name, girdle, table)
-        c.sparkle(int(26 * s), int(4 * s), arm=2)
+    edge = GEMS[name][4]
+    cx, cy = 15.5 * s, 12 * s
+    girdle = regular(cx, cy, 14 * s, 7.5 * s, 8, rot=math.pi / 8)
+    table = regular(cx, cy - 0.8 * s, 8.4 * s, 4.2 * s, 8, rot=math.pi / 8)
+    f = sorted((p for p in girdle if p[1] >= cy - 0.01), key=lambda p: p[0])   # the front girdle, left to right
+    k0, k1 = (cx - 2.5 * s, 25 * s), (cx + 2.5 * s, 25 * s)                    # the pavilion's keel
+    for poly, tone in (([f[0], f[1], k0], 0.22), ([f[1], f[2], k1, k0], 0.5), ([f[2], f[3], k1], 0.34)):
+        c.fill(c.poly(poly), gem_tone(name, tone))
+    faceted_top(c, name, girdle, table)
+    c.outline(edge)
+    c.sparkle(int(26 * s), int(3 * s), arm=2 if size >= 32 else 1)
     return c
 
 
@@ -331,192 +291,272 @@ def shaded_band(c: Canvas, to_px, u0, u1, half_width_fn, color_fn, step=0.25):
         u += step
 
 
+def taper(stations):
+    """Half width at u from [(u, half width)] stations (linear between them)."""
+    def fn(u):
+        for (u0, w0), (u1, w1) in zip(stations, stations[1:]):
+            if u0 <= u <= u1:
+                return w0 + (w1 - w0) * (u - u0) / max(u1 - u0, 1e-6)
+        return stations[-1][1] if u > stations[-1][0] else stations[0][1]
+    return fn
+
+
+def disc(c: Canvas, centre, r, col_fn):
+    cx, cy = centre
+    for p in c.mask(lambda d: d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=1)):
+        c.set(*p, col_fn(p[0] - cx, p[1] - cy, r))
+
+
 def azoth_dagger(size=64) -> Canvas:
-    """Azoth Sword (TYPE-MOON wiki: Fate/stay night weapon art): a broad double-edged steel blade
-    with a violet sheen, a dark bronze cross guard that droops slightly, a dark wrapped grip, and a
-    bronze pommel holding the red jewel carved "AZOTH"."""
+    """Azoth Sword, after the TYPE-MOON wiki's "Azoth.png" (as its 3D model): a white-to-violet
+    blade with a dark engraved plate at its base, an olive braided grip whose wrap climbs over the
+    blade, a dark straight guard with round end discs, and the red jewel carved "AZOTH" in a dark cup."""
     c = Canvas(size, size)
-    P = blade_space(c, (12, 52))
-    L = 40
+    k = 2.55                                    # px per model unit
+    P = blade_space(c, (11, 53))
     def blade_col(u, v, hw):
-        k = v / max(hw, 0.01)
-        if abs(k) < 0.12: return "#FFFFFF"
-        if k < 0: return mix("#F1EEFA", "#C6BCE4", -k)
-        return mix("#A99BD6", "#5E4F94", k)
-    shaded_band(c, P, 10, 10 + L, lambda u: max(0.6, 4.4 * (1 - (u - 10) / L) ** 0.75), blade_col)
-    def guard_col(u, v, hw):
-        return mix("#B8925A", "#4A3418", (v / hw + 1) / 2) if abs(v) < hw - 1 else "#3A2810"
-    shaded_band(c, P, 8.4, 10.6, lambda u: 8.0, guard_col)
-    for vv in (-8, -7.2, 7.2, 8):             # drooping quillon tips
-        x, y = P(7.6, vv); c.set(round(x), round(y), "#8C6A36")
-    shaded_band(c, P, -1, 8.4, lambda u: 2.0, lambda u, v, hw: ("#4A3420" if int(u * 1.4) % 2 else "#2A1C10") if v < hw * 0.5 else "#1A1008")
-    shaded_band(c, P, -3.5, -1, lambda u: 2.8, lambda u, v, hw: mix("#B8925A", "#4A3418", (v / hw + 1) / 2))
-    cx, cy = P(-5.2, 0)
-    for p in c.mask(lambda d: d.ellipse([cx - 2.6, cy - 2.6, cx + 2.6, cy + 2.6], fill=1)):
-        c.set(*p, mix("#FF5A72", "#7A0A22", (p[0] - cx + p[1] - cy + 5) / 10))
-    c.set(round(cx) - 1, round(cy) - 1, "#FFFFFF")
+        t = v / max(hw, 0.01)
+        if abs(t) < 0.1: return "#FFFFFF"
+        return mix("#F4F2FC", "#B9AEDC", -t) if t < 0 else mix("#9C8FCC", "#5A4A8C", t)
+    blade = taper([(5.65 * k, 1.3 * k), (7.2 * k, 1.06 * k), (11.7 * k, 0.9 * k), (16.7 * k, 0.72 * k),
+                   (19.0 * k, 0.37 * k), (20.1 * k, 0.3)])
+    shaded_band(c, P, 5.65 * k, 20.1 * k, blade, blade_col)
+    plate = taper([(6.9 * k, 0.5 * k), (9.4 * k, 0.36 * k), (10.55 * k, 0.2)])
+    shaded_band(c, P, 6.9 * k, 10.55 * k, plate,
+                lambda u, v, hw: "#A8343A" if abs(v) < 0.5 and int(u) % 3 else mix("#6A5858", "#2E2424", abs(v) / max(hw, 0.1)))
+    braid = lambda u, v, hw: "#3A3A22" if int(u + abs(v)) % 3 == 0 else mix("#6A6A40", "#3E3E24", (v / max(hw, 0.1) + 1) / 2)
+    shaded_band(c, P, 5.5 * k, 7.3 * k, taper([(5.5 * k, 1.2 * k), (6.3 * k, 1.1 * k), (7.3 * k, 0.3)]), braid)
+    shaded_band(c, P, 0.3 * k, 5.0 * k, taper([(0.3 * k, 0.47 * k), (5.0 * k, 0.6 * k)]), braid)
+    guard = lambda u, v, hw: mix("#8A7470", "#2E2220", (v / hw + 1) / 2)
+    shaded_band(c, P, 4.95 * k, 5.65 * k, lambda u: 1.6 * k, guard)
+    for side in (-1, 1):                        # the round end discs
+        x, y = P(5.3 * k, side * 1.75 * k)
+        disc(c, (x, y), 0.5 * k, lambda dx, dy, r: mix("#8A7470", "#2E2220", (dx + dy + 2 * r) / (4 * r)))
+    shaded_band(c, P, -0.5 * k, 0.4 * k, taper([(-0.5 * k, 0.5 * k), (-0.2 * k, 0.78 * k), (0.4 * k, 0.5 * k)]), guard)
+    jx, jy = P(-1.05 * k, 0)
+    disc(c, (jx, jy), 0.9 * k, lambda dx, dy, r: mix("#FF6A6A", "#5A0808", (dx + dy + 2 * r) / (4 * r)))
+    c.set(round(jx) - 1, round(jy) - 1, "#FFFFFF")
     c.outline("#1A1420")
-    tip = P(10 + L, 0)
-    c.sparkle(round(tip[0]) + 1, round(tip[1]) - 1, "#F3E6FF", arm=2)
     return c
 
 
 def black_key(size=64) -> Canvas:
+    """Black Key, after the TYPE-MOON wiki's "Black keys.png" (as its 3D model): a long needle blade
+    with a centre ridge, a single straight crimson guard carved with black script and a ringed
+    crimson grip, no pommel."""
     c = Canvas(size, size)
+    k = 2.3
     P = blade_space(c, (10, 54))
-    blade_len = 52
     def col(u, v, hw):
-        k = v / max(hw, 0.01)
-        if abs(k) < 0.3: return "#5C6673"        # fuller groove
-        return "#F4F6FA" if k < 0 else "#A3ACB8"
-    shaded_band(c, P, 8, 8 + blade_len, lambda u: 1.6 if u < 8 + blade_len - 6 else 1.6 * (8 + blade_len - u) / 6, col)
-    shaded_band(c, P, 6.2, 8, lambda u: 4.2, lambda u, v, hw: mix("#E2E6EC", "#7C8592", (v / hw + 1) / 2))
-    shaded_band(c, P, -4, 6.2, lambda u: 1.8, lambda u, v, hw: ("#A3192A" if int(u) % 3 else "#6E0E1B") if v < 0.6 else "#4E0A12")
-    shaded_band(c, P, -6, -4, lambda u: 2.4, lambda u, v, hw: "#C9CFD8" if v < 0 else "#7C8592")
+        t = v / max(hw, 0.01)
+        if abs(t) < 0.2: return "#E8ECF2"
+        return "#F4F6FA" if t < 0 else "#8C95A2"
+    shaded_band(c, P, 4.1 * k, 25.2 * k, taper([(4.1 * k, 0.42 * k), (22.5 * k, 0.34 * k), (24.5 * k, 0.2 * k), (25.2 * k, 0.3)]), col)
+    shaded_band(c, P, 3.56 * k, 4.13 * k, lambda u: 1.72 * k,
+                lambda u, v, hw: "#1A0206" if int(v * 1.7) % 3 == 0 and abs(u - 3.85 * k) < 0.5 else mix("#D0243A", "#7A0E1E", (v / hw + 1) / 2))
+    shaded_band(c, P, 0, 3.56 * k, lambda u: 0.5 * k,
+                lambda u, v, hw: "#3A0610" if int(u) % 3 == 0 else mix("#C21E34", "#7A0E1E", (v / hw + 1) / 2))
     c.outline("#20242C")
     return c
 
 
 def zelretch(size=64) -> Canvas:
-    """Jeweled Sword Zelretch (TYPE-MOON wiki): a broad leaf-shaped faceted crystal blade, widest
-    near the middle, rising from a petal-like crystal collar on a slender silver shaft - "while it is
-    called a sword its true form is that of a staff". No cross guard."""
+    """Jeweled Sword Zelretch, after the TYPE-MOON wiki's FGO Craft Essence and Ufotable's UBW art
+    (as its 3D model): a faceted prismatic crystal blade widening to its middle, set in a rough
+    cluster of dark crystal, on a slender dark steel grip with a flared trumpet pommel."""
     import colorsys
     c = Canvas(size, size)
+    k = 2.5
     P = blade_space(c, (9, 55))
-    base, L = 15, 37
-    def hw_fn(u):
-        k = (u - base) / L
-        return max(0.6, 6.2 * math.sin(math.pi * min(1, k * 0.92 + 0.08)) ** 0.8 * (1 - k * 0.35))
+    hw_fn = taper([(6.6 * k, 0.55 * k), (8.8 * k, 1.25 * k), (12.0 * k, 1.62 * k), (15.2 * k, 1.42 * k),
+                   (18.3 * k, 0.88 * k), (20.5 * k, 0.24 * k), (21.1 * k, 0.3)])
     def col(u, v, hw):
-        k = v / max(hw, 0.01)
+        t = v / max(hw, 0.01)
         facet = int((u * 0.5 + abs(v) * 1.3)) % 3
-        if abs(k) < 0.1: return "#FFFFFF"
-        tones = ["#FFFFFF", "#E6F4FF", "#C9D3F2"] if k < 0 else ["#D2DBF5", "#B4C0EA", "#97A4D8"]
-        col_ = tones[facet]
-        if abs(k) > 0.86:  # thin prismatic rim
-            hue = (u * 0.035) % 1
-            col_ = hexc([255 * x for x in colorsys.hsv_to_rgb(hue, 0.35, 1)])
+        if abs(t) < 0.1: return "#FFFFFF"
+        col_ = (["#FFFFFF", "#E6F4FF", "#C9D3F2"] if t < 0 else ["#D2DBF5", "#B4C0EA", "#97A4D8"])[facet]
+        if abs(t) > 0.86:
+            col_ = hexc([255 * x for x in colorsys.hsv_to_rgb((u * 0.035) % 1, 0.35, 1)])
         return col_
-    shaded_band(c, P, base, base + L, hw_fn, col)
-    # petal collar: a ring of crystal petals where blade meets shaft
-    for i, vv in enumerate((-4.5, -2.5, 0, 2.5, 4.5)):
-        for t in range(4):
-            x, y = P(base - 1 - t * 0.6, vv * (1 - t * 0.18))
-            c.set(round(x), round(y), ["#FFFFFF", "#DDEBFF", "#B9C8EE", "#8E9CCB"][t])
-    # slender silver shaft and end knob
-    shaded_band(c, P, -4, base - 2, lambda u: 1.2, lambda u, v, hw: "#F2F5FA" if v < 0 else "#8A93A0")
-    cx, cy = P(-5.5, 0)
-    for p in c.mask(lambda d: d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=1)):
-        c.set(*p, mix("#FFFFFF", "#8A93A0", (p[0] - cx + p[1] - cy + 4) / 8))
-    c.outline("#2A2840")
-    for u in (24, 34, 44):
+    shaded_band(c, P, 6.6 * k, 21.1 * k, hw_fn, col)
+    shaded_band(c, P, 0.3 * k, 5.9 * k, lambda u: 0.42 * k, lambda u, v, hw: "#6A6E76" if v < 0 else "#26282C")
+    shaded_band(c, P, -0.95 * k, 0.3 * k, taper([(-0.95 * k, 0.85 * k), (-0.6 * k, 0.8 * k), (0.3 * k, 0.4 * k)]),
+                lambda u, v, hw: mix("#A8AEB8", "#34363C", (v / hw + 1) / 2))
+    rnd = __import__("random").Random(11)
+    for i in range(9):                          # the dark crystal cluster at the blade's root
+        u0, v0 = 6.2 * k, (i - 4) * 0.45 * k
+        ang = (i - 4) * 0.32 + rnd.uniform(-0.15, 0.15)
+        ln = rnd.uniform(1.0, 1.6) * k
+        for t in range(int(ln * 2)):
+            f = t / (ln * 2)
+            for w in range(-1, 2):
+                if abs(w) > (1 - f) * 1.6: continue
+                x, y = P(u0 + f * ln * math.cos(ang) - 0.6 * k, v0 + f * ln * math.sin(ang) + w * 0.6)
+                c.set(round(x), round(y), "#E8ECF4" if (t + i) % 5 == 0 else mix("#5A5C62", "#26272C", f))
+    c.outline("#1E1E28")
+    for u in (10 * k, 14 * k, 18 * k):
         x, y = P(u, -hw_fn(u) - 1.6)
         c.sparkle(round(x), round(y), "#FFFFFF", arm=1)
     return c
 
 
 def volumen(size=64) -> Canvas:
-    """Volumen Hydrargyrum (TYPE-MOON wiki): mercury Kayneth carries in a large porcelain vase; it
-    oozes from the mouth and forms a mirror-sheened ball with tentacles. Image colour: brass."""
+    """Volumen Hydrargyrum as carried in the Fate/Zero anime and Kayneth's FGO Craft Essence: a
+    glass test tube two thirds full of mirror-bright quicksilver, stoppered with cork (as its 3D
+    model; the stopper's material is assumed)."""
     c = Canvas(size, size)
-    # porcelain vase (lower half)
-    vx = 30
-    def vase_hw(y):
-        if y >= 58: return 7                                         # foot
-        if y >= 38: return 5 + 9 * math.sin(math.pi * (y - 37) / 21)  # round belly
-        if y >= 35: return 4.5                                       # neck
-        return 6.5                                                   # lip
-    for y in range(33, 61):
-        hw = vase_hw(y)
-        for x in range(int(vx - hw), int(vx + hw) + 1):
-            k = min(1.0, max(0.0, (x - (vx - hw)) / max(1, 2 * hw)))
-            col = mix("#FFFFFF", "#B9C2CC", k ** 1.4)
-            if y in (40, 41):        # brass band at the shoulder
-                col = mix("#F2D27A", "#8C6418", k)
-            if 46 <= y <= 52 and abs(x - vx) < 8 and (x + y) % 4 == 0:
-                col = "#5A7FC8"      # blue glaze motif
-            c.set(x, y, col)
-    # mercury welling from the mouth into a mirror ball
-    cx, cy, R = 30, 20, 13
-    for y in range(size):
-        for x in range(size):
-            dx, dy = (x - cx) / R, (y - cy) / R
-            if dx * dx + dy * dy > 1: continue
-            ry = dy * 1.6 - 0.25
-            if ry < -0.15: col = mix("#F4F8FC", "#B9CADB", (ry + 1) / 0.85)
-            elif ry < 0.05: col = mix("#3A404A", "#596170", (ry + 0.15) / 0.2)
-            else: col = mix("#8E96A2", "#4C5360", min(1, ry))
-            c.set(x, y, shade(col, 0.8 + 0.3 * math.sqrt(max(0, 1 - dx * dx - dy * dy))))
-    for x in range(26, 35):          # neck of mercury into the vase mouth
-        for y in range(31, 35):
-            c.set(x, y, mix("#C9D1D9", "#596170", (x - 26) / 8))
-    for p in c.mask(lambda d: d.ellipse([cx - 8, cy - 9, cx - 3, cy - 5], fill=1)):
-        c.set(*p, "#FFFFFF")
-    def tendril(p0, p1, p2, w0, w1):
-        for i in range(60):
-            t = i / 59
-            x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0]
-            y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]
-            w = w0 + (w1 - w0) * t
-            for q in c.mask(lambda d: d.ellipse([x - w, y - w, x + w, y + w], fill=1)):
-                c.set(*q, mix("#E8EEF4", "#7C8592", (q[0] - x + w) / (2 * w + 0.01)))
-    tendril((40, 12), (52, 4), (60, 6), 2.6, 0.7)
-    tendril((19, 14), (8, 6), (4, 14), 2.0, 0.6)
+    P = blade_space(c, (17, 49))                # the tube lies on the diagonal, stopper up and right
+    k = 3.2
+    R = 1.15 * k
+    def tube_hw(u):
+        if u < 1.25 + R: return math.sqrt(max(0.0, R * R - (1.25 + R - u) ** 2))   # round bottom
+        return R
+    def body(u, v, hw):
+        t = (v / max(hw, 0.01) + 1) / 2
+        if u < 8.2 * k:                         # quicksilver: a bright reflection, a dark band, grey
+            if t < 0.3: return mix("#F4F8FC", "#B9CADB", t / 0.3)
+            if t < 0.45: return mix("#3A404A", "#596170", (t - 0.3) / 0.15)
+            return mix("#8E96A2", "#4C5360", (t - 0.45) / 0.55)
+        return "#FFFFFF" if 0.18 < t < 0.26 else mix("#E8F2F8", "#A9BCC8", t)
+    shaded_band(c, P, 1.25, 12.8 * k, tube_hw, body)
+    shaded_band(c, P, 12.8 * k, 13.3 * k, lambda u: 1.38 * k, lambda u, v, hw: mix("#F4FAFF", "#9AB0BE", (v / hw + 1) / 2))
+    shaded_band(c, P, 13.3 * k, 14.6 * k, lambda u: 1.08 * k,
+                lambda u, v, hw: "#7A5636" if (int(u) * 3 + int(v)) % 5 == 0 else mix("#D0A672", "#8A6440", (v / hw + 1) / 2))
     c.outline("#262A31")
     return c
 
 
 # =============================================================================================
 
+def _cov(d, w=1.0):
+    """Coverage of a pixel whose centre is at signed distance d (px, negative inside) from an edge."""
+    return max(0.0, min(1.0, 0.5 - d / w))
+
+
+def _seg(px, py, ax, ay, bx, by):
+    """Distance from (px, py) to segment a-b, and how far along it (0..1)."""
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy), t
+
+
+def _poly_sd(px, py, pts):
+    """Signed distance to a polygon (negative inside)."""
+    d = min(_seg(px, py, *pts[i], *pts[(i + 1) % len(pts)])[0] for i in range(len(pts)))
+    inside = False
+    for i in range(len(pts)):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % len(pts)]
+        if (y0 > py) != (y1 > py) and px < (x1 - x0) * (py - y0) / (y1 - y0) + x0:
+            inside = not inside
+    return -d if inside else d
+
+
+def _put(c, x, y, color, a):
+    """Composite (color, a 0..1) over what is already at (x, y)."""
+    if a <= 0.004:
+        return
+    old = c.px.get((x, y))
+    if old is None:
+        c.set(x, y, color, round(255 * min(1.0, a)))
+        return
+    oc, oa = old[0], old[1] / 255
+    na = a + oa * (1 - a)
+    col = mix(oc, color, a / na) if na > 0 else color
+    c.set(x, y, col, round(255 * min(1.0, na)))
+
+
+def _glow_stroke(c, segs, width, halo, color="#FFFFFF", core="#FFFFFF", halo_a=0.45):
+    """Anti-aliased strokes with a soft halo (all in px)."""
+    for y in range(c.h):
+        for x in range(c.w):
+            px, py = x + 0.5, y + 0.5
+            d = min(_seg(px, py, *a, *b)[0] for a, b in segs)
+            a_core = _cov(d - width / 2)
+            a_halo = halo_a * math.exp(-(d / max(0.01, halo)) ** 2)
+            if a_halo > 0.004:
+                _put(c, x, y, color, a_halo)
+            if a_core > 0:
+                _put(c, x, y, core, a_core)
+
+
+# ---- particles (64 px) ----------------------------------------------------------------------
+
 def soft_dot(size, radius, core=1.0, cx=None, cy=None, color="#FFFFFF") -> Canvas:
+    """A soft glowing dot; smooth falloff to the edge, white-hot centre."""
     c = Canvas(size, size)
-    cx = (size - 1) / 2 if cx is None else cx
-    cy = (size - 1) / 2 if cy is None else cy
+    cx = size / 2 if cx is None else cx
+    cy = size / 2 if cy is None else cy
     for y in range(size):
         for x in range(size):
-            r = math.hypot(x - cx, y - cy) / radius
+            r = math.hypot(x + 0.5 - cx, y + 0.5 - cy) / radius
             if r < 1:
-                a = 255 * (1 - r) ** 1.6 * core
-                c.set(x, y, mix(color, "#FFFFFF", max(0, 1 - r * 2)), max(0, min(255, a)))
+                a = (1 - r) ** 1.6 * core
+                c.set(x, y, mix(color, "#FFFFFF", max(0, 1 - r * 2)), round(255 * min(1, a)))
     return c
 
 
-def prana_mote(frame: int) -> Canvas:
-    return soft_dot(16, 7.5 - frame * 1.3, color="#E8E8E8")
+def prana_mote(frame: int, size=64) -> Canvas:
+    return soft_dot(size, size / 16 * (7.5 - frame * 1.3), color="#E8E8E8")
 
 
-def circuit_spark(frame: int) -> Canvas:
+def circuit_spark(frame: int, size=64) -> Canvas:
     """A thin bright filament with a small hot core, shrinking over 4 frames."""
-    c = Canvas(16, 16)
-    L = 7 - frame * 1.6
-    for i in range(-int(L), int(L) + 1):
-        a = 255 * (1 - abs(i) / (L + 1)) ** 0.7
-        c.set(7 + i, 7, "#FFFFFF", a)
-        c.set(7 + i, 8, "#FFFFFF", a * 0.45)
-        if abs(i) <= L / 2.5:
-            c.set(7, 7 + i, "#FFFFFF", a * 0.7)
-    for (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)):
-        c.set(x, y, "#FFFFFF", 255)
+    c = Canvas(size, size)
+    s = size / 16
+    m = size / 2
+    L = (7 - frame * 1.6) * s
+    segs = [((m - L, m), (m + L, m)), ((m, m - L / 2.5), (m, m + L / 2.5))]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            d, t = min((_seg(px, py, *a, *b) for a, b in segs), key=lambda q: q[0])
+            along = 1 - abs(t - 0.5) * 2                      # brightest mid-filament
+            a = _cov(d - 0.6 * s * (0.4 + 0.6 * along)) * (0.35 + 0.65 * along ** 0.7)
+            a = max(a, 0.5 * math.exp(-(d / (1.3 * s)) ** 2) * along)
+            hot = math.exp(-(math.hypot(px - m, py - m) / (1.2 * s)) ** 2)
+            _put(c, x, y, "#FFFFFF", min(1, a + hot))
     return c
 
 
-def gem_shard(variant: int) -> Canvas:
-    c = Canvas(16, 16)
+def gem_shard(variant: int, size=64) -> Canvas:
+    """A faceted fragment: triangles from the centre to each edge, toned by facing."""
+    c = Canvas(size, size)
+    s = size / 16
     shapes = [
         [(7, 1), (12, 6), (9, 14), (4, 9)],
         [(3, 4), (12, 2), (13, 9), (6, 13)],
         [(8, 2), (14, 10), (8, 14), (2, 8)],
         [(2, 6), (8, 1), (13, 5), (11, 13), (4, 12)],
     ]
-    pts = shapes[variant]
+    pts = [((px_ + 0.5) * s, (py_ + 0.5) * s) for px_, py_ in shapes[variant]]
     cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    facets = []
     for i in range(len(pts)):
         a, b = pts[i], pts[(i + 1) % len(pts)]
-        tone = facet_tone(((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy))
-        c.fill(c.poly([(cx, cy), a, b]), mix("#6A6A6A", "#FFFFFF", tone))
-    c.outline("#3A3A3A")
-    c.set(int(cx) - 1, int(cy) - 1, "#FFFFFF")
+        facets.append(([(cx, cy), a, b], facet_tone(((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy))))
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = _poly_sd(px, py, pts)
+            if sd > 1:
+                continue
+            tone = next((t for f, t in facets if _poly_sd(px, py, f) <= 0), facets[0][1])
+            col = mix("#6A6A6A", "#FFFFFF", tone)
+            if sd > -1.6 * s / 2:
+                col = mix(col, "#3A3A3A", min(1, (sd + 1.6 * s / 2) / (1.6 * s / 2)))   # dark rim
+            for f, _ in facets:                                                         # facet edges catch the light
+                for i in (1,):
+                    e = _seg(px, py, *f[0], *f[i])[0]
+                    if e < 0.5 * s:
+                        col = mix(col, "#FFFFFF", 0.35 * (1 - e / (0.5 * s)))
+            _put(c, x, y, col, _cov(sd))
+    gx, gy = cx - s, cy - s                                                             # glint
+    for y in range(size):
+        for x in range(size):
+            g = math.exp(-((x + 0.5 - gx) ** 2 + (y + 0.5 - gy) ** 2) / (0.8 * s) ** 2)
+            if g > 0.02 and (x, y) in c.px:
+                _put(c, x, y, "#FFFFFF", g)
     return c
 
 
@@ -530,167 +570,322 @@ GLYPHS = [  # rune strokes on a 16x16 grid
 ]
 
 
-def aria_glyph(variant: int) -> Canvas:
-    c = Canvas(16, 16)
-    for a, b in GLYPHS[variant]:
-        for p in c.line(a, b, width=1):
-            c.set(*p, "#FFFFFF")
-    # soft halo so it glows
-    halo = set()
-    for (x, y) in list(c.px):
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                if (x + dx, y + dy) not in c.px:
-                    halo.add((x + dx, y + dy))
-    c.fill(halo, "#FFFFFF", 90)
+def aria_glyph(variant: int, size=64) -> Canvas:
+    c = Canvas(size, size)
+    s = size / 16
+    segs = [(((a[0] + 0.5) * s, (a[1] + 0.5) * s), ((b[0] + 0.5) * s, (b[1] + 0.5) * s)) for a, b in GLYPHS[variant]]
+    _glow_stroke(c, segs, width=1.1 * s, halo=1.6 * s, halo_a=0.4)
     return c
 
 
-def mercury_drop(frame: int) -> Canvas:
-    c = Canvas(16, 16)
-    r = 5 - frame
-    cy = 9
-    for p in c.mask(lambda d: d.ellipse([8 - r, cy - r, 8 + r, cy + r], fill=1)):
-        dx, dy = p[0] - 8, p[1] - cy
-        c.set(*p, mix("#F4F8FC", "#4C5360", (dx + dy + 2 * r) / (4 * r + 0.01)))
-    if r >= 3:
-        for p in c.poly([(8, cy - r - 3), (8 - r * 0.6, cy - r + 1), (8 + r * 0.6, cy - r + 1)]):
-            c.set(*p, "#C9D1D9")
-    c.set(8 - r // 2, cy - r // 2, "#FFFFFF")
-    c.outline("#262A31", 200)
+def mercury_drop(frame: int, size=64) -> Canvas:
+    """A bead of quicksilver: mirror-bright upper left, dark lower right, a thin dark rim."""
+    c = Canvas(size, size)
+    s = size / 16
+    r = (5 - frame) * s
+    cx, cy = size / 2, 9.5 * s
+    tip = [(cx, cy - r - 3 * s), (cx - r * 0.62, cy - r * 0.45), (cx + r * 0.62, cy - r * 0.45)] if r >= 3 * s else None
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = math.hypot(px - cx, py - cy) - r
+            if tip:
+                sd = min(sd, _poly_sd(px, py, tip))
+            if sd > 1:
+                continue
+            k = ((px - cx) + (py - cy) + 2 * r) / (4 * r + 0.01)
+            col = mix("#F4F8FC", "#4C5360", max(0, min(1, k)))
+            col = mix(col, "#262A31", max(0, min(1, (sd + 0.9 * s) / (0.9 * s))) * 0.8)
+            _put(c, x, y, col, _cov(sd))
+    hx, hy = cx - r * 0.4, cy - r * 0.4
+    for y in range(size):
+        for x in range(size):
+            g = math.exp(-((x + 0.5 - hx) ** 2 + (y + 0.5 - hy) ** 2) / (0.9 * s) ** 2)
+            if g > 0.02 and (x, y) in c.px:
+                _put(c, x, y, "#FFFFFF", g)
     return c
 
 
-def curse_smoke(frame: int) -> Canvas:
-    c = Canvas(16, 16)
-    rnd = random.Random(frame * 31 + 5)
-    puffs = [(rnd.uniform(5, 11), rnd.uniform(5, 11), rnd.uniform(2.5, 4.5)) for _ in range(4)]
-    for y in range(16):
-        for x in range(16):
-            a = 0
+def _puffs(c, puffs, color_fn, alpha_scale=1.0):
+    """Soft overlapping puffs; color_fn(density 0..1) -> hex."""
+    for y in range(c.h):
+        for x in range(c.w):
+            a = 0.0
             for (px_, py_, pr) in puffs:
-                r = math.hypot(x - px_, y - py_) / (pr + frame * 0.6)
-                if r < 1: a = max(a, 1 - r)
-            if a > 0:
-                col = mix("#B5122E", "#1A0508", min(1, 0.35 + frame * 0.2 + (1 - a) * 0.5))
-                c.set(x, y, col, 255 * a ** 0.8 * (1 - frame * 0.15))
+                r = math.hypot(x + 0.5 - px_, y + 0.5 - py_) / pr
+                if r < 1:
+                    a = max(a, (1 - r) ** 1.2)
+            if a > 0.01:
+                _put(c, x, y, color_fn(a), a ** 0.8 * alpha_scale)
+
+
+def curse_smoke(frame: int, size=64) -> Canvas:
+    c = Canvas(size, size)
+    s = size / 16
+    rnd = random.Random(frame * 31 + 5)
+    puffs = [(rnd.uniform(5, 11) * s, rnd.uniform(5, 11) * s, (rnd.uniform(2.5, 4.5) + frame * 0.6) * s) for _ in range(5)]
+    _puffs(c, puffs, lambda a: mix("#B5122E", "#1A0508", min(1, 0.35 + frame * 0.2 + (1 - a) * 0.5)), 1 - frame * 0.15)
+    return c
+
+
+# New particles: the mod's own, in place of vanilla's.
+
+def heart(frame: int, size=64) -> Canvas:
+    """Charm (gap-fill): a soft rose heart with a highlight, shrinking a little each frame."""
+    c = Canvas(size, size)
+    k = 1 - frame * 0.12
+    for y in range(size):
+        for x in range(size):
+            u = (x + 0.5 - size / 2) / (size * 0.34 * k)
+            v = -(y + 0.5 - size * 0.52) / (size * 0.34 * k)
+            f = (u * u + v * v - 1) ** 3 - u * u * v ** 3     # the heart curve: inside where f <= 0
+            if f > 0.02:
+                continue
+            a = max(0.0, min(1.0, -f * 60 + 0.5))
+            col = mix("#FF8AA8", "#C8183C", max(0, min(1, (v + 1.2) / 2.4 * -1 + 0.8)))
+            g = math.exp(-((u + 0.35) ** 2 + (v - 0.35) ** 2) / 0.05)
+            col = mix(col, "#FFFFFF", min(1, g))
+            _put(c, x, y, col, a)
+    return c
+
+
+def jinx_cloud(frame: int, size=64) -> Canvas:
+    """Jinx (gap-fill): a heavy dark cloud, grey-violet, swelling and thinning."""
+    c = Canvas(size, size)
+    s = size / 16
+    rnd = random.Random(frame * 17 + 3)
+    puffs = [(rnd.uniform(4, 12) * s, rnd.uniform(6, 10) * s, (rnd.uniform(2.6, 4.2) + frame * 0.4) * s) for _ in range(6)]
+    _puffs(c, puffs, lambda a: mix("#5A5468", "#141018", min(1, 0.3 + (1 - a) * 0.7)), 1 - frame * 0.18)
+    return c
+
+
+def ink_drop(frame: int, size=64) -> Canvas:
+    """Jinx (gap-fill): a falling drop of black ink with a faint sheen."""
+    c = Canvas(size, size)
+    s = size / 16
+    r = (3.6 - frame * 0.5) * s
+    cx, cy = size / 2, 10 * s
+    tip = [(cx, cy - r * 2.4), (cx - r * 0.75, cy - r * 0.5), (cx + r * 0.75, cy - r * 0.5)]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = min(math.hypot(px - cx, py - cy) - r, _poly_sd(px, py, tip))
+            if sd > 1:
+                continue
+            col = mix("#2A2433", "#050407", max(0, min(1, (px - cx + r) / (2 * r))))
+            g = math.exp(-((px - cx + r * 0.35) ** 2 + (py - cy + r * 0.3) ** 2) / (0.6 * s) ** 2)
+            _put(c, x, y, mix(col, "#8A84A0", min(1, g)), _cov(sd))
+    return c
+
+
+def stone_chip(variant: int, size=64) -> Canvas:
+    """Petrification: a chip of grey stone, faceted, with a hairline crack."""
+    c = Canvas(size, size)
+    s = size / 16
+    shapes = [
+        [(5, 3), (11, 4), (13, 10), (8, 13), (3, 9)],
+        [(4, 5), (10, 2), (13, 7), (11, 13), (5, 12)],
+        [(6, 2), (13, 6), (10, 12), (3, 11), (3, 5)],
+        [(3, 4), (9, 3), (12, 9), (7, 13), (4, 10)],
+    ]
+    pts = [(px_ * s, py_ * s) for px_, py_ in shapes[variant]]
+    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    rnd = random.Random(variant * 7 + 1)
+    crack = [(cx + rnd.uniform(-3, -1) * s, cy + rnd.uniform(-3, -1) * s), (cx, cy), (cx + rnd.uniform(1, 3) * s, cy + rnd.uniform(1, 3) * s)]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = _poly_sd(px, py, pts)
+            if sd > 1:
+                continue
+            light = 0.5 + 0.5 * ((cx - px) + (cy - py)) / (8 * s)                 # lit from the upper left
+            n = 0.08 * math.sin(px * 0.9 + py * 0.4) * math.sin(py * 0.7 - px * 0.3)
+            col = mix("#5C5A60", "#C4C2C8", max(0, min(1, light + n)))
+            if sd > -1.2 * s:
+                col = mix(col, "#38363C", min(1, (sd + 1.2 * s) / (1.2 * s)) * 0.7)
+            d = min(_seg(px, py, *crack[0], *crack[1])[0], _seg(px, py, *crack[1], *crack[2])[0])
+            if d < 0.5 * s:
+                col = mix(col, "#2A282E", 1 - d / (0.5 * s))
+            _put(c, x, y, col, _cov(sd))
+    return c
+
+
+def flame_wisp(frame: int, size=64) -> Canvas:
+    """A tongue of flame: white-gold heart, orange body, red tip, shrinking as it burns out."""
+    c = Canvas(size, size)
+    k = 1 - frame * 0.17
+    cx, base = size / 2, size * 0.8
+    H, Wd = size * 0.62 * k, size * 0.24 * k
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            t = (base - py) / H                                   # 0 at the base, 1 at the tip
+            if t < -0.35 or t > 1:
+                continue
+            half = Wd * (math.sqrt(max(0, 1 - (t / -0.35) ** 2)) if t < 0 else (1 - t) ** 0.8)
+            lean = math.sin(t * 3 + frame) * Wd * 0.25 * t
+            d = abs(px - cx - lean) - half
+            a = _cov(d, 1.5)
+            if a <= 0:
+                continue
+            inner = 1 - min(1, abs(px - cx - lean) / max(0.1, half))
+            heat = max(0.0, min(1.0, inner * (1 - max(0, t)) * 1.4))
+            col = mix(mix("#E03010", "#FF8A20", min(1, (1 - t) * 1.3)), "#FFF4C0", heat)
+            _put(c, x, y, col, a * (0.65 + 0.35 * heat))
+    return c
+
+
+def water_drop(frame: int, size=64) -> Canvas:
+    """A drop of water: clear blue with a white glint; later frames break into spray."""
+    c = Canvas(size, size)
+    s = size / 16
+    rnd = random.Random(frame * 13)
+    drops = [(size / 2, 9 * s, (3.4 - frame * 0.4) * s)] if frame < 2 else \
+            [(rnd.uniform(4, 12) * s, rnd.uniform(5, 12) * s, rnd.uniform(0.9, 1.8) * s) for _ in range(3 + frame)]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            for (cx, cy, r) in drops:
+                sd = math.hypot(px - cx, py - cy) - r
+                if frame < 2:
+                    sd = min(sd, _poly_sd(px, py, [(cx, cy - r * 2.2), (cx - r * 0.72, cy - r * 0.5), (cx + r * 0.72, cy - r * 0.5)]))
+                if sd > 1:
+                    continue
+                rim = max(0, min(1, (sd + 0.8 * s) / (0.8 * s)))
+                col = mix(mix("#9AD8FF", "#2A78D0", max(0, min(1, (px - cx + py - cy + r) / (3 * r)))), "#E8F8FF", rim * 0.6)
+                g = math.exp(-((px - cx + r * 0.35) ** 2 + (py - cy + r * 0.35) ** 2) / (0.5 * s) ** 2)
+                _put(c, x, y, mix(col, "#FFFFFF", min(1, g)), _cov(sd) * (0.6 + 0.4 * rim))
     return c
 
 
 # =============================================================================================
-# Rendered-VFX textures
+# Rendered-VFX textures (HD)
 # =============================================================================================
 
-def magic_circle(size=64) -> Canvas:
+def _ring(r, R, w):
+    """Coverage of a ring of radius R, width w (px) at distance r from the centre."""
+    return _cov(abs(r - R) - w / 2)
+
+
+def magic_circle(size=256) -> Canvas:
     """White line art (tinted gold in game): double ring, rune ticks, pentagram, inner ring."""
     c = Canvas(size, size)
-    cx = cy = (size - 1) / 2
-    R = size / 2 - 1
+    s = size / 64
+    cx = cy = size / 2
+    R = size / 2 - 1.5 * s
+    pts = [(cx + (R - 6 * s) * math.sin(math.radians(72 * i)), cy - (R - 6 * s) * math.cos(math.radians(72 * i))) for i in range(5)]
+    star = [(pts[i], pts[(i + 2) % 5]) for i in range(5)]
     for y in range(size):
         for x in range(size):
-            r = math.hypot(x - cx, y - cy)
-            ang = math.atan2(y - cy, x - cx)
-            if R - 1.2 <= r <= R: c.set(x, y, "#FFFFFF")
-            elif R - 5.5 <= r <= R - 4.5: c.set(x, y, "#FFFFFF")
-            elif R - 4.4 < r < R - 1.3:
-                # rune band: ticks and dots
+            px, py = x + 0.5, y + 0.5
+            r = math.hypot(px - cx, py - cy)
+            if r > R + 2:
+                continue
+            ang = math.atan2(py - cy, px - cx)
+            a = max(_ring(r, R - 0.6 * s, 1.2 * s), _ring(r, R - 5 * s, 1.0 * s), _ring(r, 8 * s, 1.0 * s))
+            if R - 4.4 * s < r < R - 1.3 * s:                     # rune band: ticks and dots
                 k = (ang + math.pi) / (2 * math.pi) * 40
-                if abs(k - round(k)) < 0.12 or (int(k) % 5 == 0 and abs(k - int(k) - 0.5) < 0.2):
-                    c.set(x, y, "#FFFFFF", 220)
-                else:
-                    c.set(x, y, "#FFFFFF", 40)
-            elif 7.5 <= r <= 8.5: c.set(x, y, "#FFFFFF")
-    pts = [(cx + (R - 6) * math.sin(math.radians(72 * i)), cy - (R - 6) * math.cos(math.radians(72 * i))) for i in range(5)]
-    for i in range(5):
-        for p in c.line(pts[i], pts[(i + 2) % 5]):
-            c.set(*p, "#FFFFFF")
-    for p in pts:
-        for q in c.mask(lambda d: d.ellipse([p[0] - 1.5, p[1] - 1.5, p[0] + 1.5, p[1] + 1.5], fill=1)):
-            c.set(*q, "#FFFFFF")
-    for q in c.mask(lambda d: d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=1)):
-        c.set(*q, "#FFFFFF")
-    # faint fill so the disc reads as a glowing plane
-    for y in range(size):
-        for x in range(size):
-            if (x, y) not in c.px and math.hypot(x - cx, y - cy) < R:
-                c.set(x, y, "#FFFFFF", 22)
+                tick = max(0.0, 1 - abs(k - round(k)) / 0.12)
+                dot = max(0.0, 1 - abs(k - int(k) - 0.5) / 0.2) if int(k) % 5 == 0 else 0
+                a = max(a, 0.86 * max(tick, dot), 0.16)
+            d = min(_seg(px, py, *p, *q)[0] for p, q in star)
+            a = max(a, _cov(d - 0.55 * s))
+            for p in pts:
+                a = max(a, _cov(math.hypot(px - p[0], py - p[1]) - 1.5 * s))
+            a = max(a, _cov(r - 2 * s))
+            if r < R:
+                a = max(a, 0.086)                                  # the disc reads as a glowing plane
+            if a > 0:
+                c.set(x, y, "#FFFFFF", round(255 * a))
     return c
 
 
-def aria_ring(size=64) -> Canvas:
+def aria_ring(size=256) -> Canvas:
     """Gold-and-crimson inner ring of glyphs (drawn untinted)."""
     c = Canvas(size, size)
-    cx = cy = (size - 1) / 2
-    R = size / 2 - 2
-    for y in range(size):
-        for x in range(size):
-            r = math.hypot(x - cx, y - cy)
-            if R - 1 <= r <= R: c.set(x, y, "#FFD98A")
-            elif R - 9 <= r <= R - 8: c.set(x, y, "#E2364C")
+    s = size / 64
+    cx = cy = size / 2
+    R = size / 2 - 2 * s
+    glyph_segs = []
     for i in range(8):
         a = 2 * math.pi * i / 8
-        gx, gy = cx + (R - 4.5) * math.cos(a), cy + (R - 4.5) * math.sin(a)
+        gx, gy = cx + (R - 4.5 * s) * math.cos(a), cy + (R - 4.5 * s) * math.sin(a)
         for (p0, p1) in GLYPHS[i % len(GLYPHS)]:
-            s = 0.32
-            A = (gx + (p0[0] - 8) * s, gy + (p0[1] - 8) * s)
-            Bp = (gx + (p1[0] - 8) * s, gy + (p1[1] - 8) * s)
-            for p in c.line(A, Bp):
-                c.set(*p, "#FFF1C2")
+            k = 0.32 * s
+            glyph_segs.append(((gx + (p0[0] - 8) * k, gy + (p0[1] - 8) * k), (gx + (p1[0] - 8) * k, gy + (p1[1] - 8) * k)))
+    square = []
     for i in range(4):
         a = 2 * math.pi * i / 4 + math.pi / 4
-        A = (cx + (R - 9) * math.cos(a), cy + (R - 9) * math.sin(a))
-        Bp = (cx + (R - 9) * math.cos(a + math.pi / 2), cy + (R - 9) * math.sin(a + math.pi / 2))
-        for p in c.line(A, Bp):
-            c.set(*p, "#E2364C", 200)
+        square.append(((cx + (R - 9 * s) * math.cos(a), cy + (R - 9 * s) * math.sin(a)),
+                       (cx + (R - 9 * s) * math.cos(a + math.pi / 2), cy + (R - 9 * s) * math.sin(a + math.pi / 2))))
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            r = math.hypot(px - cx, py - cy)
+            if r > R + 2:
+                continue
+            gold = _ring(r, R - 0.5 * s, 1.0 * s)
+            red = _ring(r, R - 8.5 * s, 1.0 * s)
+            dg = min(_seg(px, py, *p, *q)[0] for p, q in glyph_segs)
+            glyph = max(_cov(dg - 0.45 * s), 0.35 * math.exp(-(dg / (0.9 * s)) ** 2))
+            ds = min(_seg(px, py, *p, *q)[0] for p, q in square)
+            red = max(red, 0.78 * _cov(ds - 0.45 * s))
+            if gold > 0: _put(c, x, y, "#FFD98A", gold)
+            if red > 0: _put(c, x, y, "#E2364C", red)
+            if glyph > 0.004: _put(c, x, y, "#FFF1C2", glyph)
     return c
 
 
-def shockwave(size=64) -> Canvas:
+def shockwave(size=256) -> Canvas:
     c = Canvas(size, size)
-    cx = cy = (size - 1) / 2
+    cx = cy = size / 2
     R = size / 2 - 1
     for y in range(size):
         for x in range(size):
-            r = math.hypot(x - cx, y - cy) / R
+            r = math.hypot(x + 0.5 - cx, y + 0.5 - cy) / R
             if r <= 1:
-                a = math.exp(-((r - 0.86) / 0.07) ** 2) * 255 + math.exp(-((r - 0.6) / 0.12) ** 2) * 60
-                if a > 3:
-                    c.set(x, y, "#FFFFFF", min(255, a))
+                a = math.exp(-((r - 0.86) / 0.07) ** 2) + math.exp(-((r - 0.6) / 0.12) ** 2) * 0.24
+                a *= _cov((r - 1) * R)
+                if a > 0.012:
+                    c.set(x, y, "#FFFFFF", round(255 * min(1, a)))
     return c
 
 
-def glow(size=32) -> Canvas:
+def glow(size=128) -> Canvas:
     return soft_dot(size, size / 2, color="#FFFFFF")
 
 
-def beam(size=32) -> Canvas:
+def beam(size=128) -> Canvas:
     """Across V: soft edges, white core, prismatic fringes. Along U: faint facet banding."""
     import colorsys
     c = Canvas(size, size)
     for y in range(size):
-        v = (y - (size - 1) / 2) / (size / 2)
+        v = (y + 0.5 - size / 2) / (size / 2)
         a = max(0, 1 - abs(v) ** 1.5)
         for x in range(size):
             if abs(v) < 0.25:
-                col = "#FFFFFF"
+                col = mix("#FFFFFF", "#FFFFFF", 0)
             else:
                 hue = (x / size + abs(v) * 0.6) % 1
                 col = hexc([255 * k for k in colorsys.hsv_to_rgb(hue, 0.5 * abs(v) + 0.15, 1)])
+                col = mix("#FFFFFF", col, min(1, (abs(v) - 0.25) / 0.15))     # no hard edge at the core
             band = 0.85 + 0.15 * math.cos(x / size * math.pi * 4)
-            c.set(x, y, col, 255 * a * band)
+            c.set(x, y, col, round(255 * a * band))
     return c
 
 
-def gandr_trail(w=32, h=16) -> Canvas:
-    """Hazy black smoke with a crimson edge glow."""
+def gandr_trail(w=128, h=64) -> Canvas:
+    """Hazy black smoke with a crimson edge glow, wisps along its length."""
     c = Canvas(w, h)
     for y in range(h):
-        v = abs((y - (h - 1) / 2) / (h / 2))
+        v = abs((y + 0.5 - h / 2) / (h / 2))
         for x in range(w):
-            a = (1 - v ** 1.3) * 230
-            col = mix("#1A0406", "#C21F35", min(1, v * 1.4))
-            if a > 0:
-                c.set(x, y, col, a)
+            wisp = 0.12 * math.sin(x / w * math.pi * 6 + v * 3) * math.sin(x / w * math.pi * 2.3)
+            vv = max(0.0, min(1.0, v + wisp))
+            a = (1 - vv ** 1.3) * 0.9
+            col = mix("#1A0406", "#C21F35", min(1, vv * 1.4))
+            if a > 0.004:
+                c.set(x, y, col, round(255 * a))
     return c
 
 
@@ -744,120 +939,78 @@ def gem_swatch(light, dark):
 def code_material(kind: str) -> Canvas:
     """Each model's 64x64 atlas: blade (0,0 32x32, gradient across U), metal (32,0 32x16),
     grip (32,16 32x16), jewel (0,32 16x16), accent (16,32 16x16), dark (32,32 16x16),
-    glow (48,32 16x16). For Volumen the blade slot holds the quicksilver reflection, with rows
-    running top to bottom of the sphere."""
+    glow (48,32 16x16), plate (0,48 32x16) and trim (32,48 32x16). For Volumen the blade slot holds
+    the quicksilver reflection, the glow slot its glass and trim its cork."""
     c = Canvas(64, 64)
-    if kind == "azoth_dagger":   # steel with violet sheen, dark bronze furniture, red jewel
-        swatch(c, 0, 0, 32, 32, blade_material("#F1EEFA", "#C6BCE4", "#5E4F94"))
-        swatch(c, 32, 0, 32, 16, metal("#B8925A", "#4A3418"))
-        swatch(c, 32, 16, 32, 16, wrap("#4A3420", "#2A1C10"))
-        swatch(c, 0, 32, 16, 16, gem_swatch("#FF6A88", "#7A0A22"))
-        swatch(c, 16, 32, 16, 16, metal("#9C7A44", "#3E2C14"))
-        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1A1008")
+    if kind == "azoth_dagger":   # wiki "Azoth.png": white-to-violet steel, dark mauve furniture, olive braid
+        swatch(c, 0, 0, 32, 32, blade_material("#F4F2FC", "#B9AEDC", "#5A4A8C"))
+        swatch(c, 32, 0, 32, 16, metal("#7A6460", "#2E2220"))                       # guard, jewel cup
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: "#3A3A22" if (x + y) % 4 == 0 or (x - y) % 4 == 0
+               else mix("#5E5E3A", "#4A4A2C", u))                                 # braided olive leather
+        swatch(c, 0, 32, 16, 16, gem_swatch("#F04848", "#5A0808"))
+        swatch(c, 16, 32, 16, 16, metal("#6A5450", "#2A1E1C"))                      # guard discs
+        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1A1010")
         swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#E2DAF6", u))
-    elif kind == "black_key":    # silver needle, short crimson hilt and cross
-        swatch(c, 0, 0, 32, 32, blade_material("#F4F6FA", "#C3CAD4", "#6C7582", ridge="#5C6673"))
+        def plate(u, v, x, y):   # the dark plate with its red engraved script down the middle
+            col = mix("#6A5858", "#2E2424", abs(u - 0.5) * 2)
+            if abs(u - 0.5) < 0.12 and y % 4 != 0 and (x * 7 + y * 3) % 5 < 3:
+                return "#A8343A"
+            return col
+        swatch(c, 0, 48, 32, 16, plate)
+    elif kind == "black_key":    # wiki "Black keys.png": steel needle, crimson hilt carved in black
+        swatch(c, 0, 0, 32, 32, blade_material("#F4F6FA", "#B8BEC8", "#5E6672", ridge="#E8ECF2"))
         swatch(c, 32, 0, 32, 16, metal("#E2E6EC", "#7C8592"))
-        swatch(c, 32, 16, 32, 16, wrap("#A3192A", "#6E0E1B", 2))
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: "#3A0610" if y % 5 == 0 else mix("#C21E34", "#7A0E1E", u))
         swatch(c, 0, 32, 16, 16, gem_swatch("#E2E6EC", "#7C8592"))
-        swatch(c, 16, 32, 16, 16, metal("#C9CFD8", "#7C8592"))
+        swatch(c, 16, 32, 16, 16, lambda u, v, x, y: mix("#B01A2E", "#6E0E1B", v))   # end caps
         swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#4E0A12")
         swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#DDE2EA", u))
-    elif kind == "jeweled_sword_zelretch":   # clear faceted crystal, silver staff shaft
+        glyph = ["0110011000101101", "1001010110100101", "1010010010110010", "0101101001001011"]
+        def guard(u, v, x, y):   # crimson, carved with black script strokes
+            if 4 <= y <= 11 and glyph[(y - 4) // 2][x % 16] == "1" and (x + y) % 3:
+                return "#1A0206"
+            return mix("#D0243A", "#7A0E1E", v)
+        swatch(c, 32, 48, 32, 16, guard)
+    elif kind == "jeweled_sword_zelretch":   # FGO CE / Ufotable: prismatic crystal, dark steel hilt
         def crystal(u, v, x, y):
             facet = ((x // 4) + (y // 6)) % 3
             k = abs(u - 0.5) * 2
             tones = ["#FFFFFF", "#E6F4FF", "#C9D3F2"] if u < 0.5 else ["#D2DBF5", "#B4C0EA", "#97A4D8"]
             col = tones[facet] if k > 0.12 else "#FFFFFF"
-            if k > 0.9:
+            if k > 0.9 or (facet == 2 and (x + y) % 9 == 0):
                 import colorsys
-                col = hexc([255 * q for q in colorsys.hsv_to_rgb((y / 32) % 1, 0.3, 1)])
+                col = hexc([255 * q for q in colorsys.hsv_to_rgb((y / 32 + x / 64) % 1, 0.35, 1)])
             return col
         swatch(c, 0, 0, 32, 32, crystal)
-        swatch(c, 32, 0, 32, 16, metal("#F2F5FA", "#8A93A0"))
-        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: mix("#E8ECF2", "#7C8592", v))
+        swatch(c, 32, 0, 32, 16, metal("#9AA0AA", "#34363C"))                      # pommel, collar
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: mix("#5E626A", "#24262A", u))  # grip
         swatch(c, 0, 32, 16, 16, gem_swatch("#FFFFFF", "#9FB4E6"))
         swatch(c, 16, 32, 16, 16, gem_swatch("#EAF4FF", "#B9C8EE"))
-        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#5A6270")
+        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#E8ECF4" if (x * 5 + y * 3) % 17 == 0
+               else mix("#5A5C62", "#26272C", (u + v) / 2))                       # dark crystal cluster
         swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#DDEBFF", u))
-    elif kind == "volumen_hydrargyrum":      # quicksilver, porcelain vase, brass band
+    elif kind == "volumen_hydrargyrum":      # anime / FGO CE: quicksilver in a glass test tube
         def quicksilver(u, v, x, y):
             ry = v * 1.6 - 0.6
             if ry < -0.15: return mix("#F4F8FC", "#B9CADB", (ry + 1) / 0.85)
             if ry < 0.05: return mix("#3A404A", "#596170", (ry + 0.15) / 0.2)
             return mix("#8E96A2", "#4C5360", min(1, ry))
         swatch(c, 0, 0, 32, 32, quicksilver)
-        swatch(c, 32, 0, 32, 16, metal("#F2D27A", "#8C6418"))                       # brass
-        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: "#5A7FC8" if (x + y) % 6 == 0 and 3 < y < 12
-               else mix("#FFFFFF", "#C9D0D8", u ** 1.5))                            # porcelain + glaze
+        swatch(c, 32, 0, 32, 16, metal("#F2D27A", "#8C6418"))
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: mix("#FFFFFF", "#C9D0D8", u ** 1.5))
         swatch(c, 0, 32, 16, 16, gem_swatch("#FFFFFF", "#9AA4B0"))
-        swatch(c, 16, 32, 16, 16, lambda u, v, x, y: mix("#E8ECF0", "#AEB6C0", v))  # porcelain shade
-        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1E2228")                      # vase mouth
-        swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#E8EEF4", u))
-    swatch(c, 0, 48, 64, 16, lambda u, v, x, y: mix("#2A2A30", "#18181C", v))
+        swatch(c, 16, 32, 16, 16, lambda u, v, x, y: mix("#E8ECF0", "#AEB6C0", v))
+        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1E2228")
+        swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#E8F2F8", "#C4D4DE", v))  # glass
+        swatch(c, 32, 48, 32, 16, lambda u, v, x, y: shade("#B88A58", 0.85) if (x * 3 + y * 5) % 7 == 0
+               else mix("#C49A68", "#8A6440", v))                                  # cork
+    for x0 in (0, 32):   # unused bottom slots stay dark
+        if not c.get(x0, 48):
+            swatch(c, x0, 48, 32, 16, lambda u, v, x, y: mix("#2A2A30", "#18181C", v))
     return c
 
 
 # =============================================================================================
-
-def table_top(base: Image.Image) -> Canvas:
-    c = Canvas(32, 32)
-    b = base.convert("RGBA").resize((32, 32), Image.NEAREST)
-    for y in range(32):
-        for x in range(32):
-            r, g, bb, _ = b.getpixel((x, y))
-            c.set(x, y, hexc((r, g, bb)))
-    cx = cy = 15.5
-    for y in range(32):
-        for x in range(32):
-            r = math.hypot(x - cx, y - cy)
-            if 13.0 <= r < 14.2: c.set(x, y, "#C21F35")
-            elif 10.4 <= r < 11.2: c.set(x, y, "#8E1426")
-            elif 11.2 <= r < 13.0:
-                ang = math.atan2(y - cy, x - cx)
-                k = (ang + math.pi) / (2 * math.pi) * 24
-                if abs(k - round(k)) < 0.15: c.set(x, y, "#E2364C")
-    pts = [(cx + 10.6 * math.sin(math.radians(72 * i)), cy - 10.6 * math.cos(math.radians(72 * i))) for i in range(5)]
-    for i in range(5):
-        for p in c.line(pts[i], pts[(i + 2) % 5]):
-            c.set(*p, "#E2364C")
-    for p in pts:
-        c.set(round(p[0]), round(p[1]), "#FF8A96")
-    for q in c.mask(lambda d: d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=1)):
-        c.set(*q, "#FFD0D6")
-    for (x, y) in [(0, 0), (31, 0), (0, 31), (31, 31), (1, 0), (0, 1), (30, 0), (31, 1), (0, 30), (1, 31), (30, 31), (31, 30)]:
-        c.set(x, y, "#D9A53A")
-    return c
-
-
-def table_side(base: Image.Image) -> Canvas:
-    """Top 6 rows: the desk edge (dark trim, gold inlay with rubies). Rest: dark log."""
-    c = Canvas(32, 32)
-    b = base.convert("RGBA").resize((32, 32), Image.NEAREST)
-    for y in range(32):
-        for x in range(32):
-            r, g, bb, _ = b.getpixel((x, y))
-            c.set(x, y, hexc((r, g, bb)))
-    for x in range(32):
-        c.set(x, 0, "#1E140C"); c.set(x, 5, "#1E140C")
-        gold = mix("#FFE08A", "#B5861E", 0.3 if x % 2 else 0.6)
-        for y in (1, 2, 3, 4):
-            c.set(x, y, gold if y in (2, 3) else mix("#B5861E", "#6A4A10", 0.4))
-    for x in range(3, 32, 8):
-        for (dx, dy) in ((0, 2), (1, 2), (0, 3), (1, 3)):
-            c.set(x + dx, dy, "#E0284A" if (dx, dy) != (0, 2) else "#FF8A9A")
-    return c
-
-
-def table_detail() -> Canvas:
-    """Props atlas: book cover (0,0), pages (16,0), candle wax (0,16), flame (16,16)."""
-    c = Canvas(32, 32)
-    swatch(c, 0, 0, 16, 16, lambda u, v, x, y: "#D9A53A" if x in (0, 15) or y in (0, 15) else mix("#6E1020", "#3A0810", v))
-    swatch(c, 16, 0, 16, 16, lambda u, v, x, y: "#2E2A22" if y % 3 == 0 and 2 < x < 13 else mix("#F2E8D0", "#D8C8A4", u))
-    swatch(c, 0, 16, 16, 16, lambda u, v, x, y: mix("#F4EEDC", "#C9BC98", u))
-    swatch(c, 16, 16, 16, 16, lambda u, v, x, y: mix("#FFF3B0", "#FF8A2A", v))
-    return c
-
 
 # =============================================================================================
 # Lineage and learning (Phase 4): grimoires and mob effect icons
@@ -1007,41 +1160,6 @@ def _base(base: Image.Image, size=32, tint=None, t=0.0) -> Canvas:
     return c
 
 
-def field_stone(bricks: Image.Image, smooth: Image.Image) -> Canvas:
-    """Boundary stone atlas (32x32, 2 px per model unit).
-    Left half (UV 0-8): the shaft, weathered stone with a column of carved rune grooves.
-    Top right (UV 8-16, 0-8): capstone, chiselled with a ring. Bottom right: dark plinth."""
-    c = Canvas(32, 32)
-    b = bricks.convert("RGBA").resize((32, 32), Image.NEAREST)
-    s = smooth.convert("RGBA").resize((32, 32), Image.NEAREST)
-    rnd = random.Random(zlib.crc32(b"field_stone"))
-    for y in range(32):
-        for x in range(32):
-            if x < 16:
-                r, g, bl, _ = s.getpixel((x, y))
-                col = mix(hexc((r, g, bl)), "#8C8676", 0.25)
-                if rnd.random() < 0.08: col = shade(col, 0.85)
-                if x in (0, 15): col = shade(col, 0.8)
-            else:
-                r, g, bl, _ = b.getpixel((x, y))
-                col = hexc((r, g, bl))
-                if y >= 16: col = shade(col, 0.72)
-            c.set(x, y, col)
-    # rune grooves down the shaft face (x 5-10): stacked glyphs, recessed (dark) with a lit lower lip
-    glyphs = [((6, 3), (9, 3), (7, 6)), ((6, 9), (9, 12), (6, 12), (9, 9)), ((7, 15), (8, 15), (8, 19), (6, 18)),
-              ((6, 22), (9, 22), (9, 25), (6, 25)), ((7, 27), (9, 29))]
-    for g in glyphs:
-        for a, bb in zip(g, g[1:]):
-            for p in c.line(a, bb):
-                c.set(*p, "#3A362E")
-                if p[1] + 1 < 32 and c.get(p[0], p[1] + 1) and c.get(p[0], p[1] + 1)[0] != "#3A362E":
-                    c.set(p[0], p[1] + 1, "#B8B09A")
-    # capstone ring
-    for p in c.mask(lambda d: d.ellipse([18, 2, 29, 13], outline=1)):
-        c.set(*p, "#4A463C")
-    return c
-
-
 FIELD_GEMS = {"off": ("#6E6A60", "#2A2824"), "alarm": ("#FFE9A0", "#A8741A"),
               "repel": ("#FF8A96", "#7A0F1E"), "conceal": ("#D4BCFF", "#3E1E8A")}
 
@@ -1060,64 +1178,6 @@ def field_gem(mode: str, size=16) -> Canvas:
     for i in range(size):
         c.set(i, i, mix(light, "#FFFFFF", 0.3) if i < size // 2 else mix(dark, light, 0.4))
     c.set(2, 2, "#FFFFFF"); c.set(3, 2, mix(light, "#FFFFFF", 0.6)); c.set(2, 3, mix(light, "#FFFFFF", 0.6))
-    return c
-
-
-def workshop_top(slate: Image.Image) -> Canvas:
-    """Workshop core plate: dark polished slate under a gold magic circle (ring, rune band,
-    hexagram, four cardinal points) with a jade centre for the leyline."""
-    c = _base(slate, tint="#1A1420", t=0.35)
-    cx = cy = 15.5
-    for y in range(32):
-        for x in range(32):
-            r = math.hypot(x - cx, y - cy)
-            if 13.2 <= r < 14.3: c.set(x, y, "#E7C15C")
-            elif 10.6 <= r < 11.4: c.set(x, y, "#B08A34")
-            elif 11.4 <= r < 13.2:
-                ang = math.atan2(y - cy, x - cx)
-                k = (ang + math.pi) / (2 * math.pi) * 20
-                if abs(k - round(k)) < 0.18: c.set(x, y, "#D4AE4E")
-    for k in range(2):
-        pts = [(cx + 10.4 * math.sin(math.radians(120 * i + 60 * k)), cy - 10.4 * math.cos(math.radians(120 * i + 60 * k))) for i in range(3)]
-        for i in range(3):
-            for p in c.line(pts[i], pts[(i + 1) % 3]):
-                c.set(*p, "#E7C15C")
-    for (x, y) in ((15, 0), (16, 0), (15, 31), (16, 31), (0, 15), (0, 16), (31, 15), (31, 16)):
-        c.set(x, y, "#FFE9A0")
-    for p in c.mask(lambda d: d.ellipse([cx - 2.5, cy - 2.5, cx + 2.5, cy + 2.5], fill=1)):
-        c.set(*p, "#3BE8A0")
-    c.set(14, 14, "#E8FFF4")
-    return c
-
-
-def workshop_side(slate: Image.Image) -> Canvas:
-    """Atlas: rows 0-5 a brass band with rivets (UV 0-3), the rest dark stone panels (UV 3-16)."""
-    c = _base(slate, tint="#1A1420", t=0.3)
-    for x in range(32):
-        c.set(x, 0, "#3A2A10"); c.set(x, 5, "#3A2A10")
-        for y in (1, 2, 3, 4):
-            c.set(x, y, mix("#F2D98A", "#B08A34", 0.25 if y in (2, 3) else 0.7) if x % 2 else mix("#E7C15C", "#8A6A22", 0.5 if y in (2, 3) else 0.8))
-    for x in range(3, 32, 8):
-        c.set(x, 2, "#FFF4C8"); c.set(x, 3, "#7A5A22")
-    for x in (0, 15, 16, 31):  # panel seams
-        for y in range(6, 32):
-            c.set(x, y, "#0C0A10")
-    for y in range(8, 30, 7):  # faint gold runes on the panels
-        for x0 in (6, 22):
-            c.set(x0, y, "#8A6A2A"); c.set(x0 + 1, y + 1, "#8A6A2A"); c.set(x0 + 2, y, "#8A6A2A")
-    return c
-
-
-def workshop_crystal(size=16) -> Canvas:
-    """The floating focus crystal: pale jade-to-sapphire, lit from the upper left."""
-    c = Canvas(size, size)
-    for y in range(size):
-        for x in range(size):
-            t = 0.5 * x / (size - 1) + 0.5 * y / (size - 1)
-            col = mix("#D8FFF0", "#3BE8A0", min(1, t * 1.4)) if t < 0.5 else mix("#3BE8A0", "#1A4A8A", (t - 0.5) * 2)
-            if (x + y) % 5 == 0: col = mix(col, "#FFFFFF", 0.25)
-            c.set(x, y, col)
-    c.set(2, 2, "#FFFFFF"); c.set(3, 3, "#F0FFF8")
     return c
 
 
@@ -1157,5 +1217,213 @@ def effect_taboo(size=18) -> Canvas:
     for (x, y) in ((6, 6), (11, 6), (6, 11), (11, 11)):               # chain links
         c.set(x, y, "#E7C15C"); c.set(x + 1, y, "#8A6A22")
     c.set(8, 8, "#FFFFFF"); c.set(9, 9, "#FFFFFF")
+    c.outline("#05030A")
+    return c
+
+
+# =============================================================================================
+# Mystic Eyes (Phase 8)
+# =============================================================================================
+
+# Iris colours. Canon where it shows: Medusa's Cybele has square pupils in a pale violet iris;
+# Shiki's Death Perception glows blue; Enchantment is Gold (Arcueid); Seeing Emotions is cut from
+# malachite; Flame from ruby. "Normal Mystic Eyes shine red or green, strong ones glow a luminous Gold":
+# ordinary eyes are red or green; Faker's Compulsion glows orange, Fujino's Distortion is blood-red.
+EYE_IRIS = {
+    "charm": "#C8283E", "binding": "#E04A3A", "flame": "#E0115F", "precognition": "#7ADF9A",
+    "illusion": "#3ACF72", "jinx": "#9A1A2A", "retrocognition": "#1E7A48", "compulsion": "#FF8A2A",
+    "distortion": "#8A0A14", "enchantment": "#F2C84A", "seeing_emotions": "#2FA86A",
+    "petrification": "#C8B8F0", "death_perception": "#4AA8FF",
+}
+
+
+def _eyeball(c: Canvas, cx, cy, r, iris, square_pupil=False):
+    """A preserved eyeball seen from the front: white globe, coloured iris, dark pupil, a highlight."""
+    for p in c.mask(lambda d: d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=1)):
+        k = math.hypot(p[0] - cx + 0.8, p[1] - cy + 0.8) / r
+        c.set(*p, mix("#F4F0EA", "#B8AEA4", min(1, k ** 2)))
+    ri = r * 0.58
+    for p in c.mask(lambda d: d.ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=1)):
+        k = math.hypot(p[0] - cx, p[1] - cy) / ri
+        c.set(*p, mix(shade(iris, 1.25), shade(iris, 0.6), k))
+    rp = r * 0.26
+    if square_pupil:
+        c.fill(c.poly([(cx - rp, cy - rp), (cx + rp, cy - rp), (cx + rp, cy + rp), (cx - rp, cy + rp)]), "#120A18")
+    else:
+        c.fill(c.mask(lambda d: d.ellipse([cx - rp, cy - rp, cx + rp, cy + rp], fill=1)), "#0E0A10")
+    c.set(round(cx - ri * 0.5), round(cy - ri * 0.5), "#FFFFFF")
+
+
+def mystic_eye_icon(kind: str, size=32) -> Canvas:
+    """A Mystic Eye as the Rail Zeppelin keeps them: in a glass cylinder of preserving fluid
+    (TYPE-MOON wiki, Rail Zeppelin: "glass cylinders containing more than ten thousand eyeballs";
+    "Mystic Eyeball.jpg": the eye with its nerve trailing below). Iris in the eye's colour."""
+    c = Canvas(size, size)
+    s = size / 32
+    x0, x1, y0, y1 = 8 * s, 23 * s, 5 * s, 28 * s
+    for y in range(int(y0), int(y1) + 1):                      # the glass and its fluid
+        for x in range(int(x0), int(x1) + 1):
+            u = (x - x0) / (x1 - x0)
+            col = mix("#BFE0E8", "#6E9AA8", u ** 1.3)
+            if y > y0 + 3 * s: col = mix(col, "#9AC8A0", 0.35)   # the preserving fluid
+            if 0.12 < u < 0.22: col = mix(col, "#FFFFFF", 0.6)    # highlight down the glass
+            c.set(x, y, col, 200)
+    for x in range(int(x0) - 1, int(x1) + 2):                  # brass caps
+        for y in list(range(int(y0) - 2, int(y0) + 1)) + list(range(int(y1), int(y1) + 3)):
+            c.set(x, y, mix("#F2D27A", "#7A5410", (x - x0 + 1) / (x1 - x0 + 2)))
+    cx, cy = 15.5 * s, 13.5 * s
+    for i in range(10):                                         # the optic nerve trailing down
+        t = i / 9
+        x = cx + 2.2 * s * math.sin(t * 3.2) + 1 * s
+        y = cy + 4 * s + t * 8 * s
+        w = 1.6 * s * (1 - t * 0.6)
+        for p in c.mask(lambda d: d.ellipse([x - w, y - w * 0.7, x + w, y + w * 0.7], fill=1)):
+            c.set(*p, mix("#E8C8C0", "#A07870", t))
+    _eyeball(c, cx, cy, 5.5 * s, EYE_IRIS[kind], square_pupil=(kind == "petrification"))
+    c.outline("#1E2A30")
+    return c
+
+
+def malachite_icon(size=32) -> Canvas:
+    """Malachite: a rounded green stone in concentric bands, polished on top."""
+    c = Canvas(size, size)
+    cx, cy, rx, ry = 15.5, 17, 12.5, 10
+    for p in c.mask(lambda d: d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=1)):
+        x, y = p
+        r = math.hypot((x - cx + 4) / rx, (y - cy + 6) / ry)
+        band = (r * 9) % 1
+        col = "#0E5A36" if band < 0.22 else mix("#2FB874", "#16804A", band)
+        k = math.hypot((x - cx) / rx, (y - cy) / ry)
+        c.set(x, y, shade(col, 1.18 - 0.35 * k))
+    c.set(11, 11, "#E8FFF2"); c.set(12, 11, "#B8F0D0"); c.set(11, 12, "#B8F0D0")
+    c.outline("#06301C")
+    return c
+
+
+# Mystic Eye Killers styles: (lens half-width, half-height, corner radius, rim px, drop, half-rim,
+# frame colour). Shiki Tohno's are canon; the rest follow glasses TYPE-MOON characters wear
+# (approved gap-fill). Matches client.vfx.EyeFaceLayer.Frames.
+KILLER_STYLES = {
+    "shiki": (5, 4, 2, 1, 0, False, "#24202A"),
+    "ciel": (5, 4, 4, 1, 0, False, "#262030"),
+    "mikiya": (5.5, 4, 0.5, 2, 0, False, "#101014"),
+    "touko": (5, 2.5, 0.5, 1, 1, False, "#30221C"),
+    "mash": (5, 4, 2, 1, 0, True, "#201A2A"),
+}
+
+
+def eye_killers_icon(style="shiki", size=32) -> Canvas:
+    """Mystic Eye Killers in one of KILLER_STYLES: two lenses, faintly tinted, with a glint."""
+    hx, hy, r, rim, drop, half, frame = KILLER_STYLES[style]
+    c = Canvas(size, size)
+    cy = 15 + drop
+    for lc in (8, 24):
+        box = [lc - hx, cy - hy, lc + hx, cy + hy]
+        lens = c.mask(lambda d: d.rounded_rectangle(box, radius=r, fill=1))
+        c.fill(lens, "#B8CCE0", 150)
+        for p in c.line((lc - hx + 2, cy - hy + 1), (lc - hx + 4, cy - hy + 1)): c.set(*p, "#FFFFFF")
+        ring = c.mask(lambda d: d.rounded_rectangle(box, radius=r, outline=1, width=rim))
+        if half:
+            ring = {(x, y) for (x, y) in ring if y <= cy}
+        c.fill(ring, frame)
+    by = cy - hy + 1
+    for p in c.line((8 + hx, by), (24 - hx, by), width=rim): c.set(*p, frame)   # bridge
+    for p in c.line((8 - hx, by), (1, by - 3), width=rim): c.set(*p, frame)     # temples
+    for p in c.line((24 + hx, by), (31, by - 3), width=rim): c.set(*p, frame)
+    return c
+
+
+def petrified_stone(size=64) -> Canvas:
+    """Cybele's stone, laid over a victim's model: mottled grey rock with fine dark cracks.
+    Tiles over any model's UVs (the stone layer stretches it across the entity texture)."""
+    import random
+    rnd = random.Random(7)
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            n = (math.sin(x * 0.45 + y * 0.2) + math.sin(x * 0.13 - y * 0.37) + math.sin((x + y) * 0.71)) / 3
+            g = 0.5 + 0.35 * n + rnd.uniform(-0.12, 0.12)
+            c.set(x, y, mix("#6E6C72", "#C4C2C8", max(0.0, min(1.0, g))))
+    for _ in range(9):                                   # cracks: short zigzag runs
+        x, y = rnd.uniform(0, size), rnd.uniform(0, size)
+        ang = rnd.uniform(0, math.tau)
+        for _ in range(rnd.randint(6, 12)):
+            ang += rnd.uniform(-0.9, 0.9)
+            nx, ny = x + math.cos(ang) * 3, y + math.sin(ang) * 3
+            for p in c.line((x, y), (nx, ny)):
+                c.set(p[0] % size, p[1] % size, "#3E3C42")
+            x, y = nx, ny
+    return c
+
+
+def _effect_eye(c: Canvas, iris, lid="#2A1A20"):
+    """An almond eye filling an 18px effect icon."""
+    eye = c.mask(lambda d: d.polygon([(1, 9), (5, 4), (12, 4), (16, 9), (12, 14), (5, 14)], fill=1))
+    c.fill(eye, "#F2EEE8")
+    for p in c.mask(lambda d: d.ellipse([5, 5, 12, 12], fill=1)):
+        if p in eye: c.set(*p, mix(shade(iris, 1.2), shade(iris, 0.6), math.hypot(p[0] - 8.5, p[1] - 8.5) / 4))
+    for p in c.mask(lambda d: d.ellipse([7, 7, 10, 10], fill=1)): c.set(*p, "#0E0A10")
+    c.set(7, 7, "#FFFFFF")
+
+
+def effect_beguiled(size=18) -> Canvas:
+    """Charm and Illusion: a red-glowing eye and a small heart."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#E0405A")
+    for p in c.mask(lambda d: d.polygon([(13, 1), (15, 0), (17, 2), (14, 5), (11, 2), (12, 0)], fill=1)): c.set(*p, "#FF6A88")
+    c.outline("#05030A")
+    return c
+
+
+def effect_bound(size=18) -> Canvas:
+    """Binding: a blue eye crossed by chains."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#3A8CE8")
+    for p in c.line((0, 3), (17, 15)): c.set(*p, "#9AA4B0")
+    for p in c.line((0, 15), (17, 3)): c.set(*p, "#9AA4B0")
+    c.outline("#05030A")
+    return c
+
+
+def effect_misfortune(size=18) -> Canvas:
+    """Jinx: a dim yellow eye under a falling crack."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#B8A83A")
+    for a, b in (((9, 0), (7, 4)), ((7, 4), (10, 9)), ((10, 9), (8, 17))):
+        for p in c.line(a, b): c.set(*p, "#1A1A10")
+    c.outline("#05030A")
+    return c
+
+
+def effect_petrifying(size=18) -> Canvas:
+    """Petrification: a grey stone eye, cracked, with Cybele's square pupil."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#C8B8F0")
+    for (x, y), (col, a) in list(c.px.items()):
+        g = sum(int(col[i:i + 2], 16) for i in (1, 3, 5)) // 3
+        c.set(x, y, mix("#5A5A5E", "#B8B8BC", g / 255), a)
+    c.fill(c.poly([(7, 7), (10, 7), (10, 10), (7, 10)]), "#2A2A2E")
+    for p in c.line((3, 6), (6, 9)): c.set(*p, "#2A2A2E")
+    for p in c.line((12, 11), (15, 9)): c.set(*p, "#2A2A2E")
+    c.outline("#05030A")
+    return c
+
+
+def effect_enthralled(size=18) -> Canvas:
+    """Enchantment: the vampire's golden eye."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#F2C84A")
+    for x in (2, 15):
+        c.set(x, 2, "#FFE9A0"); c.set(x, 16, "#FFE9A0")
+    c.outline("#05030A")
+    return c
+
+
+def effect_eye_rejection(size=18) -> Canvas:
+    """An artificial eye rejected: a jewel-cut iris ringed with inflamed red veins."""
+    c = Canvas(size, size)
+    _effect_eye(c, "#2FC8B8")
+    for a, b in (((1, 9), (5, 8)), ((16, 9), (12, 10)), ((4, 5), (6, 7)), ((13, 13), (11, 11))):
+        for p in c.line(a, b): c.set(*p, "#E0304A")
     c.outline("#05030A")
     return c
