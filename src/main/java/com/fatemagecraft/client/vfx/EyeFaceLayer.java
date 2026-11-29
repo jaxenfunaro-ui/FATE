@@ -68,7 +68,7 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     private static final int RES = 64, W = 8 * RES, H = 2 * RES;
     /** Hi-res pixels per design unit: the eye is laid out in units of 1/16 skin pixel. */
     private static final float S = RES / 16f;
-    private static final ModelPart PLANE, LIDS_PART, GLASSES, TEMPLES;
+    private static final ModelPart PLANE, LID_SKIN, LIDS_PART, GLASSES, TEMPLES;
     private static final int FRAME_COLOR = 0xFF24202A;
     /** The glasses' front spans the hat layer's 9 px; x in its texture starts at face column -0.5. */
     private static final int GW = 9 * RES;
@@ -79,6 +79,11 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         mesh.getRoot().addOrReplaceChild("eyes", CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-4 * RES, -4.5f * RES, -4.05f * RES, W, H, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
         PLANE = LayerDefinition.create(mesh, W, H).bakeRoot().getChild("eyes");
+        // The upper lid's skin over the eye, just behind the eye plane (tinted per skin).
+        MeshDefinition lidSkin = new MeshDefinition();
+        lidSkin.getRoot().addOrReplaceChild("lid_skin", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-4 * RES, -4.5f * RES, -4.04f * RES, W, H, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
+        LID_SKIN = LayerDefinition.create(lidSkin, W, H).bakeRoot().getChild("lid_skin");
         // The skin's eye pixels, row 4 (y -4..-3) at columns 1-2 and 5-6; between the face and the eyes.
         MeshDefinition lids = new MeshDefinition();
         lids.getRoot().addOrReplaceChild("lids", CubeListBuilder.create().texOffs(0, 0)
@@ -174,8 +179,9 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         float open = state.getRenderData(OPENNESS) instanceof Float f ? f : 1f;
         float eased = open * open * (3 - 2 * open);
         RenderType[] rt = TYPES.computeIfAbsent(type, EyeFaceLayer::build)[Math.round(eased * (FRAMES - 1))];
-        Identifier skin = state.skin.body().texturePath();
-        out.submitModelPart(LIDS_PART, pose, white(), light, overlay, null, LID_COLOR.computeIfAbsent(skin, EyeFaceLayer::lidColor));
+        int lidColor = LID_COLOR.computeIfAbsent(state.skin.body().texturePath(), EyeFaceLayer::lidColor);
+        out.submitModelPart(LIDS_PART, pose, white(), light, overlay, null, lidColor);
+        if (open < 1) out.submitModelPart(LID_SKIN, pose, rt[2], light, overlay, null, lidColor);
         out.submitModelPart(PLANE, pose, rt[0], light, overlay, null, -1);
         float pulse = 0.8f + 0.2f * Mth.sin(state.ageInTicks * 0.15f);
         if (open > 0) out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
@@ -298,12 +304,13 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     private static RenderType[][] build(MysticEyeType t) {
         RenderType[][] frames = new RenderType[FRAMES][];
         for (int f = 0; f < FRAMES; f++) {
-            int[] eye = new int[W * H], glow = new int[W * H];
+            int[] eye = new int[W * H], glow = new int[W * H], lid = new int[W * H];
             float open = f / (FRAMES - 1f);
-            paint(eye, glow, t, 2 * RES, -1, open);   // image left: the model's right eye, wing pointing outward
-            paint(eye, glow, t, 6 * RES, 1, open);
+            paint(eye, glow, lid, t, 2 * RES, -1, open);   // image left: the model's right eye, wing pointing outward
+            paint(eye, glow, lid, t, 6 * RES, 1, open);
             frames[f] = new RenderType[]{RenderTypes.entityTranslucent(upload(eye, t, "eye_" + f)),
-                    RenderTypes.energySwirl(upload(glow, t, "glow_" + f), 0, 0)};
+                    RenderTypes.energySwirl(upload(glow, t, "glow_" + f), 0, 0),
+                    RenderTypes.entityTranslucent(upload(lid, t, "lid_" + f))};
         }
         return frames;
     }
@@ -312,9 +319,11 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
      * One almond eye centred at hi-res column cx; side -1/+1 picks which corner carries the lash
      * wing. Laid out in design units (1/16 skin pixel), sampled at {@link #S} pixels per unit, with
      * edges smoothed over one hi-res pixel. {@code open} 0..1 lowers the upper lid, with its lash
-     * line and lashes, down to the lower lid.
+     * line and lashes, down to the lower lid; {@code lid} gets the lid's skin over the part of the
+     * open eye it covers (white, shaded toward the lash line; tinted with the skin's colour), so a
+     * closed eye keeps the open eye's shape. Once the lid is mostly down its lashes hang downward.
      */
-    static void paint(int[] eye, int[] glow, MysticEyeType t, int cx, int side, float open) {
+    static void paint(int[] eye, int[] glow, int[] lid, MysticEyeType t, int cx, int side, float open) {
         int col = iris(t);
         boolean petri = t == MysticEyeType.PETRIFICATION, death = t == MysticEyeType.DEATH_PERCEPTION;
         float ecx = cx / S, cy = H / S / 2f, hw = 21, hh = 10;
@@ -328,19 +337,25 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
                 float lift = 0.18f * u * side;                          // outer corner sits a touch higher
                 float w2 = Math.max(0, 1 - u * u);
                 float bot = 0.85f * (float) Math.pow(w2, 0.9) - lift;
-                float top = Mth.lerp(open, bot, -(float) Math.pow(w2, 0.55) - lift);   // the upper lid
+                float openTop = -(float) Math.pow(w2, 0.55) - lift;
+                float top = Mth.lerp(open, bot, openTop);              // the upper lid
                 int i = y * W + x;
                 float dx = px - icx, dy = py - icy, dI = (float) Math.hypot(dx, dy);
                 float halo = Mth.clamp(1 - (dI - ir) / 9f, 0, 1) * open;
                 // coverage of the eye opening, smoothed at the lids and corners
                 float inTop = (v - top) * hh, inBot = (bot - v) * hh, inSide = (1 - Math.abs(u)) * hw;
                 float cover = edge(Math.min(Math.min(inTop, inBot), inSide), aa);
+                float almond = edge(Math.min(Math.min((v - openTop) * hh, inBot + 1.5f), inSide), aa);   // the open eye's outline
+                float lidA = almond * (1 - cover);
+                if (lidA > 0) lid[i] = ARGB.color(Math.round(lidA * 255),
+                        mix(Mth.clamp(-inTop / 6f, 0, 1), 0xB4ACAC, 0xFFFFFF));   // shaded toward the lash line
 
                 // ---- around the eye: lash line, separate lashes, lid crease, lower lid
                 float wing = u * side > 0.4f ? 5f * (u * side - 0.4f) / 0.6f : 0;       // thickens into the wing
                 float lashW = 2.8f + wing, above = -inTop;              // design units above the upper lid
                 float lash = Math.abs(u) < (u * side > 0 ? 1.12f : 1f) ? edge(lashW - above, aa) * edge(above + aa, aa) : 0;
-                lash = Math.max(lash, lashes(u * side, above, aa));
+                lash = Math.max(lash, open >= 0.2f ? lashes(u * side, above, aa)
+                        : lashes(u * side, inTop * 1.6f, aa));         // a lowered lid's lashes hang down
                 float crease = Math.abs(u) < 0.8f ? edge(0.7f - Math.abs(above - 6.5f + 2 * u * u), aa) * 0.35f * (1 - Math.abs(u) / 0.8f) : 0;
                 float below = -inBot;
                 float lower = Math.abs(u) < 0.92f ? edge(1.3f - Math.abs(below - 0.4f), aa) * 0.6f * (1 - Math.abs(u)) : 0;
