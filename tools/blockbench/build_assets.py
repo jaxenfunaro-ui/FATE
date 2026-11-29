@@ -400,43 +400,8 @@ def gandr_orb() -> Model:
     return m
 
 
-def gem_model(cut: str) -> Model:
-    """3D stones for the four cuts. Texture is a variable (#gem) so seven gems share four models."""
-    m = Model(f"gem_{cut}_3d", "#gem", GEM_SWATCHES, ASSETS / "textures/item/3d/gem_ruby.png")
-    oct_ = lambda name, x0, y0, z0, x1, y1, z1: (
-        m.cube(name, [x0, y0, z0], [x1, y1, z1], GEM_FACES),
-        m.cube(name + "_45", [x0, y0, z0], [x1, y1, z1], GEM_FACES, [0, 45, 0], [8, (y0 + y1) / 2, 8]))
-    if cut == "brilliant":   # crown above a wide girdle, pavilion tapering to a point
-        crown = [(3.4, 8.0, 8.8), (2.8, 8.8, 9.6), (2.0, 9.6, 10.2)]
-        for i, (h, a, b) in enumerate([(4.4, 7.0, 7.8)] + crown):
-            oct_(f"crown_{i}", 8 - h, a, 8 - h, 8 + h, b, 8 + h)
-        for i in range(6):
-            h = 4.2 * (1 - (i + 1) / 7)
-            oct_(f"pavilion_{i}", 8 - h, 7.0 - (i + 1) * 0.85, 8 - h, 8 + h, 7.0 - i * 0.85, 8 + h)
-    elif cut == "cushion":   # flatter, rounder top-view stone
-        for i, (rx, rz, a, b) in enumerate([(4.6, 3.8, 5.2, 6.4), (4.2, 3.5, 6.4, 7.6), (3.2, 2.6, 7.6, 8.4), (2.0, 1.6, 8.4, 8.9),
-                                            (3.8, 3.1, 4.4, 5.2), (2.6, 2.1, 3.8, 4.4)]):
-            m.cube(f"layer_{i}", [8 - rx, a, 8 - rz], [8 + rx, b, 8 + rz], GEM_FACES)
-            m.cube(f"layer45_{i}", [8 - rx * 0.86, a, 8 - rz * 0.86], [8 + rx * 0.86, b, 8 + rz * 0.86], GEM_FACES, [0, 45, 0], [8, (a + b) / 2, 8])
-    elif cut == "pear":      # a teardrop: round body tapering to a point along +Z, domed on top
-        slices = [(10.6, 3.0), (9.4, 3.4), (8.2, 3.2), (7.0, 2.7), (5.8, 2.0), (4.8, 1.3), (4.0, 0.7)]
-        for i, (cz, r) in enumerate(slices):
-            m.cube(f"body_{i}", [8 - r, 5.0, cz - 0.7], [8 + r, 7.4, cz + 0.7], GEM_FACES)
-            m.cube(f"dome_{i}", [8 - r * 0.7, 7.4, cz - 0.6], [8 + r * 0.7, 8.4, cz + 0.6], GEM_FACES)
-            m.cube(f"base_{i}", [8 - r * 0.6, 4.2, cz - 0.6], [8 + r * 0.6, 5.0, cz + 0.6], GEM_FACES)
-    else:                    # step cut: stacked chamfered rectangles
-        for i, (rx, rz, a, b) in enumerate([(4.8, 3.4, 5.0, 6.2), (4.4, 3.0, 6.2, 7.2), (3.6, 2.3, 7.2, 8.0), (2.6, 1.5, 8.0, 8.6),
-                                            (4.0, 2.7, 4.2, 5.0), (3.0, 1.9, 3.6, 4.2)]):
-            m.cube(f"step_{i}", [8 - rx, a, 8 - rz], [8 + rx, b, 8 + rz], GEM_FACES)
-            c = min(rx, rz) * 0.5
-            for j, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-                x, z = 8 + sx * (rx - c * 0.35), 8 + sz * (rz - c * 0.35)
-                m.cube(f"chamfer_{i}_{j}", [x - c * 0.5, a, z - c * 0.5], [x + c * 0.5, b, z + c * 0.5], GEM_FACES, [0, 45, 0], [x, (a + b) / 2, z])
-    return m
-
-
-GEM_CUT = {"cut_quartz": "brilliant", "cut_diamond": "brilliant", "cut_amethyst": "pear", "cut_emerald": "step",
-           "ruby": "cushion", "sapphire": "cushion", "topaz": "cushion", "jade": "cushion"}
+GEM_CUT = {g: "oval" for g in ("cut_quartz", "cut_diamond", "cut_amethyst", "cut_emerald", "ruby", "sapphire", "topaz", "jade")}
+# every gem takes Ufotable's oval table cut (mesh_assets.gem builds the shared gem_oval_3d mesh)
 
 
 
@@ -500,12 +465,6 @@ def build_models(bb: Blockbench):
     write_json(ASSETS / "models/item/gandr_orb.json", model)  # the bolt is only ever seen in 3D
     write_json(ASSETS / "items/gandr_orb.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/gandr_orb"}})
     print(f"  gandr_orb: {len(model['elements'])} cubes")
-    for cut in ("brilliant", "cushion", "pear", "step"):
-        model = gem_model(cut).build(bb)
-        model["textures"] = {k: "#gem" for k in model["textures"]}
-        model["display"] = GEM_DISPLAY
-        write_json(ASSETS / f"models/item/gem_{cut}_3d.json", model)
-        print(f"  gem_{cut}_3d: {len(model['elements'])} cubes")
     for gem, cut in GEM_CUT.items():
         write_json(ASSETS / f"models/item/{gem}_3d.json", {
             "parent": f"{NS}:item/gem_{cut}_3d",

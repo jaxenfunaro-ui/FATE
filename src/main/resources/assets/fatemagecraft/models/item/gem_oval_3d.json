@@ -1,6 +1,6 @@
 {
   "loader": "neoforge:obj",
-  "model": "fatemagecraft:models/item/gem_step_3d.obj",
+  "model": "fatemagecraft:models/item/gem_oval_3d.obj",
   "flip_v": true,
   "automatic_culling": false,
   "textures": {

@@ -162,62 +162,22 @@ def faceted_top(c: Canvas, name: str, girdle, table):
 
 
 def gem_icon(name: str, size=32) -> Canvas:
+    """Every gem in Ufotable's oval table cut (as the 3D gem): seen from above and in front, an
+    elongated octagon girdle around a big table and its ring of crown facets, with the deep
+    pavilion narrowing below to its keel."""
     c = Canvas(size, size)
     s = size / 32
-    if name in ("cut_quartz", "cut_diamond"):          # brilliant, side profile
-        _, base, light, table_c, edge = GEMS[name]
-        top, girdle_y, point = 7 * s, 13 * s, 28 * s
-        xl, xr, tl, tr = 2 * s, 29 * s, 8 * s, 23 * s
-        crown = c.poly([(tl, top), (tr, top), (xr, girdle_y), (xl, girdle_y)])
-        pav = c.poly([(xl, girdle_y + 1 * s), (xr, girdle_y + 1 * s), (15.5 * s, point)])
-        for (x, y) in crown:
-            u = (x - xl) / (xr - xl)
-            band = int(u * 6)
-            t = [0.95, 0.75, 0.9, 0.62, 0.45, 0.3][min(5, band)]
-            if y < top + 2 * s and tl + 1 <= x <= tr - 1: t = 1.1
-            c.set(x, y, table_c if t > 1 else gem_tone(name, t))
-        for (x, y) in pav:
-            u = (x - xl) / (xr - xl)
-            band = int(u * 5)
-            t = [0.72, 0.55, 0.42, 0.3, 0.18][min(4, band)]
-            c.set(x, y, gem_tone(name, t))
-        for x in range(int(xl), int(xr) + 1):
-            c.set(x, girdle_y, light)
-        c.outline(edge)
-        c.sparkle(int(25 * s), int(4 * s), arm=2 if size >= 32 else 1)
-        c.set(int(11 * s), int(9 * s), "#FFFFFF")
-    elif name == "cut_emerald":                         # step cut
-        outer = [(4, 6), (27, 6), (29, 8), (29, 24), (27, 26), (4, 26), (2, 24), (2, 8)]
-        mid_ = [(7, 9), (24, 9), (26, 11), (26, 21), (24, 23), (7, 23), (5, 21), (5, 11)]
-        table = [(10, 12), (21, 12), (22, 13), (22, 19), (21, 20), (10, 20), (9, 19), (9, 13)]
-        sc = lambda pts: [(x * s, y * s) for x, y in pts]
-        faceted_top(c, name, sc(outer), sc(mid_))
-        faceted_top_inner = Canvas(size, size)
-        faceted_top(faceted_top_inner, name, sc(mid_), sc(table))
-        for p, v in faceted_top_inner.px.items():
-            if p in c.px and v[0] != GEMS[name][4]:
-                c.px[p] = v
-        c.sparkle(int(27 * s), int(3 * s), arm=2)
-    elif name == "cut_amethyst":                        # pear
-        girdle = []
-        for i in range(16):
-            a = 2 * math.pi * i / 16 - math.pi / 2
-            r = 1.0
-            x, y = math.cos(a), math.sin(a)
-            if y < 0:  # narrow toward the tip at the top
-                x *= 1 + y * 0.55
-                y *= 1.35
-            girdle.append((15.5 * s + x * 11 * s * r, 17 * s + y * 11 * s))
-        table = [(15.5 * s + (gx - 15.5 * s) * 0.45, 17.5 * s + (gy - 17 * s) * 0.45) for gx, gy in girdle]
-        faceted_top(c, name, girdle, table)
-        c.sparkle(int(24 * s), int(5 * s), arm=2)
-    else:                                               # ruby / sapphire / topaz: faceted cushion
-        girdle = regular(15.5 * s, 16 * s, 13.5 * s, 12 * s, 16, rot=math.pi / 16)
-        table = regular(15.5 * s, 15.5 * s, 6.5 * s, 5.5 * s, 16, rot=math.pi / 16)
-        # octagonal table reads better than a 16-gon at this size
-        table = [table[i - (i % 2)] for i in range(16)]
-        faceted_top(c, name, girdle, table)
-        c.sparkle(int(26 * s), int(4 * s), arm=2)
+    edge = GEMS[name][4]
+    cx, cy = 15.5 * s, 12 * s
+    girdle = regular(cx, cy, 14 * s, 7.5 * s, 8, rot=math.pi / 8)
+    table = regular(cx, cy - 0.8 * s, 8.4 * s, 4.2 * s, 8, rot=math.pi / 8)
+    f = sorted((p for p in girdle if p[1] >= cy - 0.01), key=lambda p: p[0])   # the front girdle, left to right
+    k0, k1 = (cx - 2.5 * s, 25 * s), (cx + 2.5 * s, 25 * s)                    # the pavilion's keel
+    for poly, tone in (([f[0], f[1], k0], 0.22), ([f[1], f[2], k1, k0], 0.5), ([f[2], f[3], k1], 0.34)):
+        c.fill(c.poly(poly), gem_tone(name, tone))
+    faceted_top(c, name, girdle, table)
+    c.outline(edge)
+    c.sparkle(int(26 * s), int(3 * s), arm=2 if size >= 32 else 1)
     return c
 
 

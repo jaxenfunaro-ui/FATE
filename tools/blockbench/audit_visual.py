@@ -63,7 +63,7 @@ def mesh_models():
     import mesh_assets as ma
     return {"azoth_dagger_3d": ma.azoth_dagger, "black_key_3d": ma.black_key, "jeweled_sword_zelretch_3d": ma.zelretch,
             "volumen_hydrargyrum_3d": ma.volumen, "gandr_orb": ma.gandr_orb,
-            **{f"gem_{c}_3d": (lambda c=c: ma.gem(c)) for c in ("brilliant", "cushion", "pear", "step")}}
+            "gem_oval_3d": ma.gem}
 
 
 def audit_model(bb: Blockbench, name: str, builder):

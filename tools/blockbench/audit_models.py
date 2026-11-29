@@ -114,7 +114,7 @@ def report(name: str, rows):
 
 def main(names):
     models = names or ["azoth_dagger_3d", "black_key_3d", "jeweled_sword_zelretch_3d", "volumen_hydrargyrum_3d",
-                       "gandr_orb", "gem_brilliant_3d", "gem_cushion_3d", "gem_pear_3d", "gem_step_3d", "block:magecraft_table",
+                       "gandr_orb", "block:magecraft_table",
                        "block:workshop_core", "block:bounded_field_stone", "block:jewel_barrier"]
     totals = [0, 0, 0]
     for n in models:

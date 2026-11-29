@@ -1,5 +1,5 @@
 {
-  "parent": "fatemagecraft:item/gem_cushion_3d",
+  "parent": "fatemagecraft:item/gem_oval_3d",
   "textures": {
     "gem": "fatemagecraft:item/3d/gem_topaz",
     "particle": "fatemagecraft:item/3d/gem_topaz"

@@ -45,32 +45,15 @@ GEM_TEX = ("fatemagecraft:item/3d/gem_ruby", ASSETS / "textures/item/3d/gem_ruby
 GEM_DISPLAY = None  # filled from build_assets at run time
 
 
-def gem(cut: str) -> MeshModel:
+def gem(cut: str = "oval") -> MeshModel:
+    """Canon: every jewel in Ufotable's UBW jewel scenes (wiki "Rin jewel nullify.gif", "Rin jewel
+    attacks.gif", "Rin jewel block.gif") has one cut: an oval stone (an elongated octagon girdle)
+    with a big flat table about 60% of its width, one ring of trapezoid crown facets and a deep
+    pavilion. All eight gems share it; their colour tells them apart."""
     m = MeshModel(f"gem_{cut}_3d", {"gem": GEM_TEX}, GEM_SW, density=4.0)
     mesh = m.mesh("stone")
-    if cut == "brilliant":      # round brilliant: 8 main facets, pointed culet, table
-        prof = [(0, 1.5), (3.2, 4.5), (6.0, 7.0), (6.0, 7.7), (4.6, 9.2), (3.2, 10.0)]
-        mesh.extend(*lathe(prof, 8, "mid", phase=math.pi / 8, cap_role="table"))
-    elif cut == "cushion":      # cushion: rounded square, 12 facets, short pavilion
-        prof = [(0, 2.0), (3.8, 4.4), (6.2, 6.6), (6.2, 7.3), (5.0, 8.8), (3.4, 9.6)]
-        mesh.extend(*lathe(prof, 12, "mid", phase=math.pi / 12, cap_role="table"))
-        mesh.transformed(lambda v: (8 + (v[0] - 8) * (1 + 0.12 * abs(math.cos(2 * math.atan2(v[2] - 8, v[0] - 8)))), v[1],
-                                    8 + (v[2] - 8) * (1 + 0.12 * abs(math.cos(2 * math.atan2(v[2] - 8, v[0] - 8))))))
-    elif cut == "pear":         # pear (teardrop): a round brilliant drawn out to a point on one side
-        prof = [(0, 1.5), (3.0, 4.5), (5.4, 7.0), (5.4, 7.7), (4.1, 9.2), (2.8, 10.0)]
-        mesh.extend(*lathe(prof, 10, "mid", phase=0.0, cap_role="table"))
-
-        def pull(v):
-            dx, dz = v[0] - 8, v[2] - 8
-            if dx > 0:   # the pointed end, toward +X
-                dx *= 1 + 0.9 * (dx / 5.4) ** 1.5
-                dz *= 1 - 0.55 * min(1, dx / 9)
-            return (8 + dx - 1.5, v[1], 8 + dz)
-        mesh.transformed(pull)
-    elif cut == "step":         # step (emerald) cut: an octagon stretched to a rectangle, stepped crown
-        prof = [(0, 2.5), (2.6, 4.2), (5.2, 6.2), (6.2, 7.0), (6.2, 7.6), (5.2, 8.6), (4.0, 9.6)]
-        mesh.extend(*lathe(prof, 8, "mid", phase=math.pi / 8, cap_role="table", scale_z=0.7))
-        mesh.transformed(lambda v: (8 + (v[0] - 8) * 1.15, v[1], v[2]))
+    prof = [(0, 2.2), (3.2, 4.9), (5.9, 6.7), (5.9, 7.2), (3.7, 9.0)]   # culet, pavilion, girdle, crown, table
+    mesh.extend(*lathe(prof, 8, "mid", phase=math.pi / 8, cap_role="table", scale_z=0.66))
     orient_outward(mesh)
     shade_roles(mesh)
     return m
@@ -326,7 +309,7 @@ def run(names):
         run_codes(bb, ba)
     if not names or "gems" in names:
         print("gems:")
-        for cut in ("brilliant", "cushion", "pear", "step"):
+        for cut in ("oval",):
             model = gem(cut)
             model.write(bb, "item", display=ba.GEM_DISPLAY)
             # the cut's base model carries the geometry; each gem's _3d model only names its texture
