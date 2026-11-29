@@ -398,6 +398,28 @@ public final class ScreenshotTour {
             cmd("gamemode creative @p");
         }));
 
+        // ---- your own circuits on the bare arm, first person: idle, mid-chant, overheating ----
+        s.add(new Step(2, () -> {
+            cmd("clear @p");
+            cmd("tp @p 0.5 -60 0.5 0 10");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            if (!com.fatemagecraft.registry.ModAttachments.get(mc.player).circuitsActive()) send(ToggleCircuitsPayload.INSTANCE);
+        }));
+        s.add(shot(30, "25_circuits_arm_idle"));
+        s.add(new Step(2, () -> {
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> com.fatemagecraft.magecraft.AriaChant.start(server.getPlayerList().getPlayer(uuid),
+                    com.fatemagecraft.registry.ModMagecraft.REINFORCEMENT.get(), com.fatemagecraft.magus.AriaTier.FULL_ARIA));
+        }));
+        s.add(shot(35, "26_circuits_arm_chanting"));
+        s.add(new Step(2, () -> {
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid)).setCircuitHeat(130));
+        }));
+        s.add(shot(10, "27_circuits_arm_overheat"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

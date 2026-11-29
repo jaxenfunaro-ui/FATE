@@ -126,6 +126,7 @@ public final class ModGameTests {
         TESTS.register("familiar_binding", () -> arena(ModGameTests::familiarBinding));
         TESTS.register("trimmau", () -> arena(ModGameTests::trimmauTest));
         TESTS.register("shape_ist_leben", () -> arena(ModGameTests::shapeIstLeben));
+        TESTS.register("circuit_pattern", () -> ModGameTests::circuitPattern);
     }
 
     /**
@@ -1167,5 +1168,34 @@ public final class ModGameTests {
         h.assertTrue(FamiliarService.familiars(p, FamiliarKind.WIRE_EAGLE).size() == 1, "the eagle takes shape");
         h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.GOLD_NUGGET) == 0, "the wire is spent");
         h.succeed();
+    }
+
+    /** Seeded circuit traces: stable per magus, unique between magi, denser with more circuits, arm-only. */
+    private static void circuitPattern(GameTestHelper h) {
+        int[] a = com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 27, 1.2f, false);
+        h.assertTrue(java.util.Arrays.equals(a, com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 27, 1.2f, false)), "same magus, same circuits");
+        h.assertTrue(!java.util.Arrays.equals(a, com.fatemagecraft.magus.circuit.CircuitPattern.paint(43L, 27, 1.2f, false)), "another magus, other circuits");
+        int few = lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 1, 1.2f, false));
+        int many = lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 100, 1.2f, false));
+        h.assertTrue(few > 0 && many > few, "more circuits light more of the arm: " + few + " vs " + many);
+        for (boolean slim : new boolean[]{false, true}) {
+            int[] px = com.fatemagecraft.magus.circuit.CircuitPattern.glow(com.fatemagecraft.magus.circuit.CircuitPattern.paint(7L, 100, 3f, slim), slim);
+            int around = com.fatemagecraft.magus.circuit.CircuitPattern.around(slim);
+            int top = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+            int bottom = top + com.fatemagecraft.magus.circuit.CircuitPattern.LENGTH;
+            int size = com.fatemagecraft.magus.circuit.CircuitPattern.SIZE;
+            for (int i = 0; i < px.length; i++) {
+                if (px[i] == 0) continue;
+                int x = i % size, y = i / size;
+                h.assertTrue(x < around && y >= top && y < bottom, "trace off the arm sides at " + x + "," + y + (slim ? " (slim)" : ""));
+            }
+        }
+        h.succeed();
+    }
+
+    private static int lit(int[] px) {
+        int n = 0;
+        for (int p : px) if (p != 0) n++;
+        return n;
     }
 }

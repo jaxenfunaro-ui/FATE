@@ -320,7 +320,7 @@ Three automated layers, none of which needs anyone at the keyboard:
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 
-The repo lives in OneDrive on the main dev machine; Gradle there can fail with "Failed to clean up stale outputs". The runners delete `build/classes` and `build/resources` first; do the same before a manual `gradlew` run if it happens.
+The repo lives in OneDrive on the main dev machine, and OneDrive turns generated files into cloud placeholders Gradle cannot read. Set `fate_out_dir` in `~/.gradle/gradle.properties` (e.g. `fate_out_dir=C:/Users/you/FATE-dev`) and `build/`, `run/`, `run-server/` and `run-screenshots/` all live there instead; the runners read the same setting. Without it they stay in the repo, and the runners delete `build/classes` and `build/resources` before each run.
 
 ## Build
 

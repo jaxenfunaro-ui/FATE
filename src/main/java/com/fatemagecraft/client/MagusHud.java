@@ -5,6 +5,8 @@ import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.MagusBalance;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModMagecraft;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -15,11 +17,13 @@ import net.minecraft.util.Mth;
 /**
  * Compact top-left panel:
  * <pre>
- *  ◆ CIRCUITS ON   [heat bar]
+ *  ◆ CIRCUITS ON   ×27 Q1.20
  *  Od    ██████████░░  412/550
  *  Mana  ███░░░░░░░░░  Leyline 28%
- *  Aria  ■■■□□□□□□□    3/10      (idle: "Gandr · Single-Line")
+ *  Aria  Gandr         3/10      (idle: "Gandr · Single-Line")
+ *        “The formula turns; the world listens.”
  * </pre>
+ * Circuit heat is not a bar: it shows on the arm itself ({@code CircuitArmGlow}).
  */
 public final class MagusHud {
     private MagusHud() {}
@@ -44,8 +48,9 @@ public final class MagusHud {
 
         Font font = mc.font;
         boolean chanting = d.isChanting();
-        int rows = 4;
+        int rows = chanting ? 5 : 4;
         int panelW = LABEL_W + BAR_W + 72;
+        if (chanting) panelW = Math.max(panelW, LABEL_W + font.width(verse(d)) + 6);
         g.fill(X - 3, Y - 3, X + panelW, Y + rows * ROW, PANEL_BG);
 
         int y = Y;
@@ -92,27 +97,23 @@ public final class MagusHud {
         // Stats follow the status text so a long translation never overlaps them.
         int statsX = Math.max(X + LABEL_W + BAR_W + 4, X + 8 + font.width(status) + 6);
         g.text(font, "×%d Q%.2f".formatted(d.circuitQuantity(), d.circuitQuality()), statsX, y, TEXT_DIM, false);
-
-        // Heat: a thin strip under the status line, aligned with the bars below.
-        float heat = d.circuitHeat() / MagusBalance.HEAT_BACKLASH;
-        if (heat > 0.01f) {
-            int hx = X + LABEL_W;
-            int heatColor = heat < 0.4f ? 0xFFE0C040 : heat < MagusBalance.HEAT_OVERHEAT / MagusBalance.HEAT_BACKLASH ? 0xFFF08030 : 0xFFFF3020;
-            g.fill(hx, y + 9, hx + BAR_W, y + 10, TRACK);
-            g.fill(hx, y + 9, hx + Math.round(BAR_W * Mth.clamp(heat, 0, 1)), y + 10, heatColor);
-        }
+        // Heat shows on the circuits themselves (CircuitArmGlow); the pip above flashes when overheating.
     }
 
+    /** The verse just sung; empty until the first segment completes. */
+    private static Component verse(MagusData d) {
+        if (d.ariaProgress() == 0) return Component.literal("…");
+        return Component.translatable("aria.fatemagecraft.verse." + ((d.ariaProgress() - 1) % AriaChant.VERSES))
+                .withStyle(ChatFormatting.ITALIC);
+    }
+
+    /** Chanting: the craft and count on one row, the verse being sung on the next. */
     private static void ariaRow(GuiGraphicsExtractor g, Font font, MagusData d, int y) {
         label(g, font, "Aria", y);
-        int count = Math.max(1, d.ariaRequired());
-        int gap = 1;
-        int seg = Math.max(2, (BAR_W - gap * (count - 1)) / count);
-        for (int i = 0; i < count; i++) {
-            int sx = X + LABEL_W + i * (seg + gap);
-            g.fill(sx, y, sx + seg, y + BAR_H, i < d.ariaProgress() ? ARIA_COLOR : TRACK);
-        }
-        g.text(font, "%d/%d".formatted(d.ariaProgress(), count), X + LABEL_W + BAR_W + 4, y, ARIA_COLOR, false);
+        Magecraft craft = d.chantCraft().map(ModMagecraft::get).orElse(null);
+        if (craft != null) g.text(font, craft.displayName(), X + LABEL_W, y - 1, TEXT_DIM, false);
+        g.text(font, "%d/%d".formatted(d.ariaProgress(), Math.max(1, d.ariaRequired())), X + LABEL_W + BAR_W + 4, y - 1, ARIA_COLOR, false);
+        g.text(font, verse(d), X + LABEL_W, y + ROW - 1, ARIA_COLOR, false);
     }
 
     private static void label(GuiGraphicsExtractor g, Font font, String text, int y) {

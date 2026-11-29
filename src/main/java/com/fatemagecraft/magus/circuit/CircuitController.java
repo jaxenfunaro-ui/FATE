@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -164,13 +165,15 @@ public final class CircuitController {
         }
     }
 
-    /** Emerald shading toward red as heat rises. Shared with the client-side self copy. */
+    /**
+     * ufotable's circuit cyan, straining to gold and then red-orange as heat rises (the anime shows
+     * overloaded circuits burning gold). Shared by the particles and the first-person arm glow.
+     */
     public static int circuitColor(MagusData data) {
         float heat = Mth.clamp(data.circuitHeat() / MagusBalance.HEAT_OVERHEAT, 0, 1);
-        int r = (int) Mth.lerp(heat, 0x30, 0xFF);
-        int g = (int) Mth.lerp(heat, 0xE8, 0x40);
-        int b = (int) Mth.lerp(heat, 0x90, 0x20);
-        return (r << 16) | (g << 8) | b;
+        return heat < 0.6f
+                ? ARGB.srgbLerp(heat / 0.6f, 0x36E8F0, 0xFFC447) & 0xFFFFFF
+                : ARGB.srgbLerp((heat - 0.6f) / 0.4f, 0xFFC447, 0xFF4A1E) & 0xFFFFFF;
     }
 
     public static int circuitParticleCount(MagusData data) {

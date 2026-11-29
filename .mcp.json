@@ -3,6 +3,11 @@
     "blockbench": {
       "type": "http",
       "url": "http://localhost:3000/bb-mcp"
+    },
+    "blockbench-copilot": {
+      "command": "C:/Users/jaxen/AppData/Local/Programs/nodejs/node.exe",
+      "args": ["C:/Users/jaxen/tools/blockbench-mcp/dist/index.js"],
+      "env": { "BLOCKBENCH_MCP_PORT": "8787" }
     }
   }
 }

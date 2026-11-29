@@ -69,6 +69,7 @@ public final class FateMagecraftClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.getCameraEntity() != null && mc.getCameraEntity() != mc.player) e.setCanceled(true);
         });
+        NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.CircuitArmGlow::onRenderArm);
         NeoForge.EVENT_BUS.addListener(VesselTooltips::onTooltip);
         com.fatemagecraft.client.dev.ScreenshotTour.register();
     }

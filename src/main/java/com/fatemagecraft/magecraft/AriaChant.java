@@ -47,7 +47,8 @@ public final class AriaChant {
     public static final float BREAK_HEAT = 12f;
     /** Gold of the chant circle and its glyphs. */
     public static final int CHANT_COLOR = 0xF2C45A;
-    private static final int VERSES = 10;
+    /** Verse lines in the lang file; the HUD sings them in turn as segments complete. */
+    public static final int VERSES = 10;
 
     // =====================================================================================
     // Selection
@@ -193,8 +194,6 @@ public final class AriaChant {
         circle(level, player, progress, data.ariaRequired(), true);
         level.playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f,
                 0.7f + 0.9f * progress / data.ariaRequired());
-        overlay(player, Component.translatable("aria.fatemagecraft.verse." + ((progress - 1) % VERSES))
-                .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
 
         if (progress >= data.ariaRequired()) complete(player, data);
     }

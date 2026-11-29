@@ -3,19 +3,22 @@ shared by the asset scripts. Blockbench must be running with the plugin enabled.
 from __future__ import annotations
 
 import base64
+import sys
 import json
 import urllib.request
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fate_paths import OUT  # noqa: E402
 URL = "http://localhost:3000/bb-mcp"
 
 
 def vanilla_texture(name: str) -> bytes:
     """A vanilla block texture, read from the Minecraft jar the Gradle build already set up
     (Mojang's art is not redistributed in this repo). Run any gradlew task once first."""
-    jars = sorted((ROOT / "build/moddev/artifacts").glob("minecraft-patched-*-merged.jar"))
+    jars = sorted((OUT / "build/moddev/artifacts").glob("minecraft-patched-*-merged.jar"))
     if not jars:
         raise FileNotFoundError("run ./gradlew build once so build/moddev/artifacts has the Minecraft jar")
     with zipfile.ZipFile(jars[-1]) as z:

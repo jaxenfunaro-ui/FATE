@@ -17,7 +17,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SHOTS = ROOT / "run-screenshots" / "screenshots"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fate_paths import OUT  # noqa: E402
+SHOTS = OUT / "run-screenshots" / "screenshots"
 EXPECTED = [
     "01_hud_idle_hotbar", "02_circuits_open", "03_full_aria_chanting", "04_reinforced_body",
     "05_inventory_all_items", "06_creative_tab", "07_gandr_machine_gun", "08_traced_sword",
@@ -25,16 +27,18 @@ EXPECTED = [
     "13_held_codes_first_person", "14_held_codes_third_person", "15_dropped_3d_items", "16_black_key_flight",
     "17_grimoires", "18_lineage_table_screen", "19_workshop_and_fields",
     "20_flame_lance", "21_origin_effects", "22_familiars", "23_trimmau", "24_owl_senses",
+    "25_circuits_arm_idle", "26_circuits_arm_chanting", "27_circuits_arm_overheat",
 ]
 
 
 def main() -> int:
     for old in SHOTS.glob("tour_*"):
         old.unlink()
-    for d in ("build/classes", "build/resources"):  # OneDrive stale-output workaround
-        shutil.rmtree(ROOT / d, ignore_errors=True)
+    if OUT == ROOT:  # building inside OneDrive: clear outputs it may have turned into placeholders
+        for d in ("build/classes", "build/resources"):
+            shutil.rmtree(ROOT / d, ignore_errors=True)
     gradlew = ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew")
-    log = ROOT / "run-screenshots" / "tour.log"
+    log = OUT / "run-screenshots" / "tour.log"
     log.parent.mkdir(exist_ok=True)
     with open(log, "w", encoding="utf-8", errors="replace") as out:
         code = subprocess.run([str(gradlew), "runScreenshotTour", "--console=plain"], cwd=ROOT,
@@ -44,8 +48,8 @@ def main() -> int:
     done = (SHOTS / "tour_done.txt").exists()
     for n in EXPECTED:
         p = SHOTS / f"tour_{n}.png"
-        print(f"{'ok     ' if p.exists() else 'MISSING'} {p.relative_to(ROOT)}")
-    print(f"\ngradle exit {code}; tour {'finished' if done else 'did NOT finish'}; log: {log.relative_to(ROOT)}")
+        print(f"{'ok     ' if p.exists() else 'MISSING'} {p}")
+    print(f"\ngradle exit {code}; tour {'finished' if done else 'did NOT finish'}; log: {log}")
     return 0 if done and not missing else 1
 
 

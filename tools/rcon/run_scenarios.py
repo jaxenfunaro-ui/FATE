@@ -35,7 +35,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SERVER_DIR = ROOT / "run-server"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fate_paths import OUT  # noqa: E402
+SERVER_DIR = OUT / "run-server"
 SCENARIOS = Path(__file__).with_name("scenarios.json")
 LOG = SERVER_DIR / "headless.log"
 RCON_PORT = 25575
@@ -121,9 +123,9 @@ def prepare_server_dir(password: str, keep_world: bool):
 
 def start_server() -> subprocess.Popen:
     gradlew = ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew")
-    # Gradle on OneDrive sometimes fails to clean stale outputs; start from clean folders.
-    for d in ("build/classes", "build/resources"):
-        shutil.rmtree(ROOT / d, ignore_errors=True)
+    if OUT == ROOT:  # building inside OneDrive: clear outputs it may have turned into placeholders
+        for d in ("build/classes", "build/resources"):
+            shutil.rmtree(ROOT / d, ignore_errors=True)
     log = open(LOG, "w", encoding="utf-8", errors="replace")
     flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
     return subprocess.Popen([str(gradlew), "runHeadlessServer", "--console=plain"], cwd=ROOT,

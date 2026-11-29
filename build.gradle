@@ -11,29 +11,35 @@ base { archivesName = mod_id }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+// The repo lives in OneDrive, which turns generated files into cloud placeholders Gradle cannot
+// read. Set fate_out_dir in ~/.gradle/gradle.properties to keep the build and game folders outside it.
+def outDir = providers.gradleProperty('fate_out_dir').map { file(it) }.getOrElse(projectDir)
+layout.buildDirectory = new File(outDir, 'build')
+
 neoForge {
     version = project.neo_version
 
     runs {
-        client { client() }
-        server { server(); programArgument '--nogui' }
+        client { client(); gameDirectory = new File(outDir, 'run') }
+        server { server(); gameDirectory = new File(outDir, 'run'); programArgument '--nogui' }
         // Headless server driven over RCON by tools/rcon/run_scenarios.py. Own folder, so its
         // flat test world never touches run/.
         headlessServer {
             server()
-            gameDirectory = project.file('run-server')
+            gameDirectory = new File(outDir, 'run-server')
             programArgument '--nogui'
         }
         // Client that plays a scripted tour and saves screenshots (see client/dev/ScreenshotTour),
         // then quits. Own folder, so it never touches your options or worlds in run/.
         screenshotTour {
             client()
-            gameDirectory = project.file('run-screenshots')
+            gameDirectory = new File(outDir, 'run-screenshots')
             systemProperty 'fatemagecraft.screenshotTour', 'true'
             programArguments.addAll('--width', '1280', '--height', '720')
         }
         gameTestServer {
             type = 'gameTestServer'
+            gameDirectory = new File(outDir, 'run')
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
         configureEach {
@@ -56,7 +62,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from 'src/main/templates'
-    into 'build/generated/sources/modMetadata'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
