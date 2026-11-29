@@ -75,58 +75,77 @@ public final class ModGameTests {
             DeferredRegister.create(Registries.TEST_FUNCTION, FateMagecraft.MOD_ID);
 
     static {
-        TESTS.register("jewel_discharge", () -> ModGameTests::jewelDischarge);
-        TESTS.register("od_infusion", () -> ModGameTests::odInfusion);
-        TESTS.register("table_inscription", () -> ModGameTests::tableInscription);
-        TESTS.register("volumen_guard", () -> ModGameTests::volumenGuard);
-        TESTS.register("azoth_offhand", () -> ModGameTests::azothOffhand);
-        TESTS.register("zelretch_beam", () -> ModGameTests::zelretchBeam);
-        TESTS.register("aria_chant", () -> ModGameTests::ariaChant);
-        TESTS.register("reinforcement_overload", () -> ModGameTests::reinforcementOverload);
-        TESTS.register("projection_tracing", () -> ModGameTests::projectionTracing);
-        TESTS.register("gandr_curse", () -> ModGameTests::gandrCurse);
+        TESTS.register("jewel_discharge", () -> arena(ModGameTests::jewelDischarge));
+        TESTS.register("od_infusion", () -> arena(ModGameTests::odInfusion));
+        TESTS.register("table_inscription", () -> arena(ModGameTests::tableInscription));
+        TESTS.register("volumen_guard", () -> arena(ModGameTests::volumenGuard));
+        TESTS.register("azoth_offhand", () -> arena(ModGameTests::azothOffhand));
+        TESTS.register("zelretch_beam", () -> arena(ModGameTests::zelretchBeam));
+        TESTS.register("aria_chant", () -> arena(ModGameTests::ariaChant));
+        TESTS.register("reinforcement_overload", () -> arena(ModGameTests::reinforcementOverload));
+        TESTS.register("projection_tracing", () -> arena(ModGameTests::projectionTracing));
+        TESTS.register("gandr_curse", () -> arena(ModGameTests::gandrCurse));
         // Behaviour that only shows up through the real event wiring (found by play-testing).
-        TESTS.register("volumen_guard_contact", () -> ModGameTests::volumenGuardContact);
-        TESTS.register("chant_broken_by_damage", () -> ModGameTests::chantBrokenByDamage);
-        TESTS.register("chant_fizzles_without_prana", () -> ModGameTests::chantFizzles);
-        TESTS.register("reinforced_combat", () -> ModGameTests::reinforcedCombat);
-        TESTS.register("gandr_machine_gun", () -> ModGameTests::gandrMachineGun);
-        TESTS.register("projection_dropped_fades", () -> ModGameTests::projectionDroppedFades);
-        TESTS.register("inscribed_starter_crafts", () -> ModGameTests::inscribedStarterCrafts);
+        TESTS.register("volumen_guard_contact", () -> arena(ModGameTests::volumenGuardContact));
+        TESTS.register("chant_broken_by_damage", () -> arena(ModGameTests::chantBrokenByDamage));
+        TESTS.register("chant_fizzles_without_prana", () -> arena(ModGameTests::chantFizzles));
+        TESTS.register("reinforced_combat", () -> arena(ModGameTests::reinforcedCombat));
+        TESTS.register("gandr_machine_gun", () -> arena(ModGameTests::gandrMachineGun));
+        TESTS.register("projection_dropped_fades", () -> arena(ModGameTests::projectionDroppedFades));
+        TESTS.register("inscribed_starter_crafts", () -> arena(ModGameTests::inscribedStarterCrafts));
         // Phase 4: lineage and learning.
-        TESTS.register("grimoire_study", () -> ModGameTests::grimoireStudy);
-        TESTS.register("grimoire_write", () -> ModGameTests::grimoireWrite);
-        TESTS.register("lineage_found_engrave", () -> ModGameTests::lineageFoundEngrave);
-        TESTS.register("crest_craft_castable", () -> ModGameTests::crestCraftCastable);
-        TESTS.register("crest_refine_split", () -> ModGameTests::crestRefineSplit);
-        TESTS.register("crest_preservation", () -> ModGameTests::crestPreservation);
-        TESTS.register("graft_rejection", () -> ModGameTests::graftRejection);
+        TESTS.register("grimoire_study", () -> arena(ModGameTests::grimoireStudy));
+        TESTS.register("grimoire_write", () -> arena(ModGameTests::grimoireWrite));
+        TESTS.register("lineage_found_engrave", () -> arena(ModGameTests::lineageFoundEngrave));
+        TESTS.register("crest_craft_castable", () -> arena(ModGameTests::crestCraftCastable));
+        TESTS.register("crest_refine_split", () -> arena(ModGameTests::crestRefineSplit));
+        TESTS.register("crest_preservation", () -> arena(ModGameTests::crestPreservation));
+        TESTS.register("graft_rejection", () -> arena(ModGameTests::graftRejection));
         // Phase 5: Bounded Fields and Workshops.
-        TESTS.register("field_alarm", () -> ModGameTests::fieldAlarm);
-        TESTS.register("field_repel", () -> ModGameTests::fieldRepel);
-        TESTS.register("field_conceal", () -> ModGameTests::fieldConceal);
-        TESTS.register("field_upkeep", () -> ModGameTests::fieldUpkeep);
-        TESTS.register("workshop_bonus", () -> ModGameTests::workshopBonus);
+        TESTS.register("field_alarm", () -> arena(ModGameTests::fieldAlarm));
+        TESTS.register("field_repel", () -> arena(ModGameTests::fieldRepel));
+        TESTS.register("field_conceal", () -> arena(ModGameTests::fieldConceal));
+        TESTS.register("field_upkeep", () -> arena(ModGameTests::fieldUpkeep));
+        TESTS.register("workshop_bonus", () -> arena(ModGameTests::workshopBonus));
         // Phase 6: Origins awakened and elemental crafts.
-        TESTS.register("origin_bullet", () -> ModGameTests::originBullet);
-        TESTS.register("origin_craft_gate", () -> ModGameTests::originCraftGate);
-        TESTS.register("origin_awakening", () -> ModGameTests::originAwakening);
-        TESTS.register("devour_and_consumption", () -> ModGameTests::devourAndConsumption);
-        TESTS.register("stillness_and_nothing", () -> ModGameTests::stillnessAndNothing);
-        TESTS.register("taboo_forbids", () -> ModGameTests::tabooForbids);
-        TESTS.register("origin_passives", () -> ModGameTests::originPassives);
-        TESTS.register("elemental_crafts", () -> ModGameTests::elementalCrafts);
+        TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
+        TESTS.register("origin_craft_gate", () -> arena(ModGameTests::originCraftGate));
+        TESTS.register("origin_awakening", () -> arena(ModGameTests::originAwakening));
+        TESTS.register("devour_and_consumption", () -> arena(ModGameTests::devourAndConsumption));
+        TESTS.register("stillness_and_nothing", () -> arena(ModGameTests::stillnessAndNothing));
+        TESTS.register("taboo_forbids", () -> arena(ModGameTests::tabooForbids));
+        TESTS.register("origin_passives", () -> arena(ModGameTests::originPassives));
+        TESTS.register("elemental_crafts", () -> arena(ModGameTests::elementalCrafts));
         // Phase 7: familiars.
-        TESTS.register("familiar_upkeep", () -> ModGameTests::familiarUpkeep);
-        TESTS.register("familiar_orders_and_senses", () -> ModGameTests::familiarOrdersAndSenses);
-        TESTS.register("jewel_familiars", () -> ModGameTests::jewelFamiliars);
-        TESTS.register("engel_lied_and_degen", () -> ModGameTests::engelLiedAndDegen);
-        TESTS.register("familiars_defend", () -> ModGameTests::familiarsDefend);
-        TESTS.register("crest_worms_absorb", () -> ModGameTests::crestWormsAbsorb);
-        TESTS.register("familiar_binding", () -> ModGameTests::familiarBinding);
-        TESTS.register("trimmau", () -> ModGameTests::trimmauTest);
-        TESTS.register("shape_ist_leben", () -> ModGameTests::shapeIstLeben);
+        TESTS.register("familiar_upkeep", () -> arena(ModGameTests::familiarUpkeep));
+        TESTS.register("familiar_orders_and_senses", () -> arena(ModGameTests::familiarOrdersAndSenses));
+        TESTS.register("jewel_familiars", () -> arena(ModGameTests::jewelFamiliars));
+        TESTS.register("engel_lied_and_degen", () -> arena(ModGameTests::engelLiedAndDegen));
+        TESTS.register("familiars_defend", () -> arena(ModGameTests::familiarsDefend));
+        TESTS.register("crest_worms_absorb", () -> arena(ModGameTests::crestWormsAbsorb));
+        TESTS.register("familiar_binding", () -> arena(ModGameTests::familiarBinding));
+        TESTS.register("trimmau", () -> arena(ModGameTests::trimmauTest));
+        TESTS.register("shape_ist_leben", () -> arena(ModGameTests::shapeIstLeben));
     }
+
+    /**
+     * A test only force-loads the chunks under its structure, and ours is the one-block
+     * minecraft:empty, but tests place mobs, familiars and items blocks away from it. Near a chunk
+     * border those land in a chunk that never ticks, so the test fails at random. Force-load the
+     * chunks around it too; the runner unforces every forced chunk when the batch ends.
+     */
+    private static Consumer<GameTestHelper> arena(Consumer<GameTestHelper> test) {
+        return h -> {
+            BlockPos o = h.absolutePos(BlockPos.ZERO);
+            for (int cx = (o.getX() - ARENA) >> 4; cx <= (o.getX() + ARENA) >> 4; cx++)
+                for (int cz = (o.getZ() - ARENA) >> 4; cz <= (o.getZ() + ARENA) >> 4; cz++)
+                    h.getLevel().setChunkForced(cx, cz, true);
+            test.accept(h);
+        };
+    }
+
+    /** Blocks around a test's origin that must tick (a Bounded Field's radius plus a margin). */
+    private static final int ARENA = 24;
 
     public static void register(IEventBus modBus) {
         TESTS.register(modBus);
@@ -141,8 +160,10 @@ public final class ModGameTests {
         d.setCircuitQuantity(30);
         d.setCircuitQuality(1.0f);
         d.setElements(EnumSet.of(Element.FIRE));
-        // A random awakening may have granted extra starter crafts; tests choose their own.
+        // A random awakening may have granted extra starter crafts and an Origin (a Sword Origin can
+        // Trace); tests choose their own.
         List.copyOf(d.knownCrafts()).forEach(d::forget);
+        d.setOrigin(Origin.UNAWAKENED);
         d.setOd(d.odMax());
         d.setCircuitsActive(true);
         return p;
@@ -740,14 +761,17 @@ public final class ModGameTests {
         var be = field(h, p, BoundedFieldMode.CONCEAL);
         var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 2));
         var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2 + BoundedFieldBlockEntity.RADIUS + 4));
-        h.runAfterDelay(2, () -> { // block entities join the registry on their first tick
-            zombie.setTarget(villager);
-            h.assertTrue(zombie.getTarget() == null, "someone inside cannot be targeted from outside");
-            h.setBlock(new BlockPos(2, 1, 2), be.getBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.OFF));
-            zombie.setTarget(villager);
-            h.assertTrue(zombie.getTarget() == villager, "a lowered field hides nothing");
-            h.succeed();
-        });
+        h.startSequence()
+                .thenWaitUntil(() -> { // the stone joins the field registry on its first tick
+                    zombie.setTarget(villager);
+                    h.assertTrue(zombie.getTarget() == null, "someone inside cannot be targeted from outside");
+                })
+                .thenExecute(() -> {
+                    h.setBlock(new BlockPos(2, 1, 2), be.getBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.OFF));
+                    zombie.setTarget(villager);
+                    h.assertTrue(zombie.getTarget() == villager, "a lowered field hides nothing");
+                })
+                .thenSucceed();
     }
 
     /** Upkeep: an empty field falls dormant; ambient Mana slowly refills it. */
