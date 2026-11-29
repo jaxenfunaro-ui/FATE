@@ -30,9 +30,12 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 
+import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -44,7 +47,9 @@ import java.util.WeakHashMap;
  * Iris colours match the eye items (art.py EYE_IRIS). Opening and closing animate: the upper lid
  * and its lashes sweep up from the lower lid over {@link #OPEN_TICKS} (down over
  * {@link #CLOSE_TICKS} when closing) through {@link #FRAMES} baked frames, and the glow flares
- * while the eyes open.
+ * while the eyes open. Behind the painted eye, the skin's own eye pixels (face row 4, columns 1-2
+ * and 5-6) are covered with eyelid skin, coloured from the skin beside them (columns 0, 3, 4, 7),
+ * so they never show through a closed or half-open lid.
  */
 public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** Which open eye the avatar has, or absent. */
@@ -58,14 +63,23 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     private static final int RES = 64, W = 8 * RES, H = 2 * RES;
     /** Hi-res pixels per design unit: the eye is laid out in units of 1/16 skin pixel. */
     private static final float S = RES / 16f;
-    private static final ModelPart PLANE;
+    private static final ModelPart PLANE, LIDS_PART;
     static {
         MeshDefinition mesh = new MeshDefinition();
         // Face rows 3.5..5.5 (head box y -8..0), 0.05 skin px in front of the face (z = -4).
         mesh.getRoot().addOrReplaceChild("eyes", CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-4 * RES, -4.5f * RES, -4.05f * RES, W, H, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
         PLANE = LayerDefinition.create(mesh, W, H).bakeRoot().getChild("eyes");
+        // The skin's eye pixels, row 4 (y -4..-3) at columns 1-2 and 5-6; between the face and the eyes.
+        MeshDefinition lids = new MeshDefinition();
+        lids.getRoot().addOrReplaceChild("lids", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-3 * RES, -4 * RES, -4.03f * RES, 2 * RES, RES, 0, Set.of(Direction.NORTH))
+                .addBox(RES, -4 * RES, -4.03f * RES, 2 * RES, RES, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
+        LIDS_PART = LayerDefinition.create(lids, 1, 1).bakeRoot().getChild("lids");
     }
+    /** Eyelid colour per skin texture. */
+    private static final Map<Identifier, Integer> LID_COLOR = new HashMap<>();
+    private static @Nullable RenderType white;
     /** Per type: [frame][eye, glow]. */
     private static final Map<MysticEyeType, RenderType[][]> TYPES = new EnumMap<>(MysticEyeType.class);
     /** Where each player's lids are; weak keys drop players that leave. */
@@ -127,6 +141,8 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         getParentModel().head.translateAndRotate(pose);
         pose.scale(1f / RES, 1f / RES, 1f / RES);
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
+        Identifier skin = state.skin.body().texturePath();
+        out.submitModelPart(LIDS_PART, pose, white(), light, overlay, null, LID_COLOR.computeIfAbsent(skin, EyeFaceLayer::lidColor));
         out.submitModelPart(PLANE, pose, rt[0], light, overlay, null, -1);
         float pulse = 0.8f + 0.2f * Mth.sin(state.ageInTicks * 0.15f);
         out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
@@ -135,6 +151,45 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
             out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
                     ARGB.scaleRGB(0xFFFFFFFF, Mth.sin(open * Mth.PI)));
         pose.popPose();
+    }
+
+    /** A 1x1 white texture, tinted with the lid colour. */
+    private static RenderType white() {
+        if (white == null) {
+            NativeImage img = new NativeImage(1, 1, false);
+            img.setPixel(0, 0, 0xFFFFFFFF);
+            Identifier loc = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "dynamic/eyelid_white");
+            Minecraft.getInstance().getTextureManager().register(loc, new DynamicTexture(loc::toString, img));
+            white = RenderTypes.entityCutout(loc);
+        }
+        return white;
+    }
+
+    /**
+     * The average of the face pixels beside the eyes (row 4, columns 0, 3, 4, 7). Downloaded skins
+     * keep their pixels in a DynamicTexture; the built-in skins are read from their resource.
+     */
+    static int lidColor(Identifier skin) {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            if (mc.getTextureManager().getTexture(skin) instanceof DynamicTexture d && d.getPixels() != null)
+                return besideEyes(d.getPixels());
+            try (InputStream in = mc.getResourceManager().open(skin); NativeImage img = NativeImage.read(in)) {
+                return besideEyes(img);
+            }
+        } catch (Exception e) {
+            return 0xFFB57B58;   // shortcut: a Steve-like tone when the skin can't be read; fine for rare odd skins
+        }
+    }
+
+    private static int besideEyes(NativeImage img) {
+        int scale = Math.max(1, img.getWidth() / 64), r = 0, g = 0, b = 0, n = 0;
+        for (int col : new int[]{0, 3, 4, 7}) {
+            int c = img.getPixel((8 + col) * scale + scale / 2, 12 * scale + scale / 2);
+            if (ARGB.alpha(c) < 128) continue;
+            r += ARGB.red(c); g += ARGB.green(c); b += ARGB.blue(c); n++;
+        }
+        return n == 0 ? 0xFFB57B58 : ARGB.color(255, r / n, g / n, b / n);
     }
 
     // ---- painting ----------------------------------------------------------------------------
