@@ -51,7 +51,7 @@ import java.util.WeakHashMap;
  * and 5-6) are covered with eyelid skin, coloured from the skin beside them (columns 0, 3, 4, 7),
  * so they never show through a closed or half-open lid. While an eye is worn but closed, the closed
  * lids stay on the face. Mystic Eye Killers worn on the head are drawn here too, at the same
- * resolution: thin dark rims a little in front of the face, near-clear lenses with a glare streak,
+ * resolution: thin dark rims in front of the skin's hat layer, near-clear lenses with a glare streak,
  * and temples back along the sides of the head.
  */
 public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -70,6 +70,8 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     private static final float S = RES / 16f;
     private static final ModelPart PLANE, LIDS_PART, GLASSES, TEMPLES;
     private static final int FRAME_COLOR = 0xFF24202A;
+    /** The glasses' front spans the hat layer's 9 px; x in its texture starts at face column -0.5. */
+    private static final int GW = 9 * RES;
     private static @Nullable RenderType glassesType;
     static {
         MeshDefinition mesh = new MeshDefinition();
@@ -83,16 +85,16 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
                 .addBox(-3 * RES, -4 * RES, -4.03f * RES, 2 * RES, RES, 0, Set.of(Direction.NORTH))
                 .addBox(RES, -4 * RES, -4.03f * RES, 2 * RES, RES, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
         LIDS_PART = LayerDefinition.create(lids, 1, 1).bakeRoot().getChild("lids");
-        // Glasses: the front a quarter-pixel off the face (inside the hat layer), temples along the sides.
+        // Glasses: in front of the hat layer (its face is at z -4.5, 9 px wide), temples along its sides.
         MeshDefinition glasses = new MeshDefinition();
         glasses.getRoot().addOrReplaceChild("front", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-4 * RES, -4.5f * RES, -4.25f * RES, W, H, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
-        GLASSES = LayerDefinition.create(glasses, W, H).bakeRoot().getChild("front");
+                .addBox(-4.5f * RES, -4.5f * RES, -4.6f * RES, GW, H, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
+        GLASSES = LayerDefinition.create(glasses, GW, H).bakeRoot().getChild("front");
         float tw = 0.08f * RES, th = 0.14f * RES, ty = -4.32f * RES;   // temple thickness, height, top
         MeshDefinition temples = new MeshDefinition();
         temples.getRoot().addOrReplaceChild("temples", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-4 * RES - tw, ty, -4.25f * RES, tw, th, 3.6f * RES)
-                .addBox(4 * RES, ty, -4.25f * RES, tw, th, 3.6f * RES), PartPose.ZERO);
+                .addBox(-4.5f * RES - tw, ty, -4.6f * RES, tw, th, 4.1f * RES)
+                .addBox(4.5f * RES, ty, -4.6f * RES, tw, th, 4.1f * RES), PartPose.ZERO);
         TEMPLES = LayerDefinition.create(temples, 1, 1).bakeRoot().getChild("temples");
     }
     /** Eyelid colour per skin texture. */
@@ -185,10 +187,10 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
 
     private static RenderType glassesType() {
         if (glassesType == null) {
-            int[] px = new int[W * H];
+            int[] px = new int[GW * H];
             paintGlasses(px);
-            NativeImage img = new NativeImage(W, H, true);
-            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) img.setPixel(x, y, px[y * W + x]);
+            NativeImage img = new NativeImage(GW, H, true);
+            for (int y = 0; y < H; y++) for (int x = 0; x < GW; x++) img.setPixel(x, y, px[y * GW + x]);
             Identifier loc = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "dynamic/mystic_eye_killers");
             Minecraft.getInstance().getTextureManager().register(loc, new DynamicTexture(loc::toString, img));
             glassesType = RenderTypes.entityTranslucent(loc);
@@ -203,8 +205,8 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     static void paintGlasses(int[] px) {
         float aa = 1f / RES, t = 0.11f;                                 // rim thickness
         for (int y = 0; y < H; y++) {
-            for (int x = 0; x < W; x++) {
-                float fx = (x + 0.5f) / RES, fy = (y + 0.5f) / RES;     // fy 1.0 = the eye centre line
+            for (int x = 0; x < GW; x++) {
+                float fx = (x + 0.5f) / RES - 0.5f, fy = (y + 0.5f) / RES;     // fy 1.0 = the eye centre line
                 float rim = 0, glass = 0, glare = 0;
                 for (float lc : new float[]{2, 6}) {
                     float sd = roundRect(fx - lc, fy - 1.0f, 1.62f, 0.78f, 0.38f);
@@ -232,7 +234,7 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
                     c = 0xC8DCF0;
                     a = 0.1f * glass;
                 } else continue;
-                px[y * W + x] = ARGB.color(Math.round(a * 255), c);
+                px[y * GW + x] = ARGB.color(Math.round(a * 255), c);
             }
         }
     }
