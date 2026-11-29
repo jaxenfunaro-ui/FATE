@@ -992,6 +992,10 @@ public final class ModGameTests {
         d.setOd(0);
         d.setMana(0);
         p.getFoodData().setFoodLevel(0);
+        // keep them starved every tick: circuits regenerate Od, which could pay the next upkeep
+        for (int t = 1; t < 30; t++) {
+            h.runAfterDelay(t, () -> { d.setOd(0); d.setMana(0); });
+        }
         h.runAfterDelay(30, () -> {
             h.assertTrue(owl.isRemoved(), "unfed, it comes apart");
             h.succeed();

@@ -54,14 +54,19 @@ def capture(bb: Blockbench, view) -> Image.Image:
 
 def models():
     return {
-        "azoth_dagger_3d": ba.azoth_dagger, "black_key_3d": ba.black_key, "jeweled_sword_zelretch_3d": ba.zelretch,
-        "volumen_hydrargyrum_3d": ba.volumen, "gandr_orb_3d": ba.gandr_orb,
-        "gem_brilliant_3d": lambda: ba.gem_model("brilliant"), "gem_cushion_3d": lambda: ba.gem_model("cushion"),
-        "gem_pear_3d": lambda: ba.gem_model("pear"), "gem_step_3d": lambda: ba.gem_model("step"),
+        **mesh_models(),
         "magecraft_table": ba.magecraft_table,
         "bounded_field_stone": ba.bounded_field_stone, "workshop_core": ba.workshop_core,
         **familiar_models(),
     }
+
+
+def mesh_models():
+    """The OBJ mesh models (mesh_assets.py)."""
+    import mesh_assets as ma
+    return {"azoth_dagger_3d": ma.azoth_dagger, "black_key_3d": ma.black_key, "jeweled_sword_zelretch_3d": ma.zelretch,
+            "volumen_hydrargyrum_3d": ma.volumen, "gandr_orb": ma.gandr_orb,
+            **{f"gem_{c}_3d": (lambda c=c: ma.gem(c)) for c in ("brilliant", "cushion", "pear", "step")}}
 
 
 def familiar_models():
@@ -77,12 +82,14 @@ def familiar_models():
 
 def audit_model(bb: Blockbench, name: str, builder):
     m = builder()
-    m.build(bb)                      # leaves the project open in Blockbench
+    is_mesh = hasattr(m, "meshes")
+    m.build(bb, {}) if is_mesh else m.build(bb)   # leaves the project open in Blockbench
+    elements = [x.name for x in m.meshes] if is_mesh else [c[0] for c in m.cubes]
     shots = {f"material {v}": capture(bb, VIEWS[v]) for v in VIEWS}
     checker = "data:image/png;base64," + base64.b64encode(checker_png()).decode()
     bb.call("create_texture", name="checker", data=checker)
-    for cube in m.cubes:
-        bb.call("apply_texture", id=cube[0], texture="checker", applyTo="all")
+    for el in elements:
+        bb.call("apply_texture", id=el, texture="checker", applyTo="all")
     shots.update({f"checker {v}": capture(bb, VIEWS[v]) for v in ("persp", "north", "east")})
     w = 420
     sheet = Image.new("RGBA", (4 * w, 2 * (w + 18)), (40, 40, 48, 255))
@@ -94,7 +101,7 @@ def audit_model(bb: Blockbench, name: str, builder):
         d.text((x + 4, y + 3), f"{name}: {label}", fill="white")
     OUT.mkdir(exist_ok=True)
     sheet.save(OUT / f"{name}.png")
-    print(OUT / f"{name}.png", f"({len(m.cubes)} cubes)")
+    print(OUT / f"{name}.png", f"({len(elements)} {'meshes' if is_mesh else 'cubes'})")
 
 
 def main(names):

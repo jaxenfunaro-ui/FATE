@@ -51,7 +51,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     var replaceProperties = [
             minecraft_version: minecraft_version, neo_version: neo_version,
             mod_id: mod_id, mod_name: mod_name, mod_license: mod_license,
-            mod_version: mod_version, mod_authors: mod_authors, mod_description: mod_description
+            mod_version: mod_version, geckolib_min: geckolib_min, mod_authors: mod_authors, mod_description: mod_description
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -60,5 +60,17 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+repositories {
+    // GeckoLib (animated geo models from Blockbench), from Modrinth's maven
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    implementation "maven.modrinth:geckolib:${geckolib_version}"
+}
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
