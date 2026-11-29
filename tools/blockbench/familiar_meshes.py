@@ -15,11 +15,11 @@ is then moved so its joint (its bone's pivot) sits at the model centre (8, 8, 8)
 GeckoLib space faces north (-Z), so bone pivots go in as (-x, y, -z) and the renderer turns each part
 a half turn about Y.
 
-Canon (TYPE-MOON wiki; see familiars.py for the references): Zähre is an ibis of Einzbern wire;
+Canon (TYPE-MOON wiki; see familiars.py for the references):
 Irisviel's wire eagle is a raptor of filigree; the Matou crest worm follows FGO Paper Moon (ring of
-teeth, horn, forked tail). Trimmau, Rin's owl, the jade bird and the Storch Ritter are not built here: they are full GeckoLib
+teeth, horn, forked tail). Trimmau, Rin's owl, the jade bird, the Storch Ritter and Zähre are not built here: they are full GeckoLib
 models made with the Blockbench copilot workflow (trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
-jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel).
+jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel, zahre_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -96,43 +96,6 @@ def feather_outline(span, chord, notches=3):
 # =============================================================================================
 
 WIRE_SW = {"open": ("material", (0, 0, 32, 16), "upright"), "mesh": ("material", (0, 16, 32, 32), "upright")}
-
-
-def stork(k: str, s: float, ibis: bool):
-    """Engel Lied's wire ibis, Zähre (the down-curved bill). `ibis` False gives the plain stork build."""
-    S = lambda p: (p[0] * s, p[1] * s, p[2] * s)
-    body = Part(k, "body", S((0, 10.8, 0)), WIRE_SW, cutout=True)
-    m = body.mesh("body")
-    path = [S(p) for p in [(0, 10.0, -4.2), (0, 10.4, -2.4), (0, 10.8, 0), (0, 11.2, 2.0), (0, 11.8, 3.2)]]
-    add_part(m, sweep(path, circle(8, math.pi / 8), [(0.6 * s, 0.5 * s), (2.0 * s, 1.7 * s), (2.5 * s, 2.1 * s),
-                                                     (2.1 * s, 1.8 * s), (1.0 * s, 0.9 * s)], "mesh", cap_role="mesh"), path)
-    tail_axes = ((1, 0, 0), norm((0, -0.2, -1)))
-    add_part(m, slab([(a * s, b * s) for a, b in [(-1.4, 0), (1.4, 0), (1.8, 2.4), (0, 2.0), (-1.8, 2.4)]], 0.4 * s, "open",
-                     origin=S((0, 10.6, -3.8)), axes=tail_axes, normal=cross(*tail_axes)), [S((0, 10.6, -3.8))])
-    for x in (-1.2, 1.2):   # long legs, knees bending back, toes forward
-        leg = [S(p) for p in [(x, 9.0, 0.2), (x, 4.2, -0.6), (x, 0.3, 0.2)]]
-        tube(m, leg, [0.35 * s, 0.3 * s, 0.28 * s], "mesh", sides=6)
-        for dx, dz in ((0, 1.6), (-0.7, 1.1), (0.7, 1.1)):
-            tube(m, [S((x, 0.25, 0.2)), S((x + dx, 0.15, 0.2 + dz))], [0.18 * s, 0.06 * s], "mesh", sides=5)
-    head = Part(k, "head", S((0, 11.6, 3.0)), WIRE_SW, cutout=True)
-    h = head.mesh("head")
-    neck = [S(p) for p in ([(0, 11.6, 3.0), (0, 13.4, 4.0), (0, 15.0, 3.6), (0, 16.6, 4.0)] if not ibis else
-                           [(0, 11.6, 3.0), (0, 13.0, 3.9), (0, 14.4, 3.6), (0, 15.6, 4.0)])]
-    tube(h, neck, [0.8 * s, 0.7 * s, 0.65 * s, 0.6 * s], "mesh", sides=6)
-    top = neck[-1][1] / s
-    skull = [S(p) for p in [(0, top + 0.5, 3.6), (0, top + 0.7, 4.6), (0, top + 0.7, 5.8)]]
-    add_part(h, sweep(skull, circle(8, math.pi / 8), [(0.7 * s, 0.7 * s), (1.2 * s, 1.1 * s), (0.8 * s, 0.8 * s)], "mesh",
-                      cap_role="mesh"), skull)
-    if ibis:   # the ibis's long down-curved bill
-        bill = [S(p) for p in [(0, top + 0.6, 5.6), (0, top + 0.3, 7.6), (0, top - 0.8, 9.4), (0, top - 2.4, 10.4)]]
-    else:      # the stork's long straight bill
-        bill = [S(p) for p in [(0, top + 0.6, 5.6), (0, top + 0.3, 9.0), (0, top - 0.1, 12.0)]]
-    radii = [0.45 * s] + [0.45 * s * (1 - (i + 1) / (len(bill) - 1)) + 0.03 * s for i in range(len(bill) - 1)]
-    tube(h, bill, radii, "mesh", sides=6)
-    wings = [wing_part(k, f"wing_{n}", S((sd * 2.0, 11.6, 0.6)), WIRE_SW,
-                       [(a * s, b * s) for a, b in feather_outline(9.0, 6.0, 3)], 0.5 * s, "open", "open", sd, cutout=True)
-             for n, sd in (("r", 1), ("l", -1))]
-    return [body.finish(), head.finish(), *wings]
 
 
 def wire_eagle():
@@ -276,7 +239,6 @@ def build_rig(bb, kind, bones, anims):
 # =============================================================================================
 
 KINDS = {
-    "zahre": (lambda: stork("zahre", 0.85, True), lambda p: bird_rig(p), lambda: bird_anims(0.55)),
     "wire_eagle": (wire_eagle, lambda p: bird_rig(p), lambda: bird_anims(0.9)),
     "crest_worm": (crest_worm_parts, lambda p: WORM_BONES, worm_anims),
 }
@@ -311,7 +273,7 @@ def write_selector():
             cases.append({"when": name, "model": {"type": "minecraft:model", "model": f"{NS}:familiar/{name}"}})
     (ASSETS / "items/familiar_model.json").write_text(json.dumps({"model": {
         "type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0, "cases": cases,
-        "fallback": {"type": "minecraft:model", "model": f"{NS}:familiar/zahre_body"}}}, indent=2) + "\n", encoding="utf-8")
+        "fallback": {"type": "minecraft:model", "model": f"{NS}:familiar/wire_eagle_body"}}}, indent=2) + "\n", encoding="utf-8")
     print(f"familiar_model: {len(cases)} part models")
 
 

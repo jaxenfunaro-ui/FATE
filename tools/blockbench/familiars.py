@@ -5,18 +5,19 @@
     python tools/blockbench/familiars.py textures   # textures only
     python tools/blockbench/familiars.py models     # models only (needs the textures)
 
-Canon references (TYPE-MOON wiki, see docstrings): Trimmau's FGO portrait and concept art; Illya's
-Zähre in "Winter Crystal"; Irisviel's wire eagle in "Irisviel alchemy"; the Matou worm in
+Canon references (TYPE-MOON wiki, see docstrings): Trimmau's FGO portrait and concept art;
+Irisviel's wire eagle in "Irisviel alchemy"; the Matou worm in
 FGO Paper Moon. Rin's owl follows the Studio Deen UBW film (wiki file "Owl familiar.gif") and the
 jade bird the faceted violet crystal bird of UBW episode 12 (wiki file "Jade familiar.jpg"); the Storch
-Ritter is the glowing dove-shaped wire bird of the FGO card and the UBW anime ("Storch Rider guide.gif").
+Ritter is the glowing dove-shaped wire bird of the FGO card and the UBW anime ("Storch Rider guide.gif"), and Zähre the paler, longer-winged wire ibis of the UBW anime
+(Illya's gallery: "ZelleCreation", "ZelleDefense", "ZelleAttack").
 
-The wire birds and crest worm are part models, each authored with its joint at the model centre
+Irisviel's wire eagle and the crest worm are part models, each authored with its joint at the model centre
 (8, 8, 8) and facing +Z (south), built as meshes by familiar_meshes.py, which also builds the GeckoLib
-rigs the parts ride on. Trimmau, the owl, the jade bird and the Storch Ritter are full GeckoLib models
+rigs the parts ride on. Trimmau, the owl, the jade bird, the Storch Ritter and Zähre are full GeckoLib models
 built with the Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
-jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel; the Storch Ritter's wire texture comes from
-wire_filigree.py and storch_ritter_uv.json).
+jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel, zahre_rig.bbmodel; the wire birds' textures come from
+wire_filigree.py and their saved UV layouts, storch_ritter_uv.json and zahre_uv.json).
 """
 from __future__ import annotations
 
@@ -117,7 +118,6 @@ def tex(kind: str, size: int = 32):
 
 def textures() -> dict:
     t = {
-        f"{TEX}/zahre": wire("#FFF4FA", "#FF8FC8", 0.9, "zahre"),
         f"{TEX}/wire_eagle": wire("#E6F0FF", "#6E9CFF", 1.0, "eagle"),
         f"{TEX}/crest_worm": crest_worm(),
         "item/jade": art.gem_icon("jade"),

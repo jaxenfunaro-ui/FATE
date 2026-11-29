@@ -5,34 +5,6 @@
     "index": 0,
     "cases": [
       {
-        "when": "zahre_body",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/zahre_body"
-        }
-      },
-      {
-        "when": "zahre_head",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/zahre_head"
-        }
-      },
-      {
-        "when": "zahre_wing_r",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/zahre_wing_r"
-        }
-      },
-      {
-        "when": "zahre_wing_l",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/zahre_wing_l"
-        }
-      },
-      {
         "when": "wire_eagle_body",
         "model": {
           "type": "minecraft:model",
@@ -105,7 +77,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "fatemagecraft:familiar/zahre_body"
+      "model": "fatemagecraft:familiar/wire_eagle_body"
     }
   }
 }
