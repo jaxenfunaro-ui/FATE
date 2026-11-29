@@ -255,6 +255,17 @@ After the TYPE-MOON wiki's "Mystic Eyes" page: "a form of supernatural power con
 | Petrification | Jewel | Rail Zeppelin only | Stones the target in five stages and draws its life back as Od; a target looking back resists at half the rate |
 | Death Perception | Rainbow | Rail Zeppelin only | Melee on what you look at does triple damage ignoring armour; the block you look at breaks at once; headaches after 20 s |
 
+**What the eyes look like in use**, matched to canon where TYPE-MOON shows it:
+
+- **Iris colours** follow the canon rule that "Normal Mystic Eyes shine red or green, strong ones glow a luminous Gold": Charm, Binding and Jinx red; Illusion, Precognition and Retrocognition green; Compulsion glows orange (Faker); Distortion blood-red (Fujino); Flame ruby and Seeing Emotions malachite (Yvette's jewel eyes); Enchantment gold; Petrification pale violet with square pupils; Death Perception blue.
+- **Death Perception** (seen by you only): black zigzag crack-lines over whatever you look at, shifting on living things, with a faint glow at night; a dark point of death where your blow lands.
+- **Petrification**: stone spreads over the victim's own model, thicker at each stage.
+- **Distortion**: red and green spirals at the axis on the target, turning opposite ways.
+- **Flame**: Yvette's three overlapping triangles projected on the target before it ignites.
+- **Retrocognition** (you only): where creatures went in the last minute, as drifting bubbles (Karabo's Transience).
+- **Seeing Emotions** (you only): a soft red or green glow over each creature.
+- Gap-fills where canon shows nothing: hearts off the charmed (Charm), chain rings closing in (Binding), a green haze (Illusion), a dark cloud dripping ink (Jinx), a violet shimmer on a dodge (Precognition), a golden ring over each thrall (Enchantment). Compulsion shows only its orange eyes.
+
 ### Getting eyes
 
 - **Inborn:** 5% of new magi awaken with Mystic Eyes, weighted as above.
@@ -368,7 +379,7 @@ Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 36 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core, a Runestone in each mode, a Jewel Barrier and a Ritual Circle, a Flame Lance, the Origin effect icons, every familiar, a view shared through the owl, the circuits on the arm, the Mystic Eye ritual with Rodin, open and closed Mystic Eyes, the Mystic Eye Killers worn in each style, and the Rail Zeppelin.
+The screenshot tour (`tools/screenshots/run_tour.py`, 43 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core, a Runestone in each mode, a Jewel Barrier and a Ritual Circle, a Flame Lance, the Origin effect icons, every familiar, a view shared through the owl, the circuits on the arm, the Mystic Eye ritual with Rodin, open and closed Mystic Eyes, seven eyes' effects on a villager, the Mystic Eye Killers worn in each style, and the Rail Zeppelin.
 
 ## Testing
 
@@ -378,7 +389,7 @@ Three automated layers, none of which needs anyone at the keyboard:
 |---|---|---|
 | Game tests | `./gradlew runGameTestServer` | 47 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, all six elemental crafts, and every familiar (upkeep and starving, orders, sense sharing, jewel familiars, Engel Lied and the Degen, guards defending, crest worms absorbing, binding a bat, Trimmau worn and dismissed, Shape ist Leben). Expect `All 47 required tests passed`. |
 | Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core, jade ore, and a masterless familiar coming apart. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 36 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and the field anchors, a Flame Lance, the Origin effects, the familiars, the owl's eyes, the circuits on the arm, Mystic Eyes and the Rail Zeppelin. A game window shows for about a minute. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 43 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and the field anchors, a Flame Lance, the Origin effects, the familiars, the owl's eyes, the circuits on the arm, Mystic Eyes and the Rail Zeppelin. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

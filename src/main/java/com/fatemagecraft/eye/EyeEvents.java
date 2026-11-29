@@ -53,7 +53,9 @@ public final class EyeEvents {
         // Precognition: the blow was seen before it came.
         if (victim instanceof Player p && EyeService.open(p) == MysticEyeType.PRECOGNITION && src.getEntity() != null
                 && p.getRandom().nextFloat() < EyeService.PRECOG_DODGE) {
+            // gap-fill: a violet shimmer where the blow would have landed
             level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 6, 0.3, 0.5, 0.3, 0.02);
+            com.fatemagecraft.vfx.MagicFx.sparks(level, p.position().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0x9A6CFF);
             event.setCanceled(true);
             return;
         }
@@ -62,7 +64,10 @@ public final class EyeEvents {
                 && EyeService.open(p) == MysticEyeType.DEATH_PERCEPTION && Aim.trace(p, EyeService.RANGE).entity() == victim) {
             event.setAmount(event.getAmount() * 3f);
             event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> 0f);
-            level.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 8, 0.2, 0.3, 0.2, 0.01);
+            // the point of death, where the blow went in: only Shiki sees it
+            if (p instanceof net.minecraft.server.level.ServerPlayer sp)
+                com.fatemagecraft.vfx.MagicFx.eyeFor(sp, com.fatemagecraft.network.VfxPayload.Kind.DEATH_POINT, victim.getId(),
+                        Aim.trace(p, EyeService.RANGE).location(), 0x0A0A18, 0, 14);
         }
     }
 

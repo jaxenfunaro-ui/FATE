@@ -1,5 +1,6 @@
 package com.fatemagecraft.eye;
 
+import com.fatemagecraft.network.VfxPayload;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModEffects;
@@ -65,9 +66,8 @@ public final class EyeService {
     /** Enthralled mob → the magus it serves. */
     private static final Map<UUID, UUID> THRALLS = new ConcurrentHashMap<>();
     /** Retrocognition: where nearby creatures have been, sampled every second, for 60 s. */
-    private static final Map<UUID, Map<Integer, ArrayDeque<Vec3>>> TRAILS = new ConcurrentHashMap<>();
 
-    private record Gaze(int targetId, int ticks) {}
+    private record Gaze(int targetId, MysticEyeType eye, int ticks) {}
 
     // =====================================================================================
     // State
@@ -160,7 +160,6 @@ public final class EyeService {
         OPEN_TICKS.remove(p.getUUID());
         MISFIRE.remove(p.getUUID());
         GAZE.remove(p.getUUID());
-        TRAILS.remove(p.getUUID());
         if (why != null) p.sendOverlayMessage(Component.translatable(why).withStyle(ChatFormatting.GRAY));
     }
 
@@ -168,7 +167,6 @@ public final class EyeService {
         OPEN_TICKS.remove(p.getUUID());
         MISFIRE.remove(p.getUUID());
         GAZE.remove(p.getUUID());
-        TRAILS.remove(p.getUUID());
     }
 
     // =====================================================================================
@@ -210,7 +208,7 @@ public final class EyeService {
         ServerLevel level = p.level();
         switch (type) {
             case PRECOGNITION -> {}                          // works in EyeEvents (dodging)
-            case RETROCOGNITION -> { if (open % 20 == 0) retrocognition(p, level); }
+            case RETROCOGNITION -> {}                        // drawn by the seer's client (EyeClient)
             case SEEING_EMOTIONS -> { if (open % 10 == 0) seeEmotions(p, level); }
             default -> gaze(p, level, type);
         }
@@ -240,24 +238,28 @@ public final class EyeService {
             return;
         }
         Gaze g = GAZE.get(p.getUUID());
-        int ticks = g != null && g.targetId() == target.getId() ? g.ticks() + 1 : 1;
-        GAZE.put(p.getUUID(), new Gaze(target.getId(), ticks));
-        int color = type.rank().color(level.getGameTime());
-        if (ticks % 5 == 0) MagicFx.sparksFor(p, target.getEyePosition(), 2, 0.2, 0.2, 0.2, color);
+        int ticks = g != null && g.targetId() == target.getId() && g.eye() == type ? g.ticks() + 1 : 1;   // a new eye starts a new gaze
+        GAZE.put(p.getUUID(), new Gaze(target.getId(), type, ticks));
 
         switch (type) {
-            case CHARM -> { if (target instanceof Mob m) beguile(m, 200); }
+            case CHARM -> {
+                if (target instanceof Mob m) beguile(m, 200);
+                if (ticks % 20 == 1)   // gap-fill: a couple of hearts rise off the charmed
+                    level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + target.getBbHeight() + 0.2, target.getZ(), 2, 0.25, 0.1, 0.25, 0);
+            }
             case BINDING -> {
+                if (ticks % 10 == 1) MagicFx.eye(VfxPayload.Kind.CHAINS, target, 0xC8D4E8, 0, 12);   // gap-fill
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 3, true, false, true));
                 target.addEffect(new MobEffectInstance(ModEffects.BOUND, 10, 0, true, false, true));
             }
             case FLAME -> {
-                if (ticks >= 20 && (ticks - 20) % 40 == 0) {
-                    target.igniteForSeconds(4);
-                    triangles(level, target);
-                }
+                if (ticks == 1 || (ticks > 20 && (ticks - 20) % 40 == 1))   // the sign first, then the fire
+                    MagicFx.eye(VfxPayload.Kind.FLAME_SIGN, target, 0xE2364C, 0, 24);
+                if (ticks >= 20 && (ticks - 20) % 40 == 0) target.igniteForSeconds(4);
             }
             case ILLUSION -> {
+                if (ticks % 10 == 1)   // gap-fill: a green haze flickers about the deceived
+                    MagicFx.motes(level, target.getEyePosition(), 3, 0.5, 0.01, 0x3ACF72);
                 if (target instanceof Mob m) beguile(m, 160);
                 else if (ticks % 100 == 1) {
                     target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
@@ -265,7 +267,9 @@ public final class EyeService {
                 }
             }
             case JINX -> {
-                if (ticks % 20 == 1) {
+                if (ticks % 20 == 1) {   // gap-fill: a dark cloud over the jinxed, dripping
+                    level.sendParticles(ParticleTypes.LARGE_SMOKE, target.getX(), target.getY() + target.getBbHeight() + 0.6, target.getZ(), 4, 0.3, 0.05, 0.3, 0);
+                    level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() + 0.4, target.getZ(), 2, 0.25, 0, 0.25, 0);
                     target.addEffect(new MobEffectInstance(ModEffects.MISFORTUNE, 300, 0));
                     target.addEffect(new MobEffectInstance(MobEffects.UNLUCK, 300, 0));
                 }
@@ -275,7 +279,7 @@ public final class EyeService {
                 if (ticks % 20 == 0) {
                     target.hurtServer(level, level.damageSources().indirectMagic(p, p), 2f);
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
-                    spiral(level, target, color);
+                    MagicFx.eye(VfxPayload.Kind.DISTORTION, target, 0, 0, 22);
                 }
             }
             case ENCHANTMENT -> {
@@ -321,6 +325,7 @@ public final class EyeService {
         m.setTarget(null);
         THRALLS.put(m.getUUID(), owner.getUUID());
         MagicFx.motes(owner.level(), m.getEyePosition(), 12, 0.4, 0.02, MysticEyeType.Rank.GOLD.color(0));
+        MagicFx.eye(VfxPayload.Kind.HALO, m, 0xF2C84A, 0, 600);   // gap-fill
     }
 
     public static @Nullable UUID thrallOwner(LivingEntity e) {
@@ -347,6 +352,8 @@ public final class EyeService {
         int stage = cur == null ? 0 : cur.getAmplifier() + 1;
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),
                 target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
+        // the body stiffening into stone, stage by stage (drawn by the client's stone layer)
+        MagicFx.eye(VfxPayload.Kind.STONE, target, 0, stage + 1, stage + 1 >= PETRIFY_STAGES ? 30 : 100);
         MagusData data = ModAttachments.get(p);
         data.setOd(data.od() + 1f);
         if (stage + 1 >= PETRIFY_STAGES) {
@@ -363,52 +370,11 @@ public final class EyeService {
         target.addEffect(new MobEffectInstance(ModEffects.PETRIFYING, 100, stage));
     }
 
-    /** Yvette's ruby eye "projects a symbol of three overlapping triangles on a target before setting it aflame." */
-    private static void triangles(ServerLevel level, LivingEntity t) {
-        Vec3 c = t.position().add(0, t.getBbHeight() + 0.4, 0);
-        DustParticleOptions dust = new DustParticleOptions(0xE2364C, 1f);
-        for (int k = 0; k < 3; k++) {
-            double rot = k * Math.PI * 2 / 9;
-            for (int i = 0; i < 3; i++) {
-                double a0 = rot + i * Math.PI * 2 / 3, a1 = rot + (i + 1) * Math.PI * 2 / 3;
-                for (int s = 0; s <= 6; s++) {
-                    double f = s / 6.0, a = 0.6;
-                    double x = Math.cos(a0) * a * (1 - f) + Math.cos(a1) * a * f;
-                    double z = Math.sin(a0) * a * (1 - f) + Math.sin(a1) * a * f;
-                    level.sendParticles(dust, c.x + x, c.y, c.z + z, 1, 0, 0, 0, 0);
-                }
-            }
-        }
-    }
-
-    private static void spiral(ServerLevel level, LivingEntity t, int color) {
-        DustParticleOptions dust = new DustParticleOptions(color, 0.8f);
-        for (int i = 0; i < 16; i++) {
-            double a = i * 0.8, r = 0.2 + i * 0.04;
-            level.sendParticles(dust, t.getX() + Math.cos(a) * r, t.getY() + i * t.getBbHeight() / 16, t.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
-        }
-    }
-
-    /** Retrocognition: the paths nearby creatures took over the last minute, as faint trails only the seer sees. */
-    private static void retrocognition(ServerPlayer p, ServerLevel level) {
-        Map<Integer, ArrayDeque<Vec3>> trails = TRAILS.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
-        var near = level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(24), e -> e != p && e.isAlive());
-        trails.keySet().removeIf(id -> near.stream().noneMatch(e -> e.getId() == id));
-        DustParticleOptions dust = new DustParticleOptions(0x9FD8FF, 0.7f);
-        for (LivingEntity e : near.stream().limit(16).toList()) {
-            ArrayDeque<Vec3> q = trails.computeIfAbsent(e.getId(), k -> new ArrayDeque<>());
-            q.addLast(e.position().add(0, 0.1, 0));
-            while (q.size() > 60) q.removeFirst();
-            for (Vec3 v : q) level.sendParticles(p, dust, false, false, v.x, v.y, v.z, 1, 0.05, 0, 0.05, 0);
-        }
-    }
-
     /** Seeing Emotions: who means the seer harm (red) and who does not (green). */
     private static void seeEmotions(ServerPlayer p, ServerLevel level) {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(24), e -> e != p && e.isAlive())) {
             boolean hostile = e instanceof Mob m && m.getTarget() == p;
-            DustParticleOptions dust = new DustParticleOptions(hostile ? 0xE0304A : 0x3ACF72, 1f);
-            level.sendParticles(p, dust, false, false, e.getX(), e.getY() + e.getBbHeight() + 0.3, e.getZ(), 2, 0.15, 0.05, 0.15, 0);
+            MagicFx.eyeFor(p, VfxPayload.Kind.MARK, e.getId(), e.position(), hostile ? 0xE0304A : 0x3ACF72, 0, 12);
         }
     }
 }

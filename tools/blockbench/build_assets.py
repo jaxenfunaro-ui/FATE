@@ -93,6 +93,7 @@ def textures() -> dict[str, art.Canvas]:
     t["item/mystic_eye_killers"] = art.eye_killers_icon()
     for k in ("ciel", "mikiya", "touko", "mash"):
         t[f"item/mystic_eye_killers_{k}"] = art.eye_killers_icon(k)
+    t["entity/petrified_stone"] = art.petrified_stone()                 # Petrification overlay
     for k in ("beguiled", "bound", "misfortune", "petrifying", "enthralled", "eye_rejection"):
         t[f"mob_effect/{k}"] = getattr(art, f"effect_{k}")()
     t["item/azoth_dagger"] = art.azoth_dagger()                       # 64x64 icons

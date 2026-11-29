@@ -45,7 +45,9 @@ import java.util.WeakHashMap;
  * pixels): a painted eye per type over the skin, then its iris and halo again with additive,
  * full-bright blending (the charged-creeper pipeline; 26.3 "eyes" is plain translucent) so open eyes glow. The plane covers face rows 3.5–5.5, where the Steve and
  * Alex skins (and most others) have their eyes, and sits just over the skin, under the hat layer.
- * Iris colours match the eye items (art.py EYE_IRIS). Opening and closing animate: the upper lid
+ * Iris colours match the eye items (art.py EYE_IRIS) and follow canon: "Normal Mystic Eyes shine red
+ * or green, strong ones glow a luminous Gold"; Faker's Compulsion glows orange, Fujino's Distortion
+ * is blood-red, Yvette's eyes are ruby and malachite, Shiki's Death Perception blue. Opening and closing animate: the upper lid
  * and its lashes sweep up from the lower lid over {@link #OPEN_TICKS} (down over
  * {@link #CLOSE_TICKS} when closing) through {@link #FRAMES} baked frames, and the glow flares
  * while the eyes open. Behind the painted eye, the skin's own eye pixels (face row 4, columns 1-2
@@ -313,9 +315,9 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
 
     private static int iris(MysticEyeType t) {
         return switch (t) {
-            case CHARM -> 0xE0405A; case BINDING -> 0x3A8CE8; case FLAME -> 0xFF5A2A; case PRECOGNITION -> 0x9A6CFF;
-            case ILLUSION -> 0x3ACF72; case JINX -> 0x8C8C94; case RETROCOGNITION -> 0xB0784A; case COMPULSION -> 0xD040B8;
-            case DISTORTION -> 0x2FC8B8; case ENCHANTMENT -> 0xF2C84A; case SEEING_EMOTIONS -> 0x2FA86A;
+            case CHARM -> 0xC8283E; case BINDING -> 0xE04A3A; case FLAME -> 0xE0115F; case PRECOGNITION -> 0x7ADF9A;
+            case ILLUSION -> 0x3ACF72; case JINX -> 0x9A1A2A; case RETROCOGNITION -> 0x1E7A48; case COMPULSION -> 0xFF8A2A;
+            case DISTORTION -> 0x8A0A14; case ENCHANTMENT -> 0xF2C84A; case SEEING_EMOTIONS -> 0x2FA86A;
             case PETRIFICATION -> 0xC8B8F0; case DEATH_PERCEPTION -> 0x4AA8FF;
         };
     }

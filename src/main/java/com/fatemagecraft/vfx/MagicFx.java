@@ -108,6 +108,18 @@ public final class MagicFx {
         send(level, at, new VfxPayload(VfxPayload.Kind.SHOCKWAVE, -1, at, Vec3.ZERO, 0xFF000000 | rgb, radius, 14));
     }
 
+    /** A Mystic Eye effect on {@code target}, for everyone near it. */
+    public static void eye(VfxPayload.Kind kind, net.minecraft.world.entity.LivingEntity target, int rgb, float size, int ticks) {
+        if (target.level() instanceof ServerLevel level)
+            send(level, target.position(), new VfxPayload(kind, target.getId(), target.position(), Vec3.ZERO, 0xFF000000 | rgb, size, ticks));
+    }
+
+    /** A Mystic Eye effect only {@code viewer} sees (eyes whose sight is the seer's own). */
+    public static void eyeFor(ServerPlayer viewer, VfxPayload.Kind kind, int entity, Vec3 at, int rgb, float size, int ticks) {
+        if (viewer.connection != null && viewer.connection.hasChannel(VfxPayload.TYPE))
+            PacketDistributor.sendToPlayer(viewer, new VfxPayload(kind, entity, at, Vec3.ZERO, 0xFF000000 | rgb, size, ticks));
+    }
+
     /** Sends to nearby players whose client speaks our channel (skips fake and mock players). */
     private static void send(ServerLevel level, Vec3 at, VfxPayload payload) {
         for (ServerPlayer p : level.players()) {

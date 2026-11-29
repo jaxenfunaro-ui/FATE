@@ -28,7 +28,22 @@ public record VfxPayload(Kind kind, int entity, Vec3 a, Vec3 b, int color, float
         /** The Jeweled Sword's beam from the caster's hand to {@code b}. */
         BEAM,
         /** An expanding ring and flash (jewel bursts, barriers). */
-        SHOCKWAVE
+        SHOCKWAVE,
+        // ---- Mystic Eyes: entity = the target; drawn on it while it lives ----
+        /** Flame: Yvette's three overlapping triangles projected on the target before it ignites. */
+        FLAME_SIGN,
+        /** Distortion: Fujino's red and green spirals at the axis twisting the target. */
+        DISTORTION,
+        /** Petrification: the target's stone stage ({@code size}, 1..), drawn by its render layer. */
+        STONE,
+        /** A soft glow over the target in {@code color} (Seeing Emotions, for the seer only). */
+        MARK,
+        /** Death Perception: the point of death where a blow landed, at {@code a} (the attacker only). */
+        DEATH_POINT,
+        /** Binding (gap-fill): chain rings closing around the target. */
+        CHAINS,
+        /** Enchantment (gap-fill): a slow golden ring over a thrall. */
+        HALO
     }
 
     public static final Type<VfxPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "vfx"));

@@ -26,8 +26,8 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 /**
  * Mystic Eyes on the client: the key that opens them (sneak to open the eye slot instead), the
- * Eyes button on the inventory screen, and Death
- * Perception's lines of death on whatever its owner looks at.
+ * Eyes button on the inventory screen. Open eyes show on the face
+ * (vfx.EyeFaceLayer); what they show their owner is in vfx.EyeVfx.
  */
 public final class EyeClient {
     private EyeClient() {}
@@ -51,42 +51,5 @@ public final class EyeClient {
                 .bounds(left + 52, top + 61, 22, 14)
                 .tooltip(Tooltip.create(Component.translatable("screen.fatemagecraft.eyes_button.tip")))
                 .build());
-    }
-
-    public static void tick(Minecraft mc) {
-        ClientLevel level = mc.level;
-        if (level == null || mc.player == null) return;
-        long time = level.getGameTime();
-        // Open eyes on players show on their faces (vfx.EyeFaceLayer).
-        EyeState own = mc.player.getData(ModAttachments.EYES);
-        if (own.active() && own.eye().getItem() instanceof MysticEyeItem eye && eye.type() == MysticEyeType.DEATH_PERCEPTION
-                && time % 3 == 0) deathLines(mc, level);
-    }
-
-    /** The "lines" of death: dark cracks drawn across the creature or block in view. */
-    private static void deathLines(Minecraft mc, ClientLevel level) {
-        HitResult hit = mc.hitResult;
-        AABB box;
-        if (hit instanceof EntityHitResult eh) box = eh.getEntity().getBoundingBox();
-        else if (hit instanceof BlockHitResult bh && hit.getType() == HitResult.Type.BLOCK) box = new AABB(bh.getBlockPos()).inflate(0.01);
-        else return;
-        RandomSource r = level.getRandom();
-        DustParticleOptions ink = new DustParticleOptions(0x0A0A18, 0.5f);
-        Vec3 a = point(box, r), b = point(box, r);
-        for (int i = 0; i <= 10; i++) {
-            Vec3 p = a.lerp(b, i / 10.0);
-            level.addParticle(ink, p.x, p.y, p.z, 0, 0, 0);
-        }
-    }
-
-    private static Vec3 point(AABB box, RandomSource r) {
-        // a point on the box's surface: pin one axis to a face
-        double x = box.minX + r.nextDouble() * box.getXsize(), y = box.minY + r.nextDouble() * box.getYsize(), z = box.minZ + r.nextDouble() * box.getZsize();
-        switch (r.nextInt(3)) {
-            case 0 -> x = r.nextBoolean() ? box.minX : box.maxX;
-            case 1 -> y = r.nextBoolean() ? box.minY : box.maxY;
-            default -> z = r.nextBoolean() ? box.minZ : box.maxZ;
-        }
-        return new Vec3(x, y, z);
     }
 }

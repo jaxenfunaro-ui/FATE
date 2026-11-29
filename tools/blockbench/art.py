@@ -991,12 +991,12 @@ def effect_taboo(size=18) -> Canvas:
 
 # Iris colours. Canon where it shows: Medusa's Cybele has square pupils in a pale violet iris;
 # Shiki's Death Perception glows blue; Enchantment is Gold (Arcueid); Seeing Emotions is cut from
-# malachite; Flame from ruby. "Normal Mystic Eyes shine red or green." The rest are gap-fills chosen to
-# tell apart on a face: Jinx ash grey, Retrocognition sepia (the past), Compulsion magenta.
+# malachite; Flame from ruby. "Normal Mystic Eyes shine red or green, strong ones glow a luminous Gold":
+# ordinary eyes are red or green; Faker's Compulsion glows orange, Fujino's Distortion is blood-red.
 EYE_IRIS = {
-    "charm": "#E0405A", "binding": "#3A8CE8", "flame": "#FF5A2A", "precognition": "#9A6CFF",
-    "illusion": "#3ACF72", "jinx": "#8C8C94", "retrocognition": "#B0784A", "compulsion": "#D040B8",
-    "distortion": "#2FC8B8", "enchantment": "#F2C84A", "seeing_emotions": "#2FA86A",
+    "charm": "#C8283E", "binding": "#E04A3A", "flame": "#E0115F", "precognition": "#7ADF9A",
+    "illusion": "#3ACF72", "jinx": "#9A1A2A", "retrocognition": "#1E7A48", "compulsion": "#FF8A2A",
+    "distortion": "#8A0A14", "enchantment": "#F2C84A", "seeing_emotions": "#2FA86A",
     "petrification": "#C8B8F0", "death_perception": "#4AA8FF",
 }
 
@@ -1094,6 +1094,29 @@ def eye_killers_icon(style="shiki", size=32) -> Canvas:
     for p in c.line((8 + hx, by), (24 - hx, by), width=rim): c.set(*p, frame)   # bridge
     for p in c.line((8 - hx, by), (1, by - 3), width=rim): c.set(*p, frame)     # temples
     for p in c.line((24 + hx, by), (31, by - 3), width=rim): c.set(*p, frame)
+    return c
+
+
+def petrified_stone(size=64) -> Canvas:
+    """Cybele's stone, laid over a victim's model: mottled grey rock with fine dark cracks.
+    Tiles over any model's UVs (the stone layer stretches it across the entity texture)."""
+    import random
+    rnd = random.Random(7)
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            n = (math.sin(x * 0.45 + y * 0.2) + math.sin(x * 0.13 - y * 0.37) + math.sin((x + y) * 0.71)) / 3
+            g = 0.5 + 0.35 * n + rnd.uniform(-0.12, 0.12)
+            c.set(x, y, mix("#6E6C72", "#C4C2C8", max(0.0, min(1.0, g))))
+    for _ in range(9):                                   # cracks: short zigzag runs
+        x, y = rnd.uniform(0, size), rnd.uniform(0, size)
+        ang = rnd.uniform(0, math.tau)
+        for _ in range(rnd.randint(6, 12)):
+            ang += rnd.uniform(-0.9, 0.9)
+            nx, ny = x + math.cos(ang) * 3, y + math.sin(ang) * 3
+            for p in c.line((x, y), (nx, ny)):
+                c.set(p[0] % size, p[1] % size, "#3E3C42")
+            x, y = nx, ny
     return c
 
 

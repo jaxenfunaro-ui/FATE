@@ -455,6 +455,48 @@ public final class ScreenshotTour {
             server.execute(() -> com.fatemagecraft.eye.EyeService.toggle(server.getPlayerList().getPlayer(uuid)));
         }));
         s.add(shot(20, "29_mystic_eyes_closed"));
+        // Each eye's effect on a villager (the tour world is peaceful) held four blocks ahead, seen through the caster's eyes.
+        // One villager for all of them (a kill's death puff would cloud the next shot); harmless eyes first.
+        s.add(new Step(2, () -> {
+            cmd("summon minecraft:villager 40.5 -60 -4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}");
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {   // circuits off: their overheat particles crowd a first-person view
+                var d = com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid));
+                d.setCircuitHeat(0);
+                d.setCircuitsActive(false);
+            });
+        }));
+        String[][] eyeShots = {{"SEEING_EMOTIONS", "20"}, {"BINDING", "20"}, {"ENCHANTMENT", "30"}, {"DEATH_PERCEPTION", "20"},
+                {"PETRIFICATION", "70"}, {"DISTORTION", "30"}, {"FLAME", "30"}};
+        for (String[] es : eyeShots) {
+            com.fatemagecraft.eye.MysticEyeType type = com.fatemagecraft.eye.MysticEyeType.valueOf(es[0]);
+            s.add(new Step(2, () -> {
+                cmd("tp @p 40.5 -60 -8.5 0 0");
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                var server = mc.getSingleplayerServer();
+                var uuid = mc.player.getUUID();
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayer(uuid);
+                    com.fatemagecraft.eye.EyeService.setEye(sp, com.fatemagecraft.eye.EyeService.eyeItem(type,
+                            com.fatemagecraft.eye.EyeBond.NONE.attunedTo(uuid)));
+                    com.fatemagecraft.registry.ModAttachments.get(sp).setOd(com.fatemagecraft.registry.ModAttachments.get(sp).odMax());
+                    if (!com.fatemagecraft.eye.EyeService.state(sp).active()) com.fatemagecraft.eye.EyeService.toggle(sp);
+                });
+            }));
+            s.add(shot(Integer.parseInt(es[1]), "29_eye_" + type.getSerializedName()));
+        }
+        s.add(new Step(2, () -> {
+            cmd("kill @e[type=minecraft:villager]");
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayer(uuid);
+                if (com.fatemagecraft.eye.EyeService.state(sp).active()) com.fatemagecraft.eye.EyeService.toggle(sp);
+            });
+            cmd("tp @p 40.5 -60 -8.5 0 0");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
         s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers")));
         s.add(shot(20, "30_mystic_eye_killers"));
         for (String style : new String[]{"ciel", "mikiya", "touko", "mash"}) {   // the other styles

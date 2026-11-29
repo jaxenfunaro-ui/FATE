@@ -71,15 +71,29 @@ public final class FateMagecraftClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
             for (var skin : e.getSkins()) {
                 net.minecraft.client.renderer.entity.player.AvatarRenderer<?> r = e.getPlayerRenderer(skin);
-                if (r != null) r.addLayer(new com.fatemagecraft.client.vfx.EyeFaceLayer(r));
+                if (r != null) {
+                    r.addLayer(new com.fatemagecraft.client.vfx.EyeFaceLayer(r));
+                    addStoneLayer(r);
+                }
             }
+            // Petrification shows on every living model.
+            for (var type : e.getEntityTypes()) addStoneLayer(e.getRenderer(type));
         });
+        modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
+                e.registerEntityModifier(new com.google.common.reflect.TypeToken<net.minecraft.client.renderer.entity.LivingEntityRenderer<
+                                net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, ?>>() {},
+                        (entity, state) -> {
+                            int stage = com.fatemagecraft.client.vfx.VfxRenderer.stoneStage(entity.getId());
+                            state.setRenderData(com.fatemagecraft.client.vfx.StoneLayer.STAGE, stage > 0 ? stage : null);
+                        }));
         modBus.addListener(FateMagecraftClient::registerParticles);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(com.fatemagecraft.registry.ModMenus.EYES.get(), com.fatemagecraft.client.screen.EyeScreen::new));
         NeoForge.EVENT_BUS.addListener(EyeClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::tick);
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.VfxRenderer::submit);
+        NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.EyeVfx::tick);
+        NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.EyeVfx::submit);
         NeoForge.EVENT_BUS.addListener(FateMagecraftClient::onClientTick);
         // Sharing a familiar's senses: you see what it sees, not your own hands.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e) -> {
@@ -89,6 +103,12 @@ public final class FateMagecraftClient {
         NeoForge.EVENT_BUS.addListener(com.fatemagecraft.client.vfx.CircuitArmGlow::onRenderArm);
         NeoForge.EVENT_BUS.addListener(VesselTooltips::onTooltip);
         com.fatemagecraft.client.dev.ScreenshotTour.register();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void addStoneLayer(net.minecraft.client.renderer.entity.@org.jspecify.annotations.Nullable EntityRenderer<?, ?> r) {
+        if (r instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer lr)
+            lr.addLayer(new com.fatemagecraft.client.vfx.StoneLayer(lr));
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
@@ -185,7 +205,6 @@ public final class FateMagecraftClient {
         }
         Minecraft mc = Minecraft.getInstance();
         EyeClient.onKeys(mc);
-        if (inGame) EyeClient.tick(mc);
         while (FAMILIAR_ORDER.consumeClick()) {
             if (inGame) ClientPacketDistributor.sendToServer(new com.fatemagecraft.network.FamiliarPayloads.Command(
                     mc.player.isShiftKeyDown() ? com.fatemagecraft.network.FamiliarPayloads.Command.DISMISS
