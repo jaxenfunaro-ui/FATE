@@ -143,14 +143,21 @@ Use the table with an empty hand to open it. It shows your crest's lineage, tier
 
 Canon from the TYPE-MOON wiki: a Bounded Field (結界) is "a barrier that separates the inside from the outside", from the Emiya house's field that "only rings like an alarm bell" to People-Clearing fields; a Workshop (工房) is a magus's base, "where a magus is at their strongest", best raised on a Spiritual Ground.
 
-### Boundary Stone (Bounded Fields)
+### Bounded Field anchors
 
-Crafted from a cut quartz over an amethyst shard set in chiselled stone bricks (makes 2). The placer owns it.
+A field can be anchored three canon ways, each with its tradition's strengths. The placer owns the anchor.
 
-- **Sneak-use (empty hand):** cycle the mode: Dormant, Alarm, Repelling, People-Clearing. The stone's gem and rune inlays take the mode's colour.
+| Anchor | Canon (TYPE-MOON wiki) | Recipe | Prana | Radius | Ambient income | Upkeep |
+|---|---|---|---|---|---|---|
+| **Runestone** | Rune Magecraft: a rune "takes time to engrave", then is released as a Single-Action; Tiwaz is the rune of protection ("Runestones", Cú's rune-marked stones) | amethyst shard over 3 chiselled stone bricks (makes 2) | 200 | 10 | ×1 | ×1 |
+| **Jewel Barrier** | Jewel Magecraft: jewels are "excellent vessels" that accumulate magical energy ("Jewel barrier") | ruby in a ring of gold ingots over an iron block | 1200 | 12 | none: it holds a charged gem's Od at ×1.5 | ×1 |
+| **Ritual Circle** | A field made by "encircling a prepared component": drawn magic circles (FGO "Great Bounded Field Sealing Circle") | 2 redstone, lapis, ink sac | 400 | 16 | ×2 | ×0.75 |
+
+- **Sneak-use (empty hand):** cycle the mode: Dormant, Alarm, Repelling, People-Clearing. The runestone's rune, the Jewel Barrier's jewel and the drawn circle take the mode's colour.
 - **Use with circuits open:** channel 40 prana into it. **Use with a charged gem:** pour the gem's Od in. Otherwise use shows mode, prana and radius.
-- **Prana:** holds 400. It feeds itself from ambient Mana (0.5 × density per second: about 0.18/s in plain Overworld, up to 0.45/s on a leyline) and pays its mode's upkeep every second; an empty field falls dormant and tells its owner.
-- **Radius:** 12 blocks; 20 inside its owner's Workshop, where it also draws twice the Mana.
+- **Ritual Circle:** drawn on the ground and walked over; it stays inert until its owner stands in it with circuits open for 10 seconds (stepping out starts over), then works the circle into the land.
+- **Prana:** it feeds itself from ambient Mana (0.5 × density per second × the anchor's income: about 0.18/s for a runestone in plain Overworld, up to 0.45/s on a leyline) and pays its mode's upkeep every second; an empty field falls dormant and tells its owner.
+- Inside its owner's Workshop an anchor reaches 8 blocks further and draws twice the Mana.
 - Intruders are hostile mobs and players other than the owner (not spectators).
 
 | Mode | Upkeep | Effect |
@@ -159,14 +166,14 @@ Crafted from a cut quartz over an amethyst shard set in chiselled stone bricks (
 | Repelling | 0.6/s | Hostile mobs inside are thrust back out across the boundary and slowed (1 prana each). Trespassing players feel it as Slowness and Mining Fatigue. |
 | People-Clearing | 0.4/s | Nothing outside the field can take anyone inside as its target; mobs already locked on lose interest. |
 
-Breaking a raised stone that isn't yours tells its owner who did it.
+Breaking a raised anchor that isn't yours tells its owner who did it. (Older worlds' Boundary Stones are now Runestones.)
 
 ### Workshop Core
 
 Crafted around a Magecraft Table (books, a cut diamond, lapis blocks, polished deepslate). Placing it claims a Workshop: a box 16 blocks out and 10 up and down. Each magus keeps one; claiming a new core abandons the old one.
 
 - While its owner stands inside: ambient Mana +0.25 (+0.15 more on a Spiritual Ground, where the leyline at the core is at least 0.15), Od regenerates ×1.5, and all magecraft costs ×0.85 (stacking with Mystic Codes).
-- The owner's Boundary Stones inside reach 20 blocks and feed twice as fast.
+- The owner's field anchors inside reach 8 blocks further and feed twice as fast.
 - Entering and leaving are announced on the action bar. Using the core shows its owner, ground, leyline strength and how many of the owner's fields it holds.
 
 ## Phase 6: Origins awakened & elemental crafts (done)
@@ -256,7 +263,8 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 
 | Assets | Size |
 |---|---|
-| Gem icons, Magic Crest, grimoires, ores, Magecraft Table, Boundary Stone, Workshop Core | 32x32 (field gems and the Workshop crystal 16x16) |
+| Gem icons, Magic Crest, grimoires, ores | 32x32 (field gems 16x16) |
+| Copilot-built blocks (Runestone, Jewel Barrier, Workshop Core, Magecraft Table) | 1 px per model unit (64x256 or 128x128); the drawn circles 128x128 |
 | Mob effect icons (Shadow Pinned, Crest Rejection, Severed, Taboo) | 18x18 |
 | Familiars (Trimmau 256x256 entity texture), jade, Degen | 32x32 |
 | Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
@@ -275,9 +283,12 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
   - Zähre is a full GeckoLib model in the same wire style (50 plates and cages), after the UBW anime: pale blue-white, with long broad gliding wings (a scalloped covert row over long secondaries, six rooted primaries), a feather-fan tail, a small cage head and a curved ibis bill. It glides in place on almost still wings (idle) and flies on slow deep beats. Source: `tools/blockbench/zahre_rig.bbmodel`.
   - The crest worm is a full GeckoLib model (130 cubes) after the FGO Paper Moon worm: a broad pale sea-green hood over a wide dark maw with ten long ivory fangs and an inner ring set in a dark-red gum, a long slim horn, whisker tendrils, a darker teal-grey ribbed body of four plated segments, and a thin tail stalk ending in a curved fork. It stays flat on the ground: a sideways wave runs head to tail as it crawls, and its head sweeps about at rest. Source: `tools/blockbench/crest_worm_rig.bbmodel`.
   - Irisviel's wire eagle is a full GeckoLib model in the same wire style (63 plates and cages), after "Irisviel alchemy" and the Fate/Zero anime: blue-white wire, broad raptor wings of covert rows, secondaries and six rooted primaries, a feather-fan tail, cage body and head, a hooked beak, and feathered legs with talons. It glides in place on slow shallow beats (idle) and flies nearly level on slow deep beats. Source: `tools/blockbench/wire_eagle_rig.bbmodel`.
-- The **Boundary Stone** is an 8-cube carved post with a capstone gem and glowing rune inlays; its four modes share one model through a `#gem` texture variable.
-- The **Workshop Core** is an 8-cube pedestal: brass-banded base, a plate engraved with the Workshop's magic circle, four brass posts and a floating focus crystal.
-- The **Magecraft Table** is a 28-cube desk: crimson magic circle, gold-and-ruby trim, turned legs, a drawer, a shelf, an open grimoire, a candle, and a ruby on a stand. Its collision shape matches.
+- The blocks are built with the Blockbench copilot workflow in the Java block format (arbitrary rotations, 26.3) and finished by `finish_block_model.py`; their collision shapes match:
+  - **Runestone** (35 cubes, `runestone.bbmodel`): a smooth rounded dark stone, its lens profile stacked from 16-sided discs, carved on top with Tiwaz (↑) in the mode colour.
+  - **Jewel Barrier** (154 cubes, `jewel_barrier.bbmodel`): the wiki's armillary sphere of steel-blue rings (front, side, two meridians and the X across the front, each ring 16 rotated segments) with the red jewel at its bottom pole, on a dark ridged goblet pedestal.
+  - **Ritual Circle** (`ritual_circle.bbmodel`): one plane drawn by `ritual_circle.py` after the FGO sealing circle (outer ring, emblems on the quarters, a square through them, a script band, a pentagram), cut out and full-bright, one texture per mode.
+  - **Workshop Core** (17 cubes, `workshop_core.bbmodel`): a low round dark-stone dais with the sealing circle glowing on top in its own red-pink.
+  - **Magecraft Table** (71 cubes, `magecraft_table.bbmodel`): the Einzbern workshop table of UBW episode 15 ("Einzbern Workshop"): a tan cloth draping to the floor in folds, two steel trays of instruments, a lidded porcelain jar, a stoppered glass bottle, a leather case and a bandage roll.
 
 Pipeline (in `tools/blockbench/`):
 
@@ -291,7 +302,9 @@ Pipeline (in `tools/blockbench/`):
 - `familiars.py`: the jade gem and ore, and the Degen.
 - `wire_filigree.py`: the Einzbern wire birds' textures and glowmasks, drawn from each model's saved UV layout.
 - Copilot workflow (the `blockbench-copilot` MCP server, sosadly/blockbench-mcp): references from the TYPE-MOON wiki, a palette sampled from them, rig and layered geometry from its generators, `compare_reference`, `audit_complexity` and `check_rig` gates, cel texturing, generated and measured animations, and your review in the MCP Copilot panel at each milestone. Exported with the GeckoLib plugin's exporters. Used for every familiar. References come from the TYPE-MOON wiki, including its anime screenshots (File pages).
-- `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
+- `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the item 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`).
+- `finish_block_model.py`: turns a copilot block export into the mod's model and texture (the `#gem` mode variable on named parts, full-bright parts, cutout).
+- `ritual_circle.py`: draws the sealing circle for the Ritual Circle (one per mode) and the Workshop Core.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
 - `audit_obj.py`: the same UV audit for the OBJ meshes (image pixels per model unit along every edge), skipping declared designed mappings by object name.
@@ -306,7 +319,7 @@ Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 
-The screenshot tour (`tools/screenshots/run_tour.py`, 24 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core with a Boundary Stone in each mode, a Flame Lance, the Origin effect icons, every familiar, and a view shared through the owl.
+The screenshot tour (`tools/screenshots/run_tour.py`, 24 shots) covers the HUD, chant circle, items, blocks, 3D items in hand and on the ground, a Black Key in flight, Gandr, the beam, a jewel burst, grimoires in hand, the lineage screen, the Workshop core, a Runestone in each mode, a Jewel Barrier and a Ritual Circle, a Flame Lance, the Origin effect icons, every familiar, and a view shared through the owl.
 
 ## Testing
 
@@ -316,7 +329,7 @@ Three automated layers, none of which needs anyone at the keyboard:
 |---|---|---|
 | Game tests | `./gradlew runGameTestServer` | 47 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, all six elemental crafts, and every familiar (upkeep and starving, orders, sense sharing, jewel familiars, Engel Lied and the Degen, guards defending, crest worms absorbing, binding a bat, Trimmau worn and dismissed, Shape ist Leben). Expect `All 47 required tests passed`. |
 | Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core, jade ore, and a masterless familiar coming apart. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
-| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 24 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and Boundary Stones, a Flame Lance, the Origin effects, the familiars, the owl's eyes. A game window shows for about a minute. |
+| Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 24 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and the field anchors, a Flame Lance, the Origin effects, the familiars, the owl's eyes. A game window shows for about a minute. |
 
 All three need `JAVA_HOME` pointing at a JDK 25. The runners are plain Python 3 (standard library only). `run-server/` and `run-screenshots/` are separate from `run/`, so your own worlds and options are never touched.
 

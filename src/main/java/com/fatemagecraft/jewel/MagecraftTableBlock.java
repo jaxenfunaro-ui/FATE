@@ -43,12 +43,10 @@ import java.util.Optional;
  * </ul>
  */
 public class MagecraftTableBlock extends Block {
-    /** Desk top (y 12-15) on four legs, plus the jewel stand; matches the Blockbench model. */
+    /** The cloth-covered Einzbern workshop table and its jar; matches the Blockbench model (tools/blockbench/magecraft_table.bbmodel). */
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(0, 12, 0, 16, 15, 16),
-            Block.box(1, 0, 1, 3, 12, 3), Block.box(13, 0, 1, 15, 12, 3),
-            Block.box(1, 0, 13, 3, 12, 15), Block.box(13, 0, 13, 15, 12, 15),
-            Block.box(2, 15, 2, 5, 18, 5));
+            Block.box(0, 0, 0, 16, 13, 16),          // the cloth-covered table
+            Block.box(11, 13, 2, 14.5, 16, 5.5));    // the jar
 
     public MagecraftTableBlock(Properties properties) {
         super(properties);

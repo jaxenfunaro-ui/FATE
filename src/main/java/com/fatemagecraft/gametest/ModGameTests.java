@@ -17,6 +17,7 @@ import com.fatemagecraft.lineage.LineageService;
 import com.fatemagecraft.field.BoundedFieldBlock;
 import com.fatemagecraft.field.BoundedFieldBlockEntity;
 import com.fatemagecraft.field.BoundedFieldMode;
+import com.fatemagecraft.field.FieldAnchor;
 import com.fatemagecraft.field.WorkshopBlockEntity;
 import com.fatemagecraft.field.WorkshopService;
 import com.fatemagecraft.magecraft.craft.OriginBullet;
@@ -106,6 +107,7 @@ public final class ModGameTests {
         TESTS.register("field_repel", () -> arena(ModGameTests::fieldRepel));
         TESTS.register("field_conceal", () -> arena(ModGameTests::fieldConceal));
         TESTS.register("field_upkeep", () -> arena(ModGameTests::fieldUpkeep));
+        TESTS.register("field_anchors", () -> arena(ModGameTests::fieldAnchors));
         TESTS.register("workshop_bonus", () -> arena(ModGameTests::workshopBonus));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
@@ -712,7 +714,7 @@ public final class ModGameTests {
     // Phase 5: Bounded Fields and Workshops
     // =====================================================================================
 
-    /** A boundary stone at (2,1,2) owned by {@code owner}, raised in {@code mode} with 100 prana. */
+    /** A runestone at (2,1,2) owned by {@code owner}, raised in {@code mode} with 100 prana. */
     private static BoundedFieldBlockEntity field(GameTestHelper h, ServerPlayer owner, BoundedFieldMode mode) {
         BlockPos rel = new BlockPos(2, 1, 2);
         h.setBlock(rel, ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, mode));
@@ -761,7 +763,7 @@ public final class ModGameTests {
         ServerPlayer p = magus(h);
         var be = field(h, p, BoundedFieldMode.CONCEAL);
         var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 2));
-        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2 + BoundedFieldBlockEntity.RADIUS + 4));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2 + FieldAnchor.RUNESTONE.radius + 4));
         h.startSequence()
                 .thenWaitUntil(() -> { // the stone joins the field registry on its first tick
                     zombie.setTarget(villager);
@@ -789,6 +791,45 @@ public final class ModGameTests {
         h.succeed();
     }
 
+    /**
+     * The three anchors: a Jewel Barrier holds the most and takes a jewel's Od at 1.5x but draws no
+     * Mana; a ritual circle stays inert until its owner works it for 10 s, then reaches furthest.
+     */
+    private static void fieldAnchors(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        BlockPos jewelAt = new BlockPos(3, 1, 3);
+        h.setBlock(jewelAt, ModBlocks.JEWEL_BARRIER.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.ALARM));
+        var jewel = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(jewelAt));
+        jewel.claim(p);
+        h.assertTrue(jewel.capacity() == 1200f && jewel.radius() == 12, "a Jewel Barrier holds 1200 and reaches 12");
+        jewel.second(h.getLevel());
+        h.assertTrue(jewel.prana() == 0f, "jewels draw nothing from the land, have " + jewel.prana());
+        ItemStack ruby = new ItemStack(ModItems.RUBY.get());
+        ModItems.RUBY.get().setStoredOd(ruby, 100);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ruby);
+        var hit = new net.minecraft.world.phys.BlockHitResult(jewel.center(), net.minecraft.core.Direction.UP, jewel.getBlockPos(), false);
+        jewel.getBlockState().useItemOn(ruby, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        h.assertTrue(Math.abs(jewel.prana() - 150f) < 1e-3f && ModItems.RUBY.get().storedOd(ruby) < 1e-3f,
+                "a poured jewel gives 1.5x its Od, have " + jewel.prana());
+
+        BlockPos circleAt = new BlockPos(0, 1, 0);   // where the magus stands
+        h.setBlock(circleAt, ModBlocks.RITUAL_CIRCLE.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.ALARM));
+        var circle = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(circleAt));
+        circle.claim(p);
+        circle.setPrana(100);
+        h.assertTrue(!circle.isPowered() && !circle.consecrated(), "an unworked circle is inert");
+        for (int i = 0; i < FieldAnchor.RITUAL_SECONDS; i++) circle.second(h.getLevel());
+        h.assertTrue(circle.consecrated() && circle.isPowered(), "ten seconds of ritual and it holds");
+        h.assertTrue(circle.radius() == 16, "a ritual circle reaches 16");
+        float before = circle.prana();
+        circle.second(h.getLevel());
+        float income = com.fatemagecraft.magus.energy.ManaDensity.sample(h.getLevel(), circle.getBlockPos()) * BoundedFieldBlockEntity.INCOME * 2f;
+        float expected = Math.min(400f, before + income) - BoundedFieldMode.ALARM.upkeep * 0.75f;
+        h.assertTrue(Math.abs(circle.prana() - expected) < 1e-3f, "twice the income, 3/4 the upkeep: " + circle.prana() + " vs " + expected);
+        h.assertTrue(FieldAnchor.RUNESTONE.capacity == 200f && FieldAnchor.RUNESTONE.radius == 10, "a runestone holds 200 and reaches 10");
+        h.succeed();
+    }
+
     /** Workshop: its owner draws more Mana and casts for less inside; fields reach further; one per magus. */
     private static void workshopBonus(GameTestHelper h) {
         ServerPlayer p = magus(h);
@@ -803,7 +844,7 @@ public final class ModGameTests {
             h.assertTrue(WorkshopService.inside(p) == ws, "standing in my Workshop");
             h.assertTrue(Math.abs(PranaService.costMultiplier(p) - WorkshopService.COST) < 1e-4, "casting is cheaper at home");
             h.assertTrue(WorkshopService.densityBonus(p) >= WorkshopService.DENSITY_BONUS, "more Mana at home");
-            h.assertTrue(be.radius() == BoundedFieldBlockEntity.WORKSHOP_RADIUS, "my fields reach further in my Workshop");
+            h.assertTrue(be.radius() == FieldAnchor.RUNESTONE.radius + FieldAnchor.WORKSHOP_BONUS, "my fields reach further in my Workshop");
 
             BlockPos rel2 = new BlockPos(4, 1, 0);
             h.setBlock(rel2, ModBlocks.WORKSHOP_CORE.get());

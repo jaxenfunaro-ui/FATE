@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:lapis_lazuli",
+    "minecraft:ink_sac"
+  ],
+  "result": {
+    "id": "fatemagecraft:ritual_circle",
+    "count": 1
+  }
+}

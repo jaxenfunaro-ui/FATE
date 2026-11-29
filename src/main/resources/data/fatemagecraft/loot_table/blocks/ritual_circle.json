@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "fatemagecraft:blocks/ritual_circle",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:ritual_circle"
+        }
+      ]
+    }
+  ]
+}

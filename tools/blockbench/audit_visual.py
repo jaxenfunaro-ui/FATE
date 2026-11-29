@@ -55,8 +55,6 @@ def capture(bb: Blockbench, view) -> Image.Image:
 def models():
     return {
         **mesh_models(),
-        "magecraft_table": ba.magecraft_table,
-        "bounded_field_stone": ba.bounded_field_stone, "workshop_core": ba.workshop_core,
     }
 
 

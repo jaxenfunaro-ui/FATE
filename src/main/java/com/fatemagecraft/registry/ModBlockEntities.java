@@ -16,7 +16,8 @@ public final class ModBlockEntities {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, FateMagecraft.MOD_ID);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoundedFieldBlockEntity>> BOUNDED_FIELD =
-            TYPES.register("bounded_field", () -> new BlockEntityType<>(BoundedFieldBlockEntity::new, ModBlocks.BOUNDED_FIELD_STONE.get()));
+            TYPES.register("bounded_field", () -> new BlockEntityType<>(BoundedFieldBlockEntity::new,
+                    ModBlocks.BOUNDED_FIELD_STONE.get(), ModBlocks.JEWEL_BARRIER.get(), ModBlocks.RITUAL_CIRCLE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorkshopBlockEntity>> WORKSHOP =
             TYPES.register("workshop", () -> new BlockEntityType<>(WorkshopBlockEntity::new, ModBlocks.WORKSHOP_CORE.get()));
 

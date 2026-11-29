@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "mode=off": {
+      "model": "fatemagecraft:block/jewel_barrier_off"
+    },
+    "mode=alarm": {
+      "model": "fatemagecraft:block/jewel_barrier_alarm"
+    },
+    "mode=repel": {
+      "model": "fatemagecraft:block/jewel_barrier_repel"
+    },
+    "mode=conceal": {
+      "model": "fatemagecraft:block/jewel_barrier_conceal"
+    }
+  }
+}

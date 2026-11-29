@@ -305,7 +305,7 @@ public final class ScreenshotTour {
         s.add(shot(10, "18_lineage_table_screen"));
         s.add(new Step(2, () -> mc.gui.setScreen(null)));
 
-        // ---- Phase 5: a Workshop core and boundary stones in each mode ----
+        // ---- Phase 5: a Workshop core and the three field anchors (runestones in each mode) ----
         s.add(new Step(10, () -> {
             cmd("item replace entity @p weapon.mainhand with air");
             cmd("item replace entity @p weapon.offhand with air");
@@ -314,6 +314,8 @@ public final class ScreenshotTour {
             String[] modes = {"off", "alarm", "repel", "conceal"};
             for (int i = 0; i < modes.length; i++)
                 cmd("setblock " + (-3 + i * 2) + " -60 3 fatemagecraft:bounded_field_stone[mode=" + modes[i] + "]");
+            cmd("setblock -2 -60 6 fatemagecraft:jewel_barrier[mode=alarm]");
+            cmd("setblock 2 -60 6 fatemagecraft:ritual_circle[mode=conceal]");
             cmd("tp @p 0.5 -59.2 -0.8 0 30");
         }));
         s.add(shot(30, "19_workshop_and_fields"));

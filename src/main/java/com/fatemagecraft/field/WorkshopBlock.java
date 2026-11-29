@@ -17,15 +17,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /** Workshop core: placing it claims a Workshop for the placer; use it to see its status. */
 public class WorkshopBlock extends BaseEntityBlock {
-    /** Base slab, pedestal, circle plate; matches the Blockbench model. */
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(1, 0, 1, 15, 2, 15), Block.box(4, 2, 4, 12, 10, 12), Block.box(2, 10, 2, 14, 12, 14));
+    /** The low dais under the sealing circle; matches the Blockbench model (tools/blockbench/workshop_core.bbmodel). */
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 3, 16);   // the dais under the sealing circle
 
     public WorkshopBlock(Properties properties) {
         super(properties);

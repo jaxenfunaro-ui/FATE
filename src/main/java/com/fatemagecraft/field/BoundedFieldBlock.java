@@ -36,7 +36,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Boundary stone: the anchor of a {@link BoundedFieldBlockEntity}. Its owner is whoever placed it.
+ * An anchor of a {@link BoundedFieldBlockEntity}: a runestone, a Jewel Barrier or a ritual circle
+ * ({@link FieldAnchor}). Its owner is whoever placed it.
  * <ul>
  *   <li>Sneak-use (empty hand): cycle the mode (off, alarm, repel, conceal).</li>
  *   <li>Use with circuits open: channel {@value #CHANNEL} prana into the stone.</li>
@@ -48,12 +49,14 @@ public class BoundedFieldBlock extends BaseEntityBlock {
     public static final EnumProperty<BoundedFieldMode> MODE = EnumProperty.create("mode", BoundedFieldMode.class);
     public static final float CHANNEL = 40f;
 
-    /** Plinth, shaft and capstone; matches the Blockbench model. */
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(3, 0, 3, 13, 2, 13), Block.box(5, 2, 5, 11, 13, 11), Block.box(4, 13, 4, 12, 15, 12));
+    public final FieldAnchor anchor;
+    private final VoxelShape shape;
 
-    public BoundedFieldBlock(Properties properties) {
+    /** {@code shape} matches the Blockbench model. */
+    public BoundedFieldBlock(FieldAnchor anchor, VoxelShape shape, Properties properties) {
         super(properties);
+        this.anchor = anchor;
+        this.shape = shape;
         registerDefaultState(stateDefinition.any().setValue(MODE, BoundedFieldMode.OFF));
     }
 
@@ -64,7 +67,7 @@ public class BoundedFieldBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return shape;
     }
 
     @Override
@@ -94,7 +97,7 @@ public class BoundedFieldBlock extends BaseEntityBlock {
         if (sp.isShiftKeyDown()) return setMode(sp, (ServerLevel) level, pos, state, be, state.getValue(MODE).next());
         MagusData data = ModAttachments.get(sp);
         if (data.isAwakened() && data.circuitsActive()) {
-            float want = Math.min(CHANNEL, BoundedFieldBlockEntity.CAPACITY - be.prana());
+            float want = Math.min(CHANNEL, be.capacity() - be.prana());
             if (want <= 0.5f) return status(sp, be);
             if (!PranaService.channel(sp, data, want, null).success()) {
                 sp.sendSystemMessage(Component.translatable("message.fatemagecraft.insufficient_prana").withStyle(ChatFormatting.RED), true);
@@ -115,9 +118,10 @@ public class BoundedFieldBlock extends BaseEntityBlock {
         if (!(player instanceof ServerPlayer sp) || !(level.getBlockEntity(pos) instanceof BoundedFieldBlockEntity be))
             return InteractionResult.SUCCESS;
         if (!be.isOwner(sp)) return status(sp, be);
-        float poured = be.addPrana(gem.storedOd(stack));
+        float mult = be.anchor().gemPour;   // a Jewel Barrier holds a jewel's Od better
+        float poured = be.addPrana(gem.storedOd(stack) * mult);
         if (poured <= 0) return status(sp, be);
-        gem.setStoredOd(stack, gem.storedOd(stack) - poured);
+        gem.setStoredOd(stack, Math.max(0, gem.storedOd(stack) - poured / mult));
         level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1f, 0.8f);
         MagicFx.motes((ServerLevel) level, be.center().add(0, 0.5, 0), 14, 0.3, 0.04, 0xFF8A96);
         return status(sp, be);
@@ -133,11 +137,11 @@ public class BoundedFieldBlock extends BaseEntityBlock {
     }
 
     private static InteractionResult status(ServerPlayer sp, BoundedFieldBlockEntity be) {
-        Component msg = be.isOwner(sp)
-                ? Component.translatable("message.fatemagecraft.field_status",
+        Component msg = !be.isOwner(sp) ? Component.translatable("message.fatemagecraft.field_foreign", be.ownerName())
+                : !be.consecrated() ? Component.translatable("message.fatemagecraft.field_unconsecrated", FieldAnchor.RITUAL_SECONDS)
+                : Component.translatable("message.fatemagecraft.field_status",
                     Component.translatable("field.fatemagecraft.mode." + be.mode().getSerializedName()),
-                    Math.round(be.prana()), Math.round(BoundedFieldBlockEntity.CAPACITY), be.radius())
-                : Component.translatable("message.fatemagecraft.field_foreign", be.ownerName());
+                    Math.round(be.prana()), Math.round(be.capacity()), be.radius());
         sp.sendSystemMessage(msg.copy().withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return InteractionResult.SUCCESS_SERVER;
     }

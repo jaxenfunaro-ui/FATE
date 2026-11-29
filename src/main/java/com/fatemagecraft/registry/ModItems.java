@@ -60,6 +60,8 @@ public final class ModItems {
     // ---- Blocks ----
     public static final DeferredItem<?> MAGECRAFT_TABLE = block(ModBlocks.MAGECRAFT_TABLE);
     public static final DeferredItem<?> BOUNDED_FIELD_STONE = block(ModBlocks.BOUNDED_FIELD_STONE);
+    public static final DeferredItem<?> JEWEL_BARRIER = block(ModBlocks.JEWEL_BARRIER);
+    public static final DeferredItem<?> RITUAL_CIRCLE = block(ModBlocks.RITUAL_CIRCLE);
     public static final DeferredItem<?> WORKSHOP_CORE = block(ModBlocks.WORKSHOP_CORE);
     public static final DeferredItem<?> RUBY_ORE = block(ModBlocks.RUBY_ORE);
     public static final DeferredItem<?> DEEPSLATE_RUBY_ORE = block(ModBlocks.DEEPSLATE_RUBY_ORE);
@@ -81,7 +83,7 @@ public final class ModItems {
     public static List<DeferredItem<?>> all() {
         return List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
                 AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
-                MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN);
+                MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN);
     }
 
     public static void register(IEventBus modBus) {
