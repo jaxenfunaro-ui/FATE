@@ -49,7 +49,8 @@ import java.util.WeakHashMap;
  * {@link #CLOSE_TICKS} when closing) through {@link #FRAMES} baked frames, and the glow flares
  * while the eyes open. Behind the painted eye, the skin's own eye pixels (face row 4, columns 1-2
  * and 5-6) are covered with eyelid skin, coloured from the skin beside them (columns 0, 3, 4, 7),
- * so they never show through a closed or half-open lid.
+ * so they never show through a closed or half-open lid. While an eye is worn but closed, the closed
+ * lids stay on the face.
  */
 public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** Which open eye the avatar has, or absent. */
@@ -105,22 +106,23 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     public static void extract(net.minecraft.world.entity.Avatar avatar, AvatarRenderState state) {
         if (!(avatar instanceof Player p)) return;
         EyeState s = p.getData(ModAttachments.EYES);
-        MysticEyeType now = s.active() && s.eye().getItem() instanceof MysticEyeItem eye ? eye.type() : null;
+        // A worn eye keeps its closed lids on the face; with no eye in the slot the face is left alone.
+        MysticEyeType worn = s.eye().getItem() instanceof MysticEyeItem eye ? eye.type() : null;
+        boolean active = s.active() && worn != null;
         Lids l = LIDS.get(p);
         float t = state.ageInTicks;
         if (l == null) {
-            if (now == null) { state.setRenderData(OPEN_EYE, null); return; }
-            LIDS.put(p, l = new Lids());
-            l.open = false;   // start shut, so the first sight of open eyes animates too
+            if (worn == null) { state.setRenderData(OPEN_EYE, null); return; }
+            LIDS.put(p, l = new Lids());   // first seen shut, so first sight of open eyes animates too
         }
-        if ((now != null) != l.open || (now != null && now != l.type && l.at(t) == 0)) {
+        if (active != l.open) {
             l.from = l.at(t);
             l.since = t;
-            l.open = now != null;
+            l.open = active;
         }
-        if (now != null) l.type = now;   // closing keeps showing the eye that was open
+        if (worn != null) l.type = worn;   // closing after the eye is taken out keeps showing it
         float open = l.at(t);
-        if (!l.open && open == 0) {
+        if (worn == null && open == 0) {
             LIDS.remove(p);
             state.setRenderData(OPEN_EYE, null);
             return;
@@ -145,9 +147,9 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         out.submitModelPart(LIDS_PART, pose, white(), light, overlay, null, LID_COLOR.computeIfAbsent(skin, EyeFaceLayer::lidColor));
         out.submitModelPart(PLANE, pose, rt[0], light, overlay, null, -1);
         float pulse = 0.8f + 0.2f * Mth.sin(state.ageInTicks * 0.15f);
-        out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
+        if (open > 0) out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
                 ARGB.scaleRGB(0xFFFFFFFF, pulse));
-        if (open < 1)   // a flare as the eyes open: the glow again, strongest half-way
+        if (open > 0 && open < 1)   // a flare as the eyes open: the glow again, strongest half-way
             out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
                     ARGB.scaleRGB(0xFFFFFFFF, Mth.sin(open * Mth.PI)));
         pose.popPose();

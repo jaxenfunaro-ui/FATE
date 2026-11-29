@@ -449,6 +449,12 @@ public final class ScreenshotTour {
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         }));
         s.add(shot(30, "29_mystic_eyes_open"));
+        s.add(new Step(2, () -> {   // the same eye, closed: the lids stay over the skin's eyes
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> com.fatemagecraft.eye.EyeService.toggle(server.getPlayerList().getPlayer(uuid)));
+        }));
+        s.add(shot(20, "29_mystic_eyes_closed"));
         s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers")));
         s.add(shot(20, "30_mystic_eye_killers"));
         s.add(new Step(2, () -> {
