@@ -171,7 +171,11 @@ public final class CircuitController {
      * overloaded circuits burning gold). Shared by the particles and the first-person arm glow.
      */
     public static int circuitColor(MagusData data) {
-        float heat = Mth.clamp(data.circuitHeat() / MagusBalance.HEAT_OVERHEAT, 0, 1);
+        return circuitColor(Mth.clamp(data.circuitHeat() / MagusBalance.HEAT_OVERHEAT, 0, 1));
+    }
+
+    /** Teal, through gold, to red-orange as {@code heat} (0..1 of overheat) rises. */
+    public static int circuitColor(float heat) {
         return heat < 0.6f
                 ? ARGB.srgbLerp(heat / 0.6f, 0x36E8F0, 0xFFC447) & 0xFFFFFF
                 : ARGB.srgbLerp((heat - 0.6f) / 0.4f, 0xFFC447, 0xFF4A1E) & 0xFFFFFF;

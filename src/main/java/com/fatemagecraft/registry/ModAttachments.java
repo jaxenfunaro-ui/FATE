@@ -42,6 +42,12 @@ public final class ModAttachments {
                     .sync(com.fatemagecraft.eye.EyeState.STREAM_CODEC)
                     .build());
 
+    /** What others see of a magus's circuits (CircuitLook); not saved, kept current by MagusSync. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.magus.circuit.CircuitLook>> CIRCUIT_LOOK = ATTACHMENTS.register("circuit_look",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.magus.circuit.CircuitLook.CLOSED)
+                    .sync(com.fatemagecraft.magus.circuit.CircuitLook.STREAM_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

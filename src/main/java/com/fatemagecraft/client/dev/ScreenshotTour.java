@@ -421,6 +421,18 @@ public final class ScreenshotTour {
             server.execute(() -> com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid)).setCircuitHeat(130));
         }));
         s.add(shot(10, "27_circuits_arm_overheat"));
+        // Seen from outside: the same circuits on the player model, as other players see them.
+        s.add(new Step(2, () -> {
+            var server = mc.getSingleplayerServer();
+            var uuid = mc.player.getUUID();
+            server.execute(() -> com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid)).setCircuitHeat(0));
+            server.execute(() -> com.fatemagecraft.registry.ModAttachments.get(server.getPlayerList().getPlayer(uuid)).clearAria());
+            cmd("tp @p 0.5 -60 0.5 180 10");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(30, "27_circuits_body_third_person"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        s.add(shot(10, "27_circuits_body_back"));
 
         // ---- Phase 8: Mystic Eyes: the attunement ritual and Rodin; open eyes; the Killers; the Rail Zeppelin ----
         s.add(new Step(2, () -> {

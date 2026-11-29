@@ -1231,12 +1231,83 @@ public final class ModGameTests {
         int few = lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 1, 1.2f, false));
         int many = lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(42L, 100, 1.2f, false));
         h.assertTrue(few > 0 && many > few, "more circuits light more of the arm: " + few + " vs " + many);
-        for (boolean slim : new boolean[]{false, true}) {
-            int[] px = com.fatemagecraft.magus.circuit.CircuitPattern.glow(com.fatemagecraft.magus.circuit.CircuitPattern.paint(7L, 100, 3f, slim), slim);
-            int around = com.fatemagecraft.magus.circuit.CircuitPattern.around(slim);
+        // Where circuits run differs between people, always somewhere, and more circuits reach further.
+        java.util.Set<String> layouts = new java.util.HashSet<>();
+        int fewRegions = 0, manyRegions = 0;
+        for (long s = 0; s < 64; s++) {
+            boolean[] lit = com.fatemagecraft.magus.circuit.CircuitPattern.regions(s, 24);
+            h.assertTrue(java.util.Arrays.equals(lit, com.fatemagecraft.magus.circuit.CircuitPattern.regions(s, 24)), "same magus, same regions");
+            int n = 0;
+            for (boolean b : lit) if (b) n++;
+            h.assertTrue(n >= 1, "every magus has circuits somewhere");
+            layouts.add(java.util.Arrays.toString(lit));
+            fewRegions += n;
+            for (boolean b : com.fatemagecraft.magus.circuit.CircuitPattern.regions(s, 90)) if (b) manyRegions++;
+        }
+        h.assertTrue(layouts.size() > 10, "regions vary between magi: " + layouts.size() + " layouts in 64");
+        h.assertTrue(manyRegions > fewRegions, "more circuits reach more of the body");
+        // A chest-only torso starts its trunks on the front face.
+        int tw = 8 * com.fatemagecraft.magus.circuit.CircuitPattern.RES, d = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+        h.assertTrue(lit(com.fatemagecraft.magus.circuit.CircuitPattern.paint(5L, 24, 1.2f, tw, d, d + tw)) > 0, "chest-only torso has traces");
+        // Every magus's circuits form one network on each part, whatever the stats.
+        for (long s = 0; s < 40; s++) {
+            int w = (s % 3 == 0 ? 8 : s % 3 == 1 ? 4 : 3) * com.fatemagecraft.magus.circuit.CircuitPattern.RES;
+            int[] core = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s, 1 + (int) (s * 7 % 100), 0.5f + (s % 6) * 0.5f, w);
+            h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(core, w), "circuits connect (seed " + s + ", width " + w + ")");
+        }
+        int chestW = 8 * com.fatemagecraft.magus.circuit.CircuitPattern.RES, dd = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+        h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(
+                com.fatemagecraft.magus.circuit.CircuitPattern.paint(9L, 90, 2f, chestW, dd, dd + chestW), chestW), "chest-only circuits connect");
+        // At the hips, every torso trace that lands on a leg carries on down it.
+        for (long s = 0; s < 12; s++) {
+            int hipTw = com.fatemagecraft.magus.circuit.CircuitPattern.TORSO_W, hipLw = com.fatemagecraft.magus.circuit.CircuitPattern.LEG_W;
+            int[] torso = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s, 60, 2f, hipTw);
+            int top = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+            for (boolean leftLeg : new boolean[]{false, true}) {
+                int[] starts = com.fatemagecraft.magus.circuit.CircuitPattern.legStarts(torso, leftLeg);
+                int[] leg = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s + 100, 60, 2f, hipLw, starts);
+                for (int c : starts)
+                    h.assertTrue(leg[top * com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(hipLw) + c] != 0,
+                            "leg trace starts under the torso trace at column " + c);
+                for (int u = 0; u < com.fatemagecraft.magus.circuit.CircuitPattern.around(hipTw); u++) {
+                    int c = com.fatemagecraft.magus.circuit.CircuitPattern.legColumn(u, leftLeg);
+                    if (c < 0) continue;
+                    h.assertTrue(c >= 0 && c < com.fatemagecraft.magus.circuit.CircuitPattern.around(hipLw), "hip column in range: " + u + " -> " + c);
+                }
+                h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(leg, hipLw), "leg circuits connect");
+            }
+        }
+        // At the shoulders, the torso's and the arm's links sit on the same row, reach the shared edge,
+        // and keep each part one network.
+        for (long s = 0; s < 12; s++) {
+            int sw = com.fatemagecraft.magus.circuit.CircuitPattern.TORSO_W, aw = com.fatemagecraft.magus.circuit.CircuitPattern.width(s % 2 == 0);
+            int stop = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
+            for (boolean leftArm : new boolean[]{false, true}) {
+                for (boolean back : new boolean[]{false, true}) {
+                    int row = com.fatemagecraft.magus.circuit.CircuitPattern.shoulderRow(s, leftArm, back);
+                    var tp = com.fatemagecraft.magus.circuit.CircuitPattern.torsoPort(row, leftArm, back);
+                    var ap = com.fatemagecraft.magus.circuit.CircuitPattern.armPort(row, leftArm, back, aw);
+                    int[] torso = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s, 50, 2f, sw, 0,
+                            com.fatemagecraft.magus.circuit.CircuitPattern.around(sw), null, java.util.List.of(tp));
+                    int[] arm = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s + 7, 50, 2f, aw, 0,
+                            com.fatemagecraft.magus.circuit.CircuitPattern.around(aw), null, java.util.List.of(ap));
+                    h.assertTrue(torso[(stop + row) * com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(sw) + tp.edge()] != 0, "torso shoulder line reaches its edge");
+                    h.assertTrue(arm[(stop + row) * com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(aw) + ap.edge()] != 0, "arm shoulder line reaches its edge");
+                    h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(torso, sw), "torso with shoulder link connects");
+                    h.assertTrue(com.fatemagecraft.magus.circuit.CircuitPattern.connected(arm, aw), "arm with shoulder link connects");
+                }
+            }
+        }
+        // Slim arm, wide arm or leg, torso.
+        for (int w : new int[]{3 * com.fatemagecraft.magus.circuit.CircuitPattern.RES, 4 * com.fatemagecraft.magus.circuit.CircuitPattern.RES,
+                8 * com.fatemagecraft.magus.circuit.CircuitPattern.RES}) {
+            boolean slim = w < 4 * com.fatemagecraft.magus.circuit.CircuitPattern.RES;
+            int[] px = com.fatemagecraft.magus.circuit.CircuitPattern.glow(com.fatemagecraft.magus.circuit.CircuitPattern.paint(7L, 100, 3f, w), w);
+            int around = com.fatemagecraft.magus.circuit.CircuitPattern.around(w);
             int top = com.fatemagecraft.magus.circuit.CircuitPattern.DEPTH;
             int bottom = top + com.fatemagecraft.magus.circuit.CircuitPattern.LENGTH;
-            int size = com.fatemagecraft.magus.circuit.CircuitPattern.SIZE;
+            int size = com.fatemagecraft.magus.circuit.CircuitPattern.texWidth(w);
+            h.assertTrue(px.length == size * com.fatemagecraft.magus.circuit.CircuitPattern.SIZE, "texture size for width " + w);
             for (int i = 0; i < px.length; i++) {
                 if (px[i] == 0) continue;
                 int x = i % size, y = i / size;

@@ -27,7 +27,7 @@ EXPECTED = [
     "13_held_codes_first_person", "14_held_codes_third_person", "15_dropped_3d_items", "16_black_key_flight",
     "17_grimoires", "18_lineage_table_screen", "19_workshop_and_fields",
     "20_flame_lance", "21_origin_effects", "22_familiars", "23_trimmau", "24_owl_senses",
-    "25_circuits_arm_idle", "26_circuits_arm_chanting", "27_circuits_arm_overheat",
+    "25_circuits_arm_idle", "26_circuits_arm_chanting", "27_circuits_arm_overheat", "27_circuits_body_third_person", "27_circuits_body_back",
     "28_eye_ritual_and_rodin", "29_mystic_eyes_open", "29_mystic_eyes_closed", "29_eye_flame", "29_eye_distortion", "29_eye_petrification", "29_eye_death_perception", "29_eye_binding", "29_eye_enchantment", "29_eye_seeing_emotions", "30_mystic_eye_killers", "30_mystic_eye_killers_ciel", "30_mystic_eye_killers_mikiya", "30_mystic_eye_killers_touko", "30_mystic_eye_killers_mash", "31_rail_zeppelin",
 ]
 

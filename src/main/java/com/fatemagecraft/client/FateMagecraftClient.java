@@ -66,6 +66,7 @@ public final class FateMagecraftClient {
                     @Override
                     public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(T avatar, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
                         com.fatemagecraft.client.vfx.EyeFaceLayer.extract(avatar, state);
+                        com.fatemagecraft.client.vfx.CircuitBodyLayer.extract(avatar, state);
                     }
                 }));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
@@ -73,6 +74,7 @@ public final class FateMagecraftClient {
                 net.minecraft.client.renderer.entity.player.AvatarRenderer<?> r = e.getPlayerRenderer(skin);
                 if (r != null) {
                     r.addLayer(new com.fatemagecraft.client.vfx.EyeFaceLayer(r));
+                    r.addLayer(new com.fatemagecraft.client.vfx.CircuitBodyLayer(r));
                     addStoneLayer(r);
                 }
             }
