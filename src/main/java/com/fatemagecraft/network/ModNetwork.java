@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
     private ModNetwork() {}
 
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -33,6 +33,9 @@ public final class ModNetwork {
             }
         });
 
+        registrar.playToServer(com.fatemagecraft.projection.ArmoryPayload.TYPE, com.fatemagecraft.projection.ArmoryPayload.STREAM_CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer sp) com.fatemagecraft.projection.ArmoryPayload.handle(sp, payload);
+        });
         registrar.playToServer(EyePayload.TYPE, EyePayload.STREAM_CODEC, (payload, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer sp)) return;
             if (payload.action() == EyePayload.TOGGLE) com.fatemagecraft.eye.EyeService.toggle(sp);

@@ -35,12 +35,16 @@ import net.minecraft.world.phys.Vec3;
  * enchantments, only a quarter of its durability left, and fades after {@code 30 s × mystery}.
  *
  * <p><b>Tracing</b> (トレース・オン; Sword element or Sword Origin, {@link MagusData#canTrace()}):
- * a faithful copy of a <i>melee weapon</i>, enchantments included and at full durability. It lasts
- * {@code 2 min × mystery}, and its cost grows with the enchantments being reproduced.
+ * a faithful copy of a <i>melee weapon</i>, enchantments included and at full durability. Its cost
+ * grows with the enchantments being reproduced. Because Tracing copies the blade's whole history,
+ * the copy stays until it is broken or dismissed (Phase 9; TYPE-MOON wiki: Shirou's projections
+ * remain "seemingly indefinitely"). A Tracer also draws on the inner armory
+ * ({@link com.fatemagecraft.projection.Armory}): with nothing to copy in view or in the off-hand,
+ * the selected recorded blade is traced from memory, and whatever is traced is recorded.
  *
  * <p>What is copied, in order: the item held by the entity in the crosshair (mob, armour stand, item
- * frame, dropped item, up to {@value #SCAN_RANGE} blocks), then the caster's off-hand, then their
- * main hand. With nothing to copy, the magus projects the image every magus knows: an iron sword.
+ * frame, dropped item, up to {@value #SCAN_RANGE} blocks), then the caster's off-hand, then (Tracers
+ * only) the selected armory blade, then their main hand. With nothing to copy, the magus projects the image every magus knows: an iron sword.
  * Projections of Projections are not possible.
  */
 public final class Projection extends Magecraft {
@@ -89,8 +93,8 @@ public final class Projection extends Magecraft {
             copy = new ItemStack(image.getItem());
             copy.setDamageValue(copy.getMaxDamage() * 3 / 4);
         }
-        long life = (long) ((trace ? 2400 : 600) * mystery);
-        copy.set(ModDataComponents.PROJECTED.get(), new Projected(now + life, trace));
+        copy.set(ModDataComponents.PROJECTED.get(), new Projected(trace ? Projected.NEVER : now + (long) (600 * mystery), trace));
+        if (trace) com.fatemagecraft.projection.StructuralGrasp.grasp(player, image);
 
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, copy);
         else player.getInventory().placeItemBackInInventory(copy, net.minecraft.util.Prediction.SERVER_ONLY);
@@ -115,7 +119,8 @@ public final class Projection extends Magecraft {
             case LivingEntity living -> living.getMainHandItem();
             case null, default -> ItemStack.EMPTY;
         };
-        for (ItemStack candidate : new ItemStack[]{fromEntity, player.getOffhandItem(), player.getMainHandItem()}) {
+        ItemStack remembered = trace ? com.fatemagecraft.projection.ProjectionRegistry.armory(player).selectedBlade() : ItemStack.EMPTY;
+        for (ItemStack candidate : new ItemStack[]{fromEntity, player.getOffhandItem(), remembered, player.getMainHandItem()}) {
             if (copyable(candidate, trace)) return candidate;
         }
         return new ItemStack(Items.IRON_SWORD);
@@ -123,7 +128,7 @@ public final class Projection extends Magecraft {
 
     public static boolean copyable(ItemStack stack, boolean trace) {
         if (stack.isEmpty() || !stack.isDamageableItem() || stack.has(ModDataComponents.PROJECTED.get())) return false;
-        return !trace || isMeleeWeapon(stack);
+        return !trace || isMeleeWeapon(stack) || stack.is(com.fatemagecraft.registry.ModTags.NOBLE_PHANTASMS);
     }
 
     public static boolean isMeleeWeapon(ItemStack stack) {

@@ -77,7 +77,7 @@ public final class MagecraftEvents {
             event.setCanceled(true);
             return;
         }
-        item.lifespan = (int) Math.min(Integer.MAX_VALUE, item.getAge() + left);
+        item.lifespan = (int) Math.min(item.lifespan, item.getAge() + left);   // never longer than an ordinary item's
     }
 
     /** Copies stored in chests fade too; they are swept out whenever the container is opened. */

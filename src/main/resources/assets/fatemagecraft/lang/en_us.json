@@ -351,5 +351,13 @@
   "tooltip.fatemagecraft.eye_killers.ciel": "Ciel's: thin oval frames",
   "tooltip.fatemagecraft.eye_killers.mikiya": "Mikiya Kokutou's: thick black frames",
   "tooltip.fatemagecraft.eye_killers.touko": "Touko Aozaki's: narrow frames, low on the nose",
-  "tooltip.fatemagecraft.eye_killers.mash": "Mash Kyrielight's: half-rim frames"
+  "tooltip.fatemagecraft.eye_killers.mash": "Mash Kyrielight's: half-rim frames",
+  "key.fatemagecraft.next_blade": "Next recorded blade",
+  "message.fatemagecraft.grasped": "Structure grasped: %s (%s in the armory)",
+  "message.fatemagecraft.armory_selected": "Armory: %s (%s/%s)",
+  "message.fatemagecraft.armory_empty": "Your armory holds no blades yet",
+  "message.fatemagecraft.dismissed": "%s is dismissed",
+  "message.fatemagecraft.blade_held_fast": "The blade is held fast in the earth",
+  "entity.fatemagecraft.broken_phantasm": "Broken Phantasm",
+  "entity.fatemagecraft.embedded_blade": "Planted Blade"
 }
