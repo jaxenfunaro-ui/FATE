@@ -31,48 +31,6 @@
           "type": "minecraft:model",
           "model": "fatemagecraft:familiar/wire_eagle_wing_l"
         }
-      },
-      {
-        "when": "crest_worm_head",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/crest_worm_head"
-        }
-      },
-      {
-        "when": "crest_worm_seg_0",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/crest_worm_seg_0"
-        }
-      },
-      {
-        "when": "crest_worm_seg_1",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/crest_worm_seg_1"
-        }
-      },
-      {
-        "when": "crest_worm_seg_2",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/crest_worm_seg_2"
-        }
-      },
-      {
-        "when": "crest_worm_seg_3",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/crest_worm_seg_3"
-        }
-      },
-      {
-        "when": "crest_worm_tail",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/crest_worm_tail"
-        }
       }
     ],
     "fallback": {

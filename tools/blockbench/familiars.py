@@ -6,17 +6,17 @@
     python tools/blockbench/familiars.py models     # models only (needs the textures)
 
 Canon references (TYPE-MOON wiki, see docstrings): Trimmau's FGO portrait and concept art;
-Irisviel's wire eagle in "Irisviel alchemy"; the Matou worm in
-FGO Paper Moon. Rin's owl follows the Studio Deen UBW film (wiki file "Owl familiar.gif") and the
+Irisviel's wire eagle in "Irisviel alchemy";
+the Matou crest worm the FGO Paper Moon worm. Rin's owl follows the Studio Deen UBW film (wiki file "Owl familiar.gif") and the
 jade bird the faceted violet crystal bird of UBW episode 12 (wiki file "Jade familiar.jpg"); the Storch
 Ritter is the glowing dove-shaped wire bird of the FGO card and the UBW anime ("Storch Rider guide.gif"), and Zähre the paler, longer-winged wire ibis of the UBW anime
 (Illya's gallery: "ZelleCreation", "ZelleDefense", "ZelleAttack").
 
-Irisviel's wire eagle and the crest worm are part models, each authored with its joint at the model centre
+Irisviel's wire eagle is a set of part models, each authored with its joint at the model centre
 (8, 8, 8) and facing +Z (south), built as meshes by familiar_meshes.py, which also builds the GeckoLib
-rigs the parts ride on. Trimmau, the owl, the jade bird, the Storch Ritter and Zähre are full GeckoLib models
+rigs the parts ride on. Trimmau, the owl, the jade bird, the Storch Ritter, Zähre and the crest worm are full GeckoLib models
 built with the Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
-jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel, zahre_rig.bbmodel; the wire birds' textures come from
+jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel, zahre_rig.bbmodel, crest_worm_rig.bbmodel; the wire birds' textures come from
 wire_filigree.py and their saved UV layouts, storch_ritter_uv.json and zahre_uv.json).
 """
 from __future__ import annotations
@@ -69,44 +69,6 @@ def wire(core: str, glow: str, density: float, seed: str, size=32) -> Canvas:
     return c
 
 
-def crest_worm(size=32) -> Canvas:
-    """The Matou worm as in FGO Paper Moon: grey-green lacquered shell plates, a ring of white teeth
-    in a red-rimmed mouth, a dark segmented underbody, and a pale horn and forked steel tail.
-    Swatches: shell (0,0)-(16,16); mouth (16,0)-(32,16); underbody (0,16)-(16,32);
-    horn (16,16)-(24,32); tail (24,16)-(32,32)."""
-    c = Canvas(size, size)
-    for y in range(16):
-        for x in range(16):
-            band = y % 5
-            col = mix("#B8C8B8", "#5E7266", band / 4)
-            if band == 4: col = "#33403A"
-            if (x + y * 3) % 11 == 0: col = mix(col, "#E4F0E4", 0.5)
-            c.set(x, y, col)
-    cx, cy = 23.5, 7.5
-    for y in range(16):
-        for x in range(16, 32):
-            r = math.hypot(x - cx, y - cy)
-            ang = math.atan2(y - cy, x - cx)
-            if r < 3.0: c.set(x, y, "#140A0C")
-            elif r < 6.0:
-                tooth = (math.cos(ang * 10) + 1) / 2
-                c.set(x, y, "#F2EDE0" if tooth > 0.45 and r > 3.3 else "#5A0E18")
-            elif r < 7.2: c.set(x, y, "#A8344A")
-            else: c.set(x, y, mix("#B8C8B8", "#5E7266", (y % 5) / 4))
-    for y in range(16, 32):
-        for x in range(16):
-            c.set(x, y, "#2A3530" if (y - 16) % 4 else "#18201C")
-    for y in range(16, 32):
-        for x in range(16, 24):
-            c.set(x, y, mix("#E8F0E8", "#8FA096", (x - 16) / 8))
-        for x in range(24, 32):
-            c.set(x, y, mix("#9AA6B0", "#3A4450", (y - 16) / 16))
-    return c
-
-
-# =============================================================================================
-# Part models
-# =============================================================================================
 
 def tex(kind: str, size: int = 32):
     return f"{NS}:{TEX}/{kind}", ASSETS / f"textures/{TEX}/{kind}.png"
@@ -119,7 +81,6 @@ def tex(kind: str, size: int = 32):
 def textures() -> dict:
     t = {
         f"{TEX}/wire_eagle": wire("#E6F0FF", "#6E9CFF", 1.0, "eagle"),
-        f"{TEX}/crest_worm": crest_worm(),
         "item/jade": art.gem_icon("jade"),
         "item/3d/gem_jade": art.gem_material("jade"),
     }

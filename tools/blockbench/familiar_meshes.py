@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Familiars as Blockbench meshes on GeckoLib rigs.
 
-    python tools/blockbench/familiar_meshes.py [kind ...]      # all, or e.g. wire_eagle crest_worm
+    python tools/blockbench/familiar_meshes.py [kind ...]      # all, or e.g. wire_eagle
 
 Each familiar is
 - part models (items/familiar_model.json selects them by custom model data): OBJ meshes built here
-  (lathed bodies and heads, swept necks, bills, legs, wire and worm segments, slab wings and tails);
+  (lathed bodies and heads, swept necks, bills, legs, wire bodies, slab wings and tails);
 - a GeckoLib rig and animations, built and keyframed in Blockbench's GeckoLib format and exported to
   geckolib/models/entity/familiar/<kind>.geo.json and geckolib/animations/entity/familiar/<kind>.animation.json.
   The rig has one bone per part; FamiliarRenderer draws each part's item model at its bone.
@@ -16,10 +16,10 @@ GeckoLib space faces north (-Z), so bone pivots go in as (-x, y, -z) and the ren
 a half turn about Y.
 
 Canon (TYPE-MOON wiki; see familiars.py for the references):
-Irisviel's wire eagle is a raptor of filigree; the Matou crest worm follows FGO Paper Moon (ring of
-teeth, horn, forked tail). Trimmau, Rin's owl, the jade bird, the Storch Ritter and Zähre are not built here: they are full GeckoLib
+Irisviel's wire eagle is a raptor of filigree. Trimmau, Rin's owl, the jade bird, the Storch Ritter, Zähre
+and the crest worm are not built here: they are full GeckoLib
 models made with the Blockbench copilot workflow (trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
-jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel, zahre_rig.bbmodel).
+jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel, zahre_rig.bbmodel, crest_worm_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -122,60 +122,6 @@ def wire_eagle():
     return [body.finish(), head.finish(), *wings]
 
 
-# =============================================================================================
-# The Matou crest worm (32 px atlas, 2 px per unit): shell, mouth, under, horn, tail
-# =============================================================================================
-
-WORM_SW = {"shell": ("material", (0, 0, 16, 16), "upright"), "under": ("material", (0, 16, 16, 32)),
-           "horn": ("material", (16, 16, 24, 32), "upright"), "tail": ("material", (24, 16, 32, 32), "upright")}
-WORM_BONES = [("head", None, (0, 2.2, 3.5)), ("seg_0", "head", (0, 2.2, 3.5)), ("seg_1", "seg_0", (0, 1.9, 1.0)),
-              ("seg_2", "seg_1", (0, 1.6, -1.5)), ("seg_3", "seg_2", (0, 1.3, -4.0)), ("tail", "seg_3", (0, 1.1, -6.5))]
-
-
-def shell_roles(mesh):
-    roles_by_normal(mesh, lambda n, r: "under" if n[1] < -0.45 else r)
-
-
-def crest_worm_parts():
-    """The Matou worm after FGO Paper Moon: an armoured head with a ring of teeth facing forward, a
-    horn sweeping back, tapering shell segments, and a forked steel tail."""
-    k = "crest_worm"
-    piv = {n: p for n, _, p in WORM_BONES}
-    head = Part(k, "head", piv["head"], WORM_SW)
-    h = head.mesh("head")
-    path = [(0, 2.2, 3.5), (0, 2.4, 5.0), (0, 2.4, 7.0), (0, 2.3, 8.2)]
-    add_part(h, sweep(path, circle(10, math.pi / 10), [2.0, 2.5, 2.6, 2.4], "shell"), path)
-    shell_roles(h)
-    tube(h, [(0, 4.4, 6.0), (0, 6.2, 5.0), (0, 7.4, 3.2)], [0.55, 0.35, 0.03], "horn", sides=6)
-    mouth = head.mesh("mouth")
-    poly = [(2.4 * math.cos(a), 2.4 * math.sin(a)) for a in (2 * math.pi * k_ / 14 for k_ in range(14))]
-    add_part(mouth, slab(poly, 0.3, "mouth", edge_role="shell", origin=(0, 2.3, 8.2), axes=((1, 0, 0), (0, 1, 0)),
-                         normal=(0, 0, 1)), [(0, 2.3, 7.0)])
-    head.decal("mouth", (16, 0, 32, 16), (0, 2.3, 8.35), (1, 0, 0), (0, 1, 0), 5.33)
-    parts = [head.finish()]
-    for i, (name, z0, z1, r) in enumerate((("seg_0", 3.6, 1.0, 2.2), ("seg_1", 1.1, -1.5, 1.9),
-                                           ("seg_2", -1.4, -4.0, 1.6), ("seg_3", -3.9, -6.5, 1.3))):
-        p = Part(k, name, piv[name], WORM_SW)
-        m = p.mesh("segment")
-        c = piv[name][1]
-        path = [(0, c, z0), (0, c, (z0 + z1) / 2), (0, c, z1)]
-        add_part(m, sweep(path, circle(10, math.pi / 10), [r * 0.88, r, r * 0.85], "shell", cap_role="shell"), path)
-        shell_roles(m)
-        parts.append(p.finish())
-    tail = Part(k, "tail", piv["tail"], WORM_SW)
-    t = tail.mesh("tail")
-    tube(t, [(0, 1.2, -6.3), (0, 1.0, -8.6)], [0.55, 0.45], "tail", sides=6)
-    for x in (-1.4, 1.4):
-        tube(t, [(0, 1.0, -8.4), (x * 0.6, 0.95, -9.8), (x, 0.9, -11.2)], [0.4, 0.25, 0.04], "tail", sides=6)
-    parts.append(tail.finish())
-    return parts
-
-
-# =============================================================================================
-# Rigs and animations (GeckoLib, built in Blockbench). Pivots in entity space; rotations in degrees
-# as Blockbench's GeckoLib format stores them.
-# =============================================================================================
-
 def bird_rig(parts):
     piv = {p.name: p.pivot for p in parts}
     return [("body", None, piv["body"]), ("head", "body", piv["head"]),
@@ -194,22 +140,6 @@ def bird_anims(beat=0.5):
            "body": [(0, {"position": [0, -0.3, 0], "rotation": [-8, 0, 0]}), (half, {"position": [0, 0.3, 0], "rotation": [-8, 0, 0]}),
                     (beat, {"position": [0, -0.3, 0], "rotation": [-8, 0, 0]})]}
     return {"idle": (2.0, idle), "fly": (beat, fly)}
-
-
-def worm_anims():
-    def wave(amp, length, phase_step):
-        bones = {}
-        for i, b in enumerate(("seg_0", "seg_1", "seg_2", "seg_3", "tail")):
-            keys = []
-            for j in range(5):
-                t = length * j / 4
-                keys.append((t, {"rotation": [0, round(amp * math.sin(2 * math.pi * j / 4 - i * phase_step), 2), 0]}))
-            bones[b] = keys
-        return bones
-    idle = wave(8, 2.0, 0.9)
-    idle["head"] = [(0, {"rotation": [0, 0, 0]}), (1.0, {"rotation": [-10, 0, 0]}), (2.0, {"rotation": [0, 0, 0]})]
-    move = wave(22, 0.8, 1.1)
-    return {"idle": (2.0, idle), "move": (0.8, move)}
 
 
 def bb_pivot(p):
@@ -240,7 +170,6 @@ def build_rig(bb, kind, bones, anims):
 
 KINDS = {
     "wire_eagle": (wire_eagle, lambda p: bird_rig(p), lambda: bird_anims(0.9)),
-    "crest_worm": (crest_worm_parts, lambda p: WORM_BONES, worm_anims),
 }
 
 

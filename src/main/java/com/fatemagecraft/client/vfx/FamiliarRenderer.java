@@ -34,7 +34,7 @@ import java.util.Map;
 
 /**
  * Draws familiars with GeckoLib. Each kind has a rig and keyframed animations built in Blockbench
- * ({@code geckolib/models|animations/entity/familiar/<kind>}). Trimmau, the owl, the jade bird, the Storch Ritter and Zähre are full
+ * ({@code geckolib/models|animations/entity/familiar/<kind>}). Trimmau, the owl, the jade bird, the Storch Ritter, Zähre and the crest worm are full
  * GeckoLib models with their own cubes and texture. The other kinds' bones carry no geometry; each bone carries one part model, a Blockbench mesh (OBJ) or cube item model of
  * {@code familiar_model} selected by custom model data, authored with its joint at the model centre
  * and facing south, so it is drawn at the bone's pivot turned to face the rig's front (north).
@@ -51,8 +51,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
     /** Bone names per kind; every bone carries the part model {@code <kind>_<bone>}. */
     static List<String> bonesOf(FamiliarKind kind) {
         return switch (kind) {
-            case CREST_WORM -> List.of("head", "seg_0", "seg_1", "seg_2", "seg_3", "tail");
-            case TRIMMAU, AMETHYST_OWL, JADE_BIRD, STORCH_RITTER, ZAHRE -> List.of(); // full GeckoLib models: their cubes carry their own texture
+            case TRIMMAU, AMETHYST_OWL, JADE_BIRD, STORCH_RITTER, ZAHRE, CREST_WORM -> List.of(); // full GeckoLib models: their cubes carry their own texture
             default -> List.of("body", "head", "wing_r", "wing_l");
         };
     }
@@ -130,7 +129,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         public Identifier getTextureResource(GeoRenderState s) {
             FamiliarKind k = kind(s);
             boolean full = k == FamiliarKind.TRIMMAU || k == FamiliarKind.AMETHYST_OWL || k == FamiliarKind.JADE_BIRD
-                    || k == FamiliarKind.STORCH_RITTER || k == FamiliarKind.ZAHRE; // copilot-built, 2 px per UV unit
+                    || k == FamiliarKind.STORCH_RITTER || k == FamiliarKind.ZAHRE || k == FamiliarKind.CREST_WORM; // copilot-built, 2 px per UV unit
             return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID,
                     (full ? "textures/entity/familiar/" : "textures/item/familiar/") + k.id() + ".png");
         }
