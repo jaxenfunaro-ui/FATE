@@ -6,15 +6,17 @@
     python tools/blockbench/familiars.py models     # models only (needs the textures)
 
 Canon references (TYPE-MOON wiki, see docstrings): Trimmau's FGO portrait and concept art; Illya's
-Storch Ritter in "Winter Crystal"; Irisviel's wire eagle in "Irisviel alchemy"; the Matou worm in
+Zähre in "Winter Crystal"; Irisviel's wire eagle in "Irisviel alchemy"; the Matou worm in
 FGO Paper Moon. Rin's owl follows the Studio Deen UBW film (wiki file "Owl familiar.gif") and the
-jade bird the faceted violet crystal bird of UBW episode 12 (wiki file "Jade familiar.jpg").
+jade bird the faceted violet crystal bird of UBW episode 12 (wiki file "Jade familiar.jpg"); the Storch
+Ritter is the glowing dove-shaped wire bird of the FGO card and the UBW anime ("Storch Rider guide.gif").
 
 The wire birds and crest worm are part models, each authored with its joint at the model centre
 (8, 8, 8) and facing +Z (south), built as meshes by familiar_meshes.py, which also builds the GeckoLib
-rigs the parts ride on. Trimmau, the owl and the jade bird are full GeckoLib models built with the
-Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
-jade_bird_rig.bbmodel).
+rigs the parts ride on. Trimmau, the owl, the jade bird and the Storch Ritter are full GeckoLib models
+built with the Blockbench copilot workflow (tools/blockbench/trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
+jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel; the Storch Ritter's wire texture comes from
+wire_filigree.py and storch_ritter_uv.json).
 """
 from __future__ import annotations
 
@@ -115,7 +117,6 @@ def tex(kind: str, size: int = 32):
 
 def textures() -> dict:
     t = {
-        f"{TEX}/storch_ritter": wire("#FFF4FA", "#FF8FC8", 0.9, "storch"),
         f"{TEX}/zahre": wire("#FFF4FA", "#FF8FC8", 0.9, "zahre"),
         f"{TEX}/wire_eagle": wire("#E6F0FF", "#6E9CFF", 1.0, "eagle"),
         f"{TEX}/crest_worm": crest_worm(),

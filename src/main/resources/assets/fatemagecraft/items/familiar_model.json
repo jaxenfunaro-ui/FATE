@@ -5,34 +5,6 @@
     "index": 0,
     "cases": [
       {
-        "when": "storch_ritter_body",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/storch_ritter_body"
-        }
-      },
-      {
-        "when": "storch_ritter_head",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/storch_ritter_head"
-        }
-      },
-      {
-        "when": "storch_ritter_wing_r",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/storch_ritter_wing_r"
-        }
-      },
-      {
-        "when": "storch_ritter_wing_l",
-        "model": {
-          "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/storch_ritter_wing_l"
-        }
-      },
-      {
         "when": "zahre_body",
         "model": {
           "type": "minecraft:model",
@@ -133,7 +105,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "fatemagecraft:familiar/storch_ritter_body"
+      "model": "fatemagecraft:familiar/zahre_body"
     }
   }
 }

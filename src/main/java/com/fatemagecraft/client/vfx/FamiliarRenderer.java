@@ -11,6 +11,7 @@ import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -33,7 +34,7 @@ import java.util.Map;
 
 /**
  * Draws familiars with GeckoLib. Each kind has a rig and keyframed animations built in Blockbench
- * ({@code geckolib/models|animations/entity/familiar/<kind>}). Trimmau, the owl and the jade bird are full
+ * ({@code geckolib/models|animations/entity/familiar/<kind>}). Trimmau, the owl, the jade bird and the Storch Ritter are full
  * GeckoLib models with their own cubes and texture. The other kinds' bones carry no geometry; each bone carries one part model, a Blockbench mesh (OBJ) or cube item model of
  * {@code familiar_model} selected by custom model data, authored with its joint at the model centre
  * and facing south, so it is drawn at the bone's pivot turned to face the rig's front (north).
@@ -51,7 +52,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
     static List<String> bonesOf(FamiliarKind kind) {
         return switch (kind) {
             case CREST_WORM -> List.of("head", "seg_0", "seg_1", "seg_2", "seg_3", "tail");
-            case TRIMMAU, AMETHYST_OWL, JADE_BIRD -> List.of(); // full GeckoLib models: their cubes carry their own texture
+            case TRIMMAU, AMETHYST_OWL, JADE_BIRD, STORCH_RITTER -> List.of(); // full GeckoLib models: their cubes carry their own texture
             default -> List.of("body", "head", "wing_r", "wing_l");
         };
     }
@@ -70,6 +71,12 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         super(context, new Model());
         this.shadowRadius = 0.25f;
         withRenderLayer(r -> new Parts(context, r));
+        withRenderLayer(r -> new AutoGlowingGeoLayer<>(r) {   // Einzbern wire glows: <texture>_glowmask.png, full-bright
+            @Override
+            public void submitRenderTask(RenderPassInfo<State> info, SubmitNodeCollector collector) {
+                if (info.renderState().kind == FamiliarKind.STORCH_RITTER) super.submitRenderTask(info, collector);
+            }
+        });
     }
 
     @Override
@@ -121,7 +128,8 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         @Override
         public Identifier getTextureResource(GeoRenderState s) {
             FamiliarKind k = kind(s);
-            boolean full = k == FamiliarKind.TRIMMAU || k == FamiliarKind.AMETHYST_OWL || k == FamiliarKind.JADE_BIRD; // copilot-built, 2 px per UV unit
+            boolean full = k == FamiliarKind.TRIMMAU || k == FamiliarKind.AMETHYST_OWL || k == FamiliarKind.JADE_BIRD
+                    || k == FamiliarKind.STORCH_RITTER; // copilot-built, 2 px per UV unit
             return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID,
                     (full ? "textures/entity/familiar/" : "textures/item/familiar/") + k.id() + ".png");
         }

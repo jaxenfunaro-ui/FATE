@@ -15,11 +15,11 @@ is then moved so its joint (its bone's pivot) sits at the model centre (8, 8, 8)
 GeckoLib space faces north (-Z), so bone pivots go in as (-x, y, -z) and the renderer turns each part
 a half turn about Y.
 
-Canon (TYPE-MOON wiki; see familiars.py for the references): Storch Ritter is a stork and Zähre an ibis of Einzbern wire;
+Canon (TYPE-MOON wiki; see familiars.py for the references): Zähre is an ibis of Einzbern wire;
 Irisviel's wire eagle is a raptor of filigree; the Matou crest worm follows FGO Paper Moon (ring of
-teeth, horn, forked tail). Trimmau, Rin's owl and the jade bird are not built here: they are full GeckoLib
+teeth, horn, forked tail). Trimmau, Rin's owl, the jade bird and the Storch Ritter are not built here: they are full GeckoLib
 models made with the Blockbench copilot workflow (trimmau_rig.bbmodel, amethyst_owl_rig.bbmodel,
-jade_bird_rig.bbmodel).
+jade_bird_rig.bbmodel, storch_ritter_rig.bbmodel).
 """
 from __future__ import annotations
 
@@ -99,8 +99,7 @@ WIRE_SW = {"open": ("material", (0, 0, 32, 16), "upright"), "mesh": ("material",
 
 
 def stork(k: str, s: float, ibis: bool):
-    """Engel Lied's wire birds: Storch Ritter, a stork (long neck, long straight bill, long legs),
-    and Zähre, an ibis (the down-curved bill)."""
+    """Engel Lied's wire ibis, Zähre (the down-curved bill). `ibis` False gives the plain stork build."""
     S = lambda p: (p[0] * s, p[1] * s, p[2] * s)
     body = Part(k, "body", S((0, 10.8, 0)), WIRE_SW, cutout=True)
     m = body.mesh("body")
@@ -277,7 +276,6 @@ def build_rig(bb, kind, bones, anims):
 # =============================================================================================
 
 KINDS = {
-    "storch_ritter": (lambda: stork("storch_ritter", 1.0, False), lambda p: bird_rig(p), lambda: bird_anims(0.6)),
     "zahre": (lambda: stork("zahre", 0.85, True), lambda p: bird_rig(p), lambda: bird_anims(0.55)),
     "wire_eagle": (wire_eagle, lambda p: bird_rig(p), lambda: bird_anims(0.9)),
     "crest_worm": (crest_worm_parts, lambda p: WORM_BONES, worm_anims),
@@ -313,7 +311,7 @@ def write_selector():
             cases.append({"when": name, "model": {"type": "minecraft:model", "model": f"{NS}:familiar/{name}"}})
     (ASSETS / "items/familiar_model.json").write_text(json.dumps({"model": {
         "type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0, "cases": cases,
-        "fallback": {"type": "minecraft:model", "model": f"{NS}:familiar/storch_ritter_body"}}}, indent=2) + "\n", encoding="utf-8")
+        "fallback": {"type": "minecraft:model", "model": f"{NS}:familiar/zahre_body"}}}, indent=2) + "\n", encoding="utf-8")
     print(f"familiar_model: {len(cases)} part models")
 
 
