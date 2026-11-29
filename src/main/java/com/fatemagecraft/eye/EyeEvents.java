@@ -3,7 +3,6 @@ package com.fatemagecraft.eye;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.util.Aim;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -54,7 +53,7 @@ public final class EyeEvents {
         if (victim instanceof Player p && EyeService.open(p) == MysticEyeType.PRECOGNITION && src.getEntity() != null
                 && p.getRandom().nextFloat() < EyeService.PRECOG_DODGE) {
             // gap-fill: a violet shimmer where the blow would have landed
-            level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 6, 0.3, 0.5, 0.3, 0.02);
+            com.fatemagecraft.vfx.MagicFx.motes(level, p.position().add(0, 1, 0), 6, 0.35, 0.02, 0x9A6CFF);
             com.fatemagecraft.vfx.MagicFx.sparks(level, p.position().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0x9A6CFF);
             event.setCanceled(true);
             return;

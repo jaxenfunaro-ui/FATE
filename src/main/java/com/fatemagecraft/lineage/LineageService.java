@@ -173,8 +173,8 @@ public final class LineageService {
             return fail(player, "message.fatemagecraft.not_enough_levels", AWAKEN_LEVELS);
         if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-AWAKEN_LEVELS);
         var origin = com.fatemagecraft.magus.MagusAwakening.awakenOrigin(data, player.getRandom());
-        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false, true));
         ritualFx(player, 0xF4F4FF);
         player.sendSystemMessage(Component.translatable("message.fatemagecraft.origin_awakened",
                 Component.translatable(origin.translationKey())).withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -269,9 +269,9 @@ public final class LineageService {
     }
 
     private static void reject(ServerPlayer player, int ticks, int amplifier) {
-        player.addEffect(new MobEffectInstance(ModEffects.CREST_REJECTION, ticks, amplifier));
-        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.min(ticks, 2400), amplifier));
-        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 160, 0));
+        player.addEffect(new MobEffectInstance(ModEffects.CREST_REJECTION, ticks, amplifier, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.min(ticks, 2400), amplifier, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 160, 0, false, false, true));
     }
 
     /** Cooldown between preservations: 20 min at tier 1, 5 min at tier 10. */
@@ -302,8 +302,8 @@ public final class LineageService {
         data.setLastPreservation(now);
         player.setHealth(Math.min(player.getMaxHealth(), 4f + crest.tier()));
         player.removeAllEffects();
-        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
-        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2));
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2, false, false, true));
         ServerLevel level = player.level();
         level.playSound(null, player, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
         MagicFx.sparks(level, player.position().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0x3BE8A0);

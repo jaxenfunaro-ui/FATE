@@ -161,6 +161,18 @@ public final class FateMagecraftClient {
                 s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.MERCURY_DROP));
         event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.CURSE_SMOKE.get(),
                 s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.CURSE_SMOKE));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.HEART.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.HEART));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.JINX_CLOUD.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.JINX_CLOUD));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.INK_DROP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.INK_DROP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.STONE_CHIP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.STONE_CHIP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.FLAME_WISP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.FLAME_WISP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.WATER_DROP.get(),
+                s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.WATER_DROP));
     }
 
     private static void using(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event,

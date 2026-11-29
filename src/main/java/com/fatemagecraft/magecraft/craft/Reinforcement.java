@@ -109,9 +109,9 @@ public final class Reinforcement extends Magecraft {
     private static void reinforceBody(ServerPlayer player, float mystery) {
         int duration = (int) (200 * mystery);
         int amp = mystery >= 2.5f ? 1 : 0;
-        player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amp));
-        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, duration, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amp, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, duration, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, 0, false, false, true));
         MagicFx.sparks(player.level(), player.position().add(0, player.getBbHeight() * 0.5, 0), 30, 0.3, 0.6, 0.3, COLOR);
         player.level().playSound(null, player, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8f, 1.3f);
         player.sendOverlayMessage(Component.translatable("message.fatemagecraft.reinforced_body").withStyle(ChatFormatting.AQUA));

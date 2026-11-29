@@ -143,7 +143,7 @@ public final class EyeRitual {
     public static void attune(ServerPlayer p, ItemStack eye) {
         EyeBond bond = MysticEyeItem.bond(eye);
         eye.set(com.fatemagecraft.registry.ModDataComponents.EYE_BOND.get(), bond.attunedTo(p.getUUID()));
-        if (bond.artificial()) p.addEffect(new MobEffectInstance(ModEffects.EYE_REJECTION, REJECTION_TICKS, 0));
+        if (bond.artificial()) p.addEffect(new MobEffectInstance(ModEffects.EYE_REJECTION, REJECTION_TICKS, 0, false, false, true));
         p.level().playSound(null, p, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 0.8f);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.eye_attuned",
                 Component.translatable(((MysticEyeItem) eye.getItem()).type().translationKey())).withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -153,13 +153,13 @@ public final class EyeRitual {
     public static void surgery(ServerPlayer p, ItemStack diamond) {
         diamond.consume(1, p);
         if (p.getRandom().nextFloat() >= SURGERY_SUCCESS) {
-            p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, FAILED_SURGERY_BLIND_TICKS, 0));
+            p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, FAILED_SURGERY_BLIND_TICKS, 0, false, false, true));
             p.level().playSound(null, p, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 0.7f);
             p.sendSystemMessage(Component.translatable("message.fatemagecraft.surgery_failed").withStyle(ChatFormatting.RED));
             return;
         }
         ItemStack eye = EyeService.eyeItem(MysticEyeType.CHARM, EyeBond.ARTIFICIAL.attunedTo(p.getUUID()));
-        p.addEffect(new MobEffectInstance(ModEffects.EYE_REJECTION, REJECTION_TICKS, 0));
+        p.addEffect(new MobEffectInstance(ModEffects.EYE_REJECTION, REJECTION_TICKS, 0, false, false, true));
         p.getInventory().placeItemBackInInventory(eye, net.minecraft.util.Prediction.SERVER_ONLY);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.surgery_done").withStyle(ChatFormatting.LIGHT_PURPLE));
     }

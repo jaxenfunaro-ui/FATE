@@ -212,7 +212,7 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             if (!isIntruder(e) || e.position().distanceToSqr(c) > (double) r * r) continue;
             now.add(e.getUUID());
             if (!inside.contains(e.getUUID())) {
-                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0));
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false, true));
                 if (first == null) first = e;
             }
         }
@@ -231,8 +231,8 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             if (!isIntruder(e) || e.position().distanceToSqr(c) > (double) r * r) continue;
             if (e instanceof Player p) {
                 if (p.isCreative()) continue;
-                p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0));
-                p.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 0));
+                p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 0, false, false, true));
                 continue;
             }
             if (prana < REPEL_COST) break;
@@ -241,7 +241,7 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             Vec3 h = new Vec3(d.x, 0, d.z);
             h = h.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : h.normalize();
             e.push(h.x * 0.9, 0.35, h.z * 0.9);
-            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
+            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, false, false, true));
             MagicFx.sparks(sl, e.position().add(0, e.getBbHeight() * 0.5, 0), 6, 0.3, 0.4, 0.3, BoundedFieldMode.REPEL.color);
         }
     }

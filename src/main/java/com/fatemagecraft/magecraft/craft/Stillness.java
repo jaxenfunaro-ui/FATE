@@ -32,8 +32,8 @@ public final class Stillness extends SignatureCraft {
         int ticks = (int) ((2 + mystery) * 20);
         Vec3 c = caster.position();
         for (LivingEntity e : around(caster, c, r)) {
-            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 4));
-            e.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 2));
+            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 4, false, false, true));
+            e.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 2, false, false, true));
             e.setDeltaMovement(Vec3.ZERO);
             e.needsSync = true;
         }

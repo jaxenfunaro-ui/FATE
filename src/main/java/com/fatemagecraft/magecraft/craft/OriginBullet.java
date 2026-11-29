@@ -68,7 +68,7 @@ public final class OriginBullet extends SignatureCraft {
         }
         target.damageCooldownTime = 0;
         target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), damage);
-        target.addEffect(new MobEffectInstance(ModEffects.SEVERED, (int) ((8 + 4 * mystery) * 20), 0));
+        target.addEffect(new MobEffectInstance(ModEffects.SEVERED, (int) ((8 + 4 * mystery) * 20), 0, false, false, true));
         MagicFx.sparks(level, target.getBoundingBox().getCenter(), 16, 0.3, 0.5, 0.3, 0xC21F35);
     }
 }

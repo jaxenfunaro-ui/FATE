@@ -428,54 +428,135 @@ def volumen(size=64) -> Canvas:
 
 # =============================================================================================
 
+def _cov(d, w=1.0):
+    """Coverage of a pixel whose centre is at signed distance d (px, negative inside) from an edge."""
+    return max(0.0, min(1.0, 0.5 - d / w))
+
+
+def _seg(px, py, ax, ay, bx, by):
+    """Distance from (px, py) to segment a-b, and how far along it (0..1)."""
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy), t
+
+
+def _poly_sd(px, py, pts):
+    """Signed distance to a polygon (negative inside)."""
+    d = min(_seg(px, py, *pts[i], *pts[(i + 1) % len(pts)])[0] for i in range(len(pts)))
+    inside = False
+    for i in range(len(pts)):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % len(pts)]
+        if (y0 > py) != (y1 > py) and px < (x1 - x0) * (py - y0) / (y1 - y0) + x0:
+            inside = not inside
+    return -d if inside else d
+
+
+def _put(c, x, y, color, a):
+    """Composite (color, a 0..1) over what is already at (x, y)."""
+    if a <= 0.004:
+        return
+    old = c.px.get((x, y))
+    if old is None:
+        c.set(x, y, color, round(255 * min(1.0, a)))
+        return
+    oc, oa = old[0], old[1] / 255
+    na = a + oa * (1 - a)
+    col = mix(oc, color, a / na) if na > 0 else color
+    c.set(x, y, col, round(255 * min(1.0, na)))
+
+
+def _glow_stroke(c, segs, width, halo, color="#FFFFFF", core="#FFFFFF", halo_a=0.45):
+    """Anti-aliased strokes with a soft halo (all in px)."""
+    for y in range(c.h):
+        for x in range(c.w):
+            px, py = x + 0.5, y + 0.5
+            d = min(_seg(px, py, *a, *b)[0] for a, b in segs)
+            a_core = _cov(d - width / 2)
+            a_halo = halo_a * math.exp(-(d / max(0.01, halo)) ** 2)
+            if a_halo > 0.004:
+                _put(c, x, y, color, a_halo)
+            if a_core > 0:
+                _put(c, x, y, core, a_core)
+
+
+# ---- particles (64 px) ----------------------------------------------------------------------
+
 def soft_dot(size, radius, core=1.0, cx=None, cy=None, color="#FFFFFF") -> Canvas:
+    """A soft glowing dot; smooth falloff to the edge, white-hot centre."""
     c = Canvas(size, size)
-    cx = (size - 1) / 2 if cx is None else cx
-    cy = (size - 1) / 2 if cy is None else cy
+    cx = size / 2 if cx is None else cx
+    cy = size / 2 if cy is None else cy
     for y in range(size):
         for x in range(size):
-            r = math.hypot(x - cx, y - cy) / radius
+            r = math.hypot(x + 0.5 - cx, y + 0.5 - cy) / radius
             if r < 1:
-                a = 255 * (1 - r) ** 1.6 * core
-                c.set(x, y, mix(color, "#FFFFFF", max(0, 1 - r * 2)), max(0, min(255, a)))
+                a = (1 - r) ** 1.6 * core
+                c.set(x, y, mix(color, "#FFFFFF", max(0, 1 - r * 2)), round(255 * min(1, a)))
     return c
 
 
-def prana_mote(frame: int) -> Canvas:
-    return soft_dot(16, 7.5 - frame * 1.3, color="#E8E8E8")
+def prana_mote(frame: int, size=64) -> Canvas:
+    return soft_dot(size, size / 16 * (7.5 - frame * 1.3), color="#E8E8E8")
 
 
-def circuit_spark(frame: int) -> Canvas:
+def circuit_spark(frame: int, size=64) -> Canvas:
     """A thin bright filament with a small hot core, shrinking over 4 frames."""
-    c = Canvas(16, 16)
-    L = 7 - frame * 1.6
-    for i in range(-int(L), int(L) + 1):
-        a = 255 * (1 - abs(i) / (L + 1)) ** 0.7
-        c.set(7 + i, 7, "#FFFFFF", a)
-        c.set(7 + i, 8, "#FFFFFF", a * 0.45)
-        if abs(i) <= L / 2.5:
-            c.set(7, 7 + i, "#FFFFFF", a * 0.7)
-    for (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)):
-        c.set(x, y, "#FFFFFF", 255)
+    c = Canvas(size, size)
+    s = size / 16
+    m = size / 2
+    L = (7 - frame * 1.6) * s
+    segs = [((m - L, m), (m + L, m)), ((m, m - L / 2.5), (m, m + L / 2.5))]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            d, t = min((_seg(px, py, *a, *b) for a, b in segs), key=lambda q: q[0])
+            along = 1 - abs(t - 0.5) * 2                      # brightest mid-filament
+            a = _cov(d - 0.6 * s * (0.4 + 0.6 * along)) * (0.35 + 0.65 * along ** 0.7)
+            a = max(a, 0.5 * math.exp(-(d / (1.3 * s)) ** 2) * along)
+            hot = math.exp(-(math.hypot(px - m, py - m) / (1.2 * s)) ** 2)
+            _put(c, x, y, "#FFFFFF", min(1, a + hot))
     return c
 
 
-def gem_shard(variant: int) -> Canvas:
-    c = Canvas(16, 16)
+def gem_shard(variant: int, size=64) -> Canvas:
+    """A faceted fragment: triangles from the centre to each edge, toned by facing."""
+    c = Canvas(size, size)
+    s = size / 16
     shapes = [
         [(7, 1), (12, 6), (9, 14), (4, 9)],
         [(3, 4), (12, 2), (13, 9), (6, 13)],
         [(8, 2), (14, 10), (8, 14), (2, 8)],
         [(2, 6), (8, 1), (13, 5), (11, 13), (4, 12)],
     ]
-    pts = shapes[variant]
+    pts = [((px_ + 0.5) * s, (py_ + 0.5) * s) for px_, py_ in shapes[variant]]
     cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    facets = []
     for i in range(len(pts)):
         a, b = pts[i], pts[(i + 1) % len(pts)]
-        tone = facet_tone(((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy))
-        c.fill(c.poly([(cx, cy), a, b]), mix("#6A6A6A", "#FFFFFF", tone))
-    c.outline("#3A3A3A")
-    c.set(int(cx) - 1, int(cy) - 1, "#FFFFFF")
+        facets.append(([(cx, cy), a, b], facet_tone(((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy))))
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = _poly_sd(px, py, pts)
+            if sd > 1:
+                continue
+            tone = next((t for f, t in facets if _poly_sd(px, py, f) <= 0), facets[0][1])
+            col = mix("#6A6A6A", "#FFFFFF", tone)
+            if sd > -1.6 * s / 2:
+                col = mix(col, "#3A3A3A", min(1, (sd + 1.6 * s / 2) / (1.6 * s / 2)))   # dark rim
+            for f, _ in facets:                                                         # facet edges catch the light
+                for i in (1,):
+                    e = _seg(px, py, *f[0], *f[i])[0]
+                    if e < 0.5 * s:
+                        col = mix(col, "#FFFFFF", 0.35 * (1 - e / (0.5 * s)))
+            _put(c, x, y, col, _cov(sd))
+    gx, gy = cx - s, cy - s                                                             # glint
+    for y in range(size):
+        for x in range(size):
+            g = math.exp(-((x + 0.5 - gx) ** 2 + (y + 0.5 - gy) ** 2) / (0.8 * s) ** 2)
+            if g > 0.02 and (x, y) in c.px:
+                _put(c, x, y, "#FFFFFF", g)
     return c
 
 
@@ -489,167 +570,322 @@ GLYPHS = [  # rune strokes on a 16x16 grid
 ]
 
 
-def aria_glyph(variant: int) -> Canvas:
-    c = Canvas(16, 16)
-    for a, b in GLYPHS[variant]:
-        for p in c.line(a, b, width=1):
-            c.set(*p, "#FFFFFF")
-    # soft halo so it glows
-    halo = set()
-    for (x, y) in list(c.px):
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                if (x + dx, y + dy) not in c.px:
-                    halo.add((x + dx, y + dy))
-    c.fill(halo, "#FFFFFF", 90)
+def aria_glyph(variant: int, size=64) -> Canvas:
+    c = Canvas(size, size)
+    s = size / 16
+    segs = [(((a[0] + 0.5) * s, (a[1] + 0.5) * s), ((b[0] + 0.5) * s, (b[1] + 0.5) * s)) for a, b in GLYPHS[variant]]
+    _glow_stroke(c, segs, width=1.1 * s, halo=1.6 * s, halo_a=0.4)
     return c
 
 
-def mercury_drop(frame: int) -> Canvas:
-    c = Canvas(16, 16)
-    r = 5 - frame
-    cy = 9
-    for p in c.mask(lambda d: d.ellipse([8 - r, cy - r, 8 + r, cy + r], fill=1)):
-        dx, dy = p[0] - 8, p[1] - cy
-        c.set(*p, mix("#F4F8FC", "#4C5360", (dx + dy + 2 * r) / (4 * r + 0.01)))
-    if r >= 3:
-        for p in c.poly([(8, cy - r - 3), (8 - r * 0.6, cy - r + 1), (8 + r * 0.6, cy - r + 1)]):
-            c.set(*p, "#C9D1D9")
-    c.set(8 - r // 2, cy - r // 2, "#FFFFFF")
-    c.outline("#262A31", 200)
+def mercury_drop(frame: int, size=64) -> Canvas:
+    """A bead of quicksilver: mirror-bright upper left, dark lower right, a thin dark rim."""
+    c = Canvas(size, size)
+    s = size / 16
+    r = (5 - frame) * s
+    cx, cy = size / 2, 9.5 * s
+    tip = [(cx, cy - r - 3 * s), (cx - r * 0.62, cy - r * 0.45), (cx + r * 0.62, cy - r * 0.45)] if r >= 3 * s else None
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = math.hypot(px - cx, py - cy) - r
+            if tip:
+                sd = min(sd, _poly_sd(px, py, tip))
+            if sd > 1:
+                continue
+            k = ((px - cx) + (py - cy) + 2 * r) / (4 * r + 0.01)
+            col = mix("#F4F8FC", "#4C5360", max(0, min(1, k)))
+            col = mix(col, "#262A31", max(0, min(1, (sd + 0.9 * s) / (0.9 * s))) * 0.8)
+            _put(c, x, y, col, _cov(sd))
+    hx, hy = cx - r * 0.4, cy - r * 0.4
+    for y in range(size):
+        for x in range(size):
+            g = math.exp(-((x + 0.5 - hx) ** 2 + (y + 0.5 - hy) ** 2) / (0.9 * s) ** 2)
+            if g > 0.02 and (x, y) in c.px:
+                _put(c, x, y, "#FFFFFF", g)
     return c
 
 
-def curse_smoke(frame: int) -> Canvas:
-    c = Canvas(16, 16)
-    rnd = random.Random(frame * 31 + 5)
-    puffs = [(rnd.uniform(5, 11), rnd.uniform(5, 11), rnd.uniform(2.5, 4.5)) for _ in range(4)]
-    for y in range(16):
-        for x in range(16):
-            a = 0
+def _puffs(c, puffs, color_fn, alpha_scale=1.0):
+    """Soft overlapping puffs; color_fn(density 0..1) -> hex."""
+    for y in range(c.h):
+        for x in range(c.w):
+            a = 0.0
             for (px_, py_, pr) in puffs:
-                r = math.hypot(x - px_, y - py_) / (pr + frame * 0.6)
-                if r < 1: a = max(a, 1 - r)
-            if a > 0:
-                col = mix("#B5122E", "#1A0508", min(1, 0.35 + frame * 0.2 + (1 - a) * 0.5))
-                c.set(x, y, col, 255 * a ** 0.8 * (1 - frame * 0.15))
+                r = math.hypot(x + 0.5 - px_, y + 0.5 - py_) / pr
+                if r < 1:
+                    a = max(a, (1 - r) ** 1.2)
+            if a > 0.01:
+                _put(c, x, y, color_fn(a), a ** 0.8 * alpha_scale)
+
+
+def curse_smoke(frame: int, size=64) -> Canvas:
+    c = Canvas(size, size)
+    s = size / 16
+    rnd = random.Random(frame * 31 + 5)
+    puffs = [(rnd.uniform(5, 11) * s, rnd.uniform(5, 11) * s, (rnd.uniform(2.5, 4.5) + frame * 0.6) * s) for _ in range(5)]
+    _puffs(c, puffs, lambda a: mix("#B5122E", "#1A0508", min(1, 0.35 + frame * 0.2 + (1 - a) * 0.5)), 1 - frame * 0.15)
+    return c
+
+
+# New particles: the mod's own, in place of vanilla's.
+
+def heart(frame: int, size=64) -> Canvas:
+    """Charm (gap-fill): a soft rose heart with a highlight, shrinking a little each frame."""
+    c = Canvas(size, size)
+    k = 1 - frame * 0.12
+    for y in range(size):
+        for x in range(size):
+            u = (x + 0.5 - size / 2) / (size * 0.34 * k)
+            v = -(y + 0.5 - size * 0.52) / (size * 0.34 * k)
+            f = (u * u + v * v - 1) ** 3 - u * u * v ** 3     # the heart curve: inside where f <= 0
+            if f > 0.02:
+                continue
+            a = max(0.0, min(1.0, -f * 60 + 0.5))
+            col = mix("#FF8AA8", "#C8183C", max(0, min(1, (v + 1.2) / 2.4 * -1 + 0.8)))
+            g = math.exp(-((u + 0.35) ** 2 + (v - 0.35) ** 2) / 0.05)
+            col = mix(col, "#FFFFFF", min(1, g))
+            _put(c, x, y, col, a)
+    return c
+
+
+def jinx_cloud(frame: int, size=64) -> Canvas:
+    """Jinx (gap-fill): a heavy dark cloud, grey-violet, swelling and thinning."""
+    c = Canvas(size, size)
+    s = size / 16
+    rnd = random.Random(frame * 17 + 3)
+    puffs = [(rnd.uniform(4, 12) * s, rnd.uniform(6, 10) * s, (rnd.uniform(2.6, 4.2) + frame * 0.4) * s) for _ in range(6)]
+    _puffs(c, puffs, lambda a: mix("#5A5468", "#141018", min(1, 0.3 + (1 - a) * 0.7)), 1 - frame * 0.18)
+    return c
+
+
+def ink_drop(frame: int, size=64) -> Canvas:
+    """Jinx (gap-fill): a falling drop of black ink with a faint sheen."""
+    c = Canvas(size, size)
+    s = size / 16
+    r = (3.6 - frame * 0.5) * s
+    cx, cy = size / 2, 10 * s
+    tip = [(cx, cy - r * 2.4), (cx - r * 0.75, cy - r * 0.5), (cx + r * 0.75, cy - r * 0.5)]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = min(math.hypot(px - cx, py - cy) - r, _poly_sd(px, py, tip))
+            if sd > 1:
+                continue
+            col = mix("#2A2433", "#050407", max(0, min(1, (px - cx + r) / (2 * r))))
+            g = math.exp(-((px - cx + r * 0.35) ** 2 + (py - cy + r * 0.3) ** 2) / (0.6 * s) ** 2)
+            _put(c, x, y, mix(col, "#8A84A0", min(1, g)), _cov(sd))
+    return c
+
+
+def stone_chip(variant: int, size=64) -> Canvas:
+    """Petrification: a chip of grey stone, faceted, with a hairline crack."""
+    c = Canvas(size, size)
+    s = size / 16
+    shapes = [
+        [(5, 3), (11, 4), (13, 10), (8, 13), (3, 9)],
+        [(4, 5), (10, 2), (13, 7), (11, 13), (5, 12)],
+        [(6, 2), (13, 6), (10, 12), (3, 11), (3, 5)],
+        [(3, 4), (9, 3), (12, 9), (7, 13), (4, 10)],
+    ]
+    pts = [(px_ * s, py_ * s) for px_, py_ in shapes[variant]]
+    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    rnd = random.Random(variant * 7 + 1)
+    crack = [(cx + rnd.uniform(-3, -1) * s, cy + rnd.uniform(-3, -1) * s), (cx, cy), (cx + rnd.uniform(1, 3) * s, cy + rnd.uniform(1, 3) * s)]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            sd = _poly_sd(px, py, pts)
+            if sd > 1:
+                continue
+            light = 0.5 + 0.5 * ((cx - px) + (cy - py)) / (8 * s)                 # lit from the upper left
+            n = 0.08 * math.sin(px * 0.9 + py * 0.4) * math.sin(py * 0.7 - px * 0.3)
+            col = mix("#5C5A60", "#C4C2C8", max(0, min(1, light + n)))
+            if sd > -1.2 * s:
+                col = mix(col, "#38363C", min(1, (sd + 1.2 * s) / (1.2 * s)) * 0.7)
+            d = min(_seg(px, py, *crack[0], *crack[1])[0], _seg(px, py, *crack[1], *crack[2])[0])
+            if d < 0.5 * s:
+                col = mix(col, "#2A282E", 1 - d / (0.5 * s))
+            _put(c, x, y, col, _cov(sd))
+    return c
+
+
+def flame_wisp(frame: int, size=64) -> Canvas:
+    """A tongue of flame: white-gold heart, orange body, red tip, shrinking as it burns out."""
+    c = Canvas(size, size)
+    k = 1 - frame * 0.17
+    cx, base = size / 2, size * 0.8
+    H, Wd = size * 0.62 * k, size * 0.24 * k
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            t = (base - py) / H                                   # 0 at the base, 1 at the tip
+            if t < -0.35 or t > 1:
+                continue
+            half = Wd * (math.sqrt(max(0, 1 - (t / -0.35) ** 2)) if t < 0 else (1 - t) ** 0.8)
+            lean = math.sin(t * 3 + frame) * Wd * 0.25 * t
+            d = abs(px - cx - lean) - half
+            a = _cov(d, 1.5)
+            if a <= 0:
+                continue
+            inner = 1 - min(1, abs(px - cx - lean) / max(0.1, half))
+            heat = max(0.0, min(1.0, inner * (1 - max(0, t)) * 1.4))
+            col = mix(mix("#E03010", "#FF8A20", min(1, (1 - t) * 1.3)), "#FFF4C0", heat)
+            _put(c, x, y, col, a * (0.65 + 0.35 * heat))
+    return c
+
+
+def water_drop(frame: int, size=64) -> Canvas:
+    """A drop of water: clear blue with a white glint; later frames break into spray."""
+    c = Canvas(size, size)
+    s = size / 16
+    rnd = random.Random(frame * 13)
+    drops = [(size / 2, 9 * s, (3.4 - frame * 0.4) * s)] if frame < 2 else \
+            [(rnd.uniform(4, 12) * s, rnd.uniform(5, 12) * s, rnd.uniform(0.9, 1.8) * s) for _ in range(3 + frame)]
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            for (cx, cy, r) in drops:
+                sd = math.hypot(px - cx, py - cy) - r
+                if frame < 2:
+                    sd = min(sd, _poly_sd(px, py, [(cx, cy - r * 2.2), (cx - r * 0.72, cy - r * 0.5), (cx + r * 0.72, cy - r * 0.5)]))
+                if sd > 1:
+                    continue
+                rim = max(0, min(1, (sd + 0.8 * s) / (0.8 * s)))
+                col = mix(mix("#9AD8FF", "#2A78D0", max(0, min(1, (px - cx + py - cy + r) / (3 * r)))), "#E8F8FF", rim * 0.6)
+                g = math.exp(-((px - cx + r * 0.35) ** 2 + (py - cy + r * 0.35) ** 2) / (0.5 * s) ** 2)
+                _put(c, x, y, mix(col, "#FFFFFF", min(1, g)), _cov(sd) * (0.6 + 0.4 * rim))
     return c
 
 
 # =============================================================================================
-# Rendered-VFX textures
+# Rendered-VFX textures (HD)
 # =============================================================================================
 
-def magic_circle(size=64) -> Canvas:
+def _ring(r, R, w):
+    """Coverage of a ring of radius R, width w (px) at distance r from the centre."""
+    return _cov(abs(r - R) - w / 2)
+
+
+def magic_circle(size=256) -> Canvas:
     """White line art (tinted gold in game): double ring, rune ticks, pentagram, inner ring."""
     c = Canvas(size, size)
-    cx = cy = (size - 1) / 2
-    R = size / 2 - 1
+    s = size / 64
+    cx = cy = size / 2
+    R = size / 2 - 1.5 * s
+    pts = [(cx + (R - 6 * s) * math.sin(math.radians(72 * i)), cy - (R - 6 * s) * math.cos(math.radians(72 * i))) for i in range(5)]
+    star = [(pts[i], pts[(i + 2) % 5]) for i in range(5)]
     for y in range(size):
         for x in range(size):
-            r = math.hypot(x - cx, y - cy)
-            ang = math.atan2(y - cy, x - cx)
-            if R - 1.2 <= r <= R: c.set(x, y, "#FFFFFF")
-            elif R - 5.5 <= r <= R - 4.5: c.set(x, y, "#FFFFFF")
-            elif R - 4.4 < r < R - 1.3:
-                # rune band: ticks and dots
+            px, py = x + 0.5, y + 0.5
+            r = math.hypot(px - cx, py - cy)
+            if r > R + 2:
+                continue
+            ang = math.atan2(py - cy, px - cx)
+            a = max(_ring(r, R - 0.6 * s, 1.2 * s), _ring(r, R - 5 * s, 1.0 * s), _ring(r, 8 * s, 1.0 * s))
+            if R - 4.4 * s < r < R - 1.3 * s:                     # rune band: ticks and dots
                 k = (ang + math.pi) / (2 * math.pi) * 40
-                if abs(k - round(k)) < 0.12 or (int(k) % 5 == 0 and abs(k - int(k) - 0.5) < 0.2):
-                    c.set(x, y, "#FFFFFF", 220)
-                else:
-                    c.set(x, y, "#FFFFFF", 40)
-            elif 7.5 <= r <= 8.5: c.set(x, y, "#FFFFFF")
-    pts = [(cx + (R - 6) * math.sin(math.radians(72 * i)), cy - (R - 6) * math.cos(math.radians(72 * i))) for i in range(5)]
-    for i in range(5):
-        for p in c.line(pts[i], pts[(i + 2) % 5]):
-            c.set(*p, "#FFFFFF")
-    for p in pts:
-        for q in c.mask(lambda d: d.ellipse([p[0] - 1.5, p[1] - 1.5, p[0] + 1.5, p[1] + 1.5], fill=1)):
-            c.set(*q, "#FFFFFF")
-    for q in c.mask(lambda d: d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=1)):
-        c.set(*q, "#FFFFFF")
-    # faint fill so the disc reads as a glowing plane
-    for y in range(size):
-        for x in range(size):
-            if (x, y) not in c.px and math.hypot(x - cx, y - cy) < R:
-                c.set(x, y, "#FFFFFF", 22)
+                tick = max(0.0, 1 - abs(k - round(k)) / 0.12)
+                dot = max(0.0, 1 - abs(k - int(k) - 0.5) / 0.2) if int(k) % 5 == 0 else 0
+                a = max(a, 0.86 * max(tick, dot), 0.16)
+            d = min(_seg(px, py, *p, *q)[0] for p, q in star)
+            a = max(a, _cov(d - 0.55 * s))
+            for p in pts:
+                a = max(a, _cov(math.hypot(px - p[0], py - p[1]) - 1.5 * s))
+            a = max(a, _cov(r - 2 * s))
+            if r < R:
+                a = max(a, 0.086)                                  # the disc reads as a glowing plane
+            if a > 0:
+                c.set(x, y, "#FFFFFF", round(255 * a))
     return c
 
 
-def aria_ring(size=64) -> Canvas:
+def aria_ring(size=256) -> Canvas:
     """Gold-and-crimson inner ring of glyphs (drawn untinted)."""
     c = Canvas(size, size)
-    cx = cy = (size - 1) / 2
-    R = size / 2 - 2
-    for y in range(size):
-        for x in range(size):
-            r = math.hypot(x - cx, y - cy)
-            if R - 1 <= r <= R: c.set(x, y, "#FFD98A")
-            elif R - 9 <= r <= R - 8: c.set(x, y, "#E2364C")
+    s = size / 64
+    cx = cy = size / 2
+    R = size / 2 - 2 * s
+    glyph_segs = []
     for i in range(8):
         a = 2 * math.pi * i / 8
-        gx, gy = cx + (R - 4.5) * math.cos(a), cy + (R - 4.5) * math.sin(a)
+        gx, gy = cx + (R - 4.5 * s) * math.cos(a), cy + (R - 4.5 * s) * math.sin(a)
         for (p0, p1) in GLYPHS[i % len(GLYPHS)]:
-            s = 0.32
-            A = (gx + (p0[0] - 8) * s, gy + (p0[1] - 8) * s)
-            Bp = (gx + (p1[0] - 8) * s, gy + (p1[1] - 8) * s)
-            for p in c.line(A, Bp):
-                c.set(*p, "#FFF1C2")
+            k = 0.32 * s
+            glyph_segs.append(((gx + (p0[0] - 8) * k, gy + (p0[1] - 8) * k), (gx + (p1[0] - 8) * k, gy + (p1[1] - 8) * k)))
+    square = []
     for i in range(4):
         a = 2 * math.pi * i / 4 + math.pi / 4
-        A = (cx + (R - 9) * math.cos(a), cy + (R - 9) * math.sin(a))
-        Bp = (cx + (R - 9) * math.cos(a + math.pi / 2), cy + (R - 9) * math.sin(a + math.pi / 2))
-        for p in c.line(A, Bp):
-            c.set(*p, "#E2364C", 200)
+        square.append(((cx + (R - 9 * s) * math.cos(a), cy + (R - 9 * s) * math.sin(a)),
+                       (cx + (R - 9 * s) * math.cos(a + math.pi / 2), cy + (R - 9 * s) * math.sin(a + math.pi / 2))))
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            r = math.hypot(px - cx, py - cy)
+            if r > R + 2:
+                continue
+            gold = _ring(r, R - 0.5 * s, 1.0 * s)
+            red = _ring(r, R - 8.5 * s, 1.0 * s)
+            dg = min(_seg(px, py, *p, *q)[0] for p, q in glyph_segs)
+            glyph = max(_cov(dg - 0.45 * s), 0.35 * math.exp(-(dg / (0.9 * s)) ** 2))
+            ds = min(_seg(px, py, *p, *q)[0] for p, q in square)
+            red = max(red, 0.78 * _cov(ds - 0.45 * s))
+            if gold > 0: _put(c, x, y, "#FFD98A", gold)
+            if red > 0: _put(c, x, y, "#E2364C", red)
+            if glyph > 0.004: _put(c, x, y, "#FFF1C2", glyph)
     return c
 
 
-def shockwave(size=64) -> Canvas:
+def shockwave(size=256) -> Canvas:
     c = Canvas(size, size)
-    cx = cy = (size - 1) / 2
+    cx = cy = size / 2
     R = size / 2 - 1
     for y in range(size):
         for x in range(size):
-            r = math.hypot(x - cx, y - cy) / R
+            r = math.hypot(x + 0.5 - cx, y + 0.5 - cy) / R
             if r <= 1:
-                a = math.exp(-((r - 0.86) / 0.07) ** 2) * 255 + math.exp(-((r - 0.6) / 0.12) ** 2) * 60
-                if a > 3:
-                    c.set(x, y, "#FFFFFF", min(255, a))
+                a = math.exp(-((r - 0.86) / 0.07) ** 2) + math.exp(-((r - 0.6) / 0.12) ** 2) * 0.24
+                a *= _cov((r - 1) * R)
+                if a > 0.012:
+                    c.set(x, y, "#FFFFFF", round(255 * min(1, a)))
     return c
 
 
-def glow(size=32) -> Canvas:
+def glow(size=128) -> Canvas:
     return soft_dot(size, size / 2, color="#FFFFFF")
 
 
-def beam(size=32) -> Canvas:
+def beam(size=128) -> Canvas:
     """Across V: soft edges, white core, prismatic fringes. Along U: faint facet banding."""
     import colorsys
     c = Canvas(size, size)
     for y in range(size):
-        v = (y - (size - 1) / 2) / (size / 2)
+        v = (y + 0.5 - size / 2) / (size / 2)
         a = max(0, 1 - abs(v) ** 1.5)
         for x in range(size):
             if abs(v) < 0.25:
-                col = "#FFFFFF"
+                col = mix("#FFFFFF", "#FFFFFF", 0)
             else:
                 hue = (x / size + abs(v) * 0.6) % 1
                 col = hexc([255 * k for k in colorsys.hsv_to_rgb(hue, 0.5 * abs(v) + 0.15, 1)])
+                col = mix("#FFFFFF", col, min(1, (abs(v) - 0.25) / 0.15))     # no hard edge at the core
             band = 0.85 + 0.15 * math.cos(x / size * math.pi * 4)
-            c.set(x, y, col, 255 * a * band)
+            c.set(x, y, col, round(255 * a * band))
     return c
 
 
-def gandr_trail(w=32, h=16) -> Canvas:
-    """Hazy black smoke with a crimson edge glow."""
+def gandr_trail(w=128, h=64) -> Canvas:
+    """Hazy black smoke with a crimson edge glow, wisps along its length."""
     c = Canvas(w, h)
     for y in range(h):
-        v = abs((y - (h - 1) / 2) / (h / 2))
+        v = abs((y + 0.5 - h / 2) / (h / 2))
         for x in range(w):
-            a = (1 - v ** 1.3) * 230
-            col = mix("#1A0406", "#C21F35", min(1, v * 1.4))
-            if a > 0:
-                c.set(x, y, col, a)
+            wisp = 0.12 * math.sin(x / w * math.pi * 6 + v * 3) * math.sin(x / w * math.pi * 2.3)
+            vv = max(0.0, min(1.0, v + wisp))
+            a = (1 - vv ** 1.3) * 0.9
+            col = mix("#1A0406", "#C21F35", min(1, vv * 1.4))
+            if a > 0.004:
+                c.set(x, y, col, round(255 * a))
     return c
 
 

@@ -71,11 +71,11 @@ public final class JewelBurst extends Magecraft {
             case FIRE -> target.igniteForTicks((int) (100 * strength));
             case WATER -> {
                 target.clearFire();
-                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, (int) (120 * strength), 1));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, (int) (120 * strength), 1, false, false, true));
             }
             case EARTH -> target.push(0, 0.7 * strength, 0);
             case WIND -> target.push(away.x * 1.8 * strength, 0.35 * strength, away.z * 1.8 * strength);
-            case ETHER -> target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) (160 * strength), 0));
+            case ETHER -> target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) (160 * strength), 0, false, false, true));
             default -> {}
         }
         target.needsSync = true;

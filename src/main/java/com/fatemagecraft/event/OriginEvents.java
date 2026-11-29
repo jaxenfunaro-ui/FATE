@@ -90,7 +90,7 @@ public final class OriginEvents {
             Long last = LAST_KNIT.get(victim.getUUID());
             if (last == null || now - last >= KNIT_COOLDOWN_TICKS) {
                 LAST_KNIT.put(victim.getUUID(), now);
-                victim.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0));
+                victim.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0, false, false, true));
             }
         }
         DamageSource src = event.getSource();

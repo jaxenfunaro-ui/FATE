@@ -274,13 +274,13 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
                 // pursue and restrain
                 attackCooldown = 30;
                 doHurtTarget(sl, target);
-                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2, false, false, true));
             }
             case WIRE_EAGLE -> {
                 // attack, and immobilise with the wire
                 attackCooldown = 20;
                 doHurtTarget(sl, target);
-                target.addEffect(new MobEffectInstance(com.fatemagecraft.registry.ModEffects.SHADOW_PINNED, 30, 0));
+                target.addEffect(new MobEffectInstance(com.fatemagecraft.registry.ModEffects.SHADOW_PINNED, 30, 0, false, false, true));
                 MagicFx.sparks(sl, target.getBoundingBox().getCenter(), 8, 0.3, 0.4, 0.3, 0xD8D8E0);
             }
             case CREST_WORM -> {

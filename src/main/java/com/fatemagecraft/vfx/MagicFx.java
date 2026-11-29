@@ -63,6 +63,11 @@ public final class MagicFx {
         level.sendParticles(ModParticles.CURSE_SMOKE.get(), at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
+    /** Any of the mod's untinted particles (hearts, cloud, ink, stone chips, flame, water) at {@code at}. */
+    public static void puff(ServerLevel level, net.minecraft.core.particles.SimpleParticleType type, Vec3 at, int count, double spread, double speed) {
+        level.sendParticles(type, at.x, at.y, at.z, count, spread, spread * 0.5, spread, speed);
+    }
+
     /** A line of particles from {@code from} to {@code to}, about {@code perBlock} per block. */
     public static void stream(ServerLevel level, ParticleOptions particle, Vec3 from, Vec3 to, double perBlock) {
         Vec3 d = to.subtract(from);

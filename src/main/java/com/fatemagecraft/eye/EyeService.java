@@ -1,6 +1,7 @@
 package com.fatemagecraft.eye;
 
 import com.fatemagecraft.network.VfxPayload;
+import com.fatemagecraft.registry.ModParticles;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModEffects;
@@ -9,9 +10,6 @@ import com.fatemagecraft.util.Aim;
 import com.fatemagecraft.vfx.MagicFx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +24,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -245,7 +242,7 @@ public final class EyeService {
             case CHARM -> {
                 if (target instanceof Mob m) beguile(m, 200);
                 if (ticks % 20 == 1)   // gap-fill: a couple of hearts rise off the charmed
-                    level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + target.getBbHeight() + 0.2, target.getZ(), 2, 0.25, 0.1, 0.25, 0);
+                    MagicFx.puff(level, ModParticles.HEART.get(), target.position().add(0, target.getBbHeight() + 0.2, 0), 2, 0.25, 0);
             }
             case BINDING -> {
                 if (ticks % 10 == 1) MagicFx.eye(VfxPayload.Kind.CHAINS, target, 0xC8D4E8, 0, 12);   // gap-fill
@@ -262,23 +259,23 @@ public final class EyeService {
                     MagicFx.motes(level, target.getEyePosition(), 3, 0.5, 0.01, 0x3ACF72);
                 if (target instanceof Mob m) beguile(m, 160);
                 else if (ticks % 100 == 1) {
-                    target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
-                    target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0));
+                    target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0, false, false, true));
                 }
             }
             case JINX -> {
                 if (ticks % 20 == 1) {   // gap-fill: a dark cloud over the jinxed, dripping
-                    level.sendParticles(ParticleTypes.LARGE_SMOKE, target.getX(), target.getY() + target.getBbHeight() + 0.6, target.getZ(), 4, 0.3, 0.05, 0.3, 0);
-                    level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() + 0.4, target.getZ(), 2, 0.25, 0, 0.25, 0);
-                    target.addEffect(new MobEffectInstance(ModEffects.MISFORTUNE, 300, 0));
-                    target.addEffect(new MobEffectInstance(MobEffects.UNLUCK, 300, 0));
+                    MagicFx.puff(level, ModParticles.JINX_CLOUD.get(), target.position().add(0, target.getBbHeight() + 0.6, 0), 4, 0.3, 0);
+                    MagicFx.puff(level, ModParticles.INK_DROP.get(), target.position().add(0, target.getBbHeight() + 0.4, 0), 2, 0.25, 0);
+                    target.addEffect(new MobEffectInstance(ModEffects.MISFORTUNE, 300, 0, false, false, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.UNLUCK, 300, 0, false, false, true));
                 }
             }
             case COMPULSION -> { if (ticks == 10 && target instanceof Mob m) compel(m, level); }
             case DISTORTION -> {
                 if (ticks % 20 == 0) {
                     target.hurtServer(level, level.damageSources().indirectMagic(p, p), 2f);
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, false, false, true));
                     MagicFx.eye(VfxPayload.Kind.DISTORTION, target, 0, 0, 22);
                 }
             }
@@ -304,7 +301,7 @@ public final class EyeService {
     // =====================================================================================
 
     public static void beguile(Mob m, int ticks) {
-        m.addEffect(new MobEffectInstance(ModEffects.BEGUILED, ticks, 0));
+        m.addEffect(new MobEffectInstance(ModEffects.BEGUILED, ticks, 0, false, false, true));
         if (m.getTarget() instanceof Player) m.setTarget(null);
     }
 
@@ -320,8 +317,8 @@ public final class EyeService {
     }
 
     public static void enthrall(Mob m, ServerPlayer owner) {
-        m.addEffect(new MobEffectInstance(ModEffects.ENTHRALLED, 600, 0));
-        m.addEffect(new MobEffectInstance(ModEffects.BEGUILED, 600, 0));
+        m.addEffect(new MobEffectInstance(ModEffects.ENTHRALLED, 600, 0, false, false, true));
+        m.addEffect(new MobEffectInstance(ModEffects.BEGUILED, 600, 0, false, false, true));
         m.setTarget(null);
         THRALLS.put(m.getUUID(), owner.getUUID());
         MagicFx.motes(owner.level(), m.getEyePosition(), 12, 0.4, 0.02, MysticEyeType.Rank.GOLD.color(0));
@@ -350,8 +347,7 @@ public final class EyeService {
     public static void petrify(ServerPlayer p, ServerLevel level, LivingEntity target) {
         MobEffectInstance cur = target.getEffect(ModEffects.PETRIFYING);
         int stage = cur == null ? 0 : cur.getAmplifier() + 1;
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),
-                target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
+        MagicFx.puff(level, ModParticles.STONE_CHIP.get(), target.position().add(0, target.getBbHeight() / 2, 0), 12, 0.35, 0.05);
         // the body stiffening into stone, stage by stage (drawn by the client's stone layer)
         MagicFx.eye(VfxPayload.Kind.STONE, target, 0, stage + 1, stage + 1 >= PETRIFY_STAGES ? 30 : 100);
         MagusData data = ModAttachments.get(p);
@@ -360,14 +356,14 @@ public final class EyeService {
             target.removeEffect(ModEffects.PETRIFYING);
             if (target instanceof Player) {
                 target.hurtServer(level, level.damageSources().indirectMagic(p, p), 8f);
-                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 6));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 6, false, false, true));
             } else {
                 target.hurtServer(level, level.damageSources().indirectMagic(p, p), Float.MAX_VALUE);
             }
             level.playSound(null, target, SoundEvents.STONE_BREAK, SoundSource.HOSTILE, 1f, 0.6f);
             return;
         }
-        target.addEffect(new MobEffectInstance(ModEffects.PETRIFYING, 100, stage));
+        target.addEffect(new MobEffectInstance(ModEffects.PETRIFYING, 100, stage, false, false, true));
     }
 
     /** Seeing Emotions: who means the seer harm (red) and who does not (green). */

@@ -27,7 +27,7 @@ public final class Taboo extends SignatureCraft {
     public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
         LivingEntity target = aimed(caster, RANGE);
         if (target == null) return;
-        target.addEffect(new MobEffectInstance(ModEffects.TABOO, (int) ((5 + 3 * mystery) * 20), 0));
+        target.addEffect(new MobEffectInstance(ModEffects.TABOO, (int) ((5 + 3 * mystery) * 20), 0, false, false, true));
         level.playSound(null, target, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1f, 0.6f);
         MagicFx.glyphs(level, target.getBoundingBox().getCenter(), 14, 0.5, 0x5A2A8A);
         MagicFx.beam(caster, target.getBoundingBox().getCenter(), 6, 0x5A2A8A, 0.15f);

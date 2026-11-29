@@ -40,6 +40,17 @@ NS = "fatemagecraft"
 # =============================================================================================
 
 def paint_canvas(bb: Blockbench, name: str, c: art.Canvas):
+    if c.w * c.h > 32 * 32:
+        # HD textures (smooth gradients, thousands of distinct colours) go in as one image rather
+        # than one brush call per colour; they are exported and verified like the rest.
+        im = Image.new("RGBA", (c.w, c.h), (0, 0, 0, 0))
+        for (x, y), (col, a) in c.px.items():
+            im.putpixel((x, y), (*art.rgb(col), a))
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        bb.call("create_texture", name=name, width=c.w, height=c.h,
+                data="data:image/png;base64," + base64.b64encode(buf.getvalue()).decode())
+        return
     bb.call("create_texture", name=name, width=c.w, height=c.h, fill_color=[0, 0, 0, 0])
     groups = defaultdict(list)
     for (x, y), (col, a) in c.px.items():
@@ -108,12 +119,10 @@ def textures() -> dict[str, art.Canvas]:
         t[f"block/deepslate_{gem}_ore"] = art.ore(deep, gem, i)
     for mode in art.FIELD_GEMS:                                        # 16x16 gem per field mode
         t[f"block/field_gem_{mode}"] = art.field_gem(mode)
-    for i in range(4):                                                 # particles
-        t[f"particle/prana_mote_{i}"] = art.prana_mote(i)
-        t[f"particle/circuit_spark_{i}"] = art.circuit_spark(i)
-        t[f"particle/gem_shard_{i}"] = art.gem_shard(i)
-        t[f"particle/mercury_drop_{i}"] = art.mercury_drop(i)
-        t[f"particle/curse_smoke_{i}"] = art.curse_smoke(i)
+    for i in range(4):                                                 # particles (64x64 HD)
+        for k in PARTICLE_FRAMES:
+            if PARTICLE_FRAMES[k] == 4:
+                t[f"particle/{k}_{i}"] = getattr(art, k)(i)
     for i in range(6):
         t[f"particle/aria_glyph_{i}"] = art.aria_glyph(i)
     t["vfx/magic_circle"] = art.magic_circle()                        # rendered VFX
@@ -153,11 +162,15 @@ def build_textures(bb: Blockbench, only: list[str] | None = None) -> int:
     return failures
 
 
+# The mod's particles and their sprite frames (painted in art.py).
+PARTICLE_FRAMES = {"prana_mote": 4, "circuit_spark": 4, "gem_shard": 4, "mercury_drop": 4, "curse_smoke": 4, "aria_glyph": 6,
+                   "heart": 4, "jinx_cloud": 4, "ink_drop": 4, "stone_chip": 4, "flame_wisp": 4, "water_drop": 4}
+
+
 def write_particle_definitions():
-    frames = {"prana_mote": 4, "circuit_spark": 4, "gem_shard": 4, "mercury_drop": 4, "curse_smoke": 4, "aria_glyph": 6}
     out = ASSETS / "particles"
     out.mkdir(exist_ok=True)
-    for name, n in frames.items():
+    for name, n in PARTICLE_FRAMES.items():
         (out / f"{name}.json").write_text(json.dumps(
             {"textures": [f"{NS}:{name}_{i}" for i in range(n)]}, indent=2) + "\n", encoding="utf-8")
 

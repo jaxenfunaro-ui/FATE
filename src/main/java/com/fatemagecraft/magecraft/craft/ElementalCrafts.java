@@ -3,7 +3,6 @@ package com.fatemagecraft.magecraft.craft;
 import com.fatemagecraft.magus.Element;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.vfx.MagicFx;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,7 +56,7 @@ public final class ElementalCrafts {
             }
             level.playSound(null, caster, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1f, 0.8f);
             MagicFx.beam(caster, end, 6, 0xFF7A2C, 0.45f);
-            MagicFx.stream(level, ParticleTypes.FLAME, eye.add(caster.getViewVector(1f)), end, 2);
+            MagicFx.stream(level, com.fatemagecraft.registry.ModParticles.FLAME_WISP.get(), eye.add(caster.getViewVector(1f)), end, 2);
         }
     }
 
@@ -73,14 +72,14 @@ public final class ElementalCrafts {
                 e.damageCooldownTime = 0;
                 e.hurtServer(level, level.damageSources().indirectMagic(caster, caster), 2f + mystery);
                 e.clearFire();
-                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, false, true));
                 shove(e, caster.position(), 1.2 + 0.3 * mystery, 0.35);
             }
             caster.clearFire();
-            caster.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 600, 0));
+            caster.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 600, 0, false, false, true));
             level.playSound(null, caster, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.2f, 0.9f);
             Vec3 eye = caster.getEyePosition();
-            MagicFx.stream(level, ParticleTypes.SPLASH, eye, eye.add(caster.getViewVector(1f).scale(RANGE)), 4);
+            MagicFx.stream(level, com.fatemagecraft.registry.ModParticles.WATER_DROP.get(), eye, eye.add(caster.getViewVector(1f).scale(RANGE)), 4);
             MagicFx.motes(level, eye.add(caster.getViewVector(1f).scale(3)), 20, 1.2, 0.05, Element.WATER.color());
         }
     }
@@ -98,12 +97,12 @@ public final class ElementalCrafts {
             for (LivingEntity e : around(caster, caster.position(), r)) {
                 e.damageCooldownTime = 0;
                 e.hurtServer(level, level.damageSources().indirectMagic(caster, caster), 2f);
-                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 2));
+                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 2, false, false, true));
                 e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
                 e.needsSync = true;
                 MagicFx.shards(level, e.position().add(0, 0.2, 0), 6, 0.15, Element.EARTH.color());
             }
-            caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, (int) (100 + 60 * mystery), 0));
+            caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, (int) (100 + 60 * mystery), 0, false, false, true));
             level.playSound(null, caster, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1.2f, 0.6f);
             MagicFx.shockwave(level, caster.position().add(0, 0.1, 0), (float) r, Element.EARTH.color());
         }
@@ -122,7 +121,7 @@ public final class ElementalCrafts {
             caster.setDeltaMovement(look.x * speed(mystery), Math.max(0.35, look.y * speed(mystery)), look.z * speed(mystery));
             caster.connection.send(new ClientboundSetEntityMotionPacket(caster));
             caster.resetFallDistance();
-            caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0));
+            caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, false, false, true));
             level.playSound(null, caster, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1f, 1.1f);
             MagicFx.motes(level, caster.position().add(0, 0.5, 0), 24, 0.6, 0.12, Element.WIND.color());
         }
@@ -138,8 +137,8 @@ public final class ElementalCrafts {
         public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
             int ticks = (int) (200 + 100 * mystery);
             for (LivingEntity e : around(caster, caster.position(), RANGE))
-                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0));
-            caster.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, ticks * 2, 0));
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false, true));
+            caster.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, ticks * 2, 0, false, false, true));
             level.playSound(null, caster, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.6f);
             MagicFx.shockwave(level, caster.position().add(0, 0.1, 0), 12f, Element.ETHER.color());
             MagicFx.glyphs(level, caster.position().add(0, 1.6, 0), 12, 0.6, Element.ETHER.color());
@@ -162,9 +161,9 @@ public final class ElementalCrafts {
             int ticks = (int) ((3 + 2 * mystery) * 20);
             target.damageCooldownTime = 0;
             target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), 3f + mystery);
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 3));
-            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0));
-            target.addEffect(new MobEffectInstance(MobEffects.WITHER, ticks, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 3, false, false, true));
+            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0, false, false, true));
+            target.addEffect(new MobEffectInstance(MobEffects.WITHER, ticks, 0, false, false, true));
             level.playSound(null, target, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 0.6f, 0.5f);
             MagicFx.curse(level, target.position().add(0, 0.3, 0), 30, 0.5, 0.03);
             MagicFx.shockwave(level, target.position().add(0, 0.05, 0), 1.8f, 0x2A1E3A);

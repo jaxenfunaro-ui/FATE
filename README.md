@@ -307,9 +307,9 @@ The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk regi
 
 ## Visual effects
 
-The mod uses no vanilla particles. Everything goes through `vfx/MagicFx` (server side):
+The mod uses no vanilla particles, and the status effects it applies hide vanilla's effect swirls (their HUD icons stay). Everything goes through `vfx/MagicFx` (server side), all in HD:
 
-- **Custom particles** (`registry/ModParticles`, `client/vfx/MagicParticle`), each with its own sprite sheet: `circuit_spark`, `prana_mote`, `gem_shard`, `aria_glyph` (all tinted per use), `mercury_drop`, `curse_smoke`.
+- **Custom particles** (`registry/ModParticles`, `client/vfx/MagicParticle`), each with its own 64x64 sprite sheet: `circuit_spark`, `prana_mote`, `gem_shard`, `aria_glyph` (all tinted per use), `mercury_drop`, `curse_smoke`, and in place of vanilla's: `heart` (Charm), `jinx_cloud` and `ink_drop` (Jinx), `stone_chip` (Petrification), `flame_wisp` (Flame Lance), `water_drop` (Torrent).
 - **Rendered effects** (`network/VfxPayload` → `client/vfx/VfxRenderer`, drawn through `SubmitCustomGeometryEvent`):
   - A magic circle under a chanting magus. Two counter-rotating rune circles last exactly as long as the chant and stop early if it's cancelled or broken.
   - The Jeweled Sword's prismatic beam, a camera-facing ribbon from the hand to the target.
@@ -327,8 +327,9 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 | Copilot-built blocks (Runestone, Jewel Barrier, Workshop Core, Magecraft Table) | 1 px per model unit (64x256 or 128x128); the drawn circles 128x128 |
 | Mob effect icons (Shadow Pinned, Crest Rejection, Severed, Taboo) | 18x18 |
 | Familiars (Trimmau 256x256 entity texture), jade, Degen | 32x32 |
-| Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
-| Particle sprites | 16x16 |
+| Mystic Code icons, all 3D-model textures | 64x64 |
+| Rendered VFX textures (magic circle, aria ring, shockwave; glow, beam; Gandr trail) | 256x256; 128x128; 128x64 |
+| Particle sprites | 64x64, anti-aliased |
 
 3D models. Round, curved and organic shapes are Blockbench meshes, exported as OBJ and loaded with NeoForge's OBJ loader (`"loader": "neoforge:obj"`). Boxy ones are Blockbench cubes with per-face UVs into a material atlas.
 
@@ -362,7 +363,7 @@ Pipeline (in `tools/blockbench/`):
 - `familiars.py`: the jade gem and ore, and the Degen.
 - `wire_filigree.py`: the Einzbern wire birds' textures and glowmasks, drawn from each model's saved UV layout.
 - Copilot workflow (the `blockbench-copilot` MCP server, sosadly/blockbench-mcp): references from the TYPE-MOON wiki, a palette sampled from them, rig and layered geometry from its generators, `compare_reference`, `audit_complexity` and `check_rig` gates, cel texturing, generated and measured animations, and your review in the MCP Copilot panel at each milestone. Exported with the GeckoLib plugin's exporters. Used for every familiar. References come from the TYPE-MOON wiki, including its anime screenshots (File pages).
-- `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the item 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`).
+- `build_assets.py`: Blockbench paints every texture with its own brush (HD ones over 32x32 go in as one image import, since a brush call per colour would run to thousands), exports them into the mod and checks each pixel against the design. It then builds the item 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`).
 - `finish_block_model.py`: turns a copilot block export into the mod's model and texture (the `#gem` mode variable on named parts, full-bright parts, cutout).
 - `ritual_circle.py`: draws the sealing circle for the Ritual Circle (one per mode) and the Workshop Core.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
