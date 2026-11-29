@@ -15,7 +15,7 @@ import math
 import sys
 
 from bb_client import Blockbench
-from meshes import ASSETS, NS, Mesh, MeshModel, add, dot, face_normal, lathe, mul, norm, orient_outward, rot_y, slab, sweep
+from meshes import ASSETS, NS, Mesh, MeshModel, add, cross, dot, face_normal, lathe, mul, norm, orient_outward, rot_y, slab, sweep
 
 LIGHT = norm((-0.55, 0.65, -0.5))   # upper left, as the painted materials assume
 
@@ -143,12 +143,12 @@ def rot_z(p, deg, c=(8.0, 8.0, 8.0)):
 
 
 # =============================================================================================
-# Mystic Codes: blades, the Volumen's vase and quicksilver, the Gandr orb
+# Mystic Codes: blades, the Volumen's test tube of quicksilver, the Gandr orb
 # =============================================================================================
 #
 # Each code keeps its painted 64 px atlas (art.code_material): blade 0,0 32x32 (gradient across:
 # edge, ridge, edge), metal 32,0 32x16, grip 32,16 32x16, jewel 0,32, accent 16,32, dark 32,32,
-# glow 48,32 (16x16 each). Density 4 px per model unit, as the cube builds used.
+# glow 48,32 (16x16 each), plate 0,48 and trim 32,48 (32x16). Density 4 px per model unit.
 #
 # Declared mapping exceptions (blockbench-texturing: designed gradients): the blade's broad faces
 # span the swatch width edge-to-ridge-to-edge whatever their width ("across"), and spheres map
@@ -159,7 +159,8 @@ def code_swatches(blade_mode="across"):
     return {"blade": ("material", (0, 0, 32, 32), blade_mode), "metal": ("material", (32, 0, 64, 16)),
             "grip": ("material", (32, 16, 64, 32)), "jewel": ("material", (0, 32, 16, 48)),
             "accent": ("material", (16, 32, 32, 48)), "dark": ("material", (32, 32, 48, 48)),
-            "glow": ("material", (48, 32, 64, 48))}
+            "glow": ("material", (48, 32, 64, 48)), "plate": ("material", (0, 48, 32, 64), "across"),
+            "trim": ("material", (32, 48, 64, 64))}
 
 
 def code_tex(name):
@@ -171,12 +172,18 @@ LENS = [(1, 0), (0.55, 0.55), (0, 1), (-0.55, 0.55), (-1, 0), (-0.55, -0.55), (0
 LENS_U = [(1 - x) / 2 for x, _ in LENS]
 
 
-def blade_sweep(mesh, stations):
+def blade_sweep(mesh, stations, role="blade"):
     """A blade rising along +Y at x = z = 8: stations [(y, half width, half thickness)], the last
     one closing to a point. Width runs along X, thickness along Z."""
     path = [(8.0, y, 8.0) for y, _, _ in stations]
     scales = [(hw, ht) for _, hw, ht in stations]
-    return add_part(mesh, sweep(path, LENS, scales, "blade", up=(0, 0, 1), section_u=LENS_U), path)
+    return add_part(mesh, sweep(path, LENS, scales, role, up=(0, 0, 1), section_u=LENS_U), path)
+
+
+def bar_x(mesh, x0, x1, y, ry, rz, role, cap_role=None, n=5):
+    """A straight round bar along X at height y (a cross guard)."""
+    path = [(x0 + (x1 - x0) * i / (n - 1), y, 8.0) for i in range(n)]
+    return add_part(mesh, sweep(path, circle(8, math.pi / 8), [(rz, ry)] * n, role, cap_role=cap_role), path)
 
 
 def on_diagonal(model: MeshModel):
@@ -186,92 +193,112 @@ def on_diagonal(model: MeshModel):
     return model
 
 
+def from_art(rows, y_base, img_base, scale, thick):
+    """Blade stations measured off a straight-on canon drawing: rows [(image y, width px)] from
+    the hilt to the tip -> [(model y, half width, half thickness)]; thick(t) gives the half
+    thickness at t = 0 (hilt) .. 1 (tip)."""
+    top = rows[-1][0]
+    return [(y_base + (img_base - iy) * scale, w / 2 * scale, thick((img_base - iy) / (img_base - top)))
+            for iy, w in rows]
+
+
 def azoth_dagger() -> MeshModel:
-    """Canon (TYPE-MOON wiki, Fate/stay night weapon art): a broad double-edged blade with a violet
-    sheen, a dark bronze cross guard drooping slightly at the tips, a dark wrapped grip, and a
-    bronze pommel set with the red jewel carved "AZOTH"."""
+    """Canon: the TYPE-MOON wiki's "Azoth.png" (Fate/stay night): a long tapering double-edged
+    blade, white at the edges shading to violet, its base mounted with a dark pointed plate engraved
+    with red script; the olive leather wrap of the grip braided in a chevron that also climbs over
+    the blade's base; a dark straight guard ending in round discs; a dark cup holding the red jewel
+    carved "AZOTH". Proportions measured off the drawing (1 px = 0.00728 units)."""
+    s = 0.00728
     m = MeshModel("azoth_dagger_3d", code_tex("azoth_dagger"), code_swatches(), density=4.0)
     hilt = m.mesh("hilt")
-    lathe_part(hilt, [(0, -2.1), (0.7, -1.7), (0.95, -1.2), (0.7, -0.7), (0, -0.35)], 8, "jewel")
-    lathe_part(hilt, [(0.55, -0.75), (0.9, -0.45), (0.9, 0.15), (0.62, 0.55)], 8, "accent", cap_role="accent")
-    lathe_part(hilt, [(0.6, 0.5), (0.64, 1.6), (0.58, 2.7), (0.64, 3.8), (0.6, 5.0)], 8, "grip")
-    for y in (1.4, 2.8, 4.2):
-        lathe_part(hilt, [(0.72, y), (0.72, y + 0.3)], 8, "metal")
-    guard = [(4.0, 4.85, 8), (5.2, 5.35, 8), (6.5, 5.6, 8), (8, 5.65, 8), (9.5, 5.6, 8), (10.8, 5.35, 8), (12.0, 4.85, 8)]
-    add_part(hilt, sweep(guard, circle(8, math.pi / 8), [(0.62, 0.45), (0.7, 0.5), (0.75, 0.55), (0.75, 0.55),
-                                                       (0.75, 0.55), (0.7, 0.5), (0.62, 0.45)],
-                         "metal", cap_role="accent"), guard)
-    blade_sweep(m.mesh("blade"), [(5.8, 1.2, 0.28), (8.6, 1.2, 0.27), (11.2, 1.15, 0.26), (13.5, 1.05, 0.24),
-                                  (15.4, 0.92, 0.22), (16.9, 0.72, 0.18), (18.2, 0.48, 0.13), (19.1, 0.22, 0.08),
-                                  (19.7, 0.03, 0.02)])
+    lathe_part(hilt, sphere_profile(0.88, -1.05, 6), 10, "jewel")
+    lathe_part(hilt, [(0.5, -0.55), (0.78, -0.3), (0.7, 0.05), (0.5, 0.35)], 10, "metal")
+    lathe_part(hilt, [(0.47, 0.3), (0.5, 1.5), (0.54, 3.0), (0.58, 4.4), (0.6, 4.85)], 10, "grip")
+    bar_x(hilt, 6.3, 9.7, 5.3, 0.36, 0.34, "metal")
+    for side in (-1, 1):   # the guard's end discs
+        cx = 8 + side * 1.72
+        disc = lathe([(0.3, -0.16), (0.52, -0.08), (0.52, 0.08), (0.3, 0.16)], 10, "accent", cap_role="accent")
+        v = [(cx + y, 5.3 + r_x, 8 + r_z) for (r_x, y, r_z) in [((p[0] - 8), p[1], p[2] - 8) for p in disc[0]]]
+        add_part(hilt, (v, disc[1], disc[2]), [(cx - 0.2, 5.3, 8), (cx + 0.2, 5.3, 8)])
+    # the wrap's chevron over the blade's base: a flattened sleeve narrowing to the V's point
+    lathe_part(hilt, [(1.2, 5.6), (1.12, 6.3), (0.55, 7.15), (0.12, 7.35)], 10, "grip", scale_z=0.3)
+    # the engraved plate mounted on the blade's base, standing proud of both faces
+    blade_sweep(m.mesh("plate"), [(6.9, 0.46, 0.34), (8.2, 0.44, 0.33), (9.4, 0.34, 0.31), (10.2, 0.16, 0.29),
+                       (10.55, 0.02, 0.27)], role="plate")
+    rows = [(2050, 360), (2002, 346), (1925, 310), (1848, 292), (1694, 270), (1463, 255), (1232, 246),
+            (1001, 236), (770, 222), (539, 197), (385, 157), (231, 101), (154, 58), (100, 22), (70, 3)]
+    blade_sweep(m.mesh("blade"), from_art(rows, 5.65, 2050, s, lambda t: 0.27 - 0.24 * t ** 1.3))
     return on_diagonal(m)
 
 
 def black_key() -> MeshModel:
-    """Canon: a rapier-like needle blade over a metre long on an extremely short crimson hilt
-    with a small cross (the hilt is a hardened scripture page)."""
+    """Canon: the TYPE-MOON wiki's "Black keys.png": a straight needle-thin blade with a centre
+    ridge, more than six times the hilt's length; a single straight crimson cross guard carved with
+    black script (the hilt is a hardened scripture page); a plain crimson grip ringed with grooves,
+    no pommel. Proportions measured off the drawing (1 px = 0.0081 units)."""
+    s = 0.0081
     m = MeshModel("black_key_3d", code_tex("black_key"), code_swatches(), density=4.0)
     hilt = m.mesh("hilt")
-    lathe_part(hilt, [(0, -1.3), (0.55, -1.15), (0.75, -0.6), (0.6, 0.05)], 8, "metal")
-    lathe_part(hilt, [(0.58, 0.0), (0.6, 1.2), (0.58, 2.4), (0.6, 3.5), (0.58, 4.6)], 8, "grip")
-    bar = [(5.6, 5.0, 8), (6.8, 5.0, 8), (8, 5.0, 8), (9.2, 5.0, 8), (10.4, 5.0, 8)]
-    add_part(hilt, sweep(bar, circle(8, math.pi / 8), [(0.45, 0.4)] * 5, "metal", cap_role="accent"), bar)
-    cross_ = [(8, 5.0, 5.6), (8, 5.0, 6.8), (8, 5.0, 8), (8, 5.0, 9.2), (8, 5.0, 10.4)]
-    add_part(hilt, sweep(cross_, circle(8, math.pi / 8), [(0.45, 0.4)] * 5, "accent", cap_role="accent"), cross_)
-    blade_sweep(m.mesh("blade"), [(5.0, 0.47, 0.16), (9.2, 0.46, 0.15), (13.2, 0.43, 0.15), (17.2, 0.38, 0.14),
-                                  (21.2, 0.3, 0.12), (23.4, 0.15, 0.08), (24.4, 0.02, 0.02)])
+    lathe_part(hilt, [(0.31, 0.0), (0.33, 0.12), (0.33, 1.2), (0.33, 2.4), (0.33, 3.6)], 8, "grip", cap_role="accent")
+    path = [(8 - 1.72 + 3.44 * i / 4, 3.85, 8.0) for i in range(5)]
+    rect = [(1, 0.7), (0.7, 1), (-0.7, 1), (-1, 0.7), (-1, -0.7), (-0.7, -1), (0.7, -1), (1, -0.7)]
+    add_part(hilt, sweep(path, rect, [(0.3, 0.29)] * 5, "trim", cap_role="accent"), path)
+    rows = [(2650, 84), (2449, 81), (2054, 79), (1580, 75), (1027, 69), (474, 67), (237, 67), (158, 60),
+            (79, 39), (40, 4)]
+    blade_sweep(m.mesh("blade"), from_art(rows, 4.13, 2650, s, lambda t: 0.13 - 0.1 * t ** 2))
     return on_diagonal(m)
 
 
+def crystal_point(base, direction, r, h, sides=5, twist=0.0):
+    """A small pointed crystal (bipyramid) from base along direction: (verts, faces, roles, params)."""
+    v, f, ro, pa = lathe([(0, 0), (r, h * 0.3), (r * 0.8, h * 0.7), (0, h)], sides, "dark", center=(0, 0, 0), phase=twist)
+    d = norm(direction)
+    side = norm(cross(d, (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0)))
+    fwd = cross(side, d)
+    out = [add(base, add(add(mul(side, p[0]), mul(d, p[1])), mul(fwd, p[2]))) for p in v]
+    return (out, f, ro, pa), [base, add(base, mul(d, h))]
+
+
 def zelretch() -> MeshModel:
-    """Canon: a broad leaf-shaped faceted crystal blade, widest near the middle, rising from a
-    petal-like crystal collar on a slender silver shaft ("its true form is that of a staff").
-    No cross guard."""
+    """Canon: the TYPE-MOON wiki's "Jeweled Sword Zelretch CE.png" (FGO) and Ufotable's UBW art of
+    Rin wielding it: a long faceted prismatic crystal blade widening to its middle, set in a rough
+    cluster of dark crystal at the hilt, on a slender dark steel grip with a collar and a flared,
+    trumpet-shaped pommel. No cross guard."""
     m = MeshModel("jeweled_sword_zelretch_3d", code_tex("jeweled_sword_zelretch"), code_swatches(), density=4.0)
     staff = m.mesh("staff")
-    lathe_part(staff, sphere_profile(0.85, -1.6, 6), 8, "metal")
-    lathe_part(staff, [(0.45, -0.9), (0.45, 1.5), (0.45, 3.9), (0.45, 6.4)], 8, "grip")
-    lathe_part(staff, [(0.66, 2.4), (0.66, 2.8)], 8, "metal")
-    lathe_part(staff, [(0.5, 6.1), (1.1, 6.6), (1.15, 7.3), (0.8, 7.8)], 8, "jewel", cap_role="jewel")
-    for i in range(5):     # crystal petals rising and opening around the collar
-        a = 2 * math.pi * i / 5 + 0.3
-        d = (math.cos(a), 0.0, math.sin(a))
-        side = (-d[2], 0.0, d[0])
-        up = norm(add(mul(d, 0.45), (0, 1, 0)))
-        leaf = [(0, 0), (0.45, 0.5), (0.5, 1.3), (0.2, 2.0), (-0.2, 2.0), (-0.5, 1.3), (-0.45, 0.5)]
-        origin = (8 + d[0] * 0.8, 6.3, 8 + d[2] * 0.8)
-        add_part(staff, slab(leaf, 0.22, "accent", origin=origin, axes=(side, up), normal=d),
-                 [origin, add(origin, mul(up, 2.0))])
-    stations = [(7.4, 0.6), (9.0, 0.9), (10.6, 1.5), (12.4, 1.9), (14.2, 2.1), (16.0, 2.0), (17.8, 1.75),
-                (19.4, 1.4), (20.8, 1.0), (22.0, 0.6), (22.9, 0.03)]
-    blade_sweep(m.mesh("blade"), [(y, hw, min(0.45, 0.08 + hw * 0.2)) for y, hw in stations])
+    lathe_part(staff, [(0.0, -0.95), (0.8, -0.95), (0.82, -0.7), (0.5, -0.3), (0.34, 0.3)], 10, "metal")
+    lathe_part(staff, [(0.33, 0.25), (0.34, 2.0), (0.36, 3.8), (0.38, 5.6)], 10, "grip")
+    lathe_part(staff, [(0.46, 4.9), (0.52, 5.1), (0.52, 5.4), (0.46, 5.6)], 10, "metal")
+    lathe_part(staff, [(0.6, 5.5), (0.95, 5.9), (1.0, 6.6), (0.7, 7.2)], 7, "dark", cap_role="dark")
+    rnd = __import__("random").Random(11)
+    for i in range(9):   # the rough cluster: crystals jutting out and up around the blade's root
+        a = 2 * math.pi * i / 9 + rnd.uniform(-0.2, 0.2)
+        up = rnd.uniform(0.35, 1.1)
+        base = (8 + math.cos(a) * 0.55, 5.9 + rnd.uniform(0, 0.8), 8 + math.sin(a) * 0.45)
+        prim, axis = crystal_point(base, (math.cos(a), up, math.sin(a) * 0.8), rnd.uniform(0.28, 0.4),
+                                   rnd.uniform(0.9, 1.5), twist=rnd.uniform(0, 1))
+        add_part(staff, prim, axis)
+    stations = [(6.6, 0.55), (7.4, 0.9), (8.8, 1.25), (10.4, 1.5), (12.0, 1.62), (13.6, 1.58), (15.2, 1.42),
+                (16.8, 1.18), (18.3, 0.88), (19.6, 0.55), (20.5, 0.24), (21.1, 0.02)]
+    blade_sweep(m.mesh("blade"), [(y, hw, min(0.42, 0.06 + hw * 0.22)) for y, hw in stations])
     return on_diagonal(m)
 
 
 def volumen() -> MeshModel:
-    """Canon: Kayneth keeps the mercury in a large porcelain vase; it wells from the mouth and forms
-    a mirror-sheened ball with tentacles. Brass is his image colour (the vase's shoulder band)."""
+    """Canon: in the Fate/Zero anime (ep. 7, wiki "Volumen Hydrargyrum") and Kayneth's FGO Craft
+    Essence, the mercury is carried in a small glass test tube, from which it congeals on the
+    ground into the ball (the novels' porcelain vase is the alternative; the user chose the tube).
+    Glass with a rolled lip, filled two thirds with mirror-bright quicksilver, stoppered. The
+    stopper's material is not shown clearly in canon: cork is assumed."""
     sw = code_swatches()
     sw["mercury"] = ("material", (0, 0, 32, 32), "sphere")
-    sw["quick"] = ("material", (0, 20, 32, 32))       # the reflection's lower rows, for the neck
     m = MeshModel("volumen_hydrargyrum_3d", code_tex("volumen_hydrargyrum"), sw, density=4.0)
-    vase = m.mesh("vase")
-    prof = [(2.6, 0.0), (2.6, 0.8), (3.6, 1.6), (4.0, 2.7), (4.0, 3.9), (3.7, 4.8), (3.2, 5.4), (2.3, 5.8),
-            (1.75, 6.2), (1.7, 6.8), (2.3, 7.0), (2.3, 7.4)]
-    roles = ["porcelain" if not 4 <= j <= 5 else "metal" for j in range(len(prof) - 1)]
-    roles = [r if r != "porcelain" else "grip" for r in roles]
-    lathe_part(vase, prof, 12, "grip", phase=math.pi / 12, roles_by_ring=roles, cap_role="dark")
-    # the cap at the foot is the base, the one at the lip the dark mouth: re-role the base
-    for fi, f in enumerate(vase.faces):
-        if vase.roles[fi] == "dark" and all(vase.vertices[i][1] < 0.1 for i in f):
-            vase.roles[fi] = "accent"
-    quick = m.mesh("quicksilver")
-    lathe_part(quick, [(1.0, 7.1), (0.95, 8.0), (1.15, 8.9), (1.7, 9.4)], 8, "quick")
-    for pts, r0, r1 in (([(10.6, 13.4, 8.0), (11.8, 14.8, 8.4), (12.8, 16.2, 8.8), (13.2, 17.6, 9.0), (12.8, 18.8, 9.2)], 0.6, 0.22),
-                        ([(5.4, 13.0, 7.4), (4.3, 14.4, 7.0), (3.7, 15.8, 6.8), (3.8, 17.0, 7.0)], 0.5, 0.2)):
-        radii = [r0 + (r1 - r0) * i / (len(pts) - 1) for i in range(len(pts))]
-        tube(quick, pts, radii, "jewel", cap_role="jewel")
-    lathe_part(m.mesh("mercury"), sphere_profile(3.6, 12.4, 10), 12, "mercury")
+    tube_ = m.mesh("tube")
+    R, fill = 1.15, 8.2
+    bottom = [(R * math.sin(math.pi / 2 * i / 4), 2.4 - R * math.cos(math.pi / 2 * i / 4)) for i in range(5)]
+    lathe_part(m.mesh("mercury"), bottom + [(R, 4.6), (R, 6.4), (R, fill)], 12, "mercury")
+    lathe_part(tube_, [(R, fill), (R, 10.5), (R, 12.6), (1.38, 12.8), (1.38, 13.2), (1.1, 13.3)], 12, "glow")
+    lathe_part(m.mesh("stopper"), [(0.0, 12.4), (0.98, 12.4), (1.02, 13.3), (1.1, 14.6), (0.0, 14.6)], 12, "trim")
     return m
 
 

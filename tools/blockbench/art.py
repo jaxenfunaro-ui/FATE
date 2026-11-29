@@ -331,138 +331,137 @@ def shaded_band(c: Canvas, to_px, u0, u1, half_width_fn, color_fn, step=0.25):
         u += step
 
 
+def taper(stations):
+    """Half width at u from [(u, half width)] stations (linear between them)."""
+    def fn(u):
+        for (u0, w0), (u1, w1) in zip(stations, stations[1:]):
+            if u0 <= u <= u1:
+                return w0 + (w1 - w0) * (u - u0) / max(u1 - u0, 1e-6)
+        return stations[-1][1] if u > stations[-1][0] else stations[0][1]
+    return fn
+
+
+def disc(c: Canvas, centre, r, col_fn):
+    cx, cy = centre
+    for p in c.mask(lambda d: d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=1)):
+        c.set(*p, col_fn(p[0] - cx, p[1] - cy, r))
+
+
 def azoth_dagger(size=64) -> Canvas:
-    """Azoth Sword (TYPE-MOON wiki: Fate/stay night weapon art): a broad double-edged steel blade
-    with a violet sheen, a dark bronze cross guard that droops slightly, a dark wrapped grip, and a
-    bronze pommel holding the red jewel carved "AZOTH"."""
+    """Azoth Sword, after the TYPE-MOON wiki's "Azoth.png" (as its 3D model): a white-to-violet
+    blade with a dark engraved plate at its base, an olive braided grip whose wrap climbs over the
+    blade, a dark straight guard with round end discs, and the red jewel carved "AZOTH" in a dark cup."""
     c = Canvas(size, size)
-    P = blade_space(c, (12, 52))
-    L = 40
+    k = 2.55                                    # px per model unit
+    P = blade_space(c, (11, 53))
     def blade_col(u, v, hw):
-        k = v / max(hw, 0.01)
-        if abs(k) < 0.12: return "#FFFFFF"
-        if k < 0: return mix("#F1EEFA", "#C6BCE4", -k)
-        return mix("#A99BD6", "#5E4F94", k)
-    shaded_band(c, P, 10, 10 + L, lambda u: max(0.6, 4.4 * (1 - (u - 10) / L) ** 0.75), blade_col)
-    def guard_col(u, v, hw):
-        return mix("#B8925A", "#4A3418", (v / hw + 1) / 2) if abs(v) < hw - 1 else "#3A2810"
-    shaded_band(c, P, 8.4, 10.6, lambda u: 8.0, guard_col)
-    for vv in (-8, -7.2, 7.2, 8):             # drooping quillon tips
-        x, y = P(7.6, vv); c.set(round(x), round(y), "#8C6A36")
-    shaded_band(c, P, -1, 8.4, lambda u: 2.0, lambda u, v, hw: ("#4A3420" if int(u * 1.4) % 2 else "#2A1C10") if v < hw * 0.5 else "#1A1008")
-    shaded_band(c, P, -3.5, -1, lambda u: 2.8, lambda u, v, hw: mix("#B8925A", "#4A3418", (v / hw + 1) / 2))
-    cx, cy = P(-5.2, 0)
-    for p in c.mask(lambda d: d.ellipse([cx - 2.6, cy - 2.6, cx + 2.6, cy + 2.6], fill=1)):
-        c.set(*p, mix("#FF5A72", "#7A0A22", (p[0] - cx + p[1] - cy + 5) / 10))
-    c.set(round(cx) - 1, round(cy) - 1, "#FFFFFF")
+        t = v / max(hw, 0.01)
+        if abs(t) < 0.1: return "#FFFFFF"
+        return mix("#F4F2FC", "#B9AEDC", -t) if t < 0 else mix("#9C8FCC", "#5A4A8C", t)
+    blade = taper([(5.65 * k, 1.3 * k), (7.2 * k, 1.06 * k), (11.7 * k, 0.9 * k), (16.7 * k, 0.72 * k),
+                   (19.0 * k, 0.37 * k), (20.1 * k, 0.3)])
+    shaded_band(c, P, 5.65 * k, 20.1 * k, blade, blade_col)
+    plate = taper([(6.9 * k, 0.5 * k), (9.4 * k, 0.36 * k), (10.55 * k, 0.2)])
+    shaded_band(c, P, 6.9 * k, 10.55 * k, plate,
+                lambda u, v, hw: "#A8343A" if abs(v) < 0.5 and int(u) % 3 else mix("#6A5858", "#2E2424", abs(v) / max(hw, 0.1)))
+    braid = lambda u, v, hw: "#3A3A22" if int(u + abs(v)) % 3 == 0 else mix("#6A6A40", "#3E3E24", (v / max(hw, 0.1) + 1) / 2)
+    shaded_band(c, P, 5.5 * k, 7.3 * k, taper([(5.5 * k, 1.2 * k), (6.3 * k, 1.1 * k), (7.3 * k, 0.3)]), braid)
+    shaded_band(c, P, 0.3 * k, 5.0 * k, taper([(0.3 * k, 0.47 * k), (5.0 * k, 0.6 * k)]), braid)
+    guard = lambda u, v, hw: mix("#8A7470", "#2E2220", (v / hw + 1) / 2)
+    shaded_band(c, P, 4.95 * k, 5.65 * k, lambda u: 1.6 * k, guard)
+    for side in (-1, 1):                        # the round end discs
+        x, y = P(5.3 * k, side * 1.75 * k)
+        disc(c, (x, y), 0.5 * k, lambda dx, dy, r: mix("#8A7470", "#2E2220", (dx + dy + 2 * r) / (4 * r)))
+    shaded_band(c, P, -0.5 * k, 0.4 * k, taper([(-0.5 * k, 0.5 * k), (-0.2 * k, 0.78 * k), (0.4 * k, 0.5 * k)]), guard)
+    jx, jy = P(-1.05 * k, 0)
+    disc(c, (jx, jy), 0.9 * k, lambda dx, dy, r: mix("#FF6A6A", "#5A0808", (dx + dy + 2 * r) / (4 * r)))
+    c.set(round(jx) - 1, round(jy) - 1, "#FFFFFF")
     c.outline("#1A1420")
-    tip = P(10 + L, 0)
-    c.sparkle(round(tip[0]) + 1, round(tip[1]) - 1, "#F3E6FF", arm=2)
     return c
 
 
 def black_key(size=64) -> Canvas:
+    """Black Key, after the TYPE-MOON wiki's "Black keys.png" (as its 3D model): a long needle blade
+    with a centre ridge, a single straight crimson guard carved with black script and a ringed
+    crimson grip, no pommel."""
     c = Canvas(size, size)
+    k = 2.3
     P = blade_space(c, (10, 54))
-    blade_len = 52
     def col(u, v, hw):
-        k = v / max(hw, 0.01)
-        if abs(k) < 0.3: return "#5C6673"        # fuller groove
-        return "#F4F6FA" if k < 0 else "#A3ACB8"
-    shaded_band(c, P, 8, 8 + blade_len, lambda u: 1.6 if u < 8 + blade_len - 6 else 1.6 * (8 + blade_len - u) / 6, col)
-    shaded_band(c, P, 6.2, 8, lambda u: 4.2, lambda u, v, hw: mix("#E2E6EC", "#7C8592", (v / hw + 1) / 2))
-    shaded_band(c, P, -4, 6.2, lambda u: 1.8, lambda u, v, hw: ("#A3192A" if int(u) % 3 else "#6E0E1B") if v < 0.6 else "#4E0A12")
-    shaded_band(c, P, -6, -4, lambda u: 2.4, lambda u, v, hw: "#C9CFD8" if v < 0 else "#7C8592")
+        t = v / max(hw, 0.01)
+        if abs(t) < 0.2: return "#E8ECF2"
+        return "#F4F6FA" if t < 0 else "#8C95A2"
+    shaded_band(c, P, 4.1 * k, 25.2 * k, taper([(4.1 * k, 0.42 * k), (22.5 * k, 0.34 * k), (24.5 * k, 0.2 * k), (25.2 * k, 0.3)]), col)
+    shaded_band(c, P, 3.56 * k, 4.13 * k, lambda u: 1.72 * k,
+                lambda u, v, hw: "#1A0206" if int(v * 1.7) % 3 == 0 and abs(u - 3.85 * k) < 0.5 else mix("#D0243A", "#7A0E1E", (v / hw + 1) / 2))
+    shaded_band(c, P, 0, 3.56 * k, lambda u: 0.5 * k,
+                lambda u, v, hw: "#3A0610" if int(u) % 3 == 0 else mix("#C21E34", "#7A0E1E", (v / hw + 1) / 2))
     c.outline("#20242C")
     return c
 
 
 def zelretch(size=64) -> Canvas:
-    """Jeweled Sword Zelretch (TYPE-MOON wiki): a broad leaf-shaped faceted crystal blade, widest
-    near the middle, rising from a petal-like crystal collar on a slender silver shaft - "while it is
-    called a sword its true form is that of a staff". No cross guard."""
+    """Jeweled Sword Zelretch, after the TYPE-MOON wiki's FGO Craft Essence and Ufotable's UBW art
+    (as its 3D model): a faceted prismatic crystal blade widening to its middle, set in a rough
+    cluster of dark crystal, on a slender dark steel grip with a flared trumpet pommel."""
     import colorsys
     c = Canvas(size, size)
+    k = 2.5
     P = blade_space(c, (9, 55))
-    base, L = 15, 37
-    def hw_fn(u):
-        k = (u - base) / L
-        return max(0.6, 6.2 * math.sin(math.pi * min(1, k * 0.92 + 0.08)) ** 0.8 * (1 - k * 0.35))
+    hw_fn = taper([(6.6 * k, 0.55 * k), (8.8 * k, 1.25 * k), (12.0 * k, 1.62 * k), (15.2 * k, 1.42 * k),
+                   (18.3 * k, 0.88 * k), (20.5 * k, 0.24 * k), (21.1 * k, 0.3)])
     def col(u, v, hw):
-        k = v / max(hw, 0.01)
+        t = v / max(hw, 0.01)
         facet = int((u * 0.5 + abs(v) * 1.3)) % 3
-        if abs(k) < 0.1: return "#FFFFFF"
-        tones = ["#FFFFFF", "#E6F4FF", "#C9D3F2"] if k < 0 else ["#D2DBF5", "#B4C0EA", "#97A4D8"]
-        col_ = tones[facet]
-        if abs(k) > 0.86:  # thin prismatic rim
-            hue = (u * 0.035) % 1
-            col_ = hexc([255 * x for x in colorsys.hsv_to_rgb(hue, 0.35, 1)])
+        if abs(t) < 0.1: return "#FFFFFF"
+        col_ = (["#FFFFFF", "#E6F4FF", "#C9D3F2"] if t < 0 else ["#D2DBF5", "#B4C0EA", "#97A4D8"])[facet]
+        if abs(t) > 0.86:
+            col_ = hexc([255 * x for x in colorsys.hsv_to_rgb((u * 0.035) % 1, 0.35, 1)])
         return col_
-    shaded_band(c, P, base, base + L, hw_fn, col)
-    # petal collar: a ring of crystal petals where blade meets shaft
-    for i, vv in enumerate((-4.5, -2.5, 0, 2.5, 4.5)):
-        for t in range(4):
-            x, y = P(base - 1 - t * 0.6, vv * (1 - t * 0.18))
-            c.set(round(x), round(y), ["#FFFFFF", "#DDEBFF", "#B9C8EE", "#8E9CCB"][t])
-    # slender silver shaft and end knob
-    shaded_band(c, P, -4, base - 2, lambda u: 1.2, lambda u, v, hw: "#F2F5FA" if v < 0 else "#8A93A0")
-    cx, cy = P(-5.5, 0)
-    for p in c.mask(lambda d: d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=1)):
-        c.set(*p, mix("#FFFFFF", "#8A93A0", (p[0] - cx + p[1] - cy + 4) / 8))
-    c.outline("#2A2840")
-    for u in (24, 34, 44):
+    shaded_band(c, P, 6.6 * k, 21.1 * k, hw_fn, col)
+    shaded_band(c, P, 0.3 * k, 5.9 * k, lambda u: 0.42 * k, lambda u, v, hw: "#6A6E76" if v < 0 else "#26282C")
+    shaded_band(c, P, -0.95 * k, 0.3 * k, taper([(-0.95 * k, 0.85 * k), (-0.6 * k, 0.8 * k), (0.3 * k, 0.4 * k)]),
+                lambda u, v, hw: mix("#A8AEB8", "#34363C", (v / hw + 1) / 2))
+    rnd = __import__("random").Random(11)
+    for i in range(9):                          # the dark crystal cluster at the blade's root
+        u0, v0 = 6.2 * k, (i - 4) * 0.45 * k
+        ang = (i - 4) * 0.32 + rnd.uniform(-0.15, 0.15)
+        ln = rnd.uniform(1.0, 1.6) * k
+        for t in range(int(ln * 2)):
+            f = t / (ln * 2)
+            for w in range(-1, 2):
+                if abs(w) > (1 - f) * 1.6: continue
+                x, y = P(u0 + f * ln * math.cos(ang) - 0.6 * k, v0 + f * ln * math.sin(ang) + w * 0.6)
+                c.set(round(x), round(y), "#E8ECF4" if (t + i) % 5 == 0 else mix("#5A5C62", "#26272C", f))
+    c.outline("#1E1E28")
+    for u in (10 * k, 14 * k, 18 * k):
         x, y = P(u, -hw_fn(u) - 1.6)
         c.sparkle(round(x), round(y), "#FFFFFF", arm=1)
     return c
 
 
 def volumen(size=64) -> Canvas:
-    """Volumen Hydrargyrum (TYPE-MOON wiki): mercury Kayneth carries in a large porcelain vase; it
-    oozes from the mouth and forms a mirror-sheened ball with tentacles. Image colour: brass."""
+    """Volumen Hydrargyrum as carried in the Fate/Zero anime and Kayneth's FGO Craft Essence: a
+    glass test tube two thirds full of mirror-bright quicksilver, stoppered with cork (as its 3D
+    model; the stopper's material is assumed)."""
     c = Canvas(size, size)
-    # porcelain vase (lower half)
-    vx = 30
-    def vase_hw(y):
-        if y >= 58: return 7                                         # foot
-        if y >= 38: return 5 + 9 * math.sin(math.pi * (y - 37) / 21)  # round belly
-        if y >= 35: return 4.5                                       # neck
-        return 6.5                                                   # lip
-    for y in range(33, 61):
-        hw = vase_hw(y)
-        for x in range(int(vx - hw), int(vx + hw) + 1):
-            k = min(1.0, max(0.0, (x - (vx - hw)) / max(1, 2 * hw)))
-            col = mix("#FFFFFF", "#B9C2CC", k ** 1.4)
-            if y in (40, 41):        # brass band at the shoulder
-                col = mix("#F2D27A", "#8C6418", k)
-            if 46 <= y <= 52 and abs(x - vx) < 8 and (x + y) % 4 == 0:
-                col = "#5A7FC8"      # blue glaze motif
-            c.set(x, y, col)
-    # mercury welling from the mouth into a mirror ball
-    cx, cy, R = 30, 20, 13
-    for y in range(size):
-        for x in range(size):
-            dx, dy = (x - cx) / R, (y - cy) / R
-            if dx * dx + dy * dy > 1: continue
-            ry = dy * 1.6 - 0.25
-            if ry < -0.15: col = mix("#F4F8FC", "#B9CADB", (ry + 1) / 0.85)
-            elif ry < 0.05: col = mix("#3A404A", "#596170", (ry + 0.15) / 0.2)
-            else: col = mix("#8E96A2", "#4C5360", min(1, ry))
-            c.set(x, y, shade(col, 0.8 + 0.3 * math.sqrt(max(0, 1 - dx * dx - dy * dy))))
-    for x in range(26, 35):          # neck of mercury into the vase mouth
-        for y in range(31, 35):
-            c.set(x, y, mix("#C9D1D9", "#596170", (x - 26) / 8))
-    for p in c.mask(lambda d: d.ellipse([cx - 8, cy - 9, cx - 3, cy - 5], fill=1)):
-        c.set(*p, "#FFFFFF")
-    def tendril(p0, p1, p2, w0, w1):
-        for i in range(60):
-            t = i / 59
-            x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0]
-            y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]
-            w = w0 + (w1 - w0) * t
-            for q in c.mask(lambda d: d.ellipse([x - w, y - w, x + w, y + w], fill=1)):
-                c.set(*q, mix("#E8EEF4", "#7C8592", (q[0] - x + w) / (2 * w + 0.01)))
-    tendril((40, 12), (52, 4), (60, 6), 2.6, 0.7)
-    tendril((19, 14), (8, 6), (4, 14), 2.0, 0.6)
+    P = blade_space(c, (17, 49))                # the tube lies on the diagonal, stopper up and right
+    k = 3.2
+    R = 1.15 * k
+    def tube_hw(u):
+        if u < 1.25 + R: return math.sqrt(max(0.0, R * R - (1.25 + R - u) ** 2))   # round bottom
+        return R
+    def body(u, v, hw):
+        t = (v / max(hw, 0.01) + 1) / 2
+        if u < 8.2 * k:                         # quicksilver: a bright reflection, a dark band, grey
+            if t < 0.3: return mix("#F4F8FC", "#B9CADB", t / 0.3)
+            if t < 0.45: return mix("#3A404A", "#596170", (t - 0.3) / 0.15)
+            return mix("#8E96A2", "#4C5360", (t - 0.45) / 0.55)
+        return "#FFFFFF" if 0.18 < t < 0.26 else mix("#E8F2F8", "#A9BCC8", t)
+    shaded_band(c, P, 1.25, 12.8 * k, tube_hw, body)
+    shaded_band(c, P, 12.8 * k, 13.3 * k, lambda u: 1.38 * k, lambda u, v, hw: mix("#F4FAFF", "#9AB0BE", (v / hw + 1) / 2))
+    shaded_band(c, P, 13.3 * k, 14.6 * k, lambda u: 1.08 * k,
+                lambda u, v, hw: "#7A5636" if (int(u) * 3 + int(v)) % 5 == 0 else mix("#D0A672", "#8A6440", (v / hw + 1) / 2))
     c.outline("#262A31")
     return c
 
@@ -744,57 +743,74 @@ def gem_swatch(light, dark):
 def code_material(kind: str) -> Canvas:
     """Each model's 64x64 atlas: blade (0,0 32x32, gradient across U), metal (32,0 32x16),
     grip (32,16 32x16), jewel (0,32 16x16), accent (16,32 16x16), dark (32,32 16x16),
-    glow (48,32 16x16). For Volumen the blade slot holds the quicksilver reflection, with rows
-    running top to bottom of the sphere."""
+    glow (48,32 16x16), plate (0,48 32x16) and trim (32,48 32x16). For Volumen the blade slot holds
+    the quicksilver reflection, the glow slot its glass and trim its cork."""
     c = Canvas(64, 64)
-    if kind == "azoth_dagger":   # steel with violet sheen, dark bronze furniture, red jewel
-        swatch(c, 0, 0, 32, 32, blade_material("#F1EEFA", "#C6BCE4", "#5E4F94"))
-        swatch(c, 32, 0, 32, 16, metal("#B8925A", "#4A3418"))
-        swatch(c, 32, 16, 32, 16, wrap("#4A3420", "#2A1C10"))
-        swatch(c, 0, 32, 16, 16, gem_swatch("#FF6A88", "#7A0A22"))
-        swatch(c, 16, 32, 16, 16, metal("#9C7A44", "#3E2C14"))
-        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1A1008")
+    if kind == "azoth_dagger":   # wiki "Azoth.png": white-to-violet steel, dark mauve furniture, olive braid
+        swatch(c, 0, 0, 32, 32, blade_material("#F4F2FC", "#B9AEDC", "#5A4A8C"))
+        swatch(c, 32, 0, 32, 16, metal("#7A6460", "#2E2220"))                       # guard, jewel cup
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: "#3A3A22" if (x + y) % 4 == 0 or (x - y) % 4 == 0
+               else mix("#5E5E3A", "#4A4A2C", u))                                 # braided olive leather
+        swatch(c, 0, 32, 16, 16, gem_swatch("#F04848", "#5A0808"))
+        swatch(c, 16, 32, 16, 16, metal("#6A5450", "#2A1E1C"))                      # guard discs
+        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1A1010")
         swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#E2DAF6", u))
-    elif kind == "black_key":    # silver needle, short crimson hilt and cross
-        swatch(c, 0, 0, 32, 32, blade_material("#F4F6FA", "#C3CAD4", "#6C7582", ridge="#5C6673"))
+        def plate(u, v, x, y):   # the dark plate with its red engraved script down the middle
+            col = mix("#6A5858", "#2E2424", abs(u - 0.5) * 2)
+            if abs(u - 0.5) < 0.12 and y % 4 != 0 and (x * 7 + y * 3) % 5 < 3:
+                return "#A8343A"
+            return col
+        swatch(c, 0, 48, 32, 16, plate)
+    elif kind == "black_key":    # wiki "Black keys.png": steel needle, crimson hilt carved in black
+        swatch(c, 0, 0, 32, 32, blade_material("#F4F6FA", "#B8BEC8", "#5E6672", ridge="#E8ECF2"))
         swatch(c, 32, 0, 32, 16, metal("#E2E6EC", "#7C8592"))
-        swatch(c, 32, 16, 32, 16, wrap("#A3192A", "#6E0E1B", 2))
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: "#3A0610" if y % 5 == 0 else mix("#C21E34", "#7A0E1E", u))
         swatch(c, 0, 32, 16, 16, gem_swatch("#E2E6EC", "#7C8592"))
-        swatch(c, 16, 32, 16, 16, metal("#C9CFD8", "#7C8592"))
+        swatch(c, 16, 32, 16, 16, lambda u, v, x, y: mix("#B01A2E", "#6E0E1B", v))   # end caps
         swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#4E0A12")
         swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#DDE2EA", u))
-    elif kind == "jeweled_sword_zelretch":   # clear faceted crystal, silver staff shaft
+        glyph = ["0110011000101101", "1001010110100101", "1010010010110010", "0101101001001011"]
+        def guard(u, v, x, y):   # crimson, carved with black script strokes
+            if 4 <= y <= 11 and glyph[(y - 4) // 2][x % 16] == "1" and (x + y) % 3:
+                return "#1A0206"
+            return mix("#D0243A", "#7A0E1E", v)
+        swatch(c, 32, 48, 32, 16, guard)
+    elif kind == "jeweled_sword_zelretch":   # FGO CE / Ufotable: prismatic crystal, dark steel hilt
         def crystal(u, v, x, y):
             facet = ((x // 4) + (y // 6)) % 3
             k = abs(u - 0.5) * 2
             tones = ["#FFFFFF", "#E6F4FF", "#C9D3F2"] if u < 0.5 else ["#D2DBF5", "#B4C0EA", "#97A4D8"]
             col = tones[facet] if k > 0.12 else "#FFFFFF"
-            if k > 0.9:
+            if k > 0.9 or (facet == 2 and (x + y) % 9 == 0):
                 import colorsys
-                col = hexc([255 * q for q in colorsys.hsv_to_rgb((y / 32) % 1, 0.3, 1)])
+                col = hexc([255 * q for q in colorsys.hsv_to_rgb((y / 32 + x / 64) % 1, 0.35, 1)])
             return col
         swatch(c, 0, 0, 32, 32, crystal)
-        swatch(c, 32, 0, 32, 16, metal("#F2F5FA", "#8A93A0"))
-        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: mix("#E8ECF2", "#7C8592", v))
+        swatch(c, 32, 0, 32, 16, metal("#9AA0AA", "#34363C"))                      # pommel, collar
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: mix("#5E626A", "#24262A", u))  # grip
         swatch(c, 0, 32, 16, 16, gem_swatch("#FFFFFF", "#9FB4E6"))
         swatch(c, 16, 32, 16, 16, gem_swatch("#EAF4FF", "#B9C8EE"))
-        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#5A6270")
+        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#E8ECF4" if (x * 5 + y * 3) % 17 == 0
+               else mix("#5A5C62", "#26272C", (u + v) / 2))                       # dark crystal cluster
         swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#DDEBFF", u))
-    elif kind == "volumen_hydrargyrum":      # quicksilver, porcelain vase, brass band
+    elif kind == "volumen_hydrargyrum":      # anime / FGO CE: quicksilver in a glass test tube
         def quicksilver(u, v, x, y):
             ry = v * 1.6 - 0.6
             if ry < -0.15: return mix("#F4F8FC", "#B9CADB", (ry + 1) / 0.85)
             if ry < 0.05: return mix("#3A404A", "#596170", (ry + 0.15) / 0.2)
             return mix("#8E96A2", "#4C5360", min(1, ry))
         swatch(c, 0, 0, 32, 32, quicksilver)
-        swatch(c, 32, 0, 32, 16, metal("#F2D27A", "#8C6418"))                       # brass
-        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: "#5A7FC8" if (x + y) % 6 == 0 and 3 < y < 12
-               else mix("#FFFFFF", "#C9D0D8", u ** 1.5))                            # porcelain + glaze
+        swatch(c, 32, 0, 32, 16, metal("#F2D27A", "#8C6418"))
+        swatch(c, 32, 16, 32, 16, lambda u, v, x, y: mix("#FFFFFF", "#C9D0D8", u ** 1.5))
         swatch(c, 0, 32, 16, 16, gem_swatch("#FFFFFF", "#9AA4B0"))
-        swatch(c, 16, 32, 16, 16, lambda u, v, x, y: mix("#E8ECF0", "#AEB6C0", v))  # porcelain shade
-        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1E2228")                      # vase mouth
-        swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#FFFFFF", "#E8EEF4", u))
-    swatch(c, 0, 48, 64, 16, lambda u, v, x, y: mix("#2A2A30", "#18181C", v))
+        swatch(c, 16, 32, 16, 16, lambda u, v, x, y: mix("#E8ECF0", "#AEB6C0", v))
+        swatch(c, 32, 32, 16, 16, lambda u, v, x, y: "#1E2228")
+        swatch(c, 48, 32, 16, 16, lambda u, v, x, y: mix("#E8F2F8", "#C4D4DE", v))  # glass
+        swatch(c, 32, 48, 32, 16, lambda u, v, x, y: shade("#B88A58", 0.85) if (x * 3 + y * 5) % 7 == 0
+               else mix("#C49A68", "#8A6440", v))                                  # cork
+    for x0 in (0, 32):   # unused bottom slots stay dark
+        if not c.get(x0, 48):
+            swatch(c, x0, 48, 32, 16, lambda u, v, x, y: mix("#2A2A30", "#18181C", v))
     return c
 
 

@@ -272,7 +272,7 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 
 3D models. Round, curved and organic shapes are Blockbench meshes, exported as OBJ and loaded with NeoForge's OBJ loader (`"loader": "neoforge:obj"`). Boxy ones are Blockbench cubes with per-face UVs into a material atlas.
 
-- The **Azoth Dagger**, **Black Key** and **Jeweled Sword Zelretch** are meshes: lens-section blades swept to a point on the sprite diagonal, lathed grips and pommels, and swept guards. **Volumen Hydrargyrum** is a lathed porcelain vase with a brass shoulder band, a mirror ball of quicksilver and swept tendrils. All four show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames), through a `display_context` select in `items/*.json`.
+- The **Azoth Dagger**, **Black Key** and **Jeweled Sword Zelretch** are meshes: lens-section blades swept to a point on the sprite diagonal, lathed grips and pommels, and swept guards. Their blades' outlines are measured off the wiki's straight-on drawings ("Azoth.png", "Black keys.png"). **Volumen Hydrargyrum** is a lathed glass test tube, two thirds quicksilver, with a cork stopper. All four show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames), through a `display_context` select in `items/*.json`.
 - The **7 gems** work the same way, with true faceted stones in four cuts: brilliant, cushion, pear and step cut. Seven gems share the four meshes through a `#gem` texture variable.
 - The **Gandr bolt** is a sphere mesh, a hazy black orb.
 - The **familiars** are GeckoLib models built and keyframed in Blockbench's GeckoLib format (`geckolib/models|animations/entity/familiar/`). Each is a full model with its own cubes and texture.
@@ -312,10 +312,10 @@ Pipeline (in `tools/blockbench/`):
 - `audit_visual.py`: rebuilds each model in Blockbench and renders perspective, north, east and top views. It renders them again with an orientation-coded checker swapped in, writing contact sheets to `tools/blockbench/audit/`.
 
 Canon references come from the [TYPE-MOON wiki](https://typemoon.fandom.com/wiki/Fate_series):
-- **Azoth Sword:** a broad steel blade, dark bronze guard and grip, and a red pommel jewel carved "AZOTH".
-- **Black Key:** a needle blade over a metre long with an extremely short crimson hilt.
-- **Volumen Hydrargyrum:** quicksilver carried in a porcelain vase, forming a mirror ball with tentacles; brass is Kayneth's image colour.
-- **Jeweled Sword Zelretch:** a leaf-shaped crystal blade on a staff-like silver shaft, with no guard.
+- **Azoth Sword** (wiki "Azoth.png"): a white-to-violet blade with a dark plate engraved in red at its base, an olive braided grip whose wrap climbs over the blade, a dark guard with round end discs, and the red jewel carved "AZOTH" in a dark cup.
+- **Black Key** (wiki "Black keys.png"): a needle blade with a centre ridge, a single straight crimson guard carved with black script, and a ringed crimson grip with no pommel.
+- **Volumen Hydrargyrum:** the test tube Kayneth carries it in in the Fate/Zero anime (ep. 7) and his FGO Craft Essence (the novels use a porcelain vase); the cork stopper is assumed.
+- **Jeweled Sword Zelretch** (FGO Craft Essence, Ufotable UBW art): a faceted prismatic crystal blade set in a rough cluster of dark crystal, on a slender dark steel grip with a flared pommel.
 - **Gandr:** "a hazy black orb".
 - **Grimoire:** a heavy clasped codex in oxblood leather with brass corners (after Caster's spellbook in Fate/Zero); written tomes carry a gold magic circle.
 

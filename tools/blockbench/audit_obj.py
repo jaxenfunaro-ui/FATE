@@ -6,7 +6,7 @@ UV length in image pixels of the face's texture). Reports per model the median d
 edges disagree (distortion: max/min edge density > 1.35, which a flat unwrap never needs), faces far
 off the model's median (> 1.6x), and collapsed UVs.
 
-Declared exceptions (designed mappings, see mesh_assets.py) are skipped by object name: blades span
+Declared exceptions (designed mappings, see mesh_assets.py) are skipped by object name: blades (and the Azoth's blade plate) span
 their gradient across the face width, spheres map longitude and height onto a painted reflection,
 and eyes and the worm's mouth project their painted motif whole (decals).
 
@@ -24,7 +24,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src/main/resources/assets/fatemagecraft"
-EXCEPTIONS = {"blade", "mercury", "orb", "eye", "mouth"}
+EXCEPTIONS = {"blade", "plate", "mercury", "orb", "eye", "mouth"}
 
 
 def texture_px(obj_path: Path) -> int:
