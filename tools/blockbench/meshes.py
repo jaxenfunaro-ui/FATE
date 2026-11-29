@@ -197,9 +197,36 @@ def sweep(path, section, scales, role, up=(0, 1, 0), cap_role=None, twist=0.0, s
     return verts, faces, roles, params
 
 
+def triangulate(poly):
+    """Ear clipping for a simple counter-clockwise polygon: [(i, j, k), ...] index triangles."""
+    idx = list(range(len(poly)))
+    if sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in idx) < 0:
+        idx.reverse()   # make it counter-clockwise
+    def cross2(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    def inside(p, a, b, c):
+        return cross2(a, b, p) >= 0 and cross2(b, c, p) >= 0 and cross2(c, a, p) >= 0
+    tris = []
+    guard = 0
+    while len(idx) > 3 and guard < 10000:
+        guard += 1
+        for n in range(len(idx)):
+            i, j, k = idx[n - 1], idx[n], idx[(n + 1) % len(idx)]
+            a, b, c = poly[i], poly[j], poly[k]
+            if cross2(a, b, c) <= 1e-9:
+                continue   # reflex corner
+            if any(inside(poly[q], a, b, c) for q in idx if q not in (i, j, k)):
+                continue
+            tris.append((i, j, k))
+            idx.pop(n)
+            break
+    tris.append(tuple(idx))
+    return tris
+
+
 def slab(poly, thickness, role, edge_role=None, origin=(0, 0, 0), axes=((1, 0, 0), (0, 0, 1)), normal=(0, 1, 0)):
-    """A flat polygon [(a, b), ...] (counter-clockwise, convex or star-shaped from its first
-    point) in the plane spanned by axes, extruded by thickness along normal (centred)."""
+    """A flat polygon [(a, b), ...] (counter-clockwise, any simple outline: notched feather
+    edges are fine) in the plane spanned by axes, extruded by thickness along normal (centred)."""
     verts, faces, roles = [], [], []
     h = thickness / 2
     top, bot = [], []
@@ -210,10 +237,10 @@ def slab(poly, thickness, role, edge_role=None, origin=(0, 0, 0), axes=((1, 0, 0
         verts.append(add(p, mul(normal, -h)))
         bot.append(len(verts) - 1)
     m = len(poly)
-    for k in range(1, m - 1):  # fan from the first point
-        faces.append([top[0], top[k + 1], top[k]])
+    for a, b, c in triangulate(poly):
+        faces.append([top[a], top[c], top[b]])
         roles.append(role)
-        faces.append([bot[0], bot[k], bot[k + 1]])
+        faces.append([bot[a], bot[b], bot[c]])
         roles.append(role)
     for k in range(m):
         k2 = (k + 1) % m
@@ -239,6 +266,21 @@ def orient_outward(mesh: Mesh, center=None):
 # =============================================================================================
 # UVs: flat unwrap per face at one density, placed inside its role's swatch
 # =============================================================================================
+
+def unwrap_upright(pts, density):
+    """Face vertices -> 2D pixel coordinates with texture rows running down the model (v along -Y
+    projected into the face), u to the right as seen from outside. Falls back to unwrap() on faces
+    that look straight up or down."""
+    n = face_normal(pts)
+    up = sub((0.0, 1.0, 0.0), mul(n, n[1]))
+    if length(up) < 0.3:
+        return unwrap(pts, density)
+    up = norm(up)
+    right = norm(cross(up, n))
+    coords = [(dot(p, right) * density, -dot(p, up) * density) for p in pts]
+    mu, mv = min(c[0] for c in coords), min(c[1] for c in coords)
+    return [(c[0] - mu, c[1] - mv) for c in coords]
+
 
 def unwrap(pts, density):
     """Face vertices -> 2D pixel coordinates at density px/unit, u along the first edge."""
@@ -300,7 +342,15 @@ class MeshModel:
                     out.append((m, fi, [(x0 + (m.params[i][0] if m.params[i][0] is not None else 0.5) * (x1 - x0),
                                          start + (m.params[i][1] - a0) * self.density) for i in f]))
                     continue
-                flat = unwrap([m.vertices[i] for i in f], self.density)
+                if mode == "decal":
+                    # designed mapping: a painted motif (eye, mouth) projected whole onto the
+                    # feature: spec[3] = (centre, u axis, v axis, size in model units)
+                    c0, ua, va, size = spec[3]
+                    out.append((m, fi, [(x0 + (0.5 + dot(sub(m.vertices[i], c0), ua) / size) * (x1 - x0),
+                                         y0 + (0.5 - dot(sub(m.vertices[i], c0), va) / size) * (y1 - y0)) for i in f]))
+                    continue
+                pts = [m.vertices[i] for i in f]
+                flat = unwrap_upright(pts, self.density) if mode == "upright" else unwrap(pts, self.density)
                 w = max(c[0] for c in flat); h = max(c[1] for c in flat)
                 sw, sh = x1 - x0, y1 - y0
                 if w > sw + 1e-6 or h > sh + 1e-6:

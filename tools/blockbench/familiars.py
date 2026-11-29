@@ -11,8 +11,9 @@ FGO Paper Moon. The amethyst owl and jade bird have no canon art: they are birds
 stones, as Jewel Magecraft describes them.
 
 Every familiar is a set of part models, each authored with its joint at the model centre (8, 8, 8)
-and facing +Z (south); FamiliarRenderer places and animates the parts. Birds stand with their feet
-at y = 0, so their bodies sit half a block above the entity origin.
+and facing +Z (south). The birds, wire birds and crest worm are meshes, and Trimmau's hair and skirt
+(familiar_meshes.py, which also builds the GeckoLib rigs the parts ride on); Trimmau's head, bodice
+and limbs are the cube parts built here.
 """
 from __future__ import annotations
 
@@ -146,22 +147,14 @@ SIDES = ("north", "south", "east", "west", "up", "down")
 # hips for legs and torso, shoulders for arms, the neck for the head. Proportions follow a
 # player (12 px legs, 12 px torso, 8 px head); FamiliarRenderer scales her to 0.9.
 TRIMMAU_PARTS = {
-    "head": [
+    "head": [   # the hair masses and side locks are a mesh part (familiar_meshes.py: trimmau_hair)
         ("head", [4, 8, 4], [12, 16, 12], {"south": "face", "north": "hair", "east": "hair_side", "west": "hair_side",
                                            "up": "hair", "down": "skin"}),
-        ("hair_back", [2.5, -4, 2.5], [13.5, 15, 5], {"south": "hair", "north": "hair_long", "east": "hair_long",
-                                                      "west": "hair_long", "up": "hair", "down": "hair_end"}),
-        ("hair_l", [2.5, 0, 5], [4, 14, 10], {"west": "hair_long", "east": "hair", "south": "hair_long", "up": "hair",
-                                              "down": "hair_end", "north": None}),
-        ("hair_r", [12, 0, 5], [13.5, 14, 10], {"east": "hair_long", "west": "hair", "south": "hair_long", "up": "hair",
-                                                "down": "hair_end", "north": None}),
         ("headdress", [4.5, 15.5, 5.5], [11.5, 17, 9], {f: "cap" for f in SIDES}),
     ],
-    "torso": [
+    "torso": [  # the flared skirt is a mesh part (familiar_meshes.py: trimmau_skirt)
         ("bodice", [4, 8, 6], [12, 20, 10], {"south": "bodice_front", "north": "bodice_back", "east": "dress",
                                              "west": "dress", "up": "collar", "down": None}),
-        ("skirt", [2, -3, 4], [14, 8, 12], {"south": "apron", "north": "skirt", "east": "skirt", "west": "skirt",
-                                            "up": "dress", "down": "hem"}),
     ],
     "arm_r": [
         ("sleeve", [6.5, -4, 6.5], [9.5, 8, 9.5], {"south": "sleeve", "north": "sleeve", "east": "sleeve",
@@ -177,6 +170,11 @@ TRIMMAU_PARTS["arm_l"] = TRIMMAU_PARTS["arm_r"]
 TRIMMAU_PARTS["leg_l"] = TRIMMAU_PARTS["leg_r"]
 
 
+# swatches the mesh parts sample (upright unwrap at TRIMMAU_PX): wavy hair, pleated skirt, apron,
+# ruffled hem
+TRIMMAU_MESH_REGIONS = [("hair_mesh", 32, 32), ("skirt_mesh", 32, 24), ("apron_mesh", 24, 24), ("hem_mesh", 32, 8)]
+
+
 def face_dims(frm, to, face):
     dx, dy, dz = (abs(to[i] - frm[i]) for i in range(3))
     return {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}[face]
@@ -184,7 +182,7 @@ def face_dims(frm, to, face):
 
 def trimmau_layout():
     """(role, w px, h px) -> (x, y) on the sheet, shelf-packed tallest first."""
-    regions = set()
+    regions = set(TRIMMAU_MESH_REGIONS)
     for cubes in TRIMMAU_PARTS.values():
         for _, frm, to, faces in cubes:
             for f, role in faces.items():
@@ -217,6 +215,14 @@ def _wave(x, y):
 
 def trimmau_paint(role, x, y, w, h):
     """Colour of pixel (x, y) in a w x h region with this role (2 px per model unit)."""
+    if role == "hair_mesh":
+        return _wave(x, y)
+    if role == "skirt_mesh":     # pleats every 3 units, running down the skirt
+        return MAROON_D if x % 6 == 0 else MAROON_L if x % 6 == 1 else MAROON
+    if role == "apron_mesh":     # the long white apron
+        return WHITE if (x + 2 * y) % 13 else WHITE_D
+    if role == "hem_mesh":       # white ruffle over the maroon hem
+        return WHITE if (x // 2 + y) % 3 else WHITE_D
     if role in ("hair", "hair_side", "hair_long"):
         return _wave(x, y)
     if role == "hair_end":
@@ -288,124 +294,6 @@ def tex(kind: str, size: int = 32):
     return f"{NS}:{TEX}/{kind}", ASSETS / f"textures/{TEX}/{kind}.png"
 
 
-def single(name: str, kind: str, swatches: dict) -> Model:
-    rid, png = tex(kind)
-    return Model(name, rid, swatches, png)
-
-
-GEM_SW = {"body": (0, 0, 8, 8), "wing": (8, 0, 16, 8), "eye": (0, 8, 4, 12), "beak": (4, 8, 8, 12),
-          "light": (8, 8, 16, 16), "dark": (0, 12, 8, 16)}
-WIRE_SW = {"open": (0, 0, 16, 8), "mesh": (0, 8, 16, 16)}
-WORM_SW = {"shell": (0, 0, 8, 8), "mouth": (8, 0, 16, 8), "under": (0, 8, 8, 16), "horn": (8, 8, 12, 16), "tail": (12, 8, 16, 16)}
-
-
-def wings(name: str, kind: str, sw: dict, mat: str, span: float, chord: float, thick: float = 1.0,
-          feathers: int = 0):
-    """Right and left wing parts: a panel spreading from the shoulder at the model centre, with
-    optional stepped primaries toward the tip."""
-    out = []
-    for side, suffix in ((1, "wing_r"), (-1, "wing_l")):
-        m = single(f"{name}_{suffix}", kind, sw)
-        x0, x1 = (8, 8 + span) if side > 0 else (8 - span, 8)
-        m.cube("panel", [x0, 8 - thick / 2, 8 - chord / 2], [x1, 8 + thick / 2, 8 + chord / 2], mat)
-        for i in range(feathers):
-            f0 = 8 + side * span * (0.45 + 0.18 * i)
-            fx = sorted([f0, f0 + side * span * 0.16])
-            m.cube(f"primary_{i}", [fx[0], 8 - thick / 2, 8 - chord / 2 - 1.5 - i], [fx[1], 8 + thick / 2, 8 - chord / 2], mat)
-        out.append(m)
-    return out
-
-
-def amethyst_owl():
-    """Rin's amethyst owl: a round carved-gem owl with ear tufts and gold eyes."""
-    k = "amethyst_owl"
-    m = single(f"{k}_body", k, GEM_SW)
-    m.cube("body", [5, 2, 5], [11, 8, 10], {"side": "body", "up": "body", "down": "dark", "north": "wing"})
-    m.cube("head", [5, 8, 5.5], [11, 13, 10.5], {"side": "body", "up": "light", "down": "dark", "south": "light"})
-    m.cube("tuft_l", [5, 13, 7.5], [6.5, 14.5, 9], "body")
-    m.cube("tuft_r", [9.5, 13, 7.5], [11, 14.5, 9], "body")
-    m.cube("eye_l", [5.6, 10, 10.5], [7.6, 12, 10.8], {"south": "eye"})
-    m.cube("eye_r", [8.4, 10, 10.5], [10.4, 12, 10.8], {"south": "eye"})
-    m.cube("beak", [7.5, 9, 10.5], [8.5, 10.5, 11.5], "beak")
-    m.cube("tail", [6, 2, 3.5], [10, 4.5, 5], "wing")
-    m.cube("foot_l", [6, 0, 7], [7.5, 2, 9], "beak")
-    m.cube("foot_r", [8.5, 0, 7], [10, 2, 9], "beak")
-    return [m, *wings(k, k, GEM_SW, "wing", 5.5, 4.5, 1.0, 2)]
-
-
-def jade_bird():
-    """Tokiomi's and Rin's jade bird: a small songbird carved from jade."""
-    k = "jade_bird"
-    m = single(f"{k}_body", k, GEM_SW)
-    m.cube("body", [6, 1.5, 5], [10, 5, 10], {"side": "body", "up": "light", "down": "dark"})
-    m.cube("head", [6.5, 4.5, 9], [9.5, 7.5, 12], {"side": "body", "up": "light", "down": "dark"})
-    m.cube("eye_l", [6.3, 5.5, 10.2], [6.5, 6.5, 11.2], {"west": "eye"})
-    m.cube("eye_r", [9.5, 5.5, 10.2], [9.7, 6.5, 11.2], {"east": "eye"})
-    m.cube("beak", [7.5, 5, 12], [8.5, 6, 13.5], "beak")
-    m.cube("tail", [7, 3, 1], [9, 4, 5], "wing")
-    m.cube("leg_l", [7, 0, 7], [7.5, 1.5, 7.5], "beak")
-    m.cube("leg_r", [8.5, 0, 7], [9, 1.5, 7.5], "beak")
-    return [m, *wings(k, k, GEM_SW, "wing", 4.5, 4, 0.8, 1)]
-
-
-def stork(k: str, scale: float, ibis: bool):
-    """Engel Lied's wire birds: Storch Ritter (a stork: long neck, long straight bill, long legs)
-    and Zähre (an ibis: shorter, with the down-curved bill)."""
-    s = scale
-    m = single(f"{k}_body", k, WIRE_SW)
-    leg = 8 * s
-    m.cube("body", [8 - 2.5 * s, leg, 8 - 4 * s], [8 + 2.5 * s, leg + 4 * s, 8 + 3.5 * s], "mesh")
-    m.cube("tail", [8 - 1.5 * s, leg + 1.5 * s, 8 - 6 * s], [8 + 1.5 * s, leg + 3.5 * s, 8 - 4 * s], "open")
-    neck_y = leg + 3.5 * s
-    m.cube("neck", [8 - 0.75 * s, neck_y, 8 + 2.2 * s], [8 + 0.75 * s, neck_y + 5 * s, 8 + 3.7 * s], "mesh",
-           [-22.5, 0, 0], [8, neck_y, 8 + 3 * s])
-    head_y = neck_y + 4.6 * s
-    m.cube("head", [8 - 1.25 * s, head_y, 8 + 4 * s], [8 + 1.25 * s, head_y + 2.5 * s, 8 + 6.5 * s], "mesh")
-    if ibis:
-        m.cube("bill_a", [8 - 0.5 * s, head_y + 0.5 * s, 8 + 6.5 * s], [8 + 0.5 * s, head_y + 1.5 * s, 8 + 9.5 * s], "mesh",
-               [22.5, 0, 0], [8, head_y + 1 * s, 8 + 6.5 * s])
-        m.cube("bill_b", [8 - 0.4 * s, head_y - 1.6 * s, 8 + 9 * s], [8 + 0.4 * s, head_y - 0.6 * s, 8 + 11.5 * s], "mesh",
-               [45, 0, 0], [8, head_y - 1.1 * s, 8 + 9 * s])
-    else:
-        m.cube("bill", [8 - 0.5 * s, head_y + 0.5 * s, 8 + 6.5 * s], [8 + 0.5 * s, head_y + 1.5 * s, 8 + 12.5 * s], "mesh")
-    for side in (-1, 1):
-        x = 8 + side * 1.2 * s
-        m.cube(f"leg_{'r' if side > 0 else 'l'}", [x - 0.4 * s, 0, 8 - 0.4 * s], [x + 0.4 * s, leg, 8 + 0.4 * s], "mesh")
-    return [m, *wings(k, k, WIRE_SW, "open", 9 * s, 6 * s, 0.6, 2)]
-
-
-def wire_eagle():
-    """Irisviel's wire-mesh eagle (Shape ist Leben): a raptor of filigree, hooked beak, great wings."""
-    k = "wire_eagle"
-    m = single(f"{k}_body", k, WIRE_SW)
-    m.cube("body", [5, 3, 3], [11, 8, 12], "mesh")
-    m.cube("chest", [5.5, 2, 9], [10.5, 7, 12.5], "mesh")
-    m.cube("head", [6, 7, 11], [10, 11, 15], "mesh")
-    m.cube("beak", [7.25, 8, 15], [8.75, 9.5, 16.5], "mesh")
-    m.cube("beak_hook", [7.4, 6.5, 15.6], [8.6, 8, 16.8], "mesh", [22.5, 0, 0], [8, 8, 16])
-    m.cube("tail", [5, 4, -3], [11, 5.5, 3], "open")
-    m.cube("talon_l", [5.8, 0, 8], [7.2, 3, 10], "mesh")
-    m.cube("talon_r", [8.8, 0, 8], [10.2, 3, 10], "mesh")
-    return [m, *wings(k, k, WIRE_SW, "open", 14, 8, 0.8, 3)]
-
-
-def crest_worm_model():
-    """The Matou worm after FGO Paper Moon: an armoured head with a ring of teeth facing forward,
-    a horn sweeping back, tapering shell segments, and a forked steel tail."""
-    k = "crest_worm"
-    m = single(f"{k}_body", k, WORM_SW)
-    m.cube("head", [5.5, 0, 9], [10.5, 5, 13], {"south": "mouth", "side": "shell", "up": "shell", "down": "under"})
-    m.cube("horn", [7.5, 4, 9.5], [8.5, 9, 10.5], "horn", [-22.5, 0, 0], [8, 4, 10])
-    z = 9.0
-    for i, w in enumerate((4.4, 3.8, 3.2, 2.6)):
-        m.cube(f"seg_{i}", [8 - w / 2, 0, z - 2.6], [8 + w / 2, w, z], {"side": "shell", "up": "shell", "down": "under"})
-        z -= 2.6
-    m.cube("stalk", [7.6, 0.4, z - 2], [8.4, 1.2, z], "tail")
-    m.cube("prong_l", [7.0, 0.4, z - 4.5], [7.6, 1.2, z - 1.5], "tail", [0, -22.5, 0], [7.6, 0.8, z - 1.5])
-    m.cube("prong_r", [8.4, 0.4, z - 4.5], [9.0, 1.2, z - 1.5], "tail", [0, 22.5, 0], [8.4, 0.8, z - 1.5])
-    return [m]
-
-
 def trimmau_models():
     """Trimmau's six parts, each face mapped to its own region of the face-sized atlas."""
     k = "trimmau"
@@ -474,17 +362,11 @@ def build_textures(bb: Blockbench) -> int:
 
 
 def build_models(bb: Blockbench):
-    parts = [*amethyst_owl(), *jade_bird(), *stork("storch_ritter", 1.0, False), *stork("zahre", 0.85, True),
-             *wire_eagle(), *crest_worm_model(), *trimmau_models()]
-    cases = []
-    for m in parts:
-        model = m.build(bb)
-        write_json(ASSETS / f"models/familiar/{m.name}.json", model)
-        cases.append({"when": m.name, "model": {"type": "minecraft:model", "model": f"{NS}:familiar/{m.name}"}})
-        print(f"  {m.name}: {len(model['elements'])} cubes")
-    write_json(ASSETS / "items/familiar_model.json", {"model": {
-        "type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0,
-        "cases": cases, "fallback": {"type": "minecraft:model", "model": f"{NS}:familiar/amethyst_owl_body"}}})
+    """Trimmau's cube parts and the jade/degen items. The other familiar parts are meshes, and
+    items/familiar_model.json is written by familiar_meshes.py, which also builds the rigs."""
+    import familiar_meshes
+    familiar_meshes.build_trimmau_cubes(bb)
+    familiar_meshes.write_selector()
     # jade: flat icon in the inventory, the 3D cushion cut elsewhere
     write_json(ASSETS / "models/item/jade_3d.json", {"parent": f"{NS}:item/gem_cushion_3d",
                                                     "textures": {"gem": f"{NS}:item/3d/gem_jade", "particle": f"{NS}:item/3d/gem_jade"}})

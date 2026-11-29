@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "fatemagecraft:models/familiar/amethyst_owl_head.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "textures": {
+    "material": "fatemagecraft:item/familiar/amethyst_owl",
+    "particle": "fatemagecraft:item/familiar/amethyst_owl"
+  }
+}

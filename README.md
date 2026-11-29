@@ -1,6 +1,6 @@
 # Fate: Magecraft
 
-A Type-Moon / Nasuverse Magecraft mod for **Minecraft 26.3** on **NeoForge 26.3.0.118** (Java 25).
+A Type-Moon / Nasuverse Magecraft mod for **Minecraft 26.3** on **NeoForge 26.3.0.118** (Java 25). Requires **GeckoLib 5.5.7+** (fetched from Modrinth's maven by the build), which animates the familiars.
 
 ## Phase 1: Magic Circuits, Od & Mana (done)
 
@@ -258,15 +258,20 @@ Every texture and model is made in Blockbench (with its MCP plugin running at `h
 |---|---|
 | Gem icons, Magic Crest, grimoires, ores, Magecraft Table, Boundary Stone, Workshop Core | 32x32 (field gems and the Workshop crystal 16x16) |
 | Mob effect icons (Shadow Pinned, Crest Rejection, Severed, Taboo) | 18x18 |
-| Familiars (Trimmau 64x64), jade, Degen | 32x32 |
+| Familiars (Trimmau 128x128), jade, Degen | 32x32 |
 | Mystic Code icons, all 3D-model textures, VFX textures | 64x64 (beam, glow and trail are 32 wide) |
 | Particle sprites | 16x16 |
 
-3D models (Blockbench cubes with per-face UVs into a material atlas):
+3D models. Round, curved and organic shapes are Blockbench meshes, exported as OBJ and loaded with NeoForge's OBJ loader (`"loader": "neoforge:obj"`). Boxy ones are Blockbench cubes with per-face UVs into a material atlas.
 
-- The **Azoth Dagger** (24 cubes), **Black Key** (15), **Jeweled Sword Zelretch** (28) and **Volumen Hydrargyrum** (38, a porcelain vase with the mercury ball rising from it) show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames). This uses a `display_context` select in `items/*.json`.
-- The **7 gems** work the same way, with 3D stones in four cuts: brilliant (20 cubes), cushion (12), pear (21) and step cut (30). Seven gems share the four models through a `#gem` texture variable.
-- The **Gandr bolt** is a 20-cube hazy black orb.
+- The **Azoth Dagger**, **Black Key** and **Jeweled Sword Zelretch** are meshes: lens-section blades swept to a point on the sprite diagonal, lathed grips and pommels, and swept guards. **Volumen Hydrargyrum** is a lathed porcelain vase with a brass shoulder band, a mirror ball of quicksilver and swept tendrils. All four show their flat 64x64 icon in inventories and their 3D model everywhere else (hands, ground, item frames), through a `display_context` select in `items/*.json`.
+- The **7 gems** work the same way, with true faceted stones in four cuts: brilliant, cushion, pear and step cut. Seven gems share the four meshes through a `#gem` texture variable.
+- The **Gandr bolt** is a sphere mesh, a hazy black orb.
+- The **familiars** are GeckoLib rigs. Each rig was built and keyframed in Blockbench's GeckoLib format (`geckolib/models|animations/entity/familiar/`), and each bone carries one part model drawn at its pivot:
+  - Birds have body, head and two wings; they idle with folded wings and fly with beating ones, and the owl swivels its head.
+  - The crest worm is a chain of head, four segments and tail, so it writhes and slithers.
+  - Trimmau has cube head, bodice and limbs, with mesh hair and a mesh skirt; she stands with folded hands and walks.
+  - The parts are meshes: lathed bodies and heads, swept necks, bills, legs and worm segments, and slab wings and tails.
 - The **Boundary Stone** is an 8-cube carved post with a capstone gem and glowing rune inlays; its four modes share one model through a `#gem` texture variable.
 - The **Workshop Core** is an 8-cube pedestal: brass-banded base, a plate engraved with the Workshop's magic circle, four brass posts and a floating focus crystal.
 - The **Magecraft Table** is a 28-cube desk: crimson magic circle, gold-and-ruby trim, turned legs, a drawer, a shelf, an open grimoire, a candle, and a ruby on a stand. Its collision shape matches.
@@ -275,10 +280,17 @@ Pipeline (in `tools/blockbench/`):
 
 - `art.py`: procedural pixel-art designs: faceted gems, blades drawn in blade space, a mercury sphere with environment reflections, runes, magic circles, smoke and more.
 - `preview_art.py`: renders every design to one preview sheet without Blockbench, for fast iteration.
-- `familiars.py`: Phase 7's familiar textures and part models (each part with its joint at the model centre, posed by `FamiliarRenderer`), the jade gem and ore, and the Degen.
+- `meshes.py`: the mesh builder behind every mesh model.
+  - Primitives: lathe (profiles spun about an axis), sweep (sections carried along a path with parallel-transport frames) and slab (outlines with thickness, ear-clipped).
+  - UVs are at one texel density per model. Faces unwrap flat, or upright so texture rows run down the model, into their role's swatch. The designed exceptions are blade gradients, sphere reflections and eye or mouth decals.
+  - Builds and exports through Blockbench's Generic Model format, then writes the OBJ, MTL and loader JSON.
+- `mesh_assets.py`: the gems, blades, Volumen and Gandr meshes (`mesh_assets.py gems` or `codes`).
+- `familiar_meshes.py`: the familiar part meshes, Trimmau's cube parts, and each kind's GeckoLib rig and animations. It also writes `items/familiar_model.json`.
+- `familiars.py`: Phase 7's familiar textures, Trimmau's cube parts, the jade gem and ore, and the Degen.
 - `build_assets.py`: Blockbench paints every texture with its own brush (80 of them), exports them into the mod and checks each pixel against the design. It then builds the 10 3D models from cubes, exports them with the Java block codec, and writes the item definitions and particle sprite lists. `build_assets.py textures` or `build_assets.py models` runs one half; `build_assets.py textures:item/grimoire,mob_effect` repaints only the paths with those prefixes (into a separate `.bbmodel`); `build_assets.py fields` rebuilds only the Boundary Stone and Workshop Core models.
 - `bb_client.py`: a small MCP client for Blockbench. Vanilla bases (stone, deepslate, dark oak) are read from the Minecraft jar the Gradle build downloads; run any `gradlew` task once first.
 - The `*.bbmodel` files are the editable Blockbench sources.
+- `audit_obj.py`: the same UV audit for the OBJ meshes (image pixels per model unit along every edge), skipping declared designed mappings by object name.
 - `audit_models.py`: UV audit of every exported model, following blockbench-texturing's UV-scale guidance. It measures pixels per model unit along U and V for every face, and reports distorted, off-scale or collapsed faces. Deliberate mappings are listed as declared exceptions with reasons: blade cross-section gradients, and sphere slices that sample their own height band.
 - `audit_visual.py`: rebuilds each model in Blockbench and renders perspective, north, east and top views. It renders them again with an orientation-coded checker swapped in, writing contact sheets to `tools/blockbench/audit/`.
 

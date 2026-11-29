@@ -1,6 +1,12 @@
 package com.fatemagecraft.familiar;
 
 import com.fatemagecraft.vfx.MagicFx;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,8 +42,12 @@ import java.util.UUID;
  * <p>Orders ({@link Order}): FOLLOW stays near the master and, for guards, defends them; STAY holds
  * position; SCOUT flies out to the point the master looked at and keeps watch there. Fliers steer
  * directly through the air; walkers path on the ground.
+ *
+ * <p>Drawn by GeckoLib: each kind's rig and keyframed animations were built in Blockbench
+ * (tools/blockbench/familiar_meshes.py); birds idle with folded wings and fly with beating ones, the
+ * worm writhes and slithers, Trimmau stands with folded hands and walks.
  */
-public class FamiliarEntity extends PathfinderMob {
+public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     public enum Order { FOLLOW, STAY, SCOUT }
 
     private static final EntityDataAccessor<String> OWNER = SynchedEntityData.defineId(FamiliarEntity.class, EntityDataSerializers.STRING);
@@ -52,12 +62,35 @@ public class FamiliarEntity extends PathfinderMob {
     private int age;
     private int attackCooldown;
     private @Nullable LivingEntity prey;
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.idle");
+    private static final RawAnimation FLY = RawAnimation.begin().thenLoop("animation.fly");
+    private static final RawAnimation MOVE = RawAnimation.begin().thenLoop("animation.move");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.walk");
 
     public FamiliarEntity(EntityType<? extends FamiliarEntity> type, Level level) {
         super(type, level);
         this.kind = FamiliarTypes.kindOf(type);
         this.setNoGravity(kind.flying);
         this.setPersistenceRequired();
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<FamiliarEntity>("main", 4, test -> {
+            boolean moving = test.isMoving();
+            return test.setAndContinue(switch (kind) {
+                case CREST_WORM -> moving ? MOVE : IDLE;
+                case TRIMMAU -> moving ? WALK : IDLE;
+                default -> moving || !onGround() ? FLY : IDLE;
+            });
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 
     public static AttributeSupplier.Builder attributes(FamiliarKind kind) {

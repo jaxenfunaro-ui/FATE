@@ -7,7 +7,8 @@ edges disagree (distortion: max/min edge density > 1.35, which a flat unwrap nev
 off the model's median (> 1.6x), and collapsed UVs.
 
 Declared exceptions (designed mappings, see mesh_assets.py) are skipped by object name: blades span
-their gradient across the face width, spheres map longitude and height onto a painted reflection.
+their gradient across the face width, spheres map longitude and height onto a painted reflection,
+and eyes and the worm's mouth project their painted motif whole (decals).
 
     python tools/blockbench/audit_obj.py [model.obj ...]     # default: every OBJ under models/
 """
@@ -23,7 +24,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src/main/resources/assets/fatemagecraft"
-EXCEPTIONS = {"blade", "mercury", "orb"}
+EXCEPTIONS = {"blade", "mercury", "orb", "eye", "mouth"}
 
 
 def texture_px(obj_path: Path) -> int:

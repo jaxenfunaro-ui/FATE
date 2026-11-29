@@ -12,6 +12,13 @@
         }
       },
       {
+        "when": "amethyst_owl_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/amethyst_owl_head"
+        }
+      },
+      {
         "when": "amethyst_owl_wing_r",
         "model": {
           "type": "minecraft:model",
@@ -30,6 +37,13 @@
         "model": {
           "type": "minecraft:model",
           "model": "fatemagecraft:familiar/jade_bird_body"
+        }
+      },
+      {
+        "when": "jade_bird_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/jade_bird_head"
         }
       },
       {
@@ -54,6 +68,13 @@
         }
       },
       {
+        "when": "storch_ritter_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/storch_ritter_head"
+        }
+      },
+      {
         "when": "storch_ritter_wing_r",
         "model": {
           "type": "minecraft:model",
@@ -72,6 +93,13 @@
         "model": {
           "type": "minecraft:model",
           "model": "fatemagecraft:familiar/zahre_body"
+        }
+      },
+      {
+        "when": "zahre_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/zahre_head"
         }
       },
       {
@@ -96,6 +124,13 @@
         }
       },
       {
+        "when": "wire_eagle_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/wire_eagle_head"
+        }
+      },
+      {
         "when": "wire_eagle_wing_r",
         "model": {
           "type": "minecraft:model",
@@ -110,10 +145,59 @@
         }
       },
       {
-        "when": "crest_worm_body",
+        "when": "crest_worm_head",
         "model": {
           "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/crest_worm_body"
+          "model": "fatemagecraft:familiar/crest_worm_head"
+        }
+      },
+      {
+        "when": "crest_worm_seg_0",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/crest_worm_seg_0"
+        }
+      },
+      {
+        "when": "crest_worm_seg_1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/crest_worm_seg_1"
+        }
+      },
+      {
+        "when": "crest_worm_seg_2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/crest_worm_seg_2"
+        }
+      },
+      {
+        "when": "crest_worm_seg_3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/crest_worm_seg_3"
+        }
+      },
+      {
+        "when": "crest_worm_tail",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/crest_worm_tail"
+        }
+      },
+      {
+        "when": "trimmau_torso",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_torso"
+        }
+      },
+      {
+        "when": "trimmau_skirt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "fatemagecraft:familiar/trimmau_skirt"
         }
       },
       {
@@ -124,10 +208,10 @@
         }
       },
       {
-        "when": "trimmau_torso",
+        "when": "trimmau_hair",
         "model": {
           "type": "minecraft:model",
-          "model": "fatemagecraft:familiar/trimmau_torso"
+          "model": "fatemagecraft:familiar/trimmau_hair"
         }
       },
       {

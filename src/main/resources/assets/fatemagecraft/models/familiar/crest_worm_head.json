@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "fatemagecraft:models/familiar/crest_worm_head.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "textures": {
+    "material": "fatemagecraft:item/familiar/crest_worm",
+    "particle": "fatemagecraft:item/familiar/crest_worm"
+  }
+}

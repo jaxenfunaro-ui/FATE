@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "fatemagecraft:models/familiar/jade_bird_head.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "textures": {
+    "material": "fatemagecraft:item/familiar/jade_bird",
+    "particle": "fatemagecraft:item/familiar/jade_bird"
+  }
+}

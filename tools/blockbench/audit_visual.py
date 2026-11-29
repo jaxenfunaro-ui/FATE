@@ -70,13 +70,15 @@ def mesh_models():
 
 
 def familiar_models():
-    """Every familiar part (Phase 7), by model name."""
+    """Every familiar part: the meshes (familiar_meshes.py) and Trimmau's cube parts."""
+    import familiar_meshes as fm
     import familiars as fam
     out = {}
-    for builder in (fam.amethyst_owl, fam.jade_bird, lambda: fam.stork("storch_ritter", 1.0, False),
-                    lambda: fam.stork("zahre", 0.85, True), fam.wire_eagle, fam.crest_worm_model, fam.trimmau_models):
-        for i, m in enumerate(builder()):
-            out[m.name] = (lambda b=builder, j=i: b()[j])
+    for kind, (parts_fn, _, _) in fm.KINDS.items():
+        for i, p in enumerate(parts_fn()):
+            out[p.model.name] = (lambda f=parts_fn, j=i: f()[j].model)
+    for i, m in enumerate(fam.trimmau_models()):
+        out[m.name] = (lambda j=i: fam.trimmau_models()[j])
     return out
 
 
