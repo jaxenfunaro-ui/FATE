@@ -15,7 +15,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -27,7 +26,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 /**
  * Mystic Eyes on the client: the key that opens them (sneak to open the eye slot instead), the
- * Eyes button on the inventory screen, the glow of open eyes on every player in view, and Death
+ * Eyes button on the inventory screen, and Death
  * Perception's lines of death on whatever its owner looks at.
  */
 public final class EyeClient {
@@ -58,28 +57,10 @@ public final class EyeClient {
         ClientLevel level = mc.level;
         if (level == null || mc.player == null) return;
         long time = level.getGameTime();
-        for (Player p : level.players()) {
-            EyeState s = p.getData(ModAttachments.EYES);
-            if (!s.active() || !(s.eye().getItem() instanceof MysticEyeItem eye)) continue;
-            if (p == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
-            if (time % 2 == 0) glow(level, p, eye.type().rank().color(time));
-        }
+        // Open eyes on players show on their faces (vfx.EyeFaceLayer).
         EyeState own = mc.player.getData(ModAttachments.EYES);
         if (own.active() && own.eye().getItem() instanceof MysticEyeItem eye && eye.type() == MysticEyeType.DEATH_PERCEPTION
                 && time % 3 == 0) deathLines(mc, level);
-    }
-
-    /** Two points of light where the eyes are. */
-    private static void glow(ClientLevel level, Player p, int rgb) {
-        Vec3 look = p.getViewVector(1f);
-        Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
-        Vec3 side = new Vec3(-flat.z, 0, flat.x);
-        Vec3 eyes = p.getEyePosition().add(look.scale(0.27)).add(0, 0.02, 0);
-        DustParticleOptions dust = new DustParticleOptions(rgb, 0.45f);
-        for (int s = -1; s <= 1; s += 2) {
-            Vec3 at = eyes.add(side.scale(0.11 * s));
-            level.addParticle(dust, at.x, at.y, at.z, 0, 0, 0);
-        }
     }
 
     /** The "lines" of death: dark cracks drawn across the creature or block in view. */

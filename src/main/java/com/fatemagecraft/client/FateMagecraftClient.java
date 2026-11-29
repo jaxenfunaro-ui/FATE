@@ -60,6 +60,20 @@ public final class FateMagecraftClient {
         modBus.addListener(FateMagecraftClient::registerPayloadHandlers);
         modBus.addListener(FateMagecraftClient::registerGuiLayers);
         modBus.addListener(FateMagecraftClient::registerRenderers);
+        // Open Mystic Eyes over the player's face (EyeFaceLayer).
+        modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
+                e.registerAvatarEntityModifier(new net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier() {
+                    @Override
+                    public <T extends net.minecraft.world.entity.Avatar & net.minecraft.client.entity.ClientAvatarEntity> void accept(T avatar, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+                        com.fatemagecraft.client.vfx.EyeFaceLayer.extract(avatar, state);
+                    }
+                }));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
+            for (var skin : e.getSkins()) {
+                net.minecraft.client.renderer.entity.player.AvatarRenderer<?> r = e.getPlayerRenderer(skin);
+                if (r != null) r.addLayer(new com.fatemagecraft.client.vfx.EyeFaceLayer(r));
+            }
+        });
         modBus.addListener(FateMagecraftClient::registerParticles);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(com.fatemagecraft.registry.ModMenus.EYES.get(), com.fatemagecraft.client.screen.EyeScreen::new));
