@@ -76,8 +76,23 @@ public final class FateMagecraftClient {
                     addStoneLayer(r);
                 }
             }
-            // Petrification shows on every living model.
-            for (var type : e.getEntityTypes()) addStoneLayer(e.getRenderer(type));
+            // Petrification shows on every living model; villager-likes get stand-ins without hat and brim.
+            var villagerScale = net.minecraft.client.model.geom.builders.MeshTransformer.scaling(0.9375F);   // as vanilla's villager layer
+            for (var type : e.getEntityTypes()) {
+                if (type == net.minecraft.world.entity.EntityTypes.VILLAGER || type == net.minecraft.world.entity.EntityTypes.WANDERING_TRADER)
+                    addStoneLayer(e.getRenderer(type),
+                            new net.minecraft.client.model.npc.VillagerModel(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.npc.VillagerModel.createBodyModel(), 64, 64).apply(villagerScale))),
+                            type == net.minecraft.world.entity.EntityTypes.VILLAGER ? new net.minecraft.client.model.npc.BabyVillagerModel(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.geom.builders.LayerDefinition.create(net.minecraft.client.model.npc.BabyVillagerModel.createBodyModel(), 64, 64))) : null);
+                else if (type == net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER)
+                    addStoneLayer(e.getRenderer(type),
+                            new net.minecraft.client.model.monster.zombie.ZombieVillagerModel<>(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.monster.zombie.ZombieVillagerModel.createBodyLayer())),
+                            new net.minecraft.client.model.monster.zombie.BabyZombieVillagerModel<>(com.fatemagecraft.client.vfx.StoneLayer.hatless(
+                                    net.minecraft.client.model.monster.zombie.BabyZombieVillagerModel.createBodyLayer())));
+                else addStoneLayer(e.getRenderer(type));
+            }
         });
         modBus.addListener((net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent e) ->
                 e.registerEntityModifier(new com.google.common.reflect.TypeToken<net.minecraft.client.renderer.entity.LivingEntityRenderer<
@@ -105,10 +120,16 @@ public final class FateMagecraftClient {
         com.fatemagecraft.client.dev.ScreenshotTour.register();
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     private static void addStoneLayer(net.minecraft.client.renderer.entity.@org.jspecify.annotations.Nullable EntityRenderer<?, ?> r) {
+        addStoneLayer(r, null, null);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void addStoneLayer(net.minecraft.client.renderer.entity.@org.jspecify.annotations.Nullable EntityRenderer<?, ?> r,
+                                      net.minecraft.client.model.@org.jspecify.annotations.Nullable EntityModel adult,
+                                      net.minecraft.client.model.@org.jspecify.annotations.Nullable EntityModel baby) {
         if (r instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer lr)
-            lr.addLayer(new com.fatemagecraft.client.vfx.StoneLayer(lr));
+            lr.addLayer(new com.fatemagecraft.client.vfx.StoneLayer(lr, adult, baby));
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
