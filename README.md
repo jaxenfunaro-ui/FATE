@@ -235,7 +235,7 @@ After the TYPE-MOON wiki's "Mystic Eyes" page: "a form of supernatural power con
 
 - You wear one Mystic Eye in the **eye slot**: the eye button on the inventory screen, or sneak + `B`. Eyes swap freely.
 - An eye must be **attuned** to your body once (ritual or transplant) before it opens for you. Inborn eyes start attuned.
-- `B` opens or closes your eyes. Open eyes cost Od every second by rank and act on what you look at within 16 blocks. Open eyes are drawn over your skin's eyes at 64× the skin's resolution (iris fibres, separate lashes), in the eye's own colour (Cybele's square pupils for Petrification), and glow; the HUD shows which eye is open.
+- `B` opens or closes your eyes. Open eyes cost Od every second by rank and act on what you look at within 16 blocks. Open eyes are drawn over your skin's eyes at 64× the skin's resolution (iris fibres, separate lashes); the lids sweep open with a flare of light, and shut again, in the eye's own colour (Cybele's square pupils for Petrification), and glow; the HUD shows which eye is open.
 - Ranks (the Clock Tower's Noble Colors): Red 1 Od/s, Noble Color 2, Gold 4, Jewel 5, Rainbow 6.
 - Eyes that need **eye contact** (Charm, Binding, Illusion, Compulsion, Enchantment) only work on a player who is looking back at you.
 

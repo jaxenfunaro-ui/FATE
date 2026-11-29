@@ -34,17 +34,26 @@ import net.minecraft.world.entity.player.Player;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Open Mystic Eyes drawn over the player's own eyes in high resolution ({@link #RES}× the skin's
  * pixels): a painted eye per type over the skin, then its iris and halo again with additive,
  * full-bright blending (the charged-creeper pipeline; 26.3 "eyes" is plain translucent) so open eyes glow. The plane covers face rows 3.5–5.5, where the Steve and
  * Alex skins (and most others) have their eyes, and sits just over the skin, under the hat layer.
- * Iris colours match the eye items (art.py EYE_IRIS).
+ * Iris colours match the eye items (art.py EYE_IRIS). Opening and closing animate: the upper lid
+ * and its lashes sweep up from the lower lid over {@link #OPEN_TICKS} (down over
+ * {@link #CLOSE_TICKS} when closing) through {@link #FRAMES} baked frames, and the glow flares
+ * while the eyes open.
  */
 public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** Which open eye the avatar has, or absent. */
     public static final ContextKey<MysticEyeType> OPEN_EYE = new ContextKey<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "open_eye"));
+    /** How far the lids are open, 0..1. */
+    public static final ContextKey<Float> OPENNESS = new ContextKey<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "eye_openness"));
+    static final float OPEN_TICKS = 6, CLOSE_TICKS = 4;
+    /** Lid frames from closed (0) to open (FRAMES - 1). */
+    static final int FRAMES = 5;
 
     private static final int RES = 64, W = 8 * RES, H = 2 * RES;
     /** Hi-res pixels per design unit: the eye is laid out in units of 1/16 skin pixel. */
@@ -57,7 +66,22 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
                 .addBox(-4 * RES, -4.5f * RES, -4.05f * RES, W, H, 0, Set.of(Direction.NORTH)), PartPose.ZERO);
         PLANE = LayerDefinition.create(mesh, W, H).bakeRoot().getChild("eyes");
     }
-    private static final Map<MysticEyeType, RenderType[]> TYPES = new EnumMap<>(MysticEyeType.class);
+    /** Per type: [frame][eye, glow]. */
+    private static final Map<MysticEyeType, RenderType[][]> TYPES = new EnumMap<>(MysticEyeType.class);
+    /** Where each player's lids are; weak keys drop players that leave. */
+    private static final Map<Player, Lids> LIDS = new WeakHashMap<>();
+
+    /** The eye last shown, whether it is opening, and the openness and time of the last change. */
+    private static final class Lids {
+        MysticEyeType type;
+        boolean open;
+        float from, since;
+
+        float at(float now) {
+            float dt = now - since;
+            return open ? Math.min(1, from + dt / OPEN_TICKS) : Math.max(0, from - dt / CLOSE_TICKS);
+        }
+    }
 
     public EyeFaceLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
         super(renderer);
@@ -67,14 +91,37 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     public static void extract(net.minecraft.world.entity.Avatar avatar, AvatarRenderState state) {
         if (!(avatar instanceof Player p)) return;
         EyeState s = p.getData(ModAttachments.EYES);
-        state.setRenderData(OPEN_EYE, s.active() && s.eye().getItem() instanceof MysticEyeItem eye ? eye.type() : null);
+        MysticEyeType now = s.active() && s.eye().getItem() instanceof MysticEyeItem eye ? eye.type() : null;
+        Lids l = LIDS.get(p);
+        float t = state.ageInTicks;
+        if (l == null) {
+            if (now == null) { state.setRenderData(OPEN_EYE, null); return; }
+            LIDS.put(p, l = new Lids());
+            l.open = false;   // start shut, so the first sight of open eyes animates too
+        }
+        if ((now != null) != l.open || (now != null && now != l.type && l.at(t) == 0)) {
+            l.from = l.at(t);
+            l.since = t;
+            l.open = now != null;
+        }
+        if (now != null) l.type = now;   // closing keeps showing the eye that was open
+        float open = l.at(t);
+        if (!l.open && open == 0) {
+            LIDS.remove(p);
+            state.setRenderData(OPEN_EYE, null);
+            return;
+        }
+        state.setRenderData(OPEN_EYE, l.type);
+        state.setRenderData(OPENNESS, open);
     }
 
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
         MysticEyeType type = state.getRenderData(OPEN_EYE);
         if (type == null || state.isInvisible) return;
-        RenderType[] rt = TYPES.computeIfAbsent(type, EyeFaceLayer::build);
+        float open = state.getRenderData(OPENNESS) instanceof Float f ? f : 1f;
+        float eased = open * open * (3 - 2 * open);
+        RenderType[] rt = TYPES.computeIfAbsent(type, EyeFaceLayer::build)[Math.round(eased * (FRAMES - 1))];
         pose.pushPose();
         getParentModel().root().translateAndRotate(pose);
         getParentModel().head.translateAndRotate(pose);
@@ -84,6 +131,9 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         float pulse = 0.8f + 0.2f * Mth.sin(state.ageInTicks * 0.15f);
         out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
                 ARGB.scaleRGB(0xFFFFFFFF, pulse));
+        if (open < 1)   // a flare as the eyes open: the glow again, strongest half-way
+            out.submitModelPart(PLANE, pose, rt[1], LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null,
+                    ARGB.scaleRGB(0xFFFFFFFF, Mth.sin(open * Mth.PI)));
         pose.popPose();
     }
 
@@ -98,19 +148,26 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         };
     }
 
-    private static RenderType[] build(MysticEyeType t) {
-        int[] eye = new int[W * H], glow = new int[W * H];
-        paint(eye, glow, t, 2 * RES, -1);   // image left: the model's right eye, wing pointing outward
-        paint(eye, glow, t, 6 * RES, 1);
-        return new RenderType[]{RenderTypes.entityTranslucent(upload(eye, t, "eye")), RenderTypes.energySwirl(upload(glow, t, "glow"), 0, 0)};
+    private static RenderType[][] build(MysticEyeType t) {
+        RenderType[][] frames = new RenderType[FRAMES][];
+        for (int f = 0; f < FRAMES; f++) {
+            int[] eye = new int[W * H], glow = new int[W * H];
+            float open = f / (FRAMES - 1f);
+            paint(eye, glow, t, 2 * RES, -1, open);   // image left: the model's right eye, wing pointing outward
+            paint(eye, glow, t, 6 * RES, 1, open);
+            frames[f] = new RenderType[]{RenderTypes.entityTranslucent(upload(eye, t, "eye_" + f)),
+                    RenderTypes.energySwirl(upload(glow, t, "glow_" + f), 0, 0)};
+        }
+        return frames;
     }
 
     /**
      * One almond eye centred at hi-res column cx; side -1/+1 picks which corner carries the lash
      * wing. Laid out in design units (1/16 skin pixel), sampled at {@link #S} pixels per unit, with
-     * edges smoothed over one hi-res pixel.
+     * edges smoothed over one hi-res pixel. {@code open} 0..1 lowers the upper lid, with its lash
+     * line and lashes, down to the lower lid.
      */
-    static void paint(int[] eye, int[] glow, MysticEyeType t, int cx, int side) {
+    static void paint(int[] eye, int[] glow, MysticEyeType t, int cx, int side, float open) {
         int col = iris(t);
         boolean petri = t == MysticEyeType.PETRIFICATION, death = t == MysticEyeType.DEATH_PERCEPTION;
         float ecx = cx / S, cy = H / S / 2f, hw = 21, hh = 10;
@@ -123,10 +180,11 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
                 float u = (px - ecx) / hw, v = (py - cy) / hh;
                 float lift = 0.18f * u * side;                          // outer corner sits a touch higher
                 float w2 = Math.max(0, 1 - u * u);
-                float top = -(float) Math.pow(w2, 0.55) - lift, bot = 0.85f * (float) Math.pow(w2, 0.9) - lift;
+                float bot = 0.85f * (float) Math.pow(w2, 0.9) - lift;
+                float top = Mth.lerp(open, bot, -(float) Math.pow(w2, 0.55) - lift);   // the upper lid
                 int i = y * W + x;
                 float dx = px - icx, dy = py - icy, dI = (float) Math.hypot(dx, dy);
-                float halo = Mth.clamp(1 - (dI - ir) / 9f, 0, 1);
+                float halo = Mth.clamp(1 - (dI - ir) / 9f, 0, 1) * open;
                 // coverage of the eye opening, smoothed at the lids and corners
                 float inTop = (v - top) * hh, inBot = (bot - v) * hh, inSide = (1 - Math.abs(u)) * hw;
                 float cover = edge(Math.min(Math.min(inTop, inBot), inSide), aa);
