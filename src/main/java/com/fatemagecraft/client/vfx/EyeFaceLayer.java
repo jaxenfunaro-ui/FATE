@@ -46,7 +46,9 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     /** Which open eye the avatar has, or absent. */
     public static final ContextKey<MysticEyeType> OPEN_EYE = new ContextKey<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "open_eye"));
 
-    private static final int RES = 16, W = 8 * RES, H = 2 * RES;
+    private static final int RES = 64, W = 8 * RES, H = 2 * RES;
+    /** Hi-res pixels per design unit: the eye is laid out in units of 1/16 skin pixel. */
+    private static final float S = RES / 16f;
     private static final ModelPart PLANE;
     static {
         MeshDefinition mesh = new MeshDefinition();
@@ -103,55 +105,110 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         return new RenderType[]{RenderTypes.entityTranslucent(upload(eye, t, "eye")), RenderTypes.energySwirl(upload(glow, t, "glow"), 0, 0)};
     }
 
-    /** One almond eye centred at column cx; side -1/+1 picks which corner carries the lash wing. */
+    /**
+     * One almond eye centred at hi-res column cx; side -1/+1 picks which corner carries the lash
+     * wing. Laid out in design units (1/16 skin pixel), sampled at {@link #S} pixels per unit, with
+     * edges smoothed over one hi-res pixel.
+     */
     static void paint(int[] eye, int[] glow, MysticEyeType t, int cx, int side) {
         int col = iris(t);
-        float cy = H / 2f, hw = 21, hh = 10;
-        float icx = cx + 0.5f, icy = cy + 1.5f, ir = 8.5f, pr = 3.4f;
+        boolean petri = t == MysticEyeType.PETRIFICATION, death = t == MysticEyeType.DEATH_PERCEPTION;
+        float ecx = cx / S, cy = H / S / 2f, hw = 21, hh = 10;
+        float icx = ecx + 0.5f, icy = cy + 1.5f, ir = 8.5f, pr = death ? 2.1f : 3.4f;
+        float aa = 1 / S;   // one hi-res pixel, in design units
         for (int y = 0; y < H; y++) {
-            for (int x = cx - 40; x < cx + 40; x++) {
+            for (int x = cx - (int) (30 * S); x < cx + (int) (30 * S); x++) {
                 if (x < 0 || x >= W) continue;
-                float u = (x + 0.5f - cx) / hw, v = (y + 0.5f - cy) / hh;
+                float px = (x + 0.5f) / S, py = (y + 0.5f) / S;
+                float u = (px - ecx) / hw, v = (py - cy) / hh;
                 float lift = 0.18f * u * side;                          // outer corner sits a touch higher
-                float top = -(float) Math.pow(Math.max(0, 1 - u * u), 0.55) - lift;
-                float bot = 0.85f * (float) Math.pow(Math.max(0, 1 - u * u), 0.9) - lift;
+                float w2 = Math.max(0, 1 - u * u);
+                float top = -(float) Math.pow(w2, 0.55) - lift, bot = 0.85f * (float) Math.pow(w2, 0.9) - lift;
                 int i = y * W + x;
-                // halo for the glow pass: around the iris, falling off softly
-                float dI = (float) Math.hypot(x + 0.5f - icx, y + 0.5f - icy);
+                float dx = px - icx, dy = py - icy, dI = (float) Math.hypot(dx, dy);
                 float halo = Mth.clamp(1 - (dI - ir) / 9f, 0, 1);
-                boolean inside = Math.abs(u) < 1 && v > top && v < bot;
-                if (!inside) {
-                    // upper lash line and its wing, just outside the lid
-                    boolean lash = Math.abs(u) < 1.12f && v <= top && v > top - (0.28f + (u * side > 0.4f ? 0.25f : 0));
-                    if (lash) eye[i] = 0xFF1A1218;
-                    else if (Math.abs(u) < 0.9f && v >= bot && v < bot + 0.12f) eye[i] = 0xB04A3438;   // lower lid
-                    else if (halo > 0) glow[i] = shade(col, halo * halo * 0.35f);
+                // coverage of the eye opening, smoothed at the lids and corners
+                float inTop = (v - top) * hh, inBot = (bot - v) * hh, inSide = (1 - Math.abs(u)) * hw;
+                float cover = edge(Math.min(Math.min(inTop, inBot), inSide), aa);
+
+                // ---- around the eye: lash line, separate lashes, lid crease, lower lid
+                float wing = u * side > 0.4f ? 5f * (u * side - 0.4f) / 0.6f : 0;       // thickens into the wing
+                float lashW = 2.8f + wing, above = -inTop;              // design units above the upper lid
+                float lash = Math.abs(u) < (u * side > 0 ? 1.12f : 1f) ? edge(lashW - above, aa) * edge(above + aa, aa) : 0;
+                lash = Math.max(lash, lashes(u * side, above, aa));
+                float crease = Math.abs(u) < 0.8f ? edge(0.7f - Math.abs(above - 6.5f + 2 * u * u), aa) * 0.35f * (1 - Math.abs(u) / 0.8f) : 0;
+                float below = -inBot;
+                float lower = Math.abs(u) < 0.92f ? edge(1.3f - Math.abs(below - 0.4f), aa) * 0.6f * (1 - Math.abs(u)) : 0;
+                int around = 0;
+                float aroundA = 0;
+                if (crease > 0) { around = 0x3A2228; aroundA = crease; }
+                if (lower > aroundA) { around = 0x4A3438; aroundA = lower; }
+                if (lash > aroundA) { around = mix(Mth.clamp(above / lashW, 0, 1), 0x241820, 0x100A10); aroundA = lash; }
+
+                if (cover <= 0) {
+                    if (aroundA > 0) eye[i] = ARGB.color(Math.round(aroundA * 255), around);
+                    if (halo > 0) glow[i] = shade(col, halo * halo * 0.35f);
                     continue;
                 }
-                float lidShade = Mth.clamp((v - top) / 0.55f, 0, 1);    // the upper lid casts a shadow
-                int c = mix(lidShade, 0xC8BCC4, 0xF6F2F2);
-                if (dI < ir) {
-                    float k = dI / ir, down = (y + 0.5f - (icy - ir)) / (2 * ir);
-                    c = mix(Mth.clamp(down, 0, 1), ARGB.scaleRGB(0xFF000000 | col, 0.45f), mix(0.35f, col, 0xFFFFFF));
-                    if (k > 0.82f) c = ARGB.scaleRGB(0xFF000000 | col, 0.4f);                                    // limbal ring
-                    boolean pupil = t == MysticEyeType.PETRIFICATION   // Cybele's square pupil
-                            ? Math.abs(x + 0.5f - icx) < 3.6f && Math.abs(y + 0.5f - icy) < 3.6f
-                            : dI < pr * (t == MysticEyeType.DEATH_PERCEPTION ? 0.6f : 1f);
-                    if (pupil) c = 0x0E0A12;
-                    c = mix(0.45f * (1 - lidShade), c, 0x000000);
-                    glow[i] = shade(col, (pupil ? 0.15f : 0.85f) * (0.5f + 0.5f * lidShade));
+                // ---- inside: the white, shadowed under the lid, pink at the corners
+                float lidShade = Mth.clamp(inTop / 5.5f, 0, 1);
+                int c = mix(lidShade, 0xB8AAB4, 0xF7F3F3);
+                c = mix(Mth.clamp((Math.abs(u) - 0.7f) / 0.3f, 0, 1) * 0.35f, c, 0xE8A8A8);
+                float irisA = edge(ir - dI, aa);
+                if (irisA > 0) {
+                    float k = dI / ir, down = Mth.clamp((dy + ir) / (2 * ir), 0, 1);
+                    float ang = (float) Math.atan2(dy, dx);
+                    // radial fibres, a brighter collarette ring, then the dark limbal ring
+                    float fibre = 0.5f + 0.5f * Mth.sin(ang * 38 + 2.5f * Mth.sin(ang * 7 + k * 6));
+                    int ic = mix(down, ARGB.scaleRGB(0xFF000000 | col, 0.42f), mix(0.4f, col, 0xFFFFFF));
+                    ic = ARGB.scaleRGB(ic, 0.82f + 0.3f * fibre * Mth.clamp((k - 0.3f) / 0.2f, 0, 1));
+                    ic = mix(0.35f * edge(0.07f - Math.abs(k - 0.48f), 0.05f), ic, mix(0.5f, col, 0xFFFFFF));
+                    ic = mix(Mth.clamp((k - 0.72f) / 0.28f, 0, 1) * 0.8f, ic, ARGB.scaleRGB(0xFF000000 | col, 0.25f));
+                    float pupilA = petri   // Cybele's square pupil
+                            ? Math.min(edge(3.6f - Math.abs(dx), aa), edge(3.6f - Math.abs(dy), aa))
+                            : edge(pr - dI, aa);
+                    ic = mix(pupilA, ic, 0x0C080E);
+                    ic = mix(0.45f * (1 - lidShade), ic, 0x000000);
+                    c = mix(irisA, c, ic);
+                    float g = (0.5f + 0.5f * lidShade) * (0.85f - 0.7f * pupilA) * (0.75f + 0.25f * fibre);
+                    glow[i] = shade(col, g * irisA + halo * 0.25f * (1 - irisA));
+                    if (death) glow[i] = shade(0x9AD8FF, Math.max(g, edge(0.06f - Math.abs(k - 0.62f), 0.04f)) * irisA);   // Shiki's ring
                 } else if (halo > 0) glow[i] = shade(col, halo * 0.25f);
-                // highlights: a large one up-left, a small one low-right; out at the iris rim for
-                // Petrification, so they don't bite into the square pupil
-                float hl = t == MysticEyeType.PETRIFICATION ? 5.6f : 3.5f, hs = t == MysticEyeType.PETRIFICATION ? 5f : 3f;
-                if (Math.hypot(x + 0.5f - (icx - hl), y + 0.5f - (icy - hl)) < (hl > 4 ? 1.5f : 2.1f)
-                        || Math.hypot(x + 0.5f - (icx + hs), y + 0.5f - (icy + hs)) < 1.1f) {
-                    c = 0xFFFFFF;
-                    glow[i] = 0xFFFFFFFF;
+                // highlights: a soft oval up-left, a dot low-right, a faint arc along the lower iris;
+                // out at the rim for Petrification so they don't bite into the square pupil
+                float hl = petri ? 5.6f : 3.6f, hs = petri ? 5f : 3.2f;
+                float h1 = edge((petri ? 1.5f : 2.2f) - (float) Math.hypot((dx + hl) * 0.8f, dy + hl), aa);
+                float h2 = edge(1.1f - (float) Math.hypot(dx - hs, dy - hs), aa);
+                float h3 = irisA * edge(0.45f - Math.abs(dI - ir * 0.8f), aa) * Mth.clamp(dy / ir, 0, 1) * 0.35f;
+                float h = Math.max(Math.max(h1, h2), h3);
+                if (h > 0) {
+                    c = mix(h, c, 0xFFFFFF);
+                    glow[i] = mix(h, glow[i], 0xFFFFFF);
                 }
-                eye[i] = 0xFF000000 | c;
+                if (aroundA > 0) c = mix(aroundA, c, around);
+                eye[i] = ARGB.color(Math.round(Math.max(cover, aroundA) * 255), c);
             }
         }
+    }
+
+    /** 0..1 coverage of a shape whose signed inside distance is d, smoothed over width w. */
+    private static float edge(float d, float w) {
+        return Mth.clamp(d / w + 0.5f, 0, 1);
+    }
+
+    /** Separate lashes curling up and out from the outer half of the upper lid. */
+    private static float lashes(float uOut, float above, float aa) {
+        float best = 0;
+        for (int j = 0; j < 5; j++) {
+            float u0 = 0.25f + 0.17f * j;                              // root along the lid
+            float len = 4.5f + 1.3f * j, lean = 0.05f + 0.045f * j;    // outer lashes longer, leaning out
+            float tt = Mth.clamp(above / len, 0, 1);
+            float along = u0 + lean * tt * tt;                         // curve outward as it rises
+            float wdt = 0.9f * (1 - tt) + 0.25f;
+            float d = Math.abs(uOut - along) * 21 - wdt;               // 21: the eye's half-width in design units
+            if (above >= 0 && above <= len) best = Math.max(best, edge(-d, aa));
+        }
+        return best;
     }
 
     /** sRGB blend of two opaque colours (srgbLerp also blends alpha, so inputs need it set). */
