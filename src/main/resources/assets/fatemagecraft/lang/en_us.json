@@ -342,5 +342,14 @@
   "message.fatemagecraft.surgery_failed": "The surgery fails, and your sight goes dark.",
   "entity.fatemagecraft.eye_merchant": "Rodin, Conductor of the Rail Zeppelin",
   "message.fatemagecraft.transplant_price": "Rodin transplants an eye for %s emeralds.",
-  "message.fatemagecraft.transplanted": "Rodin transplants the %s. No rejection."
+  "message.fatemagecraft.transplanted": "Rodin transplants the %s. No rejection.",
+  "item.fatemagecraft.mystic_eye_killers_ciel": "Mystic Eye Killers (Ciel)",
+  "item.fatemagecraft.mystic_eye_killers_mikiya": "Mystic Eye Killers (Mikiya)",
+  "item.fatemagecraft.mystic_eye_killers_touko": "Mystic Eye Killers (Touko)",
+  "item.fatemagecraft.mystic_eye_killers_mash": "Mystic Eye Killers (Mash)",
+  "tooltip.fatemagecraft.eye_killers.shiki": "Shiki Tohno's: thin rounded frames",
+  "tooltip.fatemagecraft.eye_killers.ciel": "Ciel's: thin oval frames",
+  "tooltip.fatemagecraft.eye_killers.mikiya": "Mikiya Kokutou's: thick black frames",
+  "tooltip.fatemagecraft.eye_killers.touko": "Touko Aozaki's: narrow frames, low on the nose",
+  "tooltip.fatemagecraft.eye_killers.mash": "Mash Kyrielight's: half-rim frames"
 }

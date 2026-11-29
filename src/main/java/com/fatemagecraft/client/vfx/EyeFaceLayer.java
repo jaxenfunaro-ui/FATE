@@ -3,6 +3,7 @@ package com.fatemagecraft.client.vfx;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.eye.EyeState;
 import com.fatemagecraft.eye.MysticEyeItem;
+import com.fatemagecraft.eye.MysticEyeKillersItem;
 import com.fatemagecraft.eye.MysticEyeType;
 import com.fatemagecraft.registry.ModAttachments;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -57,8 +58,8 @@ import java.util.WeakHashMap;
 public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** Which open eye the avatar has, or absent. */
     public static final ContextKey<MysticEyeType> OPEN_EYE = new ContextKey<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "open_eye"));
-    /** Whether Mystic Eye Killers are worn on the head. */
-    public static final ContextKey<Boolean> KILLERS = new ContextKey<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "eye_killers"));
+    /** The style of Mystic Eye Killers worn on the head, or absent. */
+    public static final ContextKey<MysticEyeKillersItem.Style> KILLERS = new ContextKey<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "eye_killers"));
     /** How far the lids are open, 0..1. */
     public static final ContextKey<Float> OPENNESS = new ContextKey<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "eye_openness"));
     static final float OPEN_TICKS = 6, CLOSE_TICKS = 4;
@@ -69,10 +70,26 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     /** Hi-res pixels per design unit: the eye is laid out in units of 1/16 skin pixel. */
     private static final float S = RES / 16f;
     private static final ModelPart PLANE, LID_SKIN, LIDS_PART, GLASSES, TEMPLES;
-    private static final int FRAME_COLOR = 0xFF24202A;
     /** The glasses' front spans the hat layer's 9 px; x in its texture starts at face column -0.5. */
     private static final int GW = 9 * RES;
-    private static @Nullable RenderType glassesType;
+    private static final Map<MysticEyeKillersItem.Style, RenderType> GLASSES_TYPES = new EnumMap<>(MysticEyeKillersItem.Style.class);
+
+    /**
+     * Each style's frames, in skin pixels: lens half-width and half-height, corner radius, rim
+     * thickness, how far below the eye line the lenses sit, whether the rim runs along the top only,
+     * and the frame's lit and shadowed colours.
+     */
+    record Frames(float hx, float hy, float r, float rim, float drop, boolean halfRim, int light, int dark) {
+        static Frames of(MysticEyeKillersItem.Style s) {
+            return switch (s) {
+                case SHIKI -> new Frames(1.62f, 0.78f, 0.38f, 0.11f, 0, false, 0x3A3440, 0xFF18141C);   // thin rounded rectangles
+                case CIEL -> new Frames(1.55f, 0.84f, 0.72f, 0.09f, 0, false, 0x3A3448, 0xFF1A1622);    // thin, rounder ovals
+                case MIKIYA -> new Frames(1.72f, 0.82f, 0.12f, 0.26f, 0, false, 0x2A2A2E, 0xFF0C0C10);  // thick black rectangles
+                case TOUKO -> new Frames(1.58f, 0.52f, 0.14f, 0.09f, 0.14f, false, 0x4A3A34, 0xFF221814); // narrow, low on the nose
+                case MASH -> new Frames(1.6f, 0.8f, 0.42f, 0.14f, 0, true, 0x3A3044, 0xFF161220);      // half-rim: along the top only
+            };
+        }
+    }
     static {
         MeshDefinition mesh = new MeshDefinition();
         // Face rows 3.5..5.5 (head box y -8..0), 0.05 skin px in front of the face (z = -4).
@@ -129,8 +146,8 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     /** Render-state modifier: copies the open eye from the player's attachment. */
     public static void extract(net.minecraft.world.entity.Avatar avatar, AvatarRenderState state) {
         if (!(avatar instanceof Player p)) return;
-        state.setRenderData(KILLERS, p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)
-                .is(com.fatemagecraft.registry.ModItems.MYSTIC_EYE_KILLERS.get()) ? Boolean.TRUE : null);
+        state.setRenderData(KILLERS, p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem()
+                instanceof MysticEyeKillersItem k ? k.style() : null);
         EyeState s = p.getData(ModAttachments.EYES);
         // A worn eye keeps its closed lids on the face; with no eye in the slot the face is left alone.
         MysticEyeType worn = s.eye().getItem() instanceof MysticEyeItem eye ? eye.type() : null;
@@ -160,7 +177,8 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
         MysticEyeType type = state.getRenderData(OPEN_EYE);
-        boolean glasses = state.getRenderData(KILLERS) != null;
+        MysticEyeKillersItem.Style glassStyle = state.getRenderData(KILLERS);
+        boolean glasses = glassStyle != null;
         if (state.isInvisible || (type == null && !glasses)) return;
         pose.pushPose();
         getParentModel().root().translateAndRotate(pose);
@@ -169,8 +187,8 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
         if (type != null) submitEyes(pose, out, light, overlay, state, type);
         if (glasses) {
-            out.submitModelPart(TEMPLES, pose, white(), light, overlay, null, FRAME_COLOR);
-            out.submitModelPart(GLASSES, pose, glassesType(), light, overlay, null, -1);
+            out.submitModelPart(TEMPLES, pose, white(), light, overlay, null, Frames.of(glassStyle).dark);
+            out.submitModelPart(GLASSES, pose, GLASSES_TYPES.computeIfAbsent(glassStyle, EyeFaceLayer::glassesType), light, overlay, null, -1);
         }
         pose.popPose();
     }
@@ -191,47 +209,48 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
                     ARGB.scaleRGB(0xFFFFFFFF, Mth.sin(open * Mth.PI)));
     }
 
-    private static RenderType glassesType() {
-        if (glassesType == null) {
+    private static RenderType glassesType(MysticEyeKillersItem.Style style) {
+        {
             int[] px = new int[GW * H];
-            paintGlasses(px);
+            paintGlasses(px, Frames.of(style));
             NativeImage img = new NativeImage(GW, H, true);
             for (int y = 0; y < H; y++) for (int x = 0; x < GW; x++) img.setPixel(x, y, px[y * GW + x]);
-            Identifier loc = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "dynamic/mystic_eye_killers");
+            Identifier loc = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "dynamic/mystic_eye_killers_" + style.id);
             Minecraft.getInstance().getTextureManager().register(loc, new DynamicTexture(loc::toString, img));
-            glassesType = RenderTypes.entityTranslucent(loc);
+            return RenderTypes.entityTranslucent(loc);
         }
-        return glassesType;
     }
 
     /**
      * Mystic Eye Killers over the eye rows: two rounded lenses centred on the eyes, a thin dark
      * rim, a bridge and the end pieces out to the temples. Units: skin pixels, plane rows 3.5..5.5.
      */
-    static void paintGlasses(int[] px) {
-        float aa = 1f / RES, t = 0.11f;                                 // rim thickness
+    static void paintGlasses(int[] px, Frames st) {
+        float aa = 1f / RES, t = st.rim(), ly = 1.0f + st.drop();      // rim thickness, lens centre line
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < GW; x++) {
                 float fx = (x + 0.5f) / RES - 0.5f, fy = (y + 0.5f) / RES;     // fy 1.0 = the eye centre line
                 float rim = 0, glass = 0, glare = 0;
                 for (float lc : new float[]{2, 6}) {
-                    float sd = roundRect(fx - lc, fy - 1.0f, 1.62f, 0.78f, 0.38f);
-                    rim = Math.max(rim, edge(t / 2 - Math.abs(sd), aa));
+                    float sd = roundRect(fx - lc, fy - ly, st.hx(), st.hy(), st.r());
+                    float r1 = edge(t / 2 - Math.abs(sd), aa);
+                    if (st.halfRim()) r1 *= edge(ly - 0.05f - fy, 0.12f);    // the rim fades out below the lens's middle
+                    rim = Math.max(rim, r1);
                     float in = edge(-sd - t / 2, aa);
                     glass = Math.max(glass, in);
                     // two glare streaks across the upper outer part of each lens
-                    float d = (fx - lc) + (fy - 1.0f) * 1.3f;
+                    float d = (fx - lc) + (fy - ly) * 1.3f;
                     glare = Math.max(glare, in * Math.max(edge(0.07f - Math.abs(d + 0.75f), aa), 0.6f * edge(0.035f - Math.abs(d + 0.52f), aa)));
                 }
                 // bridge: a shallow arch between the lenses; end pieces from the outer rims to the head's sides
                 float arch = 0.58f - 0.12f * (1 - (fx - 4) * (fx - 4) / 0.36f);
-                float bridge = Math.abs(fx - 4) < 0.6f ? edge(t / 2 - Math.abs(fy - arch), aa) : 0;
-                float ends = (fx < 0.42f || fx > 7.58f) ? edge(0.07f - Math.abs(fy - 0.25f), aa) : 0;
+                float bridge = Math.abs(fx - 4) < 4 - st.hx() + t ? edge(t / 2 - Math.abs(fy - arch - st.drop()), aa) : 0;
+                float ends = (fx < 2 - st.hx() + t / 2 || fx > 6 + st.hx() - t / 2) ? edge(Math.max(0.07f, t / 2) - Math.abs(fy - 0.25f), aa) : 0;
                 float frame = Math.max(rim, Math.max(bridge, ends));
                 int c;
                 float a;
                 if (frame > 0) {
-                    c = mix(Mth.clamp(fy - 0.3f, 0, 1) * 0.5f, 0x3A3440, 0x18141C);   // lit along the top
+                    c = mix(Mth.clamp(fy - 0.3f, 0, 1) * 0.5f, st.light(), st.dark() & 0xFFFFFF);   // lit along the top
                     a = frame;
                 } else if (glare > 0) {
                     c = 0xFFFFFF;

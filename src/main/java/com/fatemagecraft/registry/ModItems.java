@@ -59,11 +59,21 @@ public final class ModItems {
 
     // ---- Mystic Eyes (Phase 8) ----
     public static final java.util.Map<com.fatemagecraft.eye.MysticEyeType, DeferredItem<com.fatemagecraft.eye.MysticEyeItem>> MYSTIC_EYES = mysticEyes();
-    public static final DeferredItem<com.fatemagecraft.eye.MysticEyeKillersItem> MYSTIC_EYE_KILLERS = ITEMS.registerItem("mystic_eye_killers",
-            com.fatemagecraft.eye.MysticEyeKillersItem::new,
-            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                    // no equipment asset: client.vfx.EyeFaceLayer draws the glasses on the face
-                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build()));
+    /** Shiki Tohno's pair keeps the original id; the other styles are made from it. */
+    public static final DeferredItem<com.fatemagecraft.eye.MysticEyeKillersItem> MYSTIC_EYE_KILLERS =
+            killers("mystic_eye_killers", com.fatemagecraft.eye.MysticEyeKillersItem.Style.SHIKI);
+    public static final List<DeferredItem<com.fatemagecraft.eye.MysticEyeKillersItem>> MYSTIC_EYE_KILLER_STYLES = List.of(
+            killers("mystic_eye_killers_ciel", com.fatemagecraft.eye.MysticEyeKillersItem.Style.CIEL),
+            killers("mystic_eye_killers_mikiya", com.fatemagecraft.eye.MysticEyeKillersItem.Style.MIKIYA),
+            killers("mystic_eye_killers_touko", com.fatemagecraft.eye.MysticEyeKillersItem.Style.TOUKO),
+            killers("mystic_eye_killers_mash", com.fatemagecraft.eye.MysticEyeKillersItem.Style.MASH));
+
+    private static DeferredItem<com.fatemagecraft.eye.MysticEyeKillersItem> killers(String id, com.fatemagecraft.eye.MysticEyeKillersItem.Style style) {
+        return ITEMS.registerItem(id, p -> new com.fatemagecraft.eye.MysticEyeKillersItem(p, style),
+                p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+                        // no equipment asset: client.vfx.EyeFaceLayer draws the glasses on the face
+                        net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build()));
+    }
     /** Yvette L. Lehrman's Seeing Emotions eye is cut from malachite; a rare find in copper ore. */
     public static final DeferredItem<Item> MALACHITE = ITEMS.registerSimpleItem("malachite");
 
@@ -106,6 +116,7 @@ public final class ModItems {
                 MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN));
         list.add(RITUAL_PEDESTAL);
         list.add(MYSTIC_EYE_KILLERS);
+        list.addAll(MYSTIC_EYE_KILLER_STYLES);
         list.add(MALACHITE);
         list.addAll(MYSTIC_EYES.values());
         return list;

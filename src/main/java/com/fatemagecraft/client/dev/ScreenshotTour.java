@@ -457,6 +457,10 @@ public final class ScreenshotTour {
         s.add(shot(20, "29_mystic_eyes_closed"));
         s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers")));
         s.add(shot(20, "30_mystic_eye_killers"));
+        for (String style : new String[]{"ciel", "mikiya", "touko", "mash"}) {   // the other styles
+            s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers_" + style)));
+            s.add(shot(10, "30_mystic_eye_killers_" + style));
+        }
         s.add(new Step(2, () -> {
             cmd("item replace entity @p armor.head with air");
             mc.options.setCameraType(CameraType.FIRST_PERSON);

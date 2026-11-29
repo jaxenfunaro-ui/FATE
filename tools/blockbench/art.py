@@ -1064,19 +1064,36 @@ def malachite_icon(size=32) -> Canvas:
     return c
 
 
-def eye_killers_icon(size=32) -> Canvas:
-    """Mystic Eye Killers: dark-rimmed glasses, the lenses faintly tinted."""
+# Mystic Eye Killers styles: (lens half-width, half-height, corner radius, rim px, drop, half-rim,
+# frame colour). Shiki Tohno's are canon; the rest follow glasses TYPE-MOON characters wear
+# (approved gap-fill). Matches client.vfx.EyeFaceLayer.Frames.
+KILLER_STYLES = {
+    "shiki": (5, 4, 2, 1, 0, False, "#24202A"),
+    "ciel": (5, 4, 4, 1, 0, False, "#262030"),
+    "mikiya": (5.5, 4, 0.5, 2, 0, False, "#101014"),
+    "touko": (5, 2.5, 0.5, 1, 1, False, "#30221C"),
+    "mash": (5, 4, 2, 1, 0, True, "#201A2A"),
+}
+
+
+def eye_killers_icon(style="shiki", size=32) -> Canvas:
+    """Mystic Eye Killers in one of KILLER_STYLES: two lenses, faintly tinted, with a glint."""
+    hx, hy, r, rim, drop, half, frame = KILLER_STYLES[style]
     c = Canvas(size, size)
-    for x0 in (3, 17):
-        lens = c.poly([(x0, 11), (x0 + 11, 11), (x0 + 11, 19), (x0 + 1, 20), (x0, 19)])
-        c.fill(lens, "#B8CCE0", 170)
-        for p in c.line((x0 + 2, 12), (x0 + 4, 12)): c.set(*p, "#FFFFFF")
-        rim = {(x, y) for (x, y) in lens if (x - 1, y) not in lens or (x + 1, y) not in lens
-               or (x, y - 1) not in lens or (x, y + 1) not in lens}
-        c.fill(rim, "#24202A")
-    for p in c.line((14, 13), (17, 13)): c.set(*p, "#24202A")   # bridge
-    for p in c.line((3, 12), (1, 9)): c.set(*p, "#24202A")       # temples
-    for p in c.line((28, 12), (30, 9)): c.set(*p, "#24202A")
+    cy = 15 + drop
+    for lc in (8, 24):
+        box = [lc - hx, cy - hy, lc + hx, cy + hy]
+        lens = c.mask(lambda d: d.rounded_rectangle(box, radius=r, fill=1))
+        c.fill(lens, "#B8CCE0", 150)
+        for p in c.line((lc - hx + 2, cy - hy + 1), (lc - hx + 4, cy - hy + 1)): c.set(*p, "#FFFFFF")
+        ring = c.mask(lambda d: d.rounded_rectangle(box, radius=r, outline=1, width=rim))
+        if half:
+            ring = {(x, y) for (x, y) in ring if y <= cy}
+        c.fill(ring, frame)
+    by = cy - hy + 1
+    for p in c.line((8 + hx, by), (24 - hx, by), width=rim): c.set(*p, frame)   # bridge
+    for p in c.line((8 - hx, by), (1, by - 3), width=rim): c.set(*p, frame)     # temples
+    for p in c.line((24 + hx, by), (31, by - 3), width=rim): c.set(*p, frame)
     return c
 
 

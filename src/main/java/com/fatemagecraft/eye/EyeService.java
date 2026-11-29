@@ -94,7 +94,7 @@ public final class EyeService {
     }
 
     public static boolean wearsKillers(LivingEntity e) {
-        return e.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.MYSTIC_EYE_KILLERS.get());
+        return e.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof MysticEyeKillersItem;
     }
 
     public static ItemStack eyeItem(MysticEyeType type, EyeBond bond) {
