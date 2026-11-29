@@ -991,10 +991,11 @@ def effect_taboo(size=18) -> Canvas:
 
 # Iris colours. Canon where it shows: Medusa's Cybele has square pupils in a pale violet iris;
 # Shiki's Death Perception glows blue; Enchantment is Gold (Arcueid); Seeing Emotions is cut from
-# malachite; Flame from ruby. "Normal Mystic Eyes shine red or green." The rest follow their rank.
+# malachite; Flame from ruby. "Normal Mystic Eyes shine red or green." The rest are gap-fills chosen to
+# tell apart on a face: Jinx ash grey, Retrocognition sepia (the past), Compulsion magenta.
 EYE_IRIS = {
     "charm": "#E0405A", "binding": "#3A8CE8", "flame": "#FF5A2A", "precognition": "#9A6CFF",
-    "illusion": "#3ACF72", "jinx": "#B8A83A", "retrocognition": "#9FD8FF", "compulsion": "#E89A3A",
+    "illusion": "#3ACF72", "jinx": "#8C8C94", "retrocognition": "#B0784A", "compulsion": "#D040B8",
     "distortion": "#2FC8B8", "enchantment": "#F2C84A", "seeing_emotions": "#2FA86A",
     "petrification": "#C8B8F0", "death_perception": "#4AA8FF",
 }

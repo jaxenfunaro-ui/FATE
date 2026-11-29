@@ -90,7 +90,7 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
     private static int iris(MysticEyeType t) {
         return switch (t) {
             case CHARM -> 0xE0405A; case BINDING -> 0x3A8CE8; case FLAME -> 0xFF5A2A; case PRECOGNITION -> 0x9A6CFF;
-            case ILLUSION -> 0x3ACF72; case JINX -> 0xB8A83A; case RETROCOGNITION -> 0x9FD8FF; case COMPULSION -> 0xE89A3A;
+            case ILLUSION -> 0x3ACF72; case JINX -> 0x8C8C94; case RETROCOGNITION -> 0xB0784A; case COMPULSION -> 0xD040B8;
             case DISTORTION -> 0x2FC8B8; case ENCHANTMENT -> 0xF2C84A; case SEEING_EMOTIONS -> 0x2FA86A;
             case PETRIFICATION -> 0xC8B8F0; case DEATH_PERCEPTION -> 0x4AA8FF;
         };
@@ -135,15 +135,17 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
                     c = mix(Mth.clamp(down, 0, 1), ARGB.scaleRGB(0xFF000000 | col, 0.45f), mix(0.35f, col, 0xFFFFFF));
                     if (k > 0.82f) c = ARGB.scaleRGB(0xFF000000 | col, 0.4f);                                    // limbal ring
                     boolean pupil = t == MysticEyeType.PETRIFICATION   // Cybele's square pupil
-                            ? Math.abs(x + 0.5f - icx) < pr && Math.abs(y + 0.5f - icy) < pr
+                            ? Math.abs(x + 0.5f - icx) < 3.6f && Math.abs(y + 0.5f - icy) < 3.6f
                             : dI < pr * (t == MysticEyeType.DEATH_PERCEPTION ? 0.6f : 1f);
                     if (pupil) c = 0x0E0A12;
                     c = mix(0.45f * (1 - lidShade), c, 0x000000);
                     glow[i] = shade(col, (pupil ? 0.15f : 0.85f) * (0.5f + 0.5f * lidShade));
                 } else if (halo > 0) glow[i] = shade(col, halo * 0.25f);
-                // highlights: a large one up-left, a small one low-right
-                if (Math.hypot(x + 0.5f - (icx - 3.5f), y + 0.5f - (icy - 3.5f)) < 2.1f
-                        || Math.hypot(x + 0.5f - (icx + 3f), y + 0.5f - (icy + 3f)) < 1.1f) {
+                // highlights: a large one up-left, a small one low-right; out at the iris rim for
+                // Petrification, so they don't bite into the square pupil
+                float hl = t == MysticEyeType.PETRIFICATION ? 5.6f : 3.5f, hs = t == MysticEyeType.PETRIFICATION ? 5f : 3f;
+                if (Math.hypot(x + 0.5f - (icx - hl), y + 0.5f - (icy - hl)) < (hl > 4 ? 1.5f : 2.1f)
+                        || Math.hypot(x + 0.5f - (icx + hs), y + 0.5f - (icy + hs)) < 1.1f) {
                     c = 0xFFFFFF;
                     glow[i] = 0xFFFFFFFF;
                 }
