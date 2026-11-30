@@ -10,7 +10,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The Rail Zeppelin (Phase 8): its structure type and its one piece. */
+/** The Rail Zeppelin (Phase 8) and the hill of swords (Phase 9): their structure types and pieces. */
 public final class ModStructures {
     private ModStructures() {}
 
@@ -21,6 +21,10 @@ public final class ModStructures {
             TYPES.register("rail_zeppelin", () -> () -> RailZeppelinStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> RAIL_ZEPPELIN_PIECE =
             PIECES.register("rail_zeppelin", () -> (StructurePieceType.ContextlessType) RailZeppelinPiece::new);
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.projection.HillOfSwordsStructure>> HILL_OF_SWORDS =
+            TYPES.register("hill_of_swords", () -> () -> com.fatemagecraft.projection.HillOfSwordsStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> HILL_OF_SWORDS_PIECE =
+            PIECES.register("hill_of_swords", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.projection.HillOfSwordsPiece::new);
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);

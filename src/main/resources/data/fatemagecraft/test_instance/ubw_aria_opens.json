@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:ubw_aria_opens",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 320,
+  "padding": 6
+}

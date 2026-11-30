@@ -735,6 +735,244 @@ def flame_wisp(frame: int, size=64) -> Canvas:
     return c
 
 
+def _along(px, py, a, b):
+    """Position of (px, py) along a->b (t, 0..1 at the ends) and across it (n, px)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    rx, ry = px - a[0], py - a[1]
+    return (rx * ux + ry * uy) / L, -rx * uy + ry * ux, L
+
+
+def _hilt(c, a, b, guard_t, guard_w, grip="#2A2228", guard="#8A8A90", pommel=None, wrap=None):
+    """Grip from a to the guard at guard_t along a->b, a crossguard, and a pommel at a."""
+    s = c.w / 64
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if -0.04 < t < guard_t:
+                d = abs(n) - 1.7 * s
+                if d < 1:
+                    col = grip
+                    if wrap and int(t * L / (2.2 * s)) % 2 == 0:
+                        col = wrap
+                    col = mix(col, "#000000", max(0, min(1, (n + 1.7 * s) / (3.4 * s))) * 0.35)
+                    _put(c, x, y, col, _cov(d))
+            if abs(t - guard_t) * L < 1.6 * s:
+                d = abs(n) - guard_w * s
+                if d < 1:
+                    _put(c, x, y, mix(guard, "#FFFFFF", 0.25 if n < 0 else 0), _cov(d))
+    if pommel:
+        for y in range(c.h):
+            for x in range(c.w):
+                d = math.hypot(x + 0.5 - a[0], y + 0.5 - a[1]) - 2.6 * s
+                if d < 1:
+                    _put(c, x, y, pommel, _cov(d))
+
+
+def _cupped_guard(c, a, b, t0, half, color):
+    """A cupped metal guard across the blade's root (an ellipse across the axis), lit on one side."""
+    s = c.w / 64
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            d = math.hypot((t - t0) * L / (2.0 * s), n / half) - 1
+            if d < 0.15:
+                col = mix(color, "#FFFFFF", 0.35) if n < -half * 0.2 else (mix(color, "#000000", 0.35) if n > half * 0.5 else color)
+                _put(c, x, y, col, _cov(d * 2.0 * s))
+
+
+def _falchion(c, body, inlay, hexes=None):
+    """Kanshou/Bakuya after the TYPE-MOON wiki's art ("Kanshou bakuya v3.png"): a falchion whose
+    blade widens toward a diagonally clipped tip, a contrasting triangular inlay rising from the
+    guard with a yin-yang at its base, a cupped copper guard, a black-wrapped grip and a copper
+    pommel. Drawn on the sprite diagonal, hilt at the lower left."""
+    s = c.w / 64
+    a, b = (9 * s, 55 * s), (57 * s, 7 * s)
+    g = 0.3
+    # grip and pommel
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if 0.03 < t < g:
+                d = abs(n) - 1.9 * s
+                if d < 1:
+                    band = int(t * L / (2.4 * s) + n / (2.4 * s)) % 2 == 0     # the diagonal wrap
+                    col = "#2E2A2C" if band else "#121012"
+                    _put(c, x, y, col, _cov(d))
+            pd = math.hypot((t - 0.03) * L / (1.8 * s), n / (3.0 * s)) - 1
+            if pd < 0.2:
+                _put(c, x, y, "#A86434" if n < 0 else "#6E3A1C", _cov(pd * 1.8 * s))
+    # the blade
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if t < g - 0.01 or t > 1:
+                continue
+            u = max(0.0, (t - g) / (1 - g))
+            curve = 2.2 * s * math.sin(math.pi * u * 0.9)                    # the blade bows forward
+            nn = n - curve
+            back = 2.0 * s
+            edge = (3.2 + 5.6 * u ** 0.9) * s                                # widening toward the tip
+            if u > 0.8:                                                      # the clipped tip: edge recedes to the spine
+                edge = edge - (edge + back) * ((u - 0.8) / 0.2) ** 1.1
+            d = max(-nn - back, nn - edge)
+            if d > 1:
+                continue
+            col = body
+            if hexes:
+                q = (x * 0.5 + y * 0.29) / (3.4 * s); r = (y * 0.58) / (3.4 * s)
+                fq, fr = q - math.floor(q), r - math.floor(r)
+                if min(fq, 1 - fq, fr, 1 - fr, abs(fq - fr)) < 0.045:
+                    col = hexes
+            shade = max(0, min(1, (nn + back) / (edge + back)))
+            col = mix(col, "#FFFFFF", 0.12 * (1 - shade)) if body < "#808080" else mix(col, "#9A90B0", 0.25 * shade)
+            # the inlay: a slim triangle from the guard to a point mid-blade
+            tri = abs(nn - (3.2 * s - back) / 2) - 2.4 * s * max(0, 1 - u / 0.42)
+            if tri < 0.6:
+                col = mix(col, inlay, min(1, 0.6 - tri))
+            _put(c, x, y, col, _cov(d))
+    # the yin-yang at the inlay's base
+    t0 = g + 0.05
+    cx = a[0] + (b[0] - a[0]) * t0
+    cy = a[1] + (b[1] - a[1]) * t0
+    r = 1.9 * s
+    for y in range(c.h):
+        for x in range(c.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = math.hypot(dx, dy) - r
+            if d < 1:
+                light = (dx > 0) != (math.hypot(dx, dy - r / 2) < r / 2) or math.hypot(dx, dy + r / 2) < r / 2
+                _put(c, x, y, "#F4F0F8" if light else "#141216", _cov(d))
+    _cupped_guard(c, a, b, g, 4.6 * s, "#B07038")
+
+
+def kanshou_icon(size=64) -> Canvas:
+    """Kanshou: the yang blade, black, with a red hexagonal (tortoise-shell) lattice and a pale inlay."""
+    c = Canvas(size, size)
+    _falchion(c, "#18161C", "#E8E0F4", hexes="#7A1E26")
+    return c
+
+
+def bakuya_icon(size=64) -> Canvas:
+    """Bakuya: the yin blade, white with a lavender sheen, and a black inlay."""
+    c = Canvas(size, size)
+    _falchion(c, "#EEEAF6", "#1A181E")
+    return c
+
+
+def archers_bow_icon(frame=-1, size=64) -> Canvas:
+    """The bow: "a matte black Western-style straight bow" (TYPE-MOON wiki). frame 0..2 draws it."""
+    c = Canvas(size, size)
+    s = size / 64
+    pull = 0 if frame < 0 else (frame + 1) * 3.2 * s
+    top, bot = (54 * s, 6 * s), (6 * s, 54 * s)
+    mid = (30 * s, 30 * s)
+    bend = 7 * s + pull * 0.35
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            t, n, L = _along(px, py, bot, top)
+            if t < -0.02 or t > 1.02:
+                continue
+            arc = bend * math.sin(math.pi * max(0, min(1, t)))
+            thick = (2.4 - 1.4 * abs(t - 0.5) * 2) * s
+            d = abs(n - arc) - thick
+            if d < 1:
+                col = mix("#3A3840", "#121116", max(0, min(1, (n - arc + thick) / (2 * thick))))
+                if abs(t - 0.5) < 0.07:
+                    col = "#4A2A22"
+                _put(c, x, y, col, _cov(d))
+    # The limbs bow toward the lower right (away from the archer); the string runs straight between
+    # the tips and is drawn back toward the upper left.
+    k = 1 / math.sqrt(2)
+    nock = (mid[0] - pull * k, mid[1] - pull * k)
+    for y in range(size):
+        for x in range(size):
+            d = min(_seg(x + 0.5, y + 0.5, *top, *nock)[0], _seg(x + 0.5, y + 0.5, *nock, *bot)[0])
+            if d < 1.5 * s:
+                _put(c, x, y, "#E8E2D0", _cov(d - 0.55 * s))
+    return c
+
+
+def caladbolg_icon(size=64) -> Canvas:
+    """Caladbolg II after the wiki's art ("Caladbolg v2.png"): a long tapering blade wound with a
+    helical ridge (silver, blue in the grooves), a gold winged guard in Excalibur's manner, a blue
+    grip and a small pommel."""
+    c = Canvas(size, size)
+    s = size / 64
+    a, b = (8 * s, 56 * s), (59 * s, 5 * s)
+    g = 0.24
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if 0.02 < t < g:
+                d = abs(n) - 1.6 * s
+                if d < 1:
+                    _put(c, x, y, "#2A4890" if int(t * L / (2.2 * s)) % 2 else "#4A6CC0", _cov(d))
+            pd = math.hypot((t - 0.02) * L / (1.6 * s), n / (2.2 * s)) - 1
+            if pd < 0.2:
+                _put(c, x, y, "#E8C860", _cov(pd * 1.6 * s))
+            if t < g or t > 1:
+                continue
+            u = (t - g) / (1 - g)
+            half = 3.6 * s * (1 - u) ** 0.9 + 0.35 * s
+            d = abs(n) - half
+            if d > 1:
+                continue
+            ph = u * L / (3.6 * s) * math.pi + n / max(0.4, half) * 1.4       # the winding ridge
+            ridge = math.sin(ph)
+            col = mix("#868C98", "#F8FAFF", (0.5 + 0.5 * ridge) ** 0.6)
+            if -0.995 < ridge < -0.965:
+                col = "#3A58A8"                                                # a thin blue line in the groove
+            _put(c, x, y, col, _cov(d))
+    # the gold winged guard: swept back toward the hilt at its tips
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            sweep = g - 0.006 * (abs(n) / s) ** 1.4
+            d = max(abs(t - sweep) * L - (2.6 - 0.15 * abs(n) / s) * s, abs(n) - 7.5 * s)
+            if d < 1:
+                _put(c, x, y, "#F4D878" if n < 0 else "#B8902E", _cov(d))
+    return c
+
+
+def hrunting_icon(size=64) -> Canvas:
+    """Hrunting after the wiki's art ("Hruntingarrow1.png"): a slender pitch-black core with jagged
+    blades swept back along it, an angled guard and a flared pommel; a faint red glow, as when
+    loosed."""
+    c = Canvas(size, size)
+    s = size / 64
+    a, b = (8 * s, 56 * s), (59 * s, 5 * s)
+    g = 0.22
+    spikes = [(0.30, 1), (0.42, -1), (0.55, 1), (0.66, -1), (0.78, 1)]
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            d = 9.0
+            if 0.02 < t < g:
+                d = abs(n) - 1.4 * s
+            pd = math.hypot((t - 0.02) * L / (1.4 * s), n / (3.0 * s)) - 1
+            d = min(d, pd * 1.4 * s)
+            gd = max(abs(t - g) * L - 1.2 * s, abs(n) - 4.5 * s)            # the angled guard
+            d = min(d, gd)
+            if g <= t <= 1:
+                u = (t - g) / (1 - g)
+                d = min(d, abs(n) - (2.0 * s * (1 - u) + 0.5 * s))
+                for (tk, side) in spikes:                                     # swept-back blades
+                    if tk - 0.1 < t < tk:
+                        k = (t - (tk - 0.1)) / 0.1                            # 0 at the base, 1 at the tip
+                        w = 5.2 * s * (1 - u * 0.45) * (1 - k) ** 0.8
+                        if side * n >= 0:
+                            d = min(d, side * n - w)
+            if d < 1:
+                rim = d > -0.9 * s                                            # a grey rim lights the silhouette
+                _put(c, x, y, "#5A5662" if rim and n < 0 else ("#24202A" if rim else "#08070A"), _cov(d))
+            elif d < 3.5 * s:
+                _put(c, x, y, "#E0242E", 0.35 * math.exp(-(d / (1.6 * s)) ** 2))
+    return c
+
+
 def water_drop(frame: int, size=64) -> Canvas:
     """A drop of water: clear blue with a white glint; later frames break into spray."""
     c = Canvas(size, size)
@@ -871,6 +1109,166 @@ def beam(size=128) -> Canvas:
                 col = mix("#FFFFFF", col, min(1, (abs(v) - 0.25) / 0.15))     # no hard edge at the core
             band = 0.85 + 0.15 * math.cos(x / size * math.pi * 4)
             c.set(x, y, col, round(255 * a * band))
+    return c
+
+
+def rho_aias_petal(w=128, h=256) -> Canvas:
+    """One petal of Rho Aias, after the TYPE-MOON wiki's art: a broad, rounded magenta petal of
+    light whose root (bottom of the image, at the flower's heart) burns white, with soft
+    flame-like edges and faint streaks running out along it. V runs from the root (v = 0, the
+    bottom row) to the tip (v = 1)."""
+    c = Canvas(w, h)
+    for y in range(h):
+        v = 1 - (y + 0.5) / h
+        for x in range(w):
+            u = (x + 0.5) / w - 0.5
+            # a broad oval blade joined to a narrow root at the heart
+            wob = 0.035 * math.sin(v * 13 + u * 5) + 0.02 * math.sin(v * 29 - u * 11)
+            d_oval = math.hypot(u / ((0.47 + wob) * min(1, 0.35 + v * 1.6)), (v - 0.5) / 0.48) - 1
+            d_root = abs(u) / (0.06 + 0.7 * v) - 1 if v < 0.3 else 9
+            d = min(d_oval, d_root)
+            if d > 0.3:
+                continue
+            edge = max(0, min(1, -d / 0.3)) ** 1.2          # soft, brushed edge
+            n = max(0, min(1, d + 1))                       # 0 deep inside, 1 at the rim
+            streak = 0.96 + 0.04 * math.sin(u * 70 + v * 5)
+            heart = math.exp(-(v / 0.2) ** 2)
+            col = mix("#FF5AAE", "#D01068", n ** 1.5)
+            col = mix(col, "#FFF0F8", min(1, heart * 1.3))
+            a = edge * streak * (0.95 - 0.2 * v)
+            if a > 0.012:
+                c.set(x, y, col, round(255 * min(1, a)))
+    return c
+
+
+def _lattice(ix, iy, seed):
+    h = (ix * 374761393 + iy * 668265263 + seed * 2147483647) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+
+
+def _tnoise(x, y, px, py, seed=0, octaves=4):
+    """Fractal value noise in 0..1, periodic: px cells across x and py cells down y at the first octave."""
+    total, amp, norm = 0.0, 1.0, 0.0
+    for o in range(octaves):
+        fx, fy = px * 2 ** o, py * 2 ** o
+        gx, gy = x * fx, y * fy
+        x0, y0 = math.floor(gx), math.floor(gy)
+        tx, ty = gx - x0, gy - y0
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+
+        def L(i, j):
+            return _lattice(int((x0 + i) % fx), int((y0 + j) % fy), seed + o * 101)
+        top = L(0, 0) + (L(1, 0) - L(0, 0)) * tx
+        bot = L(0, 1) + (L(1, 1) - L(0, 1)) * tx
+        total += amp * (top + (bot - top) * ty)
+        norm += amp
+        amp *= 0.5
+    return total / norm
+
+
+def ubw_sky(landscape: str, w=256, h=128) -> Canvas:
+    """The sky of Unlimited Blade Works, wrapped round the inside of the marble dome: U runs
+    round the horizon (tiling), V from the zenith (top) to the horizon (bottom). "twilight" is
+    Shirou's burning sunset; "embers" is Archer's cold ash-grey smog, a dull rust glow low on the
+    horizon (the drifting ash and embers are drawn live, not painted here)."""
+    c = Canvas(w, h)
+    for y in range(h):
+        v = (y + 0.5) / h
+        for x in range(w):
+            u = (x + 0.5) / w
+            cloud = _tnoise(u, v, 6, 3, seed=7 if landscape == "twilight" else 11, octaves=5)
+            streak = _tnoise(u, v, 3, 14, seed=5, octaves=3)              # long bands along the horizon
+            if landscape == "twilight":
+                col = mix("#4A1410", "#B8381A", min(1, v * 1.4))
+                col = mix(col, "#FFB24A", max(0, (v - 0.55) / 0.45) ** 1.4)
+                col = mix(col, "#5A1C14", min(1, max(0, cloud - 0.55) * 1.6 * (1 - v * 0.5)))
+                col = mix(col, "#FFD890", min(1, max(0, streak - 0.62) * 1.8 * v))
+            else:
+                # cold ash-grey smog, almost colourless; only a thin dull-rust glow on the horizon
+                col = mix("#16181C", "#3C3E42", min(1, v * 1.3))
+                col = mix(col, "#6A6864", min(1, max(0, cloud - 0.5) * 1.8))
+                col = mix(col, "#0A0B0D", min(1, max(0, 0.42 - cloud) * 1.6))
+                col = mix(col, "#7A3018", max(0, (v - 0.78) / 0.22) ** 1.8)
+            c.set(x, y, col, 255)
+    return c
+
+
+def ubw_ground(size=128) -> Canvas:
+    """The wasteland: dry, cracked earth (tiling), painted a neutral warm grey-brown so the
+    renderer can tint it to the landscape light."""
+    c = Canvas(size, size)
+    pts = [(_lattice(i, 1, 21), _lattice(i, 2, 21)) for i in range(40)]
+    for y in range(size):
+        for x in range(size):
+            u, v = (x + 0.5) / size, (y + 0.5) / size
+            d1 = d2 = 9.0
+            for (px, py) in pts:                                              # wrap-around Voronoi: crack lines
+                dx = min(abs(u - px), 1 - abs(u - px))
+                dy = min(abs(v - py), 1 - abs(v - py))
+                d = math.hypot(dx, dy)
+                if d < d1:
+                    d1, d2 = d, d1
+                elif d < d2:
+                    d2 = d
+            n = _tnoise(u, v, 8, 8, seed=3)
+            col = mix("#8A7262", "#B89C84", n)
+            crack = d2 - d1
+            jag = 0.004 * (_tnoise(u, v, 16, 16, seed=8, octaves=2) - 0.5)
+            if crack + jag < 0.006:
+                col = mix(col, "#3A2C24", 0.8 * (1 - max(0, crack + jag) / 0.006))
+            elif crack + jag < 0.014:
+                col = mix(col, "#C8AC92", 0.2)                                      # lit lip of the crack
+            c.set(x, y, col, 255)
+    return c
+
+
+def ubw_gear(size=256) -> Canvas:
+    """One of the great gears turning in the marble sky: dark bronze, sixteen teeth, six spokes,
+    a hub; lit from above-left."""
+    c = Canvas(size, size)
+    cx = cy = size / 2
+    R = size / 2 - 2
+    teeth = 16
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            r = math.hypot(dx, dy) / R
+            a = math.atan2(dy, dx)
+            tooth = 0.5 + 0.5 * math.cos(a * teeth)
+            outer = 0.86 + (0.13 if tooth > 0.45 else 0)                    # square-ish teeth
+            d = r - outer
+            spoke = abs(math.sin((a - 0.3) * 3)) * r                         # six spokes
+            solid = r > 0.62 or (0.09 < r < 0.2) or (spoke < 0.07 and r < 0.62)
+            if r < 0.09 or not solid or d > 0.01:
+                continue
+            light = 0.5 + 0.35 * (-dx - dy) / (math.hypot(dx, dy) + 1e-3)
+            col = mix("#3A2614", "#9A6A38", max(0, min(1, light)))
+            if abs(r - 0.62) < 0.025 or abs(r - 0.2) < 0.02 or abs(d) < 0.02:
+                col = mix(col, "#C89050", 0.5)                                 # worn rims
+            col = mix(col, "#20140C", 0.35 * _tnoise(x / size, y / size, 6, 6, seed=9))
+            c.set(x, y, col, round(255 * _cov(d * R)))
+    return c
+
+
+def ubw_fire(w=128, h=128) -> Canvas:
+    """The heatless fire that runs across the ground as the marble opens: flame tongues (tiling
+    across U), white-gold at the base to red at the tips, clear above."""
+    c = Canvas(w, h)
+    for x in range(w):
+        u = (x + 0.5) / w
+        top = 0.25 + 0.55 * _tnoise(u, 0.0, 9, 1, seed=13, octaves=3)
+        for y in range(h):
+            v = 1 - (y + 0.5) / h                                             # 0 at the base
+            flick = _tnoise(u, v, 12, 4, seed=17, octaves=2)
+            f = v / max(0.05, top + 0.15 * (flick - 0.5))
+            if f > 1.05:
+                continue
+            col = mix("#FFF2C0", "#FF9A2A", min(1, f * 1.4))
+            col = mix(col, "#D02A10", min(1, max(0, f - 0.6) / 0.4))
+            alpha = min(1, (1.05 - f) / 0.3) * (0.85 + 0.15 * flick)
+            if alpha > 0.01:
+                c.set(x, y, col, round(255 * alpha))
     return c
 
 

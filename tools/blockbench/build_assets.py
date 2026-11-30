@@ -108,6 +108,11 @@ def textures() -> dict[str, art.Canvas]:
     for k in ("beguiled", "bound", "misfortune", "petrifying", "enthralled", "eye_rejection"):
         t[f"mob_effect/{k}"] = getattr(art, f"effect_{k}")()
     t["item/azoth_dagger"] = art.azoth_dagger()                       # 64x64 icons
+    for k in ("kanshou", "bakuya", "caladbolg", "hrunting"):         # Phase 9: Archer's arsenal (64x64 HD)
+        t[f"item/{k}"] = getattr(art, f"{k}_icon")()
+    t["item/archers_bow"] = art.archers_bow_icon()
+    for i in range(3):
+        t[f"item/archers_bow_pulling_{i}"] = art.archers_bow_icon(i)
     t["item/black_key"] = art.black_key()
     t["item/jeweled_sword_zelretch"] = art.zelretch()
     t["item/volumen_hydrargyrum"] = art.volumen()
@@ -131,6 +136,12 @@ def textures() -> dict[str, art.Canvas]:
     t["vfx/glow"] = art.glow()
     t["vfx/beam"] = art.beam()
     t["vfx/gandr_trail"] = art.gandr_trail()
+    t["vfx/rho_aias_petal"] = art.rho_aias_petal()
+    t["vfx/ubw_sky_twilight"] = art.ubw_sky("twilight")
+    t["vfx/ubw_sky_embers"] = art.ubw_sky("embers")
+    t["vfx/ubw_ground"] = art.ubw_ground()
+    t["vfx/ubw_gear"] = art.ubw_gear()
+    t["vfx/ubw_fire"] = art.ubw_fire()
     return t
 
 

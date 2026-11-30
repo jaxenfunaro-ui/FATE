@@ -72,7 +72,9 @@ public final class Reinforcement extends Magecraft {
     }
 
     private static void apply(ServerPlayer player, MagusData data, ItemStack target, float mystery) {
-        if (canReinforce(target)) reinforceItem(player, data, target, mystery);
+        if (canReinforce(target)) {
+            if (reinforceItem(player, data, target, mystery)) com.fatemagecraft.projection.ArsenalItems.onReinforced(player, target);   // Kanshou & Bakuya: Overedge
+        }
         else reinforceBody(player, mystery);
     }
 

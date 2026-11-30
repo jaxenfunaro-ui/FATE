@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "fatemagecraft:overedge",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "fatemagecraft:item/kanshou_overedge"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "fatemagecraft:item/kanshou"
+    }
+  }
+}

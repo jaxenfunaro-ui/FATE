@@ -522,7 +522,84 @@ public final class ScreenshotTour {
             cmd("gamemode spectator @p");
             cmd("tp @p 92.5 -44 -22.5 -25 25");
         }));
-        s.add(shot(60, "31_rail_zeppelin"));
+        s.add(new Step(40, () -> onServer(sp -> viewTrain(sp, -13, 12, -12, 4, 3, 34))));
+        s.add(shot(40, "31_rail_zeppelin"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.2, 25.2, 4.5, 4, 37))));
+        s.add(shot(20, "31_rail_zeppelin_auction"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.6, 41.2, 4.5, 3.5, 53))));
+        s.add(shot(20, "31_rail_zeppelin_dining"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 2.6, 5.6, 57.2, 5.5, 3.5, 66))));
+        s.add(shot(20, "31_rail_zeppelin_lobby"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.2, 6.4, 76.9, 6.2, 3, 75.2))));
+        s.add(shot(20, "31_rail_zeppelin_sleeper"));
+
+        // ---- Phase 9: Rho Aias, then Unlimited Blade Works (the fire, both landscapes, a volley) ----
+        s.add(new Step(2, () -> {
+            cmd("gamemode creative @p");
+            cmd("clear @p");
+            cmd("magus origin @p sword");
+            cmd("tp @p 200.5 -60 0.5 0 -8");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            onServer(sp -> {
+                for (var item : java.util.List.of(net.minecraft.world.item.Items.IRON_SWORD, net.minecraft.world.item.Items.DIAMOND_SWORD,
+                        net.minecraft.world.item.Items.NETHERITE_SWORD, net.minecraft.world.item.Items.GOLDEN_SWORD,
+                        com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get(), com.fatemagecraft.projection.ProjectionRegistry.BAKUYA.get(),
+                        com.fatemagecraft.projection.ProjectionRegistry.CALADBOLG.get(), com.fatemagecraft.projection.ProjectionRegistry.HRUNTING.get(),
+                        net.minecraft.world.item.Items.IRON_AXE, net.minecraft.world.item.Items.TRIDENT))
+                    com.fatemagecraft.projection.StructuralGrasp.grasp(sp, new net.minecraft.world.item.ItemStack(item));
+                com.fatemagecraft.projection.RhoAias.open(sp, com.fatemagecraft.registry.ModAttachments.get(sp));
+            });
+        }));
+        s.add(shot(15, "32_rho_aias"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            var shield = com.fatemagecraft.projection.RhoAiasEntity.heldBy(sp);
+            if (shield != null) shield.discard();
+            com.fatemagecraft.projection.RealityMarbleEntity.start(sp, false).setLandscape(com.fatemagecraft.projection.RealityMarbleEntity.TWILIGHT);
+        })));
+        s.add(shot(225, "33_ubw_fire"));
+        s.add(shot(60, "34_ubw_twilight"));
+        s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.projection.UnlimitedBladeWorks.launch(sp))));
+        s.add(shot(5, "35_ubw_launch"));
+        s.add(new Step(30, () -> onServer(sp -> com.fatemagecraft.projection.RealityMarbleEntity.start(sp, true)
+                .setLandscape(com.fatemagecraft.projection.RealityMarbleEntity.EMBERS))));
+        s.add(shot(30, "36_ubw_embers"));
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 200.5 -60 0.5 -30 -20");
+        }));
+        s.add(shot(20, "37_ubw_sky_first_person"));
+
+        // ---- Phase 9: the Origin/Element ritual (four feathers: Wind) ----
+        s.add(new Step(2, () -> {
+            onServer(sp -> {
+                var m = com.fatemagecraft.projection.RealityMarbleEntity.of(sp);
+                if (m != null) m.discard();
+            });
+            cmd("setblock 240 -60 0 fatemagecraft:ritual_circle");
+            for (String at : new String[]{"240 -60 -2", "242 -60 0", "240 -60 2", "238 -60 0"})
+                cmd("setblock " + at + " fatemagecraft:ritual_pedestal");
+            cmd("tp @p 240.5 -60 0.5 30 10");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            var level = sp.level();
+            for (var pos : com.fatemagecraft.eye.EyeRitual.pedestals(new net.minecraft.core.BlockPos(240, -60, 0)))
+                if (level.getBlockEntity(pos) instanceof com.fatemagecraft.eye.RitualPedestalBlockEntity be)
+                    be.setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER));
+            com.fatemagecraft.registry.ModAttachments.get(sp).setCircuitsActive(true);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.AZOTH_DAGGER.get()));
+            com.fatemagecraft.magus.OriginRitual.begin(sp);
+        })));
+        s.add(shot(60, "38_origin_ritual"));
+
+        // ---- Phase 9: the hill of swords ----
+        s.add(new Step(2, () -> {
+            cmd("place structure fatemagecraft:hill_of_swords 288 -60 0");
+            cmd("tp @p 299.5 -57 -7 0 22");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }));
+        s.add(shot(60, "39_hill_of_swords"));
 
         // ---- done ----
         s.add(new Step(20, () -> {
@@ -567,6 +644,37 @@ public final class ScreenshotTour {
     }
 
     /** Runs a command on the integrated server as the console. */
+    /** Runs on the integrated server with the tour's player. */
+    private static void onServer(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
+        Minecraft mc = Minecraft.getInstance();
+        var server = mc.getSingleplayerServer();
+        var uuid = mc.player.getUUID();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayer(uuid)));
+    }
+
+    /**
+     * Puts the spectator's eye at train-local (x, y, z) looking at local (tx, ty, tz) (the axes of
+     * RailZeppelinPiece). The piece is randomly turned, so it is found from Rodin, who stands still
+     * at local (4.5, 3, 63.5) of a piece whose corner is (96, 0): 63 blocks in when the nose is at
+     * the low end, 58 when it is at the high end.
+     */
+    private static void viewTrain(net.minecraft.server.level.ServerPlayer sp, double x, double y, double z, double tx, double ty, double tz) {
+        var rodin = sp.level().getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.EyeMerchant.class,
+                sp.getBoundingBox().inflate(200)).stream().filter(e -> e.getX() > 95 && e.getZ() > -1).findFirst().orElse(null); // not the ritual scene's Rodin
+        if (rodin == null) return;
+        boolean alongX = Math.abs(rodin.getX() - 96) > Math.abs(rodin.getZ());
+        double sign = (alongX ? rodin.getX() - 96 : rodin.getZ()) > 61 ? 1 : -1;
+        var along = alongX ? new net.minecraft.world.phys.Vec3(sign, 0, 0) : new net.minecraft.world.phys.Vec3(0, 0, sign);
+        var across = alongX ? new net.minecraft.world.phys.Vec3(0, 0, 1) : new net.minecraft.world.phys.Vec3(1, 0, 0);
+        java.util.function.Function<double[], net.minecraft.world.phys.Vec3> at = p -> rodin.position()
+                .add(along.scale(p[2] - 63.5)).add(across.scale(p[0] - 4.5)).add(0, p[1] - 3, 0);
+        var eye = at.apply(new double[]{x, y, z});
+        var d = at.apply(new double[]{tx, ty, tz}).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(sp.level(), eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+    }
+
     private static void cmd(String command) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));

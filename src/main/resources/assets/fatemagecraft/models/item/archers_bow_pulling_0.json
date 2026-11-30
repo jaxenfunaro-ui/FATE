@@ -1,0 +1,6 @@
+{
+  "parent": "fatemagecraft:item/archers_bow",
+  "textures": {
+    "layer0": "fatemagecraft:item/archers_bow_pulling_0"
+  }
+}
