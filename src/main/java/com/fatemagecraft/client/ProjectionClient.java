@@ -2,7 +2,6 @@ package com.fatemagecraft.client;
 
 import com.fatemagecraft.projection.ArmoryPayload;
 import com.fatemagecraft.projection.EmbeddedBlade;
-import com.fatemagecraft.projection.PhantasmEntity;
 import com.fatemagecraft.projection.ProjectionRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -40,6 +39,9 @@ public final class ProjectionClient {
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(NEXT_BLADE));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ProjectionRegistry.PHANTASM.get(), ThrownBladeRenderer::new);
+            e.registerEntityRenderer(ProjectionRegistry.MARRIED_BLADE.get(), ThrownBladeRenderer::new);
+            e.registerEntityRenderer(ProjectionRegistry.CALADBOLG_ARROW.get(), ThrownBladeRenderer::new);
+            e.registerEntityRenderer(ProjectionRegistry.HRUNTING_BOLT.get(), ThrownBladeRenderer::new);
             e.registerEntityRenderer(ProjectionRegistry.EMBEDDED_BLADE.get(), PlantedBladeRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
@@ -59,8 +61,8 @@ public final class ProjectionClient {
         public float yaw, tilt;
     }
 
-    /** A Broken Phantasm in flight, point first along its path. */
-    public static class ThrownBladeRenderer extends EntityRenderer<PhantasmEntity, BladeState> {
+    /** A thrown or loosed blade in flight (Broken Phantasm, Kanshou/Bakuya, Caladbolg II, Hrunting), point first along its path. */
+    public static class ThrownBladeRenderer<T extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile> extends EntityRenderer<T, BladeState> {
         private final ItemModelResolver items;
 
         public ThrownBladeRenderer(EntityRendererProvider.Context context) {
@@ -71,7 +73,7 @@ public final class ProjectionClient {
         @Override public BladeState createRenderState() { return new BladeState(); }
 
         @Override
-        public void extractRenderState(PhantasmEntity entity, BladeState state, float partialTicks) {
+        public void extractRenderState(T entity, BladeState state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
             items.updateForNonLiving(state.item, entity.getItem(), ItemDisplayContext.NONE, entity);
             Vec3 v = entity.getDeltaMovement();

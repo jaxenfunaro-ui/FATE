@@ -735,6 +735,244 @@ def flame_wisp(frame: int, size=64) -> Canvas:
     return c
 
 
+def _along(px, py, a, b):
+    """Position of (px, py) along a->b (t, 0..1 at the ends) and across it (n, px)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    rx, ry = px - a[0], py - a[1]
+    return (rx * ux + ry * uy) / L, -rx * uy + ry * ux, L
+
+
+def _hilt(c, a, b, guard_t, guard_w, grip="#2A2228", guard="#8A8A90", pommel=None, wrap=None):
+    """Grip from a to the guard at guard_t along a->b, a crossguard, and a pommel at a."""
+    s = c.w / 64
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if -0.04 < t < guard_t:
+                d = abs(n) - 1.7 * s
+                if d < 1:
+                    col = grip
+                    if wrap and int(t * L / (2.2 * s)) % 2 == 0:
+                        col = wrap
+                    col = mix(col, "#000000", max(0, min(1, (n + 1.7 * s) / (3.4 * s))) * 0.35)
+                    _put(c, x, y, col, _cov(d))
+            if abs(t - guard_t) * L < 1.6 * s:
+                d = abs(n) - guard_w * s
+                if d < 1:
+                    _put(c, x, y, mix(guard, "#FFFFFF", 0.25 if n < 0 else 0), _cov(d))
+    if pommel:
+        for y in range(c.h):
+            for x in range(c.w):
+                d = math.hypot(x + 0.5 - a[0], y + 0.5 - a[1]) - 2.6 * s
+                if d < 1:
+                    _put(c, x, y, pommel, _cov(d))
+
+
+def _cupped_guard(c, a, b, t0, half, color):
+    """A cupped metal guard across the blade's root (an ellipse across the axis), lit on one side."""
+    s = c.w / 64
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            d = math.hypot((t - t0) * L / (2.0 * s), n / half) - 1
+            if d < 0.15:
+                col = mix(color, "#FFFFFF", 0.35) if n < -half * 0.2 else (mix(color, "#000000", 0.35) if n > half * 0.5 else color)
+                _put(c, x, y, col, _cov(d * 2.0 * s))
+
+
+def _falchion(c, body, inlay, hexes=None):
+    """Kanshou/Bakuya after the TYPE-MOON wiki's art ("Kanshou bakuya v3.png"): a falchion whose
+    blade widens toward a diagonally clipped tip, a contrasting triangular inlay rising from the
+    guard with a yin-yang at its base, a cupped copper guard, a black-wrapped grip and a copper
+    pommel. Drawn on the sprite diagonal, hilt at the lower left."""
+    s = c.w / 64
+    a, b = (9 * s, 55 * s), (57 * s, 7 * s)
+    g = 0.3
+    # grip and pommel
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if 0.03 < t < g:
+                d = abs(n) - 1.9 * s
+                if d < 1:
+                    band = int(t * L / (2.4 * s) + n / (2.4 * s)) % 2 == 0     # the diagonal wrap
+                    col = "#2E2A2C" if band else "#121012"
+                    _put(c, x, y, col, _cov(d))
+            pd = math.hypot((t - 0.03) * L / (1.8 * s), n / (3.0 * s)) - 1
+            if pd < 0.2:
+                _put(c, x, y, "#A86434" if n < 0 else "#6E3A1C", _cov(pd * 1.8 * s))
+    # the blade
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if t < g - 0.01 or t > 1:
+                continue
+            u = max(0.0, (t - g) / (1 - g))
+            curve = 2.2 * s * math.sin(math.pi * u * 0.9)                    # the blade bows forward
+            nn = n - curve
+            back = 2.0 * s
+            edge = (3.2 + 5.6 * u ** 0.9) * s                                # widening toward the tip
+            if u > 0.8:                                                      # the clipped tip: edge recedes to the spine
+                edge = edge - (edge + back) * ((u - 0.8) / 0.2) ** 1.1
+            d = max(-nn - back, nn - edge)
+            if d > 1:
+                continue
+            col = body
+            if hexes:
+                q = (x * 0.5 + y * 0.29) / (3.4 * s); r = (y * 0.58) / (3.4 * s)
+                fq, fr = q - math.floor(q), r - math.floor(r)
+                if min(fq, 1 - fq, fr, 1 - fr, abs(fq - fr)) < 0.045:
+                    col = hexes
+            shade = max(0, min(1, (nn + back) / (edge + back)))
+            col = mix(col, "#FFFFFF", 0.12 * (1 - shade)) if body < "#808080" else mix(col, "#9A90B0", 0.25 * shade)
+            # the inlay: a slim triangle from the guard to a point mid-blade
+            tri = abs(nn - (3.2 * s - back) / 2) - 2.4 * s * max(0, 1 - u / 0.42)
+            if tri < 0.6:
+                col = mix(col, inlay, min(1, 0.6 - tri))
+            _put(c, x, y, col, _cov(d))
+    # the yin-yang at the inlay's base
+    t0 = g + 0.05
+    cx = a[0] + (b[0] - a[0]) * t0
+    cy = a[1] + (b[1] - a[1]) * t0
+    r = 1.9 * s
+    for y in range(c.h):
+        for x in range(c.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = math.hypot(dx, dy) - r
+            if d < 1:
+                light = (dx > 0) != (math.hypot(dx, dy - r / 2) < r / 2) or math.hypot(dx, dy + r / 2) < r / 2
+                _put(c, x, y, "#F4F0F8" if light else "#141216", _cov(d))
+    _cupped_guard(c, a, b, g, 4.6 * s, "#B07038")
+
+
+def kanshou_icon(size=64) -> Canvas:
+    """Kanshou: the yang blade, black, with a red hexagonal (tortoise-shell) lattice and a pale inlay."""
+    c = Canvas(size, size)
+    _falchion(c, "#18161C", "#E8E0F4", hexes="#7A1E26")
+    return c
+
+
+def bakuya_icon(size=64) -> Canvas:
+    """Bakuya: the yin blade, white with a lavender sheen, and a black inlay."""
+    c = Canvas(size, size)
+    _falchion(c, "#EEEAF6", "#1A181E")
+    return c
+
+
+def archers_bow_icon(frame=-1, size=64) -> Canvas:
+    """The bow: "a matte black Western-style straight bow" (TYPE-MOON wiki). frame 0..2 draws it."""
+    c = Canvas(size, size)
+    s = size / 64
+    pull = 0 if frame < 0 else (frame + 1) * 3.2 * s
+    top, bot = (54 * s, 6 * s), (6 * s, 54 * s)
+    mid = (30 * s, 30 * s)
+    bend = 7 * s + pull * 0.35
+    for y in range(size):
+        for x in range(size):
+            px, py = x + 0.5, y + 0.5
+            t, n, L = _along(px, py, bot, top)
+            if t < -0.02 or t > 1.02:
+                continue
+            arc = bend * math.sin(math.pi * max(0, min(1, t)))
+            thick = (2.4 - 1.4 * abs(t - 0.5) * 2) * s
+            d = abs(n - arc) - thick
+            if d < 1:
+                col = mix("#3A3840", "#121116", max(0, min(1, (n - arc + thick) / (2 * thick))))
+                if abs(t - 0.5) < 0.07:
+                    col = "#4A2A22"
+                _put(c, x, y, col, _cov(d))
+    # The limbs bow toward the lower right (away from the archer); the string runs straight between
+    # the tips and is drawn back toward the upper left.
+    k = 1 / math.sqrt(2)
+    nock = (mid[0] - pull * k, mid[1] - pull * k)
+    for y in range(size):
+        for x in range(size):
+            d = min(_seg(x + 0.5, y + 0.5, *top, *nock)[0], _seg(x + 0.5, y + 0.5, *nock, *bot)[0])
+            if d < 1.5 * s:
+                _put(c, x, y, "#E8E2D0", _cov(d - 0.55 * s))
+    return c
+
+
+def caladbolg_icon(size=64) -> Canvas:
+    """Caladbolg II after the wiki's art ("Caladbolg v2.png"): a long tapering blade wound with a
+    helical ridge (silver, blue in the grooves), a gold winged guard in Excalibur's manner, a blue
+    grip and a small pommel."""
+    c = Canvas(size, size)
+    s = size / 64
+    a, b = (8 * s, 56 * s), (59 * s, 5 * s)
+    g = 0.24
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            if 0.02 < t < g:
+                d = abs(n) - 1.6 * s
+                if d < 1:
+                    _put(c, x, y, "#2A4890" if int(t * L / (2.2 * s)) % 2 else "#4A6CC0", _cov(d))
+            pd = math.hypot((t - 0.02) * L / (1.6 * s), n / (2.2 * s)) - 1
+            if pd < 0.2:
+                _put(c, x, y, "#E8C860", _cov(pd * 1.6 * s))
+            if t < g or t > 1:
+                continue
+            u = (t - g) / (1 - g)
+            half = 3.6 * s * (1 - u) ** 0.9 + 0.35 * s
+            d = abs(n) - half
+            if d > 1:
+                continue
+            ph = u * L / (3.6 * s) * math.pi + n / max(0.4, half) * 1.4       # the winding ridge
+            ridge = math.sin(ph)
+            col = mix("#868C98", "#F8FAFF", (0.5 + 0.5 * ridge) ** 0.6)
+            if -0.995 < ridge < -0.965:
+                col = "#3A58A8"                                                # a thin blue line in the groove
+            _put(c, x, y, col, _cov(d))
+    # the gold winged guard: swept back toward the hilt at its tips
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            sweep = g - 0.006 * (abs(n) / s) ** 1.4
+            d = max(abs(t - sweep) * L - (2.6 - 0.15 * abs(n) / s) * s, abs(n) - 7.5 * s)
+            if d < 1:
+                _put(c, x, y, "#F4D878" if n < 0 else "#B8902E", _cov(d))
+    return c
+
+
+def hrunting_icon(size=64) -> Canvas:
+    """Hrunting after the wiki's art ("Hruntingarrow1.png"): a slender pitch-black core with jagged
+    blades swept back along it, an angled guard and a flared pommel; a faint red glow, as when
+    loosed."""
+    c = Canvas(size, size)
+    s = size / 64
+    a, b = (8 * s, 56 * s), (59 * s, 5 * s)
+    g = 0.22
+    spikes = [(0.30, 1), (0.42, -1), (0.55, 1), (0.66, -1), (0.78, 1)]
+    for y in range(c.h):
+        for x in range(c.w):
+            t, n, L = _along(x + 0.5, y + 0.5, a, b)
+            d = 9.0
+            if 0.02 < t < g:
+                d = abs(n) - 1.4 * s
+            pd = math.hypot((t - 0.02) * L / (1.4 * s), n / (3.0 * s)) - 1
+            d = min(d, pd * 1.4 * s)
+            gd = max(abs(t - g) * L - 1.2 * s, abs(n) - 4.5 * s)            # the angled guard
+            d = min(d, gd)
+            if g <= t <= 1:
+                u = (t - g) / (1 - g)
+                d = min(d, abs(n) - (2.0 * s * (1 - u) + 0.5 * s))
+                for (tk, side) in spikes:                                     # swept-back blades
+                    if tk - 0.1 < t < tk:
+                        k = (t - (tk - 0.1)) / 0.1                            # 0 at the base, 1 at the tip
+                        w = 5.2 * s * (1 - u * 0.45) * (1 - k) ** 0.8
+                        if side * n >= 0:
+                            d = min(d, side * n - w)
+            if d < 1:
+                rim = d > -0.9 * s                                            # a grey rim lights the silhouette
+                _put(c, x, y, "#5A5662" if rim and n < 0 else ("#24202A" if rim else "#08070A"), _cov(d))
+            elif d < 3.5 * s:
+                _put(c, x, y, "#E0242E", 0.35 * math.exp(-(d / (1.6 * s)) ** 2))
+    return c
+
+
 def water_drop(frame: int, size=64) -> Canvas:
     """A drop of water: clear blue with a white glint; later frames break into spray."""
     c = Canvas(size, size)

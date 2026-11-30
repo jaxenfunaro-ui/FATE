@@ -20,6 +20,7 @@ public final class ModCreativeTabs {
                     .icon(() -> new ItemStack(ModItems.RUBY.get()))
                     .displayItems((params, out) -> {
                         for (var item : ModItems.all()) out.accept(item.get());
+                        for (var item : com.fatemagecraft.projection.ProjectionRegistry.arsenal()) out.accept(item.get());
                         // Pre-charged showcase gems for testing.
                         for (var gem : ModItems.GEMS) {
                             ItemStack full = new ItemStack(gem.get());

@@ -5,7 +5,10 @@ import com.fatemagecraft.magecraft.craft.Projected;
 import com.fatemagecraft.magecraft.craft.Projection;
 import com.fatemagecraft.magus.Element;
 import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.magecraft.craft.Reinforced;
 import com.fatemagecraft.projection.Armory;
+import com.fatemagecraft.projection.ArsenalItems;
+import com.fatemagecraft.projection.CaladbolgArrow;
 import com.fatemagecraft.projection.EmbeddedBlade;
 import com.fatemagecraft.projection.PhantasmEntity;
 import com.fatemagecraft.projection.ProjectionRegistry;
@@ -41,6 +44,11 @@ public final class ProjectionGameTests {
         TESTS.register("broken_phantasm_burst", () -> ProjectionGameTests::brokenPhantasmBurst);
         TESTS.register("planted_blade_pull", () -> ProjectionGameTests::plantedBladePull);
         TESTS.register("traced_copy_dismissed", () -> ProjectionGameTests::tracedCopyDismissed);
+        TESTS.register("married_blade_returns", () -> ProjectionGameTests::marriedBladeReturns);
+        TESTS.register("married_blades_overedge", () -> ProjectionGameTests::marriedBladesOveredge);
+        TESTS.register("caladbolg_pierces", () -> ProjectionGameTests::caladbolgPierces);
+        TESTS.register("hrunting_charge", () -> ProjectionGameTests::hruntingCharge);
+        TESTS.register("traced_phantasm_rank_lower", () -> ProjectionGameTests::tracedPhantasmRankLower);
     }
 
     public static void register(IEventBus modBus) {
@@ -118,5 +126,76 @@ public final class ProjectionGameTests {
         var dropped = p.drop(copy, false, net.minecraft.util.Prediction.SERVER_ONLY);
         h.assertTrue(dropped == null || dropped.isRemoved(), "a traced copy thrown away is dismissed");
         h.succeed();
+    }
+
+    /** Thrown while its partner is held, a married blade flies out and comes back to the same hand. */
+    private static void marriedBladeReturns(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ProjectionRegistry.KANSHOU.get()));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ProjectionRegistry.BAKUYA.get()));
+        h.assertTrue(ArsenalItems.MarriedBlade.heldAsPair(p), "the pair is held");
+        p.snapTo(p.getX(), p.getY(), p.getZ(), 0, -30);
+        p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getMainHandItem().isEmpty(), "Kanshou left the hand");
+        h.succeedWhen(() -> h.assertTrue(p.getMainHandItem().is(ProjectionRegistry.KANSHOU.get()), "Kanshou flies back to the hand it left"));
+    }
+
+    /** Reinforcing one of a held pair makes both Overedge, and Overedge hits harder. */
+    private static void marriedBladesOveredge(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        long now = h.getLevel().getGameTime();
+        ItemStack k = new ItemStack(ProjectionRegistry.KANSHOU.get());
+        double plain = attack(k);
+        k.set(ModDataComponents.REINFORCED.get(), new Reinforced(1, now + 600));
+        p.setItemInHand(InteractionHand.MAIN_HAND, k);
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ProjectionRegistry.BAKUYA.get()));
+        ArsenalItems.onReinforced(p, k);
+        h.assertTrue(ArsenalItems.isOveredge(p.getMainHandItem(), now) && ArsenalItems.isOveredge(p.getOffhandItem(), now), "both blades are Overedge");
+        h.assertTrue(attack(p.getMainHandItem()) > plain, "Overedge hits harder");
+        h.succeed();
+    }
+
+    /** Caladbolg II passes through every creature in its path. */
+    private static void caladbolgPierces(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        Pig a = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(2, 1, 0));
+        Pig b = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(4, 1, 0));
+        a.setNoGravity(true);
+        b.setNoGravity(true);
+        Vec3 from = h.absoluteVec(new Vec3(0.5, 1.4, 0.5));
+        CaladbolgArrow arrow = new CaladbolgArrow(h.getLevel(), p, new ItemStack(ProjectionRegistry.CALADBOLG.get()));
+        arrow.setPos(from.x, from.y, from.z);
+        arrow.setDeltaMovement(1.5, 0, 0);
+        h.getLevel().addFreshEntity(arrow);
+        float max = a.getMaxHealth();
+        h.succeedWhen(() -> h.assertTrue(a.getHealth() < max && b.getHealth() < max, "both creatures in the line are pierced"));
+    }
+
+    /** Loosing Hrunting sets its charge; the bow will not draw it until the charge is done. */
+    private static void hruntingCharge(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        ItemStack bow = new ItemStack(ProjectionRegistry.ARCHERS_BOW.get());
+        ItemStack hrunting = new ItemStack(ProjectionRegistry.HRUNTING.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        p.getInventory().add(hrunting.copy());
+        h.assertTrue(bow.use(h.getLevel(), p, InteractionHand.MAIN_HAND) != net.minecraft.world.InteractionResult.FAIL, "a charged Hrunting is drawn");
+        p.stopUsingItem();
+        ((ArsenalItems.Hrunting) ProjectionRegistry.HRUNTING.get()).onLoosed(p);
+        h.assertTrue(p.getCooldowns().isOnCooldown(hrunting), "Hrunting charges after it is loosed");
+        h.assertTrue(bow.use(h.getLevel(), p, InteractionHand.MAIN_HAND) == net.minecraft.world.InteractionResult.FAIL, "the bow will not draw it while it charges");
+        h.succeed();
+    }
+
+    /** A traced Noble Phantasm comes out one rank lower than the original. */
+    private static void tracedPhantasmRankLower(GameTestHelper h) {
+        ItemStack original = new ItemStack(ProjectionRegistry.KANSHOU.get());
+        ItemStack traced = original.copy();
+        traced.set(ModDataComponents.PROJECTED.get(), new Projected(Projected.NEVER, true));
+        h.assertTrue(attack(traced) < attack(original), "the traced copy is weaker");
+        h.succeed();
+    }
+
+    private static double attack(ItemStack s) {
+        return s.getAttributeModifiers().compute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 1.0, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
     }
 }

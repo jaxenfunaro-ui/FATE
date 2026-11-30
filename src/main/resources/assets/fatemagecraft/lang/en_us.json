@@ -359,5 +359,21 @@
   "message.fatemagecraft.dismissed": "%s is dismissed",
   "message.fatemagecraft.blade_held_fast": "The blade is held fast in the earth",
   "entity.fatemagecraft.broken_phantasm": "Broken Phantasm",
-  "entity.fatemagecraft.embedded_blade": "Planted Blade"
+  "entity.fatemagecraft.embedded_blade": "Planted Blade",
+  "item.fatemagecraft.kanshou": "Kanshou",
+  "item.fatemagecraft.bakuya": "Bakuya",
+  "item.fatemagecraft.archers_bow": "Archer's Bow",
+  "item.fatemagecraft.caladbolg": "Caladbolg II",
+  "item.fatemagecraft.hrunting": "Hrunting",
+  "tooltip.fatemagecraft.kanshou": "The yang blade: black, a tortoise-shell pattern",
+  "tooltip.fatemagecraft.bakuya": "The yin blade: white, a wave pattern",
+  "tooltip.fatemagecraft.married_blades": "Hold both: resistance. Use one while holding the other: it flies back",
+  "tooltip.fatemagecraft.overedge": "Overedge",
+  "tooltip.fatemagecraft.archers_bow": "Looses arrows, and Caladbolg II and Hrunting as arrows",
+  "tooltip.fatemagecraft.caladbolg": "Fake Spiral Sword: pierces all in its path, then bursts",
+  "tooltip.fatemagecraft.hrunting": "Hound of the Red Plains: hunts what you keep in your sights",
+  "message.fatemagecraft.overedge": "Overedge: the married blades lengthen",
+  "entity.fatemagecraft.married_blade": "Thrown Blade",
+  "entity.fatemagecraft.caladbolg_arrow": "Caladbolg II",
+  "entity.fatemagecraft.hrunting_bolt": "Hrunting"
 }
