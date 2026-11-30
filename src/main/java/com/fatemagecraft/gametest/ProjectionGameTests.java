@@ -62,6 +62,7 @@ public final class ProjectionGameTests {
         TESTS.register("ubw_needs_origin_and_blades", () -> ProjectionGameTests::ubwNeedsOriginAndBlades);
         TESTS.register("ubw_aria_opens", () -> ProjectionGameTests::ubwAriaOpens);
         TESTS.register("ubw_inside", () -> ProjectionGameTests::ubwInside);
+        TESTS.register("ubw_aria_wording", () -> ProjectionGameTests::ubwAriaWording);
     }
 
     public static void register(IEventBus modBus) {
@@ -271,6 +272,20 @@ public final class ProjectionGameTests {
         h.assertTrue(ProjectionRegistry.armory(p).size() >= UnlimitedBladeWorks.MIN_BLADES, "ten blades recorded");
         RealityMarbleEntity m = UnlimitedBladeWorks.begin(p);
         h.assertTrue(m != null && m.phase() == RealityMarbleEntity.ARIA, "the aria begins");
+        h.succeed();
+    }
+
+    /** Archer sings his eight lines; Shirou shares the opening and sings his own ending. */
+    private static void ubwAriaWording(GameTestHelper h) {
+        var lang = net.minecraft.locale.Language.getInstance();
+        for (int line = 1; line <= RealityMarbleEntity.VERSES; line++) {
+            String archer = RealityMarbleEntity.verseText(RealityMarbleEntity.EMBERS, line).getString();
+            String shirou = RealityMarbleEntity.verseText(RealityMarbleEntity.TWILIGHT, line).getString();
+            h.assertTrue(archer.equals(lang.getOrDefault("ubw.fatemagecraft.verse_" + line)), "Archer's line " + line + " is his own: " + archer);
+            h.assertTrue(!archer.isBlank() && archer.equals(archer.strip()), "Archer's line " + line + " has text and no stray spaces");
+            h.assertTrue(shirou.equals(shirou.strip()), "Shirou's line " + line + " has no stray spaces");
+            h.assertTrue(line < 4 ? shirou.equals(archer) : !shirou.equals(archer), "Shirou's line " + line + (line < 4 ? " is Archer's" : " is his own") + ": " + shirou);
+        }
         h.succeed();
     }
 

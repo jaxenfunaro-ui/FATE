@@ -168,15 +168,19 @@ public class RealityMarbleEntity extends Entity {
     }
 
     private void verse(ServerPlayer caster, int line) {
+        caster.sendOverlayMessage(verseText(landscape(), line));
+        caster.level().playSound(null, caster, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.5f + 0.1f * line);
+    }
+
+    /** The given line of the aria as sung in the given landscape. */
+    public static Component verseText(int landscape, int line) {
         // Archer's aria is ubw.fatemagecraft.verse_<n>. In Shirou's twilight his own wording,
         // ubw.fatemagecraft.shirou_verse_<n>, is sung instead; a line he leaves blank falls back to Archer's.
         String archer = "ubw.fatemagecraft.verse_" + line;
         String fallback = Language.getInstance().getOrDefault(archer, "Unlimited Blade Works: verse " + line + " of " + VERSES);
-        Component text = (landscape() == TWILIGHT
+        return (landscape == TWILIGHT
                 ? Component.translatableWithFallback("ubw.fatemagecraft.shirou_verse_" + line, fallback)
                 : Component.translatableWithFallback(archer, fallback)).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC);
-        caster.sendOverlayMessage(text);
-        caster.level().playSound(null, caster, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.5f + 0.1f * line);
     }
 
     /** The world returns. */
