@@ -245,6 +245,102 @@
           ]
         },
         {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:rho_aias",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:unlimited_blade_works",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:kanshou",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:caladbolg",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:hrunting",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:archers_bow",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
           "type": "minecraft:empty",
           "weight": 30
         }

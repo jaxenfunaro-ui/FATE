@@ -43,10 +43,17 @@ import java.util.function.Consumer;
  *       has a different element, × 0.75 for an ancient tome.</li>
  *   <li>Reading costs 1% of max Od per second; it stops below 10%.</li>
  * </ul>
+ *
+ * <p>A <b>blade record</b> is a grimoire whose subject is a Noble Phantasm rather than a craft
+ * (e.g. {@code fatemagecraft:kanshou}). Only a Tracer can read one, and deciphering it records the
+ * blade in their armory as if they had seen it (a gap-fill: in canon Structural Grasp needs the
+ * blade itself). Kanshou and Bakuya are recorded together.
  */
 public class GrimoireItem extends Item {
     private static final int SCALE = 10; // progress is stored in tenths of a tick
     private static final float OD_FLOOR = 0.10f;
+    /** Pages in a blade record, in ticks of study. */
+    public static final int BLADE_RECORD_TICKS = 2400;
 
     public GrimoireItem(Properties properties) {
         super(properties);
@@ -66,10 +73,32 @@ public class GrimoireItem extends Item {
         return 400 + Math.round(craft.inscriptionCost() * 30);
     }
 
+    /** The Noble Phantasm a blade record describes, or null when the grimoire records a craft. */
+    public static @Nullable Item blade(GrimoireContent c) {
+        if (ModMagecraft.get(c.craft()) != null) return null;
+        Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(c.craft());
+        return new ItemStack(item).is(com.fatemagecraft.registry.ModTags.NOBLE_PHANTASMS) ? item : null;
+    }
+
+    /** The blades a record puts in the armory: the pair together for Kanshou and Bakuya. */
+    public static java.util.List<ItemStack> recordedBlades(Item blade) {
+        Item kanshou = com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get(), bakuya = com.fatemagecraft.projection.ProjectionRegistry.BAKUYA.get();
+        return blade == kanshou || blade == bakuya
+                ? java.util.List.of(new ItemStack(kanshou), new ItemStack(bakuya)) : java.util.List.of(new ItemStack(blade));
+    }
+
+    public static ItemStack bladeRecord(Item blade) {
+        return written(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(blade), "", true);
+    }
+
     /** Study rate in tenths of a tick of progress per tick. */
     public static int rate(MagusData data, Magecraft craft, boolean ancient) {
+        return rate(data, craft.element(), ancient);
+    }
+
+    public static int rate(MagusData data, com.fatemagecraft.magus.@Nullable Element element, boolean ancient) {
         float r = data.circuitQuality();
-        if (craft.element() != null) r *= data.hasElement(craft.element()) || data.isAverageOne() ? 1.5f : 0.6f;
+        if (element != null) r *= data.hasElement(element) || data.isAverageOne() ? 1.5f : 0.6f;
         if (ancient) r *= 0.75f;
         if (data.origin() == com.fatemagecraft.magus.Origin.PROHIBITION) r *= 1.25f; // forbidden knowledge
         return Math.max(1, Math.round(r * SCALE));
@@ -93,13 +122,18 @@ public class GrimoireItem extends Item {
         }
         MagusData data = ModAttachments.get(sp);
         Magecraft craft = ModMagecraft.get(c.craft());
-        if (craft == null) return InteractionResult.FAIL;
+        Item blade = blade(c);
+        if (craft == null && blade == null) return InteractionResult.FAIL;
         if (!data.isAwakened()) {
             sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.not_awakened").withStyle(ChatFormatting.GRAY));
             return InteractionResult.FAIL;
         }
-        if (data.knows(craft.id())) {
-            sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.grimoire_known", craft.displayName()).withStyle(ChatFormatting.GRAY));
+        if (blade != null && !data.canTrace()) {
+            sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.grimoire_needs_tracer").withStyle(ChatFormatting.GRAY));
+            return InteractionResult.FAIL;
+        }
+        if (blade != null ? com.fatemagecraft.projection.ProjectionRegistry.armory(sp).has(new ItemStack(blade)) : data.knows(craft.id())) {
+            sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.grimoire_known", subjectName(c)).withStyle(ChatFormatting.GRAY));
             return InteractionResult.FAIL;
         }
         sp.startUsingItem(hand);
@@ -115,9 +149,12 @@ public class GrimoireItem extends Item {
         if (!(entity instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl)) return;
         GrimoireContent c = content(stack);
         Magecraft craft = c == null ? null : ModMagecraft.get(c.craft());
-        if (craft == null) { sp.stopUsingItem(); return; }
+        Item blade = c == null ? null : blade(c);
+        if (craft == null && blade == null) { sp.stopUsingItem(); return; }
         MagusData data = ModAttachments.get(sp);
         int elapsed = 72000 - remaining;
+        int color = blade != null ? 0x9BE7FF : elementColor(craft);
+        Component name = subjectName(c);
 
         if (elapsed % 20 == 0) {
             if (data.odFraction() < OD_FLOOR) {
@@ -126,28 +163,39 @@ public class GrimoireItem extends Item {
                 return;
             }
             data.setOd(data.od() - data.odMax() * 0.01f);
-            MagicFx.glyphs(sl, sp.getEyePosition().add(sp.getViewVector(1f).scale(0.6)).subtract(0, 0.3, 0), 2, 0.2, elementColor(craft));
+            MagicFx.glyphs(sl, sp.getEyePosition().add(sp.getViewVector(1f).scale(0.6)).subtract(0, 0.3, 0), 2, 0.2, color);
             if (elapsed % 60 == 0) sl.playSound(null, sp, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.6f, 0.8f + sp.getRandom().nextFloat() * 0.4f);
         }
 
-        int total = data.studyProgress(craft.id()) + rate(data, craft, c.ancient());
-        int needed = requiredTicks(craft) * SCALE;
+        int total = data.studyProgress(c.craft()) + (blade != null
+                ? rate(data, com.fatemagecraft.magus.Element.SWORD, c.ancient()) : rate(data, craft, c.ancient()));
+        int needed = (blade != null ? BLADE_RECORD_TICKS : requiredTicks(craft)) * SCALE;
         if (total >= needed) {
-            data.setStudyProgress(craft.id(), 0);
-            data.learn(craft.id());
+            data.setStudyProgress(c.craft(), 0);
+            if (blade != null) for (ItemStack b : recordedBlades(blade)) com.fatemagecraft.projection.StructuralGrasp.grasp(sp, b);
+            else data.learn(craft.id());
             sp.stopUsingItem();
             sl.playSound(null, sp, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1.2f);
             sl.playSound(null, sp, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
-            MagicFx.glyphs(sl, sp.position().add(0, 1.2, 0), 18, 0.6, elementColor(craft));
-            sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.grimoire_learned", craft.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            MagicFx.glyphs(sl, sp.position().add(0, 1.2, 0), 18, 0.6, color);
+            if (blade == null)   // a recorded blade already announces itself
+                sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.grimoire_learned", name).withStyle(ChatFormatting.LIGHT_PURPLE));
             MagusSync.sendNow(sp);
         } else {
-            data.setStudyProgress(craft.id(), total);
+            data.setStudyProgress(c.craft(), total);
             if (elapsed % 20 == 0) {
-                sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.grimoire_progress", craft.displayName(),
+                sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.grimoire_progress", name,
                         Math.round(100f * total / needed)).withStyle(ChatFormatting.DARK_PURPLE));
             }
         }
+    }
+
+    /** What the grimoire records: a craft or a blade, by name. */
+    private static Component subjectName(GrimoireContent c) {
+        Magecraft craft = ModMagecraft.get(c.craft());
+        if (craft != null) return craft.displayName();
+        Item blade = blade(c);
+        return blade != null ? new ItemStack(blade).getHoverName() : Component.literal(c.craft().toString());
     }
 
     private static int elementColor(Magecraft craft) {
@@ -159,10 +207,11 @@ public class GrimoireItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         GrimoireContent c = content(stack);
-        Magecraft craft = c == null ? null : ModMagecraft.get(c.craft());
-        if (craft == null) return Component.translatable("item.fatemagecraft.grimoire.blank");
+        if (c == null || (ModMagecraft.get(c.craft()) == null && blade(c) == null))
+            return Component.translatable("item.fatemagecraft.grimoire.blank");
+        if (blade(c) != null) return Component.translatable("item.fatemagecraft.grimoire.blade_record", subjectName(c));
         return Component.translatable(c.ancient() ? "item.fatemagecraft.grimoire.ancient" : "item.fatemagecraft.grimoire.written",
-                craft.displayName());
+                subjectName(c));
     }
 
     @Override
@@ -183,7 +232,10 @@ public class GrimoireItem extends Item {
         if (c.ancient())
             out.accept(Component.translatable("tooltip.fatemagecraft.grimoire_ancient").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         Magecraft craft = ModMagecraft.get(c.craft());
-        if (craft != null)
+        if (blade(c) != null) {
+            out.accept(Component.translatable("tooltip.fatemagecraft.grimoire_blade_record").withStyle(ChatFormatting.AQUA));
+            out.accept(Component.translatable("tooltip.fatemagecraft.grimoire_pages", BLADE_RECORD_TICKS / 20).withStyle(ChatFormatting.DARK_GRAY));
+        } else if (craft != null)
             out.accept(Component.translatable("tooltip.fatemagecraft.grimoire_pages", requiredTicks(craft) / 20).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

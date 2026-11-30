@@ -65,6 +65,7 @@ public final class ProjectionGameTests {
         TESTS.register("ubw_aria_wording", () -> ProjectionGameTests::ubwAriaWording);
         TESTS.register("origin_ritual", () -> ProjectionGameTests::originRitual);
         TESTS.register("element_ritual", () -> ProjectionGameTests::elementRitual);
+        TESTS.register("archer_grimoires", () -> ProjectionGameTests::archerGrimoires);
     }
 
     public static void register(IEventBus modBus) {
@@ -328,6 +329,44 @@ public final class ProjectionGameTests {
         p.setShiftKeyDown(false);
         runRite(p);
         h.assertTrue(ModAttachments.get(p).elements().equals(EnumSet.of(Element.WIND)), "only Wind remains: " + ModAttachments.get(p).elements());
+        h.succeed();
+    }
+
+    /** Reads a grimoire to the end (Od topped up between sittings); returns the ticks it took. */
+    private static int study(GameTestHelper h, ServerPlayer p, ItemStack tome) {
+        var item = (com.fatemagecraft.lineage.GrimoireItem) tome.getItem();
+        MagusData d = ModAttachments.get(p);
+        for (int i = 1; i <= 20000; i++) {
+            if (i % 200 == 0) d.setOd(d.odMax());
+            item.onUseTick(h.getLevel(), p, tome, 72000 - i);
+            if (!p.isUsingItem() && i > 1 && d.studyProgress(com.fatemagecraft.lineage.GrimoireItem.content(tome).craft()) == 0) return i;
+        }
+        return -1;
+    }
+
+    /** Rho Aias and UBW are taught by grimoires; a blade record puts Kanshou and Bakuya in a Tracer's armory. */
+    private static void archerGrimoires(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        MagusData d = ModAttachments.get(p);
+        var rho = ProjectionRegistry.RHO_AIAS_CRAFT.get();
+        h.assertTrue(!d.knows(rho.id()), "Rho Aias is not known at first");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.fatemagecraft.lineage.GrimoireItem.written(rho.id(), "", true));
+        study(h, p, p.getMainHandItem());
+        h.assertTrue(d.knows(rho.id()), "the grimoire teaches Rho Aias");
+
+        ItemStack record = com.fatemagecraft.lineage.GrimoireItem.bladeRecord(ProjectionRegistry.KANSHOU.get());
+        h.assertTrue(com.fatemagecraft.lineage.GrimoireItem.blade(com.fatemagecraft.lineage.GrimoireItem.content(record)) == ProjectionRegistry.KANSHOU.get(),
+                "a blade record names its blade");
+        ServerPlayer plain = h.makeMockServerPlayerInLevel();
+        ModAttachments.get(plain).setAwakened(true);
+        plain.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, record.copy());
+        h.assertTrue(!plain.getMainHandItem().use(h.getLevel(), plain, net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction(),
+                "a magus who cannot trace cannot read it");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, record);
+        h.assertTrue(study(h, p, record) > 0, "the Tracer deciphers it");
+        var armory = ProjectionRegistry.armory(p);
+        h.assertTrue(armory.has(new ItemStack(ProjectionRegistry.KANSHOU.get())) && armory.has(new ItemStack(ProjectionRegistry.BAKUYA.get())),
+                "Kanshou and Bakuya are recorded together");
         h.succeed();
     }
 
