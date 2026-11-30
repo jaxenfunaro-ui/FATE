@@ -522,7 +522,16 @@ public final class ScreenshotTour {
             cmd("gamemode spectator @p");
             cmd("tp @p 92.5 -44 -22.5 -25 25");
         }));
-        s.add(shot(60, "31_rail_zeppelin"));
+        s.add(new Step(40, () -> onServer(sp -> viewTrain(sp, -13, 12, -12, 4, 3, 34))));
+        s.add(shot(40, "31_rail_zeppelin"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.2, 25.2, 4.5, 4, 37))));
+        s.add(shot(20, "31_rail_zeppelin_auction"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.6, 41.2, 4.5, 3.5, 53))));
+        s.add(shot(20, "31_rail_zeppelin_dining"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 2.6, 5.6, 57.2, 5.5, 3.5, 66))));
+        s.add(shot(20, "31_rail_zeppelin_lobby"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.2, 6.4, 76.9, 6.2, 3, 75.2))));
+        s.add(shot(20, "31_rail_zeppelin_sleeper"));
 
         // ---- Phase 9: Rho Aias, then Unlimited Blade Works (the fire, both landscapes, a volley) ----
         s.add(new Step(2, () -> {
@@ -641,6 +650,29 @@ public final class ScreenshotTour {
         var server = mc.getSingleplayerServer();
         var uuid = mc.player.getUUID();
         server.execute(() -> action.accept(server.getPlayerList().getPlayer(uuid)));
+    }
+
+    /**
+     * Puts the spectator's eye at train-local (x, y, z) looking at local (tx, ty, tz) (the axes of
+     * RailZeppelinPiece). The piece is randomly turned, so it is found from Rodin, who stands still
+     * at local (4.5, 3, 63.5) of a piece whose corner is (96, 0): 63 blocks in when the nose is at
+     * the low end, 58 when it is at the high end.
+     */
+    private static void viewTrain(net.minecraft.server.level.ServerPlayer sp, double x, double y, double z, double tx, double ty, double tz) {
+        var rodin = sp.level().getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.EyeMerchant.class,
+                sp.getBoundingBox().inflate(200)).stream().filter(e -> e.getX() > 95 && e.getZ() > -1).findFirst().orElse(null); // not the ritual scene's Rodin
+        if (rodin == null) return;
+        boolean alongX = Math.abs(rodin.getX() - 96) > Math.abs(rodin.getZ());
+        double sign = (alongX ? rodin.getX() - 96 : rodin.getZ()) > 61 ? 1 : -1;
+        var along = alongX ? new net.minecraft.world.phys.Vec3(sign, 0, 0) : new net.minecraft.world.phys.Vec3(0, 0, sign);
+        var across = alongX ? new net.minecraft.world.phys.Vec3(0, 0, 1) : new net.minecraft.world.phys.Vec3(1, 0, 0);
+        java.util.function.Function<double[], net.minecraft.world.phys.Vec3> at = p -> rodin.position()
+                .add(along.scale(p[2] - 63.5)).add(across.scale(p[0] - 4.5)).add(0, p[1] - 3, 0);
+        var eye = at.apply(new double[]{x, y, z});
+        var d = at.apply(new double[]{tx, ty, tz}).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(sp.level(), eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
     }
 
     private static void cmd(String command) {
