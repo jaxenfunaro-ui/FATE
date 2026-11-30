@@ -47,7 +47,9 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
     private static final RenderType SKY_TWILIGHT_FADING = RenderTypes.entityTranslucentEmissive(tex("ubw_sky_twilight"));
     private static final RenderType SKY_EMBERS_FADING = RenderTypes.entityTranslucentEmissive(tex("ubw_sky_embers"));
     private static final RenderType GROUND_FADING = RenderTypes.entityTranslucentEmissive(tex("ubw_ground"));
-    private static final RenderType GEAR = RenderTypes.entityTranslucentEmissive(tex("ubw_gear"));
+    // Cutout, not translucent: overlapping gears must depth-test, or their draw order flickers.
+    private static final RenderType GEAR = RenderTypes.entityCutout(tex("ubw_gear"));
+    private static final RenderType GEAR_FADING = RenderTypes.entityTranslucentEmissive(tex("ubw_gear"));
     private static final RenderType FIRE = RenderTypes.entityTranslucentEmissive(tex("ubw_fire"));
     private static final Vector3f BLADE_AXIS = new Vector3f(1, 1, 0).normalize();
     private static final int SWORDS = 110, GEARS = 5;
@@ -114,7 +116,7 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
             dome(pose, collector, solid ? (twilight ? SKY_TWILIGHT : SKY_EMBERS) : (twilight ? SKY_TWILIGHT_FADING : SKY_EMBERS_FADING), R, domeA);
             ground(pose, collector, alpha >= 0.999f ? GROUND : GROUND_FADING, reveal, groundTint, alpha);
             swords(s, pose, collector, reveal, alpha);
-            gears(pose, collector, s.seed, R, age + s.ageInTicks, twilight ? 0xFFE2C4 : 0xA89888, alpha * domeA);
+            gears(pose, collector, solid ? GEAR : GEAR_FADING, s.seed, R, s.ageInTicks, twilight ? 0xFFE2C4 : 0xA89888, solid ? 1f : alpha * domeA);
         }
         if (fireR > 0 && fireA > 0) fire(pose, collector, fireR, s.phase == RealityMarbleEntity.ARIA ? 0.7f : 2.6f, s.ageInTicks, fireA);
         super.submit(s, pose, collector, camera);
@@ -180,22 +182,30 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
     }
 
     /** Great gears turning slowly in the sky, facing the heart of the marble. */
-    private static void gears(PoseStack pose, SubmitNodeCollector c, int seed, float R, float t, int tint, float a) {
+    private static void gears(PoseStack pose, SubmitNodeCollector c, RenderType type, int seed, float R, float t, int tint, float a) {
         RandomSource rnd = RandomSource.create(seed * 17L + 3);
-        c.submitCustomGeometry(pose, GEAR, (p, b) -> {
+        c.submitCustomGeometry(pose, type, (p, b) -> {
             for (int i = 0; i < GEARS; i++) {
                 float az = (i + rnd.nextFloat() * 0.6f) * Mth.TWO_PI / GEARS;
                 float el = (25 + rnd.nextFloat() * 30) * Mth.DEG_TO_RAD;
-                float size = 5f + rnd.nextFloat() * 6f;
+                float size = 4.5f + rnd.nextFloat() * 4f;
                 float spin = (i % 2 == 0 ? 1 : -1) * t * (0.004f + rnd.nextFloat() * 0.004f);
-                float d = R * 0.82f;
+                float d = R * (0.62f + 0.06f * i);   // each gear at its own depth: their planes never cross
                 Vector3f at = new Vector3f(Mth.cos(az) * Mth.cos(el) * d, Mth.sin(el) * d, Mth.sin(az) * Mth.cos(el) * d);
                 Vector3f n = new Vector3f(at).normalize();
                 Vector3f e1 = new Vector3f(n).cross(0, 1, 0).normalize();
                 Vector3f e2 = new Vector3f(e1).cross(n).normalize();
                 Vector3f u = new Vector3f(e1).mul(Mth.cos(spin)).add(new Vector3f(e2).mul(Mth.sin(spin))).mul(size);
                 Vector3f v = new Vector3f(e2).mul(Mth.cos(spin)).sub(new Vector3f(e1).mul(Mth.sin(spin))).mul(size);
-                quad(b, p, pt(at, u, v, -1, -1), 0, 0, pt(at, u, v, 1, -1), 1, 0, pt(at, u, v, 1, 1), 1, 1, pt(at, u, v, -1, 1), 0, 1, tint, 0.92f * a);
+                // One side only, the side facing the heart of the marble: two sides at one depth z-fight.
+                float[][] q = {pt(at, u, v, -1, -1), pt(at, u, v, 1, -1), pt(at, u, v, 1, 1), pt(at, u, v, -1, 1)};
+                float[][] uv = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+                Vector3f face = new Vector3f(u).cross(v);                    // normal of the 0-1-2-3 winding
+                int[] order = face.dot(n) < 0 ? new int[]{0, 1, 2, 3} : new int[]{3, 2, 1, 0};
+                int al = Mth.clamp((int) (255 * a), 0, 255);
+                for (int k : order)
+                    b.addVertex(p, q[k][0], q[k][1], q[k][2]).setColor((tint >> 16) & 0xFF, (tint >> 8) & 0xFF, tint & 0xFF, al)
+                            .setUv(uv[k][0], uv[k][1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(p, -n.x, -n.y, -n.z);
             }
         });
     }
