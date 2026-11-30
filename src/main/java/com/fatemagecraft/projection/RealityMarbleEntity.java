@@ -5,6 +5,7 @@ import com.fatemagecraft.magus.energy.PranaService;
 import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.vfx.MagicFx;
 import net.minecraft.ChatFormatting;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -167,9 +168,13 @@ public class RealityMarbleEntity extends Entity {
     }
 
     private void verse(ServerPlayer caster, int line) {
-        // Each line is the lang key ubw.fatemagecraft.verse_<n>; a line with no text shows its number instead.
-        Component text = Component.translatableWithFallback("ubw.fatemagecraft.verse_" + line,
-                "Unlimited Blade Works: verse " + line + " of " + VERSES).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC);
+        // Archer's aria is ubw.fatemagecraft.verse_<n>. In Shirou's twilight his own wording,
+        // ubw.fatemagecraft.shirou_verse_<n>, is sung instead; a line he leaves blank falls back to Archer's.
+        String archer = "ubw.fatemagecraft.verse_" + line;
+        String fallback = Language.getInstance().getOrDefault(archer, "Unlimited Blade Works: verse " + line + " of " + VERSES);
+        Component text = (landscape() == TWILIGHT
+                ? Component.translatableWithFallback("ubw.fatemagecraft.shirou_verse_" + line, fallback)
+                : Component.translatableWithFallback(archer, fallback)).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC);
         caster.sendOverlayMessage(text);
         caster.level().playSound(null, caster, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.5f + 0.1f * line);
     }
