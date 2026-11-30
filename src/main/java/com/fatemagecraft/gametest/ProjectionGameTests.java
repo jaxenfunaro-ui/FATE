@@ -63,6 +63,8 @@ public final class ProjectionGameTests {
         TESTS.register("ubw_aria_opens", () -> ProjectionGameTests::ubwAriaOpens);
         TESTS.register("ubw_inside", () -> ProjectionGameTests::ubwInside);
         TESTS.register("ubw_aria_wording", () -> ProjectionGameTests::ubwAriaWording);
+        TESTS.register("origin_ritual", () -> ProjectionGameTests::originRitual);
+        TESTS.register("element_ritual", () -> ProjectionGameTests::elementRitual);
     }
 
     public static void register(IEventBus modBus) {
@@ -272,6 +274,60 @@ public final class ProjectionGameTests {
         h.assertTrue(ProjectionRegistry.armory(p).size() >= UnlimitedBladeWorks.MIN_BLADES, "ten blades recorded");
         RealityMarbleEntity m = UnlimitedBladeWorks.begin(p);
         h.assertTrue(m != null && m.phase() == RealityMarbleEntity.ARIA, "the aria begins");
+        h.succeed();
+    }
+
+    /** A Ritual Circle with four pedestals, each holding the given reagent; the magus stands in it with the Azoth Dagger. */
+    private static ServerPlayer ritual(GameTestHelper h, net.minecraft.world.item.Item... reagents) {
+        net.minecraft.core.BlockPos c = new net.minecraft.core.BlockPos(0, 1, 0);
+        h.setBlock(c, com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get().defaultBlockState());
+        var peds = com.fatemagecraft.eye.EyeRitual.pedestals(c);
+        for (int i = 0; i < peds.size(); i++) {
+            h.setBlock(peds.get(i), com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get().defaultBlockState());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(peds.get(i))))
+                    .setItem(new ItemStack(reagents[i % reagents.length]));
+        }
+        ServerPlayer p = tracer(h);
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1.1, 0.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        ModAttachments.get(p).setCircuitsActive(true);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.fatemagecraft.registry.ModItems.AZOTH_DAGGER.get()));
+        return p;
+    }
+
+    private static void runRite(ServerPlayer p) {
+        for (int i = 0; i < com.fatemagecraft.magus.OriginRitual.SECONDS * 20; i++) com.fatemagecraft.magus.OriginRitual.tick(p);
+    }
+
+    /** Four swords on the pedestals: the magus's Origin becomes the Sword, and the reagents are spent. */
+    private static void originRitual(GameTestHelper h) {
+        ServerPlayer p = ritual(h, Items.IRON_SWORD, Items.SHEARS);
+        h.assertTrue(!com.fatemagecraft.magus.OriginRitual.begin(p), "reagents of two Origins do not agree");
+        p = ritual(h, Items.IRON_SWORD, Items.DIAMOND_SWORD);
+        h.assertTrue(ModAttachments.get(p).origin() == Origin.UNAWAKENED, "no Origin yet");
+        h.assertTrue(com.fatemagecraft.magus.OriginRitual.begin(p), "the rite begins");
+        runRite(p);
+        h.assertTrue(ModAttachments.get(p).origin() == Origin.SWORD, "the Origin is now the Sword");
+        h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "the magus is left weak");
+        var first = (com.fatemagecraft.eye.RitualPedestalBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(new net.minecraft.core.BlockPos(0, 1, -2)));
+        h.assertTrue(first.item().isEmpty(), "the reagents are spent");
+        h.succeed();
+    }
+
+    /** Feathers add Wind to the alignment; sneaking at the start replaces it instead. */
+    private static void elementRitual(GameTestHelper h) {
+        ServerPlayer p = ritual(h, Items.FEATHER, Items.BREEZE_ROD);
+        h.assertTrue(com.fatemagecraft.magus.OriginRitual.begin(p), "the rite begins");
+        runRite(p);
+        h.assertTrue(ModAttachments.get(p).elements().equals(EnumSet.of(Element.SWORD, Element.WIND)), "Wind joins Sword: " + ModAttachments.get(p).elements());
+        p = ritual(h, Items.FEATHER);
+        ModAttachments.get(p).setElements(EnumSet.of(Element.SWORD, Element.WIND));
+        h.assertTrue(!com.fatemagecraft.magus.OriginRitual.begin(p), "Wind is already held");
+        p.setShiftKeyDown(true);
+        h.assertTrue(com.fatemagecraft.magus.OriginRitual.begin(p), "sneaking, the rite replaces");
+        p.setShiftKeyDown(false);
+        runRite(p);
+        h.assertTrue(ModAttachments.get(p).elements().equals(EnumSet.of(Element.WIND)), "only Wind remains: " + ModAttachments.get(p).elements());
         h.succeed();
     }
 

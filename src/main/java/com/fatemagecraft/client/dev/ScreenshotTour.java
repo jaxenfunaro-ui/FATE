@@ -560,6 +560,30 @@ public final class ScreenshotTour {
         }));
         s.add(shot(20, "37_ubw_sky_first_person"));
 
+        // ---- Phase 9: the Origin/Element ritual (four feathers: Wind) ----
+        s.add(new Step(2, () -> {
+            onServer(sp -> {
+                var m = com.fatemagecraft.projection.RealityMarbleEntity.of(sp);
+                if (m != null) m.discard();
+            });
+            cmd("setblock 240 -60 0 fatemagecraft:ritual_circle");
+            for (String at : new String[]{"240 -60 -2", "242 -60 0", "240 -60 2", "238 -60 0"})
+                cmd("setblock " + at + " fatemagecraft:ritual_pedestal");
+            cmd("tp @p 240.5 -60 0.5 30 10");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            var level = sp.level();
+            for (var pos : com.fatemagecraft.eye.EyeRitual.pedestals(new net.minecraft.core.BlockPos(240, -60, 0)))
+                if (level.getBlockEntity(pos) instanceof com.fatemagecraft.eye.RitualPedestalBlockEntity be)
+                    be.setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER));
+            com.fatemagecraft.registry.ModAttachments.get(sp).setCircuitsActive(true);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.AZOTH_DAGGER.get()));
+            com.fatemagecraft.magus.OriginRitual.begin(sp);
+        })));
+        s.add(shot(60, "38_origin_ritual"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

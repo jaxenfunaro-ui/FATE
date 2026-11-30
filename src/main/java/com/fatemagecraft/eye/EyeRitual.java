@@ -71,7 +71,7 @@ public final class EyeRitual {
         return tier;
     }
 
-    private static @Nullable BlockPos circleUnder(Player p) {
+    public static @Nullable BlockPos circleUnder(Player p) {
         BlockPos at = p.blockPosition();
         if (p.level().getBlockState(at).is(ModBlocks.RITUAL_CIRCLE.get())) return at;
         return p.level().getBlockState(at.below()).is(ModBlocks.RITUAL_CIRCLE.get()) ? at.below() : null;

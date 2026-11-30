@@ -18,7 +18,8 @@ import net.minecraft.world.item.ToolMaterial;
  *   <li>Melee: +5 damage to magi with open circuits and to Servants
  *       ({@code #fatemagecraft:servants}), since the blade cuts the flow of prana itself.</li>
  * </ul>
- * Passive: no activation needed, so sneak-use does nothing.
+ * Passive: no activation needed, so sneak-use does nothing. Used in a Ritual Circle, it is the
+ * blade that performs the Origin/Element ritual ({@link com.fatemagecraft.magus.OriginRitual}).
  */
 public class AzothDaggerItem extends MysticCodeItem {
     public static final float OFFHAND_COST_MULTIPLIER = 0.85f;
@@ -29,6 +30,13 @@ public class AzothDaggerItem extends MysticCodeItem {
     }
 
     @Override protected boolean toggleOnSneakUse() { return false; }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useCode(net.minecraft.server.level.ServerLevel level, net.minecraft.server.level.ServerPlayer player,
+                                                            net.minecraft.world.InteractionHand hand, ItemStack stack) {
+        return hand == net.minecraft.world.InteractionHand.MAIN_HAND && com.fatemagecraft.magus.OriginRitual.begin(player)
+                ? net.minecraft.world.InteractionResult.CONSUME : net.minecraft.world.InteractionResult.PASS;
+    }
 
     @Override
     public float costMultiplier(ItemStack stack, EquipmentSlot slot) {
