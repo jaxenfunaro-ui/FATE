@@ -108,15 +108,15 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
             default -> { reveal = R; alpha = Mth.clamp(1f - age / RealityMarbleEntity.CLOSING_TICKS, 0f, 1f); }
         }
         boolean twilight = s.landscape == RealityMarbleEntity.TWILIGHT;
-        int groundTint = twilight ? 0xFFD2A8 : 0x6E625A;
+        int groundTint = twilight ? 0xFFD2A8 : 0x5C5C60;     // sunlit earth vs cold ash
 
         if (alpha > 0 && reveal > 0) {
             float domeA = s.phase == RealityMarbleEntity.FIRE ? alpha * reveal / R : alpha;
             boolean solid = domeA >= 0.999f;
             dome(pose, collector, solid ? (twilight ? SKY_TWILIGHT : SKY_EMBERS) : (twilight ? SKY_TWILIGHT_FADING : SKY_EMBERS_FADING), R, domeA);
             ground(pose, collector, alpha >= 0.999f ? GROUND : GROUND_FADING, reveal, groundTint, alpha);
-            swords(s, pose, collector, reveal, alpha);
-            gears(pose, collector, solid ? GEAR : GEAR_FADING, s.seed, R, s.ageInTicks, twilight ? 0xFFE2C4 : 0xA89888, solid ? 1f : alpha * domeA);
+            swords(s, pose, collector, reveal, alpha, twilight ? 0xF000F0 : 0x900090);
+            gears(pose, collector, solid ? GEAR : GEAR_FADING, s.seed, R, s.ageInTicks, twilight ? 0xFFE2C4 : 0x7C848E, solid ? 1f : alpha * domeA);
         }
         if (fireR > 0 && fireA > 0) fire(pose, collector, fireR, s.phase == RealityMarbleEntity.ARIA ? 0.7f : 2.6f, s.ageInTicks, fireA);
         super.submit(s, pose, collector, camera);
@@ -160,7 +160,7 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
     }
 
     /** Swords standing in the earth like grave markers, leaning every way. */
-    private static void swords(State s, PoseStack pose, SubmitNodeCollector c, float reveal, float a) {
+    private static void swords(State s, PoseStack pose, SubmitNodeCollector c, float reveal, float a, int light) {
         if (s.blades.isEmpty() || a < 0.3f) return;
         RandomSource rnd = RandomSource.create(s.seed * 31L + 7);
         for (int i = 0; i < SWORDS; i++) {
@@ -176,7 +176,7 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
             pose.translate(0, 0.45f * scale, 0);
             pose.rotate(new Quaternionf().rotationTo(BLADE_AXIS, new Vector3f(0, -1, 0)));
             pose.scale(scale, scale, scale);
-            s.blades.get(which).submit(pose, c, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
+            s.blades.get(which).submit(pose, c, light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }
     }

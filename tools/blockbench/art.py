@@ -1170,7 +1170,8 @@ def _tnoise(x, y, px, py, seed=0, octaves=4):
 def ubw_sky(landscape: str, w=256, h=128) -> Canvas:
     """The sky of Unlimited Blade Works, wrapped round the inside of the marble dome: U runs
     round the horizon (tiling), V from the zenith (top) to the horizon (bottom). "twilight" is
-    Shirou's burning sunset; "embers" is Archer's dark smog lit red from below, ember-flecked."""
+    Shirou's burning sunset; "embers" is Archer's cold ash-grey smog, a dull rust glow low on the
+    horizon, ash and a few embers drifting."""
     c = Canvas(w, h)
     for y in range(h):
         v = (y + 0.5) / h
@@ -1184,12 +1185,15 @@ def ubw_sky(landscape: str, w=256, h=128) -> Canvas:
                 col = mix(col, "#5A1C14", min(1, max(0, cloud - 0.55) * 1.6 * (1 - v * 0.5)))
                 col = mix(col, "#FFD890", min(1, max(0, streak - 0.62) * 1.8 * v))
             else:
-                col = mix("#141110", "#3A2A22", min(1, v * 1.2))
-                col = mix(col, "#9A3A16", max(0, (v - 0.6) / 0.4) ** 1.6)
-                col = mix(col, "#56443A", min(1, max(0, cloud - 0.5) * 1.4))
-                col = mix(col, "#0C0A0A", min(1, max(0, 0.42 - cloud) * 1.5))
-                if _lattice(x, y, 3) > 0.9992:                                # sparse embers
-                    col = mix(col, "#FFB050", 0.8)
+                # cold ash-grey smog, almost colourless; only a thin dull-rust glow on the horizon
+                col = mix("#16181C", "#3C3E42", min(1, v * 1.3))
+                col = mix(col, "#6A6864", min(1, max(0, cloud - 0.5) * 1.8))
+                col = mix(col, "#0A0B0D", min(1, max(0, 0.42 - cloud) * 1.6))
+                col = mix(col, "#7A3018", max(0, (v - 0.78) / 0.22) ** 1.8)
+                if _lattice(x, y, 3) > 0.9996:                                # drifting ash
+                    col = mix(col, "#B8B4AE", 0.7)
+                elif _lattice(x, y, 5) > 0.9994:                              # a few embers
+                    col = mix(col, "#FF9A40", 0.85)
             c.set(x, y, col, 255)
     return c
 
