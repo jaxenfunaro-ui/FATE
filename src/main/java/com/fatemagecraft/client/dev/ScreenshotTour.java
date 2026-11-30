@@ -584,6 +584,14 @@ public final class ScreenshotTour {
         })));
         s.add(shot(60, "38_origin_ritual"));
 
+        // ---- Phase 9: the hill of swords ----
+        s.add(new Step(2, () -> {
+            cmd("place structure fatemagecraft:hill_of_swords 288 -60 0");
+            cmd("tp @p 299.5 -57 -7 0 22");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }));
+        s.add(shot(60, "39_hill_of_swords"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

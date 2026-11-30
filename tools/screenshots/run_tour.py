@@ -30,7 +30,7 @@ EXPECTED = [
     "25_circuits_arm_idle", "26_circuits_arm_chanting", "27_circuits_arm_overheat", "27_circuits_body_third_person", "27_circuits_body_back",
     "28_eye_ritual_and_rodin", "29_mystic_eyes_open", "29_mystic_eyes_closed", "29_eye_flame", "29_eye_distortion", "29_eye_petrification", "29_eye_death_perception", "29_eye_binding", "29_eye_enchantment", "29_eye_seeing_emotions", "30_mystic_eye_killers", "30_mystic_eye_killers_ciel", "30_mystic_eye_killers_mikiya", "30_mystic_eye_killers_touko", "30_mystic_eye_killers_mash", "31_rail_zeppelin",
     "32_rho_aias", "33_ubw_fire", "34_ubw_twilight", "35_ubw_launch", "36_ubw_embers", "37_ubw_sky_first_person",
-    "38_origin_ritual",
+    "38_origin_ritual", "39_hill_of_swords",
 ]
 
 

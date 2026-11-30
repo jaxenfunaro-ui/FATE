@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "fatemagecraft:hill_of_swords",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 36,
+    "salt": 40217733
+  }
+}
