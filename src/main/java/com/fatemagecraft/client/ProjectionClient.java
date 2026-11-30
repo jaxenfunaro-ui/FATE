@@ -43,6 +43,7 @@ public final class ProjectionClient {
             e.registerEntityRenderer(ProjectionRegistry.CALADBOLG_ARROW.get(), ThrownBladeRenderer::new);
             e.registerEntityRenderer(ProjectionRegistry.HRUNTING_BOLT.get(), ThrownBladeRenderer::new);
             e.registerEntityRenderer(ProjectionRegistry.EMBEDDED_BLADE.get(), PlantedBladeRenderer::new);
+            e.registerEntityRenderer(ProjectionRegistry.RHO_AIAS.get(), RhoAiasRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();

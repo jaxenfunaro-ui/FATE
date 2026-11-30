@@ -21,6 +21,7 @@ public final class ProjectionRegistry {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, FateMagecraft.MOD_ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FateMagecraft.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FateMagecraft.MOD_ID);
+    private static final DeferredRegister<com.fatemagecraft.magecraft.Magecraft> CRAFTS = DeferredRegister.create(com.fatemagecraft.registry.ModMagecraft.KEY, FateMagecraft.MOD_ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, FateMagecraft.MOD_ID);
 
     /** Kanshou and Bakuya in their Overedge form (while the pair's Reinforcement lasts). */
@@ -62,6 +63,15 @@ public final class ProjectionRegistry {
                     .sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(2)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Rho Aias, chanted (Tracers only). */
+    public static final DeferredHolder<com.fatemagecraft.magecraft.Magecraft, RhoAias> RHO_AIAS_CRAFT = CRAFTS.register("rho_aias", RhoAias::new);
+
+    /** Rho Aias held up in front of its caster. */
+    public static final DeferredHolder<EntityType<?>, EntityType<RhoAiasEntity>> RHO_AIAS = ENTITIES.register("rho_aias",
+            id -> EntityType.Builder.<RhoAiasEntity>of(RhoAiasEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(1).noSave()
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     /** A blade planted in the ground (the hill of swords). */
     public static final DeferredHolder<EntityType<?>, EntityType<EmbeddedBlade>> EMBEDDED_BLADE = ENTITIES.register("embedded_blade",
             id -> EntityType.Builder.<EmbeddedBlade>of(EmbeddedBlade::new, MobCategory.MISC)
@@ -94,5 +104,6 @@ public final class ProjectionRegistry {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         COMPONENTS.register(modBus);
+        CRAFTS.register(modBus);
     }
 }

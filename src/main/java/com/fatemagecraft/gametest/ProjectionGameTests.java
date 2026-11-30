@@ -12,6 +12,8 @@ import com.fatemagecraft.projection.CaladbolgArrow;
 import com.fatemagecraft.projection.EmbeddedBlade;
 import com.fatemagecraft.projection.PhantasmEntity;
 import com.fatemagecraft.projection.ProjectionRegistry;
+import com.fatemagecraft.projection.RhoAias;
+import com.fatemagecraft.projection.RhoAiasEntity;
 import com.fatemagecraft.projection.StructuralGrasp;
 import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModDataComponents;
@@ -49,6 +51,9 @@ public final class ProjectionGameTests {
         TESTS.register("caladbolg_pierces", () -> ProjectionGameTests::caladbolgPierces);
         TESTS.register("hrunting_charge", () -> ProjectionGameTests::hruntingCharge);
         TESTS.register("traced_phantasm_rank_lower", () -> ProjectionGameTests::tracedPhantasmRankLower);
+        TESTS.register("rho_aias_stops_arrows", () -> ProjectionGameTests::rhoAiasStopsArrows);
+        TESTS.register("rho_aias_petals_break", () -> ProjectionGameTests::rhoAiasPetalsBreak);
+        TESTS.register("rho_aias_needs_open_hand", () -> ProjectionGameTests::rhoAiasNeedsOpenHand);
     }
 
     public static void register(IEventBus modBus) {
@@ -134,7 +139,7 @@ public final class ProjectionGameTests {
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ProjectionRegistry.KANSHOU.get()));
         p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ProjectionRegistry.BAKUYA.get()));
         h.assertTrue(ArsenalItems.MarriedBlade.heldAsPair(p), "the pair is held");
-        p.snapTo(p.getX(), p.getY(), p.getZ(), 0, -30);
+        p.snapTo(p.getX(), p.getY(), p.getZ(), 0, -90);   // straight up: stays over the test's loaded chunk
         p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         h.assertTrue(p.getMainHandItem().isEmpty(), "Kanshou left the hand");
         h.succeedWhen(() -> h.assertTrue(p.getMainHandItem().is(ProjectionRegistry.KANSHOU.get()), "Kanshou flies back to the hand it left"));
@@ -193,6 +198,53 @@ public final class ProjectionGameTests {
         traced.set(ModDataComponents.PROJECTED.get(), new Projected(Projected.NEVER, true));
         h.assertTrue(attack(traced) < attack(original), "the traced copy is weaker");
         h.succeed();
+    }
+
+    /** Rho Aias raised toward an arrow stops it; the caster is untouched. Only a Tracer can raise it. */
+    private static void rhoAiasStopsArrows(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        p.snapTo(p.getX(), p.getY(), p.getZ(), -90, 0);           // facing +X
+        RhoAiasEntity shield = RhoAias.open(p, ModAttachments.get(p));
+        h.assertTrue(shield != null && shield.petals() == 4, "four petals open outside the marble");
+        Vec3 from = p.getEyePosition().add(6, -0.2, 0);
+        var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(h.getLevel(), from.x, from.y, from.z,
+                new ItemStack(Items.ARROW), null);
+        arrow.setDeltaMovement(-2.5, 0, 0);
+        h.getLevel().addFreshEntity(arrow);
+        float hp = p.getHealth();
+
+        ServerPlayer plain = h.makeMockServerPlayerInLevel();
+        ModAttachments.get(plain).setAwakened(true);
+        h.assertTrue(RhoAias.open(plain, ModAttachments.get(plain)) == null, "a magus who cannot Trace cannot hold it");
+        h.succeedWhen(() -> {
+            h.assertTrue(arrow.isRemoved(), "the arrow is stopped");
+            h.assertTrue(p.getHealth() >= hp && !shield.isRemoved(), "the caster is untouched and the shield holds");
+        });
+    }
+
+    /** A blow past a petal's strength breaks it, carries over, and hurts the arm; the last petal takes the shield. */
+    private static void rhoAiasPetalsBreak(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);   // mock players start in creative, where nothing hurts
+        h.runAfterDelay(70, () -> {                                      // past a new player's spawn protection
+            RhoAiasEntity shield = RhoAias.open(p, ModAttachments.get(p));
+            float hp = p.getHealth();
+            shield.absorb(h.getLevel(), p, new CaladbolgArrow(h.getLevel(), p, new ItemStack(ProjectionRegistry.CALADBOLG.get())), shield.position());
+            h.assertTrue(shield.petals() == 3, "Caladbolg II breaks one petal, got " + shield.petals());
+            h.assertTrue(p.getHealth() < hp, "the broken petal hurts the arm");
+            for (int i = 0; i < 6 && !shield.isRemoved(); i++)
+                shield.absorb(h.getLevel(), p, new CaladbolgArrow(h.getLevel(), p, new ItemStack(ProjectionRegistry.CALADBOLG.get())), shield.position());
+            h.assertTrue(shield.isRemoved() && RhoAiasEntity.heldBy(p) == null, "with every petal gone the shield falls");
+            h.succeed();
+        });
+    }
+
+    /** Taking something in the hand that holds it lets the shield fall. */
+    private static void rhoAiasNeedsOpenHand(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        RhoAiasEntity shield = RhoAias.open(p, ModAttachments.get(p));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        h.succeedWhen(() -> h.assertTrue(shield.isRemoved(), "the shield falls"));
     }
 
     private static double attack(ItemStack s) {

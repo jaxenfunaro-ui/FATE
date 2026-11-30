@@ -58,7 +58,7 @@ public class MarriedBladeEntity extends ThrowableItemProjectile {
         if (tickCount >= OUT_TICKS && !comingBack) { comingBack = true; struck.clear(); }
         if (comingBack) {
             Vec3 to = owner.getEyePosition().subtract(0, 0.4, 0).subtract(position());
-            if (to.length() < 1.2) { catchBack(sl, owner); return; }
+            if (to.length() < Math.max(1.2, getDeltaMovement().length())) { catchBack(sl, owner); return; }   // within this tick's reach: never overshoot and circle
             setDeltaMovement(getDeltaMovement().scale(0.6).add(to.normalize().scale(1.1)));
             noPhysics = true;
             if (tickCount > 120) catchBack(sl, owner);   // never lost for long

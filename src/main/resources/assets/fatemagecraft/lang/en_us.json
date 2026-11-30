@@ -375,5 +375,10 @@
   "message.fatemagecraft.overedge": "Overedge: the married blades lengthen",
   "entity.fatemagecraft.married_blade": "Thrown Blade",
   "entity.fatemagecraft.caladbolg_arrow": "Caladbolg II",
-  "entity.fatemagecraft.hrunting_bolt": "Hrunting"
+  "entity.fatemagecraft.hrunting_bolt": "Hrunting",
+  "magecraft.fatemagecraft.rho_aias": "Rho Aias",
+  "entity.fatemagecraft.rho_aias": "Rho Aias",
+  "message.fatemagecraft.rho_aias_foreign": "The shield's image will not take shape: only a Tracer can hold it",
+  "message.fatemagecraft.rho_aias_spent": "Rho Aias fades: no prana left to hold it",
+  "message.fatemagecraft.rho_aias_petal": "A petal of Rho Aias breaks (%s left)"
 }

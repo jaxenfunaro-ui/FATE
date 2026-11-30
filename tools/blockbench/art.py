@@ -1112,6 +1112,35 @@ def beam(size=128) -> Canvas:
     return c
 
 
+def rho_aias_petal(w=128, h=256) -> Canvas:
+    """One petal of Rho Aias, after the TYPE-MOON wiki's art: a broad, rounded magenta petal of
+    light whose root (bottom of the image, at the flower's heart) burns white, with soft
+    flame-like edges and faint streaks running out along it. V runs from the root (v = 0, the
+    bottom row) to the tip (v = 1)."""
+    c = Canvas(w, h)
+    for y in range(h):
+        v = 1 - (y + 0.5) / h
+        for x in range(w):
+            u = (x + 0.5) / w - 0.5
+            # a broad oval blade joined to a narrow root at the heart
+            wob = 0.035 * math.sin(v * 13 + u * 5) + 0.02 * math.sin(v * 29 - u * 11)
+            d_oval = math.hypot(u / ((0.47 + wob) * min(1, 0.35 + v * 1.6)), (v - 0.5) / 0.48) - 1
+            d_root = abs(u) / (0.06 + 0.7 * v) - 1 if v < 0.3 else 9
+            d = min(d_oval, d_root)
+            if d > 0.3:
+                continue
+            edge = max(0, min(1, -d / 0.3)) ** 1.2          # soft, brushed edge
+            n = max(0, min(1, d + 1))                       # 0 deep inside, 1 at the rim
+            streak = 0.96 + 0.04 * math.sin(u * 70 + v * 5)
+            heart = math.exp(-(v / 0.2) ** 2)
+            col = mix("#FF5AAE", "#D01068", n ** 1.5)
+            col = mix(col, "#FFF0F8", min(1, heart * 1.3))
+            a = edge * streak * (0.95 - 0.2 * v)
+            if a > 0.012:
+                c.set(x, y, col, round(255 * min(1, a)))
+    return c
+
+
 def gandr_trail(w=128, h=64) -> Canvas:
     """Hazy black smoke with a crimson edge glow, wisps along its length."""
     c = Canvas(w, h)
