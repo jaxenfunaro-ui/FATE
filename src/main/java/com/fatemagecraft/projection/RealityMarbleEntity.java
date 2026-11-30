@@ -167,9 +167,9 @@ public class RealityMarbleEntity extends Entity {
     }
 
     private void verse(ServerPlayer caster, int line) {
-        Component text = line == 1
-                ? Component.translatable("ubw.fatemagecraft.verse_1").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC)
-                : Component.translatable("message.fatemagecraft.ubw_verse", line, VERSES).withStyle(ChatFormatting.GOLD);
+        // Each line is the lang key ubw.fatemagecraft.verse_<n>; a line with no text shows its number instead.
+        Component text = Component.translatableWithFallback("ubw.fatemagecraft.verse_" + line,
+                "Unlimited Blade Works: verse " + line + " of " + VERSES).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC);
         caster.sendOverlayMessage(text);
         caster.level().playSound(null, caster, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.5f + 0.1f * line);
     }

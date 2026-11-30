@@ -386,7 +386,6 @@
   "entity.fatemagecraft.launched_blade": "Launched Blade",
   "key.fatemagecraft.launch_blades": "Launch Blades (Unlimited Blade Works)",
   "ubw.fatemagecraft.verse_1": "I am the bone of my sword.",
-  "message.fatemagecraft.ubw_verse": "Unlimited Blade Works: verse %s of %s",
   "message.fatemagecraft.ubw_open": "Unlimited Blade Works",
   "message.fatemagecraft.ubw_too_few": "Too few blades in your armory to fill the marble (%s of %s)",
   "message.fatemagecraft.ubw_left": "You stepped out of the marble, and the world returns",
