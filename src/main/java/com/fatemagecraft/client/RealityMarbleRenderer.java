@@ -51,8 +51,10 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
     private static final RenderType GEAR = RenderTypes.entityCutout(tex("ubw_gear"));
     private static final RenderType GEAR_FADING = RenderTypes.entityTranslucentEmissive(tex("ubw_gear"));
     private static final RenderType FIRE = RenderTypes.entityTranslucentEmissive(tex("ubw_fire"));
+    private static final RenderType ASH = RenderTypes.entityCutout(
+            Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/particle/stone_chip_1.png"));
     private static final Vector3f BLADE_AXIS = new Vector3f(1, 1, 0).normalize();
-    private static final int SWORDS = 110, GEARS = 5;
+    private static final int SWORDS = 110, GEARS = 5, ASH_FLAKES = 480;
 
     public static class State extends EntityRenderState {
         public int phase, landscape, seed;
@@ -117,6 +119,7 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
             ground(pose, collector, alpha >= 0.999f ? GROUND : GROUND_FADING, reveal, groundTint, alpha);
             swords(s, pose, collector, reveal, alpha, twilight ? 0xF000F0 : 0x900090);
             gears(pose, collector, solid ? GEAR : GEAR_FADING, s.seed, R, s.ageInTicks, twilight ? 0xFFE2C4 : 0x7C848E, solid ? 1f : alpha * domeA);
+            if (!twilight && alpha >= 0.999f) ash(pose, collector, s.seed, s.ageInTicks, reveal);
         }
         if (fireR > 0 && fireA > 0) fire(pose, collector, fireR, s.phase == RealityMarbleEntity.ARIA ? 0.7f : 2.6f, s.ageInTicks, fireA);
         super.submit(s, pose, collector, camera);
@@ -206,6 +209,27 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
                 for (int k : order)
                     b.addVertex(p, q[k][0], q[k][1], q[k][2]).setColor((tint >> 16) & 0xFF, (tint >> 8) & 0xFF, tint & 0xFF, al)
                             .setUv(uv[k][0], uv[k][1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(p, -n.x, -n.y, -n.z);
+            }
+        });
+    }
+
+    /** Archer's smog sheds ash: flakes falling slowly, swaying on the wind and tumbling as they go. */
+    private static void ash(PoseStack pose, SubmitNodeCollector c, int seed, float t, float reveal) {
+        RandomSource rnd = RandomSource.create(seed * 13L + 5);
+        float top = 16f;
+        c.submitCustomGeometry(pose, ASH, (p, b) -> {
+            for (int i = 0; i < ASH_FLAKES; i++) {
+                float ang = rnd.nextFloat() * Mth.TWO_PI, dist = Mth.sqrt(rnd.nextFloat()) * reveal * 0.9f;
+                float fall = 0.02f + rnd.nextFloat() * 0.03f, phase = rnd.nextFloat() * top, sway = rnd.nextFloat() * Mth.TWO_PI;
+                float size = 0.1f + rnd.nextFloat() * 0.1f, spinRate = 0.05f + rnd.nextFloat() * 0.1f;
+                float y = top - ((phase + t * fall) % top);                      // falls, then starts again at the top
+                float x = Mth.cos(ang) * dist + Mth.sin(t * 0.03f + sway) * 0.8f;
+                float z = Mth.sin(ang) * dist + Mth.cos(t * 0.025f + sway) * 0.8f;
+                float r1 = t * spinRate + sway, r2 = t * spinRate * 0.7f;
+                Vector3f u = new Vector3f(Mth.cos(r1), Mth.sin(r1) * Mth.cos(r2), Mth.sin(r2)).mul(size);
+                Vector3f v = new Vector3f(-Mth.sin(r1), Mth.cos(r1) * Mth.cos(r2), Mth.sin(r1) * Mth.sin(r2)).mul(size);
+                Vector3f at = new Vector3f(x, y, z);
+                quad(b, p, pt(at, u, v, -1, -1), 0, 0, pt(at, u, v, 1, -1), 1, 0, pt(at, u, v, 1, 1), 1, 1, pt(at, u, v, -1, 1), 0, 1, 0xC4C0BA, 1f);
             }
         });
     }

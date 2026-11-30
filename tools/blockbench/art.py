@@ -1171,7 +1171,7 @@ def ubw_sky(landscape: str, w=256, h=128) -> Canvas:
     """The sky of Unlimited Blade Works, wrapped round the inside of the marble dome: U runs
     round the horizon (tiling), V from the zenith (top) to the horizon (bottom). "twilight" is
     Shirou's burning sunset; "embers" is Archer's cold ash-grey smog, a dull rust glow low on the
-    horizon, ash and a few embers drifting."""
+    horizon (the drifting ash and embers are drawn live, not painted here)."""
     c = Canvas(w, h)
     for y in range(h):
         v = (y + 0.5) / h
@@ -1190,10 +1190,6 @@ def ubw_sky(landscape: str, w=256, h=128) -> Canvas:
                 col = mix(col, "#6A6864", min(1, max(0, cloud - 0.5) * 1.8))
                 col = mix(col, "#0A0B0D", min(1, max(0, 0.42 - cloud) * 1.6))
                 col = mix(col, "#7A3018", max(0, (v - 0.78) / 0.22) ** 1.8)
-                if _lattice(x, y, 3) > 0.9996:                                # drifting ash
-                    col = mix(col, "#B8B4AE", 0.7)
-                elif _lattice(x, y, 5) > 0.9994:                              # a few embers
-                    col = mix(col, "#FF9A40", 0.85)
             c.set(x, y, col, 255)
     return c
 
