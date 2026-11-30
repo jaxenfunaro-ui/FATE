@@ -35,8 +35,12 @@ public final class ProjectionClient {
     public static final KeyMapping NEXT_BLADE = new KeyMapping("key.fatemagecraft.next_blade", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_N, FateMagecraftClient.CATEGORY);
 
+    /** Inside Unlimited Blade Works: launch a volley of swords at what you are looking at. */
+    public static final KeyMapping LAUNCH_BLADES = new KeyMapping("key.fatemagecraft.launch_blades", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_B, FateMagecraftClient.CATEGORY);
+
     public static void register(IEventBus modBus) {
-        modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(NEXT_BLADE));
+        modBus.addListener((RegisterKeyMappingsEvent e) -> { e.register(NEXT_BLADE); e.register(LAUNCH_BLADES); });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ProjectionRegistry.PHANTASM.get(), ThrownBladeRenderer::new);
             e.registerEntityRenderer(ProjectionRegistry.MARRIED_BLADE.get(), ThrownBladeRenderer::new);
@@ -44,11 +48,16 @@ public final class ProjectionClient {
             e.registerEntityRenderer(ProjectionRegistry.HRUNTING_BOLT.get(), ThrownBladeRenderer::new);
             e.registerEntityRenderer(ProjectionRegistry.EMBEDDED_BLADE.get(), PlantedBladeRenderer::new);
             e.registerEntityRenderer(ProjectionRegistry.RHO_AIAS.get(), RhoAiasRenderer::new);
+            e.registerEntityRenderer(ProjectionRegistry.LAUNCHED_BLADE.get(), ThrownBladeRenderer::new);
+            e.registerEntityRenderer(ProjectionRegistry.REALITY_MARBLE.get(), RealityMarbleRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             while (NEXT_BLADE.consumeClick()) {
                 if (mc.player != null) ClientPacketDistributor.sendToServer(new ArmoryPayload(mc.player.isShiftKeyDown() ? -1 : 1));
+            }
+            while (LAUNCH_BLADES.consumeClick()) {
+                if (mc.player != null) ClientPacketDistributor.sendToServer(new ArmoryPayload(0));
             }
         });
     }

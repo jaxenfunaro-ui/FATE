@@ -524,6 +524,42 @@ public final class ScreenshotTour {
         }));
         s.add(shot(60, "31_rail_zeppelin"));
 
+        // ---- Phase 9: Rho Aias, then Unlimited Blade Works (the fire, both landscapes, a volley) ----
+        s.add(new Step(2, () -> {
+            cmd("gamemode creative @p");
+            cmd("clear @p");
+            cmd("magus origin @p sword");
+            cmd("tp @p 200.5 -60 0.5 0 -8");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            onServer(sp -> {
+                for (var item : java.util.List.of(net.minecraft.world.item.Items.IRON_SWORD, net.minecraft.world.item.Items.DIAMOND_SWORD,
+                        net.minecraft.world.item.Items.NETHERITE_SWORD, net.minecraft.world.item.Items.GOLDEN_SWORD,
+                        com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get(), com.fatemagecraft.projection.ProjectionRegistry.BAKUYA.get(),
+                        com.fatemagecraft.projection.ProjectionRegistry.CALADBOLG.get(), com.fatemagecraft.projection.ProjectionRegistry.HRUNTING.get(),
+                        net.minecraft.world.item.Items.IRON_AXE, net.minecraft.world.item.Items.TRIDENT))
+                    com.fatemagecraft.projection.StructuralGrasp.grasp(sp, new net.minecraft.world.item.ItemStack(item));
+                com.fatemagecraft.projection.RhoAias.open(sp, com.fatemagecraft.registry.ModAttachments.get(sp));
+            });
+        }));
+        s.add(shot(15, "32_rho_aias"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            var shield = com.fatemagecraft.projection.RhoAiasEntity.heldBy(sp);
+            if (shield != null) shield.discard();
+            com.fatemagecraft.projection.RealityMarbleEntity.start(sp, false).setLandscape(com.fatemagecraft.projection.RealityMarbleEntity.TWILIGHT);
+        })));
+        s.add(shot(225, "33_ubw_fire"));
+        s.add(shot(60, "34_ubw_twilight"));
+        s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.projection.UnlimitedBladeWorks.launch(sp))));
+        s.add(shot(5, "35_ubw_launch"));
+        s.add(new Step(30, () -> onServer(sp -> com.fatemagecraft.projection.RealityMarbleEntity.start(sp, true)
+                .setLandscape(com.fatemagecraft.projection.RealityMarbleEntity.EMBERS))));
+        s.add(shot(30, "36_ubw_embers"));
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 200.5 -60 0.5 -30 -20");
+        }));
+        s.add(shot(20, "37_ubw_sky_first_person"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {
@@ -567,6 +603,14 @@ public final class ScreenshotTour {
     }
 
     /** Runs a command on the integrated server as the console. */
+    /** Runs on the integrated server with the tour's player. */
+    private static void onServer(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
+        Minecraft mc = Minecraft.getInstance();
+        var server = mc.getSingleplayerServer();
+        var uuid = mc.player.getUUID();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayer(uuid)));
+    }
+
     private static void cmd(String command) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));

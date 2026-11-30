@@ -1141,6 +1141,137 @@ def rho_aias_petal(w=128, h=256) -> Canvas:
     return c
 
 
+def _lattice(ix, iy, seed):
+    h = (ix * 374761393 + iy * 668265263 + seed * 2147483647) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+
+
+def _tnoise(x, y, px, py, seed=0, octaves=4):
+    """Fractal value noise in 0..1, periodic: px cells across x and py cells down y at the first octave."""
+    total, amp, norm = 0.0, 1.0, 0.0
+    for o in range(octaves):
+        fx, fy = px * 2 ** o, py * 2 ** o
+        gx, gy = x * fx, y * fy
+        x0, y0 = math.floor(gx), math.floor(gy)
+        tx, ty = gx - x0, gy - y0
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+
+        def L(i, j):
+            return _lattice(int((x0 + i) % fx), int((y0 + j) % fy), seed + o * 101)
+        top = L(0, 0) + (L(1, 0) - L(0, 0)) * tx
+        bot = L(0, 1) + (L(1, 1) - L(0, 1)) * tx
+        total += amp * (top + (bot - top) * ty)
+        norm += amp
+        amp *= 0.5
+    return total / norm
+
+
+def ubw_sky(landscape: str, w=256, h=128) -> Canvas:
+    """The sky of Unlimited Blade Works, wrapped round the inside of the marble dome: U runs
+    round the horizon (tiling), V from the zenith (top) to the horizon (bottom). "twilight" is
+    Shirou's burning sunset; "embers" is Archer's dark smog lit red from below, ember-flecked."""
+    c = Canvas(w, h)
+    for y in range(h):
+        v = (y + 0.5) / h
+        for x in range(w):
+            u = (x + 0.5) / w
+            cloud = _tnoise(u, v, 6, 3, seed=7 if landscape == "twilight" else 11, octaves=5)
+            streak = _tnoise(u, v, 3, 14, seed=5, octaves=3)              # long bands along the horizon
+            if landscape == "twilight":
+                col = mix("#4A1410", "#B8381A", min(1, v * 1.4))
+                col = mix(col, "#FFB24A", max(0, (v - 0.55) / 0.45) ** 1.4)
+                col = mix(col, "#5A1C14", min(1, max(0, cloud - 0.55) * 1.6 * (1 - v * 0.5)))
+                col = mix(col, "#FFD890", min(1, max(0, streak - 0.62) * 1.8 * v))
+            else:
+                col = mix("#141110", "#3A2A22", min(1, v * 1.2))
+                col = mix(col, "#9A3A16", max(0, (v - 0.6) / 0.4) ** 1.6)
+                col = mix(col, "#56443A", min(1, max(0, cloud - 0.5) * 1.4))
+                col = mix(col, "#0C0A0A", min(1, max(0, 0.42 - cloud) * 1.5))
+                if _lattice(x, y, 3) > 0.9992:                                # sparse embers
+                    col = mix(col, "#FFB050", 0.8)
+            c.set(x, y, col, 255)
+    return c
+
+
+def ubw_ground(size=128) -> Canvas:
+    """The wasteland: dry, cracked earth (tiling), painted a neutral warm grey-brown so the
+    renderer can tint it to the landscape light."""
+    c = Canvas(size, size)
+    pts = [(_lattice(i, 1, 21), _lattice(i, 2, 21)) for i in range(40)]
+    for y in range(size):
+        for x in range(size):
+            u, v = (x + 0.5) / size, (y + 0.5) / size
+            d1 = d2 = 9.0
+            for (px, py) in pts:                                              # wrap-around Voronoi: crack lines
+                dx = min(abs(u - px), 1 - abs(u - px))
+                dy = min(abs(v - py), 1 - abs(v - py))
+                d = math.hypot(dx, dy)
+                if d < d1:
+                    d1, d2 = d, d1
+                elif d < d2:
+                    d2 = d
+            n = _tnoise(u, v, 8, 8, seed=3)
+            col = mix("#8A7262", "#B89C84", n)
+            crack = d2 - d1
+            jag = 0.004 * (_tnoise(u, v, 16, 16, seed=8, octaves=2) - 0.5)
+            if crack + jag < 0.006:
+                col = mix(col, "#3A2C24", 0.8 * (1 - max(0, crack + jag) / 0.006))
+            elif crack + jag < 0.014:
+                col = mix(col, "#C8AC92", 0.2)                                      # lit lip of the crack
+            c.set(x, y, col, 255)
+    return c
+
+
+def ubw_gear(size=256) -> Canvas:
+    """One of the great gears turning in the marble sky: dark bronze, sixteen teeth, six spokes,
+    a hub; lit from above-left."""
+    c = Canvas(size, size)
+    cx = cy = size / 2
+    R = size / 2 - 2
+    teeth = 16
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            r = math.hypot(dx, dy) / R
+            a = math.atan2(dy, dx)
+            tooth = 0.5 + 0.5 * math.cos(a * teeth)
+            outer = 0.86 + (0.13 if tooth > 0.45 else 0)                    # square-ish teeth
+            d = r - outer
+            spoke = abs(math.sin((a - 0.3) * 3)) * r                         # six spokes
+            solid = r > 0.62 or (0.09 < r < 0.2) or (spoke < 0.07 and r < 0.62)
+            if r < 0.09 or not solid or d > 0.01:
+                continue
+            light = 0.5 + 0.35 * (-dx - dy) / (math.hypot(dx, dy) + 1e-3)
+            col = mix("#3A2614", "#9A6A38", max(0, min(1, light)))
+            if abs(r - 0.62) < 0.025 or abs(r - 0.2) < 0.02 or abs(d) < 0.02:
+                col = mix(col, "#C89050", 0.5)                                 # worn rims
+            col = mix(col, "#20140C", 0.35 * _tnoise(x / size, y / size, 6, 6, seed=9))
+            c.set(x, y, col, round(255 * _cov(d * R)))
+    return c
+
+
+def ubw_fire(w=128, h=128) -> Canvas:
+    """The heatless fire that runs across the ground as the marble opens: flame tongues (tiling
+    across U), white-gold at the base to red at the tips, clear above."""
+    c = Canvas(w, h)
+    for x in range(w):
+        u = (x + 0.5) / w
+        top = 0.25 + 0.55 * _tnoise(u, 0.0, 9, 1, seed=13, octaves=3)
+        for y in range(h):
+            v = 1 - (y + 0.5) / h                                             # 0 at the base
+            flick = _tnoise(u, v, 12, 4, seed=17, octaves=2)
+            f = v / max(0.05, top + 0.15 * (flick - 0.5))
+            if f > 1.05:
+                continue
+            col = mix("#FFF2C0", "#FF9A2A", min(1, f * 1.4))
+            col = mix(col, "#D02A10", min(1, max(0, f - 0.6) / 0.4))
+            alpha = min(1, (1.05 - f) / 0.3) * (0.85 + 0.15 * flick)
+            if alpha > 0.01:
+                c.set(x, y, col, round(255 * alpha))
+    return c
+
+
 def gandr_trail(w=128, h=64) -> Canvas:
     """Hazy black smoke with a crimson edge glow, wisps along its length."""
     c = Canvas(w, h)

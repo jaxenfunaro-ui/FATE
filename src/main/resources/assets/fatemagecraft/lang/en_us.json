@@ -380,5 +380,17 @@
   "entity.fatemagecraft.rho_aias": "Rho Aias",
   "message.fatemagecraft.rho_aias_foreign": "The shield's image will not take shape: only a Tracer can hold it",
   "message.fatemagecraft.rho_aias_spent": "Rho Aias fades: no prana left to hold it",
-  "message.fatemagecraft.rho_aias_petal": "A petal of Rho Aias breaks (%s left)"
+  "message.fatemagecraft.rho_aias_petal": "A petal of Rho Aias breaks (%s left)",
+  "magecraft.fatemagecraft.unlimited_blade_works": "Unlimited Blade Works",
+  "entity.fatemagecraft.reality_marble": "Unlimited Blade Works",
+  "entity.fatemagecraft.launched_blade": "Launched Blade",
+  "key.fatemagecraft.launch_blades": "Launch Blades (Unlimited Blade Works)",
+  "ubw.fatemagecraft.verse_1": "I am the bone of my sword.",
+  "message.fatemagecraft.ubw_verse": "Unlimited Blade Works: verse %s of %s",
+  "message.fatemagecraft.ubw_open": "Unlimited Blade Works",
+  "message.fatemagecraft.ubw_too_few": "Too few blades in your armory to fill the marble (%s of %s)",
+  "message.fatemagecraft.ubw_left": "You stepped out of the marble, and the world returns",
+  "message.fatemagecraft.ubw_spent": "The marble can be held no longer, and the world returns",
+  "message.fatemagecraft.ubw_launch_outside": "Blades can only be launched inside Unlimited Blade Works",
+  "message.fatemagecraft.ubw_no_gem": "A Reality Marble cannot be kept in a gem"
 }

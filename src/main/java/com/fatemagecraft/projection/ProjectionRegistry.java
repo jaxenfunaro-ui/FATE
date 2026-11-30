@@ -66,6 +66,21 @@ public final class ProjectionRegistry {
     /** Rho Aias, chanted (Tracers only). */
     public static final DeferredHolder<com.fatemagecraft.magecraft.Magecraft, RhoAias> RHO_AIAS_CRAFT = CRAFTS.register("rho_aias", RhoAias::new);
 
+    /** Unlimited Blade Works, chanted (Sword Origin only). */
+    public static final DeferredHolder<com.fatemagecraft.magecraft.Magecraft, UnlimitedBladeWorks> UBW_CRAFT = CRAFTS.register("unlimited_blade_works", UnlimitedBladeWorks::new);
+
+    /** The Reality Marble standing: drawn over the world by its clients. */
+    public static final DeferredHolder<EntityType<?>, EntityType<RealityMarbleEntity>> REALITY_MARBLE = ENTITIES.register("reality_marble",
+            id -> EntityType.Builder.<RealityMarbleEntity>of(RealityMarbleEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(10).updateInterval(2).noSave()
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    /** A sword launched from the marble. */
+    public static final DeferredHolder<EntityType<?>, EntityType<LaunchedBlade>> LAUNCHED_BLADE = ENTITIES.register("launched_blade",
+            id -> EntityType.Builder.<LaunchedBlade>of(LaunchedBlade::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     /** Rho Aias held up in front of its caster. */
     public static final DeferredHolder<EntityType<?>, EntityType<RhoAiasEntity>> RHO_AIAS = ENTITIES.register("rho_aias",
             id -> EntityType.Builder.<RhoAiasEntity>of(RhoAiasEntity::new, MobCategory.MISC)

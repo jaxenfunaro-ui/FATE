@@ -64,6 +64,7 @@ public final class Projection extends Magecraft {
     @Override
     public float castCost(CastContext.Preview p) {
         if (!p.data().canTrace()) return BASE_COST;
+        if (com.fatemagecraft.projection.UnlimitedBladeWorks.inside(p.caster())) return 0f;   // inside the marble every recorded blade is free
         return TRACE_BASE_COST + TRACE_COST_PER_ENCHANT_LEVEL * enchantLevels(source(p.caster(), true));
     }
 

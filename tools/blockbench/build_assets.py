@@ -137,6 +137,11 @@ def textures() -> dict[str, art.Canvas]:
     t["vfx/beam"] = art.beam()
     t["vfx/gandr_trail"] = art.gandr_trail()
     t["vfx/rho_aias_petal"] = art.rho_aias_petal()
+    t["vfx/ubw_sky_twilight"] = art.ubw_sky("twilight")
+    t["vfx/ubw_sky_embers"] = art.ubw_sky("embers")
+    t["vfx/ubw_ground"] = art.ubw_ground()
+    t["vfx/ubw_gear"] = art.ubw_gear()
+    t["vfx/ubw_fire"] = art.ubw_fire()
     return t
 
 

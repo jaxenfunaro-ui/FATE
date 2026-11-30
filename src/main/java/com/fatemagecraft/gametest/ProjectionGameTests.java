@@ -13,6 +13,11 @@ import com.fatemagecraft.projection.EmbeddedBlade;
 import com.fatemagecraft.projection.PhantasmEntity;
 import com.fatemagecraft.projection.ProjectionRegistry;
 import com.fatemagecraft.projection.RhoAias;
+import com.fatemagecraft.projection.LaunchedBlade;
+import com.fatemagecraft.projection.RealityMarbleEntity;
+import com.fatemagecraft.projection.UnlimitedBladeWorks;
+import com.fatemagecraft.magus.Origin;
+import java.util.List;
 import com.fatemagecraft.projection.RhoAiasEntity;
 import com.fatemagecraft.projection.StructuralGrasp;
 import com.fatemagecraft.registry.ModAttachments;
@@ -54,6 +59,9 @@ public final class ProjectionGameTests {
         TESTS.register("rho_aias_stops_arrows", () -> ProjectionGameTests::rhoAiasStopsArrows);
         TESTS.register("rho_aias_petals_break", () -> ProjectionGameTests::rhoAiasPetalsBreak);
         TESTS.register("rho_aias_needs_open_hand", () -> ProjectionGameTests::rhoAiasNeedsOpenHand);
+        TESTS.register("ubw_needs_origin_and_blades", () -> ProjectionGameTests::ubwNeedsOriginAndBlades);
+        TESTS.register("ubw_aria_opens", () -> ProjectionGameTests::ubwAriaOpens);
+        TESTS.register("ubw_inside", () -> ProjectionGameTests::ubwInside);
     }
 
     public static void register(IEventBus modBus) {
@@ -245,6 +253,52 @@ public final class ProjectionGameTests {
         RhoAiasEntity shield = RhoAias.open(p, ModAttachments.get(p));
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         h.succeedWhen(() -> h.assertTrue(shield.isRemoved(), "the shield falls"));
+    }
+
+    /** Ten blades of different makes, recorded. */
+    private static void fillArmory(ServerPlayer p) {
+        for (var item : List.of(Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.DIAMOND_SWORD,
+                Items.NETHERITE_SWORD, Items.IRON_AXE, Items.DIAMOND_AXE, Items.TRIDENT, Items.MACE))
+            StructuralGrasp.grasp(p, new ItemStack(item));
+    }
+
+    /** Only a magus of the Sword Origin can open it, and only with enough blades recorded to fill it. */
+    private static void ubwNeedsOriginAndBlades(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        h.assertTrue(ProjectionRegistry.UBW_CRAFT.get().origin() == Origin.SWORD, "it answers to the Sword Origin");
+        h.assertTrue(UnlimitedBladeWorks.begin(p) == null, "an empty armory cannot fill a marble");
+        fillArmory(p);
+        h.assertTrue(ProjectionRegistry.armory(p).size() >= UnlimitedBladeWorks.MIN_BLADES, "ten blades recorded");
+        RealityMarbleEntity m = UnlimitedBladeWorks.begin(p);
+        h.assertTrue(m != null && m.phase() == RealityMarbleEntity.ARIA, "the aria begins");
+        h.succeed();
+    }
+
+    /** Eight verses, the fire, then the marble opens where the magus stands. */
+    private static void ubwAriaOpens(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        fillArmory(p);
+        RealityMarbleEntity m = UnlimitedBladeWorks.begin(p);
+        h.succeedWhen(() -> h.assertTrue(m.isOpen() && UnlimitedBladeWorks.inside(p), "the marble opens round its owner"));
+    }
+
+    /** Inside: tracing is free, Rho Aias opens seven petals, swords launch; stepping out lets the world return. */
+    private static void ubwInside(GameTestHelper h) {
+        ServerPlayer p = tracer(h);
+        fillArmory(p);
+        RealityMarbleEntity m = RealityMarbleEntity.start(p, true);
+        MagusData d = ModAttachments.get(p);
+        h.assertTrue(com.fatemagecraft.registry.ModMagecraft.PROJECTION.get().castCost(new com.fatemagecraft.magecraft.CastContext.Preview(p, d, com.fatemagecraft.magus.AriaTier.SINGLE_ACTION)) == 0f, "tracing costs nothing inside");
+        h.assertTrue(RhoAias.petals(p) == 7, "Rho Aias opens all seven petals inside");
+        h.assertTrue(UnlimitedBladeWorks.launch(p), "a volley is launched");
+        h.assertTrue(!h.getLevel().getEntitiesOfClass(LaunchedBlade.class, p.getBoundingBox().inflate(6)).isEmpty(), "swords rise behind the magus");
+        h.runAfterDelay(20, () -> {
+            p.teleportTo(p.getX() + 40, p.getY(), p.getZ());
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(m.phase() == RealityMarbleEntity.CLOSING && !UnlimitedBladeWorks.inside(p), "stepping out closes the marble");
+                h.succeed();
+            });
+        });
     }
 
     private static double attack(ItemStack s) {

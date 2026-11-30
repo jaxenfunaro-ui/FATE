@@ -49,6 +49,6 @@ public final class RhoAias extends Magecraft {
 
     /** Petals the shield opens with. */
     public static int petals(ServerPlayer caster) {
-        return 4;   // shortcut: Unlimited Blade Works (next stage) raises this to 7 inside the marble
+        return UnlimitedBladeWorks.inside(caster) ? 7 : 4;
     }
 }
