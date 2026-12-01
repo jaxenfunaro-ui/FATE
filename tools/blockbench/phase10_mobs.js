@@ -39,29 +39,33 @@ const pair = (bone, name, f, t, o = {}, sided = true) => {
 };
 const drop = (...names) => names.forEach(n => { const c = Cube.all.find(c => c.name === n); if (c) c.remove(); });
 const rename = map => Cube.all.forEach(c => { for (const k in map) if (c.name.startsWith(k)) c.name = c.name.replace(k, map[k]); });
+// Blockbench signs: +x swings a hanging limb forward, and tips the trunk and head backward.
 const pose = map => { for (const b in map) G(b).rotation = map[b]; };
 
-// Shared anatomy: 3-segment limbs, hands with a thumb, feet with a toe cap. s slims the limbs.
+// Shared anatomy: 3-segment limbs, hands with a thumb, feet with a toe cap. s thins the limbs and
+// trunk in x and z only, so the segments still meet end to end.
 function body(s = 0) {
-  cube('hips', 'pelvis', [-3.5, 11.5, -2], [3.5, 14, 2], { i: -s * 0.5 });
-  cube('spine', 'waist', [-3, 13.5, -1.5], [3, 18.5, 1.5], { i: -s * 0.4 });
+  const thin = (f, t, k = 1) => [[f[0] + s * k, f[1], f[2] + s * k], [t[0] - s * k, t[1], t[2] - s * k]];
+  const limb = (bone, name, f, t, k) => pair(bone, name, ...thin(f, t, k));
+  cube('hips', 'pelvis', [-3.5 + s, 11.5, -2 + s * 0.5], [3.5 - s, 14, 2 - s * 0.5]);
+  cube('spine', 'waist', [-3 + s, 13.5, -1.5 + s * 0.4], [3 - s, 18.5, 1.5 - s * 0.4]);
   cube('chest', 'ribcage', [-4, 18, -2], [4, 23, 2]);
   cube('neck', 'neck', [-1, 22.5, -1], [1, 24.5, 1]);
   cube('head', 'head', [-3.5, 24, -3.5], [3.5, 31, 3.5]);
   cube('head', 'jaw', [-2.5, 23.25, -3.25], [2.5, 24.25, 1.5]);
   cube('head', 'nose', [-0.5, 26.5, -4], [0.5, 28, -3.5]);
   pair('head', 'ear', [3.5, 26.5, -0.5], [4, 28.5, 0.5], {}, false);
-  pair('arm_upper', 'shoulder', [4, 20.75, -1.75], [7, 22.5, 1.75], { i: -s * 0.4 });
-  pair('arm_upper', 'bicep', [4.25, 16.5, -1.5], [6.75, 21, 1.5], { i: -s });
-  pair('arm_lower', 'elbow', [4.25, 15.75, -1.5], [6.75, 17, 1.5], { i: -0.15 - s * 0.6 });
-  pair('arm_lower', 'forearm', [4.5, 12.5, -1.25], [6.5, 16, 1.25], { i: -s * 0.8 });
-  pair('hand', 'palm', [4.5, 10.75, -1.25], [6.5, 12.75, 0.75], { i: -s * 0.5 });
-  pair('hand', 'fingers', [4.5, 9.5, -1.25], [6.5, 10.9, 0.25], { i: -0.1 - s * 0.4 });
+  pair('arm_upper', 'shoulder', [3.5, 20.75, -1.75 + s * 0.5], [7 - s, 22.5, 1.75 - s * 0.5]);
+  limb('arm_upper', 'bicep', [4.25, 16.5, -1.5], [6.75, 21, 1.5]);
+  limb('arm_lower', 'elbow', [4.4, 15.75, -1.35], [6.6, 17, 1.35], 0.6);
+  limb('arm_lower', 'forearm', [4.5, 12.5, -1.25], [6.5, 16, 1.25], 0.8);
+  limb('hand', 'palm', [4.5, 10.75, -1.25], [6.5, 12.75, 0.75], 0.4);
+  pair('hand', 'fingers', [4.6, 9.5, -1.15], [6.4, 10.9, 0.15]);
   pair('hand', 'thumb', [4.5, 10.25, -1.9], [5.25, 11.75, -1.15]);
-  pair('leg_upper', 'thigh', [0.25, 6, -1.75], [3.75, 12, 1.75], { i: -s });
-  pair('leg_lower', 'knee', [0.5, 5.5, -2], [3.5, 7, 1.5], { i: -0.2 - s * 0.6 });
-  pair('leg_lower', 'shin', [0.5, 1.5, -1.5], [3.5, 6, 1.5], { i: -s });
-  pair('foot', 'foot', [0.5, 0, -3], [3.5, 1.5, 1.5], { i: -s * 0.3 });
+  limb('leg_upper', 'thigh', [0.25, 6, -1.75], [3.75, 12, 1.75]);
+  limb('leg_lower', 'knee', [0.7, 5.5, -1.8], [3.3, 7, 1.3], 0.6);
+  limb('leg_lower', 'shin', [0.5, 1.4, -1.5], [3.5, 6, 1.5]);
+  limb('foot', 'foot', [0.5, 0, -3], [3.5, 1.5, 1.5], 0.3);
   pair('foot', 'toes', [0.75, 0, -3.75], [3.25, 1, -3]);
 }
 
@@ -159,7 +163,7 @@ const mobs = {
     [14.25, 15.75, 17.25].forEach((y, i) => cube('spine', 'vertebra' + i, [-0.5, y, 1.1], [0.5, y + 0.9, 1.7]));
     [18.75, 20.25, 21.75].forEach((y, i) => cube('chest', 'vertebra' + (i + 3), [-0.5, y, 1.8], [0.5, y + 0.9, 2.4]));
     cube('neck', 'vertebra_neck', [-0.4, 23, 0.8], [0.4, 24.2, 1.3]);
-    pair('neck', 'neck_tendon', [0.45, 22.5, -1.3], [0.95, 24.5, -0.85], {}, false);
+    pair('neck', 'neck_tendon', [0.45, 22.7, -1.3], [0.95, 24.3, -0.85], {}, false);
     cube('hips', 'rag_waist', [-3.6, 10.9, -2.1], [3.6, 13.4, 2.1], { i: 0.05 });
     pair('leg_upper', 'rag_leg', [0.2, 8.5, -1.7], [3.8, 11.6, 1.7], { i: 0.1 });
     [[0.3, -1.85, 2.2], [1.5, -1.9, 1.4], [2.7, -1.85, 2.6], [0.6, 1.45, 1.8], [2.2, 1.5, 2.4]].forEach((t, i) =>
@@ -174,7 +178,7 @@ const mobs = {
     pair('hand', 'wrist_bone', [6.1, 12.3, -0.5], [6.6, 13, 0.3]);
     pair('leg_lower', 'kneecap', [1.3, 5.75, -2.2], [2.7, 6.75, -1.6]);
     pair('foot', 'ankle', [3.1, 1.3, -0.4], [3.5, 2.1, 0.5]);
-    pose({ chest: [7, 0, 0], neck: [6, 0, 0], head: [10, 0, 6], arm_upper_right: [-6, 0, 3], arm_upper_left: [4, 0, -3] });
+    pose({ chest: [-7, 0, 0], neck: [-6, 0, 0], head: [-10, 0, 6], arm_upper_right: [6, 0, 3], arm_upper_left: [-4, 0, -3] });
   },
 
   // Rank II. Still dressed as the man it was, a suit gone to ruin; its face split by black cracks,
@@ -187,7 +191,7 @@ const mobs = {
     hair([[-3.4, 1.5, 2.2, -6], [-1.7, 1.3, 2.9, 4], [-0.2, 1.4, 2.4, -3], [1.4, 1.5, 3.1, 7], [2.7, 0.9, 2, -5]]);
     gauntFace(5);
     // the black cracks across the face, neck and hands
-    cube('head', 'vein_brow', [0.2, 28.6, -3.7], [0.6, 30.6, -3.45], { r: [0, 0, 18] });
+    cube('head', 'vein_brow', [2.7, 26.9, -3.7], [3.1, 28.9, -3.45], { r: [0, 0, -14] });
     cube('head', 'vein_cheek', [-2.9, 25.2, -3.7], [-2.5, 27.6, -3.45], { r: [0, 0, -22] });
     cube('head', 'vein_jaw', [1.2, 24.2, -3.7], [1.6, 26.2, -3.45], { r: [0, 0, 30] });
     cube('head', 'vein_temple', [3.45, 26.8, -2.6], [3.7, 29.6, -2.2], { r: [20, 0, 0] });
@@ -198,8 +202,8 @@ const mobs = {
     [[4.3, -1.6, 1.6], [5.6, -1.55, 2.3], [5, 1.2, 1.9]].forEach((t, i) =>
       pair('arm_lower', 'jacket_tatter' + i, [t[0], 12.9 - t[2], t[1]], [t[0] + 0.8, 13.1, t[1] + 0.4], { r: [0, 0, i % 2 ? 5 : -5], o: [t[0] + 0.4, 13.1, t[1] + 0.2] }));
     [[-3, 1.2], [-0.9, 2], [1.4, 1.5]].forEach((t, i) => cube('hips', 'jacket_tail_tatter' + i, [t[0], 10.4 - t[1], 1.7], [t[0] + 1.3, 10.6, 2.25], { r: [-4, 0, i === 1 ? 4 : -4], o: [t[0] + 0.65, 10.6, 2] }));
-    pose({ spine: [8, 0, 0], chest: [14, 0, 0], neck: [-6, 0, 0], head: [-8, 0, -5],
-      arm_upper_right: [-38, 0, 4], arm_lower_right: [-24, 0, 0], arm_upper_left: [-30, 0, -4], arm_lower_left: [-30, 0, 0] });
+    pose({ spine: [-8, 0, 0], chest: [-14, 0, 0], neck: [6, 0, 0], head: [8, 0, -5],
+      arm_upper_right: [38, 0, 4], arm_lower_right: [24, 0, 0], arm_upper_left: [30, 0, -4], arm_lower_left: [30, 0, 0] });
   },
 
   // Rank VI. A gentleman: pale suit and dark tie, fair hair, the fangs and claws of what he is.
@@ -214,7 +218,7 @@ const mobs = {
     pair('head', 'fang', [0.6, 24.3, -3.7], [0.95, 25, -3.45], {}, false);
     claws('claw', 1.6);
     cube('chest', 'waistcoat', [-2.4, 18.3, -2.2], [2.4, 20.4, -1.95]);
-    pair('chest', 'waistcoat_button', [-0.25, 18.6, -2.35], [0.25, 19.1, -2.15], {}, false);
+    [18.6, 19.5].forEach((y, i) => cube('chest', 'waistcoat_button' + i, [-0.25, y, -2.35], [0.25, y + 0.5, -2.15], { i: 0.1 }));
     cube('chest', 'pocket_square', [-3.2, 20.9, -2.4], [-2, 21.6, -2.15]);
     pair('arm_lower', 'cufflink', [5.3, 12.4, -1.5], [5.8, 12.9, -1.3]);
     pair('arm_upper', 'coat_shoulder_pad', [4.2, 22.6, -1.7], [7.2, 23.1, 1.7]);
@@ -223,7 +227,7 @@ const mobs = {
     // the long coat's vent and its swept tails
     cube('hips', 'coat_vent', [-0.3, 8.2, 2.05], [0.3, 12.5, 2.3]);
     pair('hips', 'coat_tail_tip', [0.6, 7.3, 1.6], [3.4, 8.4, 2.2], { r: [-6, 0, -4] }, false);
-    pose({ head: [-3, 0, 0], arm_upper_right: [0, 0, 4], arm_upper_left: [0, 0, -4], arm_lower_right: [-12, 0, 0], arm_lower_left: [-12, 0, 0] });
+    pose({ head: [3, 0, 0], arm_upper_right: [0, 0, 4], arm_upper_left: [0, 0, -4], arm_lower_right: [12, 0, 0], arm_lower_left: [12, 0, 0] });
   },
 
   // An Executor: a hooded long black coat, a silver cross on the chest, Black Keys fanned between the fingers.
@@ -257,7 +261,8 @@ const mobs = {
       cube('hand_right', 'key_guard' + i, [x - 0.45, 9.75, -2.55], [x + 0.45, 10.25, -2.3], { r: [0, a * 0.5, 0], o: [x, 10, -1.2] });
       cube('hand_right', 'key_blade_core' + i, [x - 0.15, 9.85, -10.5], [x + 0.15, 10.15, -2.5], { r: [0, a * 0.5, 0], o: [x, 10, -1.2] });
     });
-    pose({ arm_upper_right: [-18, 0, 6], arm_lower_right: [-40, 0, 0], arm_upper_left: [0, 0, -4] });
+    drop('coat_shoulder_seam_right', 'coat_shoulder_seam_left');   // under the mantle
+    pose({ arm_upper_right: [18, 0, 6], arm_lower_right: [40, 0, 0], arm_upper_left: [0, 0, -4] });
   },
 
   // A priest, after Risei Kotomine: grey hair swept back, black cassock, purple stole with white crosses,
@@ -289,7 +294,7 @@ const mobs = {
     cube('hand_left', 'book_pages', [-7.15, 9.6, -2.5], [-6.65, 12.4, -0.3], { r: [0, 0, 8], i: 0.08 });
     cube('hand_left', 'book_spine', [-7.35, 9.4, -0.35], [-6.45, 12.6, -0.1], { r: [0, 0, 8] });
     cube('hand_left', 'book_clasp', [-7.4, 10.7, -2.7], [-6.4, 11.2, -2.5], { r: [0, 0, 8] });
-    pose({ arm_upper_right: [-24, 0, 8], arm_lower_right: [-50, 0, 0], hand_right: [0, 0, 20], arm_upper_left: [0, 0, -5], arm_lower_left: [-8, 0, 0] });
+    pose({ arm_upper_right: [24, 0, 8], arm_lower_right: [50, 0, 0], hand_right: [0, 0, 20], arm_upper_left: [0, 0, -5], arm_lower_left: [8, 0, 0] });
   },
 };
 

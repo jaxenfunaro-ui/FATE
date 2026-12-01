@@ -639,6 +639,21 @@ public final class ScreenshotTour {
         s.add(shot(60, "42_lair"));
         s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest] run tp @p ~3 ~2 ~3 facing entity @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest]")));
         s.add(shot(30, "42_lair_cellar"));
+        // the Phase 10 mobs in a row, under a roof so the sun leaves the vampires be
+        s.add(new Step(2, () -> {
+            cmd("fill 519 -61 2 533 -61 9 minecraft:glowstone");
+            cmd("fill 519 -55 2 533 -55 9 minecraft:smooth_stone");
+            cmd("fill 519 -60 9 533 -56 9 minecraft:calcite");
+            String[] mobs = {"the_dead", "ghoul", "dead_apostle", "executor", "priest"};
+            for (int i = 0; i < mobs.length; i++)
+                cmd("summon fatemagecraft:" + mobs[i] + " " + (521.5 + i * 2.5) + " -60 7.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            cmd("tp @p 526.5 -59.6 0.5 0 2");
+        }));
+        s.add(shot(40, "44_church_and_vampire_mobs"));
+        s.add(new Step(2, () -> cmd("tp @p 523.5 -59.6 4.2 0 2")));
+        s.add(shot(20, "44_vampires_close"));
+        s.add(new Step(2, () -> cmd("tp @p 529.2 -59.6 4.2 0 2")));
+        s.add(shot(20, "44_clergy_close"));
         // the blood gauge of a vampire player
         s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.vampire.Vampirism.turn(sp, com.fatemagecraft.vampire.Vampirism.NIGHTKIN, null))));
         s.add(shot(30, "43_vampire_hud"));
