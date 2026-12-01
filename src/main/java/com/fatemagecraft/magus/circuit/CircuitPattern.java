@@ -292,6 +292,48 @@ public final class CircuitPattern {
      * Whether every lit texel of a core layer joins up with every other (8-neighbours, wrapping round
      * the part), i.e. the circuits form one network with no stray pieces.
      */
+    /** Frames in the prana-flow loop, and the gap between two pulses along a trace, in texels. */
+    public static final int FLOW_FRAMES = 6, FLOW_PERIOD = 6 * RES;
+
+    /**
+     * One frame of prana running through the circuits: beads of light spaced {@link #FLOW_PERIOD}
+     * apart along the traces, measured from the top of the part (shoulder or hip) through every
+     * fork and link, so they travel outward as the frames advance. Each bead is a triangle two
+     * frame-steps wide, so cross-fading neighbouring frames moves it smoothly.
+     */
+    public static int[] flow(int[] core, int width, int frame) {
+        int around = around(width), stride = texWidth(width);
+        int[] dist = new int[core.length];
+        java.util.Arrays.fill(dist, -1);
+        ArrayDeque<Integer> queue = new ArrayDeque<>();
+        for (int row = 0; row < LENGTH && queue.isEmpty(); row++) {   // sources: the topmost lit row
+            for (int col = 0; col < around; col++) {
+                int i = index(around, stride, col, row);
+                if (core[i] != 0) { dist[i] = row; queue.add(i); }
+            }
+        }
+        while (!queue.isEmpty()) {
+            int i = queue.poll();
+            int col = i % stride, row = i / stride - DEPTH;
+            for (int dr = -1; dr <= 1; dr++) {
+                for (int dc = -1; dc <= 1; dc++) {
+                    if (row + dr < 0 || row + dr >= LENGTH) continue;
+                    int j = index(around, stride, col + dc, row + dr);
+                    if (core[j] != 0 && dist[j] < 0) { dist[j] = dist[i] + 1; queue.add(j); }
+                }
+            }
+        }
+        int step = FLOW_PERIOD / FLOW_FRAMES;
+        int[] px = new int[core.length];
+        for (int i = 0; i < core.length; i++) {
+            if (dist[i] < 0) continue;
+            int off = Math.floorMod(dist[i] - frame * step, FLOW_PERIOD);
+            int away = Math.min(off, FLOW_PERIOD - off);
+            if (away < step) px[i] = ((core[i] >>> 24) * (step - away) / step) << 24;
+        }
+        return px;
+    }
+
     public static boolean connected(int[] core, int width) {
         int around = around(width), stride = texWidth(width);
         int seed = -1, total = 0;
