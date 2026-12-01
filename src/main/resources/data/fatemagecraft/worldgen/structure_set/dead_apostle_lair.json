@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "fatemagecraft:dead_apostle_lair",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 32,
+    "salt": 66602713
+  }
+}

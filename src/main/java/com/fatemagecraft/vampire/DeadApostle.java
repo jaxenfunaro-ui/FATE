@@ -46,6 +46,7 @@ public class DeadApostle extends TheDead {
     /** Health restored each second under a full moon; a new moon gives a quarter of it. */
     public static final float RESTORATION_PER_SECOND = 4f;
     public static final double GAZE_RANGE = 8;
+    public static final float LORD_HEALTH = 160f;
 
     private float blood = MAX_BLOOD;
 
@@ -56,6 +57,18 @@ public class DeadApostle extends TheDead {
     public static AttributeSupplier.Builder attributes() {
         return Zombie.createAttributes().add(Attributes.MAX_HEALTH, 80).add(Attributes.MOVEMENT_SPEED, 0.34)
                 .add(Attributes.ATTACK_DAMAGE, 9).add(Attributes.ARMOR, 6).add(Attributes.FOLLOW_RANGE, 40);
+    }
+
+    /**
+     * The master of a lair: an older, stronger Dead Apostle (still unnamed, and no Ancestor), that
+     * neither wanders off nor despawns.
+     */
+    public void makeLord() {
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(LORD_HEALTH);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(12);
+        setHealth(LORD_HEALTH);
+        setPersistenceRequired();
+        setCustomName(net.minecraft.network.chat.Component.translatable("entity.fatemagecraft.dead_apostle_lord"));
     }
 
     public float blood() { return blood; }

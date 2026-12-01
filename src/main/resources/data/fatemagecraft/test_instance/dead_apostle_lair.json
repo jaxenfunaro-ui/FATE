@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:dead_apostle_lair",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 80,
+  "padding": 32
+}

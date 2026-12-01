@@ -55,6 +55,7 @@ public final class VampireGameTests {
         TESTS.register("church_arms", () -> VampireGameTests::churchArms);
         TESTS.register("church_structure", () -> VampireGameTests::churchStructure);
         TESTS.register("player_vampirism", () -> VampireGameTests::playerVampirism);
+        TESTS.register("dead_apostle_lair", () -> VampireGameTests::deadApostleLair);
     }
 
     public static void register(IEventBus modBus) {
@@ -332,6 +333,29 @@ public final class VampireGameTests {
         com.fatemagecraft.magus.OriginRitual.complete(researcher, com.fatemagecraft.magus.OriginRitual.VAMPIRISM, false);
         h.assertTrue(Vampirism.state(researcher).rank() == Vampirism.DEAD_APOSTLE && Vampirism.state(researcher).sire().isEmpty(),
                 "the ritual makes a Dead Apostle with no sire");
+        h.succeed();
+    }
+
+    private static void deadApostleLair(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        for (int cx = (o.getX() - 32) >> 4; cx <= (o.getX() + 32) >> 4; cx++)
+            for (int cz = (o.getZ() - 32) >> 4; cz <= (o.getZ() + 32) >> 4; cz++) level.setChunkForced(cx, cz, true);
+        var piece = new com.fatemagecraft.vampire.LairPiece(level.getRandom(), o.getX(), o.getZ());
+        var fp = piece.getBoundingBox();   // worldgen builds in full-height chunk boxes: the cellar lies below the piece's own
+        var column = new net.minecraft.world.level.levelgen.structure.BoundingBox(fp.minX(), level.getMinY(), fp.minZ(), fp.maxX(), level.getMaxY(), fp.maxZ());
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                column, net.minecraft.world.level.ChunkPos.containing(o), o);
+        var box = net.minecraft.world.phys.AABB.of(piece.getBoundingBox()).inflate(0, 8, 0);
+        var lords = level.getEntitiesOfClass(DeadApostle.class, box);
+        h.assertTrue(lords.size() == 1 && lords.get(0).getMaxHealth() == DeadApostle.LORD_HEALTH && lords.get(0).getUUID().equals(piece.lordId()),
+                "the lord waits by its coffin");
+        var minions = level.getEntitiesOfClass(TheDead.class, box, d -> piece.lordId().equals(d.sire()));
+        h.assertTrue(minions.size() == 6 && minions.stream().filter(d -> d instanceof Ghoul).count() == 2, "four Dead in the hall and two Ghouls below, all its own: " + minions.size());
+        lords.get(0).kill(level);
+        h.assertTrue(minions.stream().allMatch(d -> d.isDeadOrDying()), "and all of them fall with it");
+        h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box, i -> i.getItem().is(ModItems.BLACK_BLOOD.get())).isEmpty(),
+                "leaving its black blood");
         h.succeed();
     }
 }
