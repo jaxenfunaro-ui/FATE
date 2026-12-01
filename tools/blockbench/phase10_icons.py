@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Phase 10 icons (the Holy Church and Dead Apostles), painted in Blockbench and exported into the mod.
+
+Needs Blockbench running with its MCP plugin, like build_assets.py, whose painter this reuses.
+
+    python tools/blockbench/phase10_icons.py            # paint in Blockbench, verify, export
+    python tools/blockbench/phase10_icons.py preview    # write phase10_icons_preview.png only
+
+Items (32x32): the Ash Lock, the Executor's Vestments, the Vial of Black Blood.
+Effects (18x18): Purified, Excarnation.
+"""
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+import art  # noqa: E402
+from art import Canvas, mix, shade  # noqa: E402
+
+HERE = Path(__file__).parent
+OUTLINE = "#0C0C12"
+
+
+def ash_lock(size=32) -> Canvas:
+    """Ash Lock (灰錠): the Scriptural Weapon most Executors prefer, "from armored gauntlets to small
+    knives ... disguised as gloves or boots until the tag is removed". Drawn as the gauntlet, in the
+    ash grey of its name, with the paper tag still tied to the cuff."""
+    c = Canvas(size, size)
+    steel, dark, light = "#8E9198", "#55585F", "#C9CCD2"
+
+    def plate(pts, base):
+        ys = [p[1] for p in pts]
+        for (x, y) in c.poly(pts):
+            t = (y - min(ys)) / max(1, max(ys) - min(ys))
+            c.set(x, y, shade(base, 1.18 - 0.4 * t))
+
+    # the flared cuff, the back of the hand, the knuckle guard
+    plate([(8, 30), (23, 30), (21, 22), (10, 22)], dark)
+    plate([(10, 22), (21, 22), (22, 14), (9, 14)], steel)
+    plate([(8, 15), (23, 15), (23, 12), (8, 12)], light)
+    # four fingers in two lames each, shorter at the outside
+    for i, top in enumerate((5, 3, 3, 5)):
+        x = 9 + i * 3.5
+        plate([(x, 12), (x + 3, 12), (x + 3, top + 4), (x, top + 4)], steel)
+        plate([(x, top + 4), (x + 3, top + 4), (x + 2.5, top), (x + 0.5, top)], light)
+        for px in range(int(x), int(x + 3) + 1):
+            c.set(px, top + 4, dark)
+    for x in (12, 16, 19):                      # the gaps between the fingers
+        for y in range(3, 12):
+            if c.get(x, y): c.set(x, y, "#2E3036")
+    # the thumb, set off to the side
+    plate([(5, 20), (9, 18), (9, 13), (6, 12), (4, 15)], steel)
+    # rivets along the cuff and the edge of each plate
+    for x in (11, 15, 19):
+        c.set(x, 26, light)
+        c.set(x, 27, dark)
+    for x in range(10, 22):
+        c.set(x, 22, dark)
+    c.outline(OUTLINE)
+    # the tag: cream paper on a red thread
+    for (x, y) in c.line((22, 24), (26, 21)):
+        c.set(x, y, "#A0303A")
+    for (x, y) in c.poly([(25, 17), (30, 19), (28, 24), (23, 22)]):
+        c.set(x, y, "#EFE6CC" if (x + y) % 5 else "#B8AC8A")
+    return c
+
+
+def executor_vestments(size=32) -> Canvas:
+    """An Executor's vestments: the long dark coat "enchanted with protection spells", with the silver
+    cross worn on the chest (TYPE-MOON wiki, "Executor.jpg")."""
+    c = Canvas(size, size)
+    cloth, fold = "#22232E", "#14151C"
+    body = c.poly([(10, 5), (22, 5), (27, 9), (29, 20), (25, 21), (24, 13), (24, 30), (8, 30), (8, 13), (7, 21), (3, 20), (5, 9)])
+    for (x, y) in body:
+        lit = 1.25 - 0.5 * (x / size) - 0.15 * (y / size)
+        c.set(x, y, shade(cloth, lit))
+    # the coat's opening, the folds of its skirt, the sash
+    for y in range(8, 30):
+        c.set(16, y, fold)
+    for x in (11, 13, 19, 21):
+        for y in range(19, 30):
+            c.set(x, y, shade(cloth, 0.7))
+    for (x, y) in c.poly([(8, 16), (24, 16), (24, 18), (8, 18)]):
+        c.set(x, y, mix("#4A3560", "#2E2040", (x - 8) / 16))
+    # the standing collar with its white notch
+    for (x, y) in c.poly([(12, 4), (20, 4), (19, 7), (13, 7)]):
+        c.set(x, y, shade(cloth, 1.35))
+    c.set(15, 6, "#F0EDE4"); c.set(16, 6, "#F0EDE4"); c.set(17, 6, "#D0CDC4")
+    # the silver cross
+    for y in range(9, 15):
+        c.set(16, y, "#DDE2EA")
+        c.set(17, y, "#9AA2AE")
+    for x in range(14, 20):
+        c.set(x, 11, "#DDE2EA")
+    c.outline(OUTLINE)
+    return c
+
+
+def black_blood(size=32) -> Canvas:
+    """A vial of a Dead Apostle's black blood: the "black blood" a vampire puts into a victim's
+    veins. Black with a dark red edge where the glass thins it."""
+    c = Canvas(size, size)
+    cx = 15.5
+    glass = c.poly([(13, 8), (18, 8), (18, 12), (22, 17), (22, 26), (19, 29), (12, 29), (9, 26), (9, 17), (13, 12)])
+    for (x, y) in glass:
+        c.set(x, y, "#9FB4BE", 120)
+    for (x, y) in glass:
+        if y < 15:
+            continue
+        edge = abs(x - cx) / 6.5
+        col = mix("#0B0508", "#5A0A14", max(0.0, edge - 0.55) * 2.2)
+        if y == 15:
+            col = "#3A0810"   # the meniscus
+        c.set(x, y, col)
+    # the cork and the lip of the neck
+    for (x, y) in c.poly([(13, 4), (18, 4), (18, 8), (13, 8)]):
+        c.set(x, y, shade("#9A6B3A", 1.2 - 0.12 * (y - 4)))
+    for x in range(12, 20):
+        c.set(x, 8, "#C8D8E0")
+    # light on the glass
+    for y in range(17, 25):
+        c.set(11, y, "#E8F4FA", 200)
+    c.set(12, 16, "#E8F4FA", 200)
+    c.set(19, 26, "#7A1420")
+    c.outline(OUTLINE)
+    return c
+
+
+def effect_purified(size=18) -> Canvas:
+    """Purified: the Baptism Rite's sign (TYPE-MOON wiki, "Sacraments"), an upright crossed by two
+    strokes with a ring at its head, in the pale gold it shines with."""
+    c = Canvas(size, size)
+    bright, glow = "#FFF8DC", "#D8B84E"
+    strokes = set()
+    strokes |= c.line((8, 4), (8, 16))
+    strokes |= c.line((3, 6), (13, 14))
+    strokes |= c.line((13, 6), (3, 14))
+    strokes |= c.mask(lambda d: d.ellipse([8, 1, 12, 5], outline=1))
+    for (x, y) in strokes:
+        c.set(x, y, bright)
+    c.outline(glow, alpha=150)
+    return c
+
+
+def effect_excarnation(size=18) -> Canvas:
+    """Excarnation: the Rite by which "countless crows ... descend upon the target". One of them,
+    wings up, stooping."""
+    c = Canvas(size, size)
+    black, sheen = "#1B1824", "#5A5474"
+    wing = c.poly([(7, 9), (4, 1), (7, 2), (10, 5), (12, 9)])          # raised behind the body
+    body = c.mask(lambda d: d.ellipse([4, 8, 13, 13], fill=1))
+    head = c.mask(lambda d: d.ellipse([11, 6, 15, 10], fill=1))
+    tail = c.poly([(5, 10), (1, 12), (1, 14), (6, 12)])
+    for (x, y) in wing | body | head | tail:
+        c.set(x, y, black)
+    for (x, y) in c.line((6, 3), (10, 8)) | c.line((6, 10), (11, 10)):
+        c.set(x, y, sheen)
+    # the beak, the eye, and the feet reaching down for the prey
+    c.set(16, 8, "#9A9484"); c.set(17, 9, "#9A9484"); c.set(16, 9, "#6A6458")
+    c.set(13, 7, "#E0304A")
+    for x in (8, 10):
+        c.set(x, 14, "#6A6458"); c.set(x, 15, "#6A6458"); c.set(x + 1, 16, "#6A6458")
+    c.outline("#08070C", alpha=230)
+    return c
+
+
+ICONS = {
+    "item/ash_lock": ash_lock,
+    "item/executor_vestments": executor_vestments,
+    "item/black_blood": black_blood,
+    "mob_effect/purified": effect_purified,
+    "mob_effect/excarnation": effect_excarnation,
+}
+
+
+def to_image(c: Canvas, scale=1) -> Image.Image:
+    im = Image.new("RGBA", (c.w, c.h), (0, 0, 0, 0))
+    for (x, y), (col, a) in c.px.items():
+        im.putpixel((x, y), (*art.rgb(col), a))
+    return im.resize((c.w * scale, c.h * scale), Image.NEAREST) if scale > 1 else im
+
+
+def preview(path: Path):
+    sheet = Image.new("RGBA", (5 * 200, 200), (70, 74, 84, 255))
+    for i, fn in enumerate(ICONS.values()):
+        c = fn()
+        im = to_image(c, 192 // c.w)
+        sheet.alpha_composite(im, (i * 200 + (200 - im.width) // 2, (200 - im.height) // 2))
+    sheet.save(path)
+    print("wrote", path)
+
+
+def build() -> int:
+    import build_assets as ba
+    from bb_client import Blockbench, export_png
+    bb = Blockbench()
+    failures = 0
+    project = bb.call("create_project", name="textures_phase10_icons", format="java_block")
+    uri = next(x["uri"] for x in project["content"] if x.get("type") == "resource_link")
+    for path, fn in ICONS.items():
+        c = fn()
+        name = path.replace("/", "__")
+        ba.paint_canvas(bb, name, c)
+        png = export_png(bb, name)
+        bad = ba.verify(png, c)
+        out = ba.ASSETS / "textures" / f"{path}.png"
+        out.write_bytes(png)
+        failures += bad > 0
+        print(f"  {path:28s} {c.w}x{c.h} {'ok' if not bad else f'{bad} px differ'}")
+    (HERE / "textures_phase10_icons.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
+    return failures
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["preview"]:
+        preview(HERE / "phase10_icons_preview.png")
+    else:
+        sys.exit(1 if build() else 0)

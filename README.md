@@ -318,7 +318,9 @@ After the TYPE-MOON wiki's "Holy Church", "Sacraments", "Black Key", "Dead Apost
 
 The five mobs have their own GeckoLib rigs (about 100 cubes each on one shared skeleton, with idle and walk cycles), built in Blockbench from `tools/blockbench/phase10_mobs.js` after the wiki's art: the Dead as the Remake's gaunt grey corpses, the Ghoul as the suited man with the cracked face from the Tsukihime manga, the Dead Apostle as a fair-haired gentleman in a pale suit, the Executor in the hooded coat and silver cross of Fate/Zero with Black Keys fanned in his hand, and the priest after Risei Kotomine. `tools/blockbench/phase10_fix_thin_uv.py` fits the UVs of thin faces after an export.
 
-Not yet done: item and effect icons, the vestments' worn look, crows for the Excarnation Rite, and grimoires beyond the two Sacraments. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
+The item and effect icons are painted by `tools/blockbench/phase10_icons.py` (the Purified icon is the Baptism Rite's sign from the wiki).
+
+Not yet done: the vestments' worn look, crows for the Excarnation Rite, and grimoires beyond the two Sacraments. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
 
 Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
 

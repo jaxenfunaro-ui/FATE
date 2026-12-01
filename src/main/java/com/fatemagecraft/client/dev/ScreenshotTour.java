@@ -657,6 +657,15 @@ public final class ScreenshotTour {
         // the blood gauge of a vampire player
         s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.vampire.Vampirism.turn(sp, com.fatemagecraft.vampire.Vampirism.NIGHTKIN, null))));
         s.add(shot(30, "43_vampire_hud"));
+        // the Phase 10 icons: the three items in the hotbar, the two effects at the top right
+        s.add(new Step(2, () -> {
+            cmd("clear @p");
+            give("fatemagecraft:ash_lock", "fatemagecraft:executor_vestments", "fatemagecraft:black_blood 4", "fatemagecraft:black_key 8");
+            cmd("effect give @p fatemagecraft:purified 60");
+            cmd("effect give @p fatemagecraft:excarnation 60");
+        }));
+        s.add(shot(30, "45_phase10_icons"));
+        s.add(new Step(2, () -> cmd("effect clear @p")));
         s.add(new Step(2, () -> {
             onServer(sp -> sp.setData(com.fatemagecraft.registry.ModAttachments.VAMPIRE, com.fatemagecraft.vampire.VampireState.HUMAN));
             cmd("difficulty peaceful");

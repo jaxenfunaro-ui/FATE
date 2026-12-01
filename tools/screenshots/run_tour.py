@@ -32,7 +32,7 @@ EXPECTED = [
     "32_rho_aias", "33_ubw_fire", "34_ubw_twilight", "35_ubw_launch", "36_ubw_embers", "37_ubw_sky_first_person",
     "38_origin_ritual", "39_hill_of_swords",
     "40_falchions_held", "40_falchions_first_person",
-    "41_church", "41_church_nave", "41_church_altar", "42_lair", "42_lair_cellar", "44_church_and_vampire_mobs", "44_vampires_close", "44_clergy_close", "43_vampire_hud",
+    "41_church", "41_church_nave", "41_church_altar", "42_lair", "42_lair_cellar", "44_church_and_vampire_mobs", "44_vampires_close", "44_clergy_close", "43_vampire_hud", "45_phase10_icons",
 ]
 
 
