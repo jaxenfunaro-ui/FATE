@@ -41,6 +41,11 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.vampire.Ghoul>of(com.fatemagecraft.vampire.Ghoul::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** Phase 10: a standing Temple, the Church's vampire-burning Bounded Field. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.TempleEntity>> TEMPLE = ENTITIES.register("temple",
+            id -> EntityType.Builder.<com.fatemagecraft.church.TempleEntity>of(com.fatemagecraft.church.TempleEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(8).noSave()
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     /** Phase 10: a Dead Apostle (Rank VI), a full vampire. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.DeadApostle>> DEAD_APOSTLE = ENTITIES.register("dead_apostle",
             id -> EntityType.Builder.<com.fatemagecraft.vampire.DeadApostle>of(com.fatemagecraft.vampire.DeadApostle::new, MobCategory.MONSTER)

@@ -3,6 +3,11 @@ package com.fatemagecraft.gametest;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModTags;
+import com.fatemagecraft.church.Sacraments;
+import com.fatemagecraft.church.TempleEntity;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModMagecraft;
 import com.fatemagecraft.mysticcode.BlackKeyEntity;
 import com.fatemagecraft.mysticcode.BurialRite;
 import com.fatemagecraft.registry.ModDataComponents;
@@ -43,6 +48,7 @@ public final class VampireGameTests {
         TESTS.register("the_dead_and_ghoul", () -> VampireGameTests::theDeadAndGhoul);
         TESTS.register("dead_apostle_restoration", () -> VampireGameTests::deadApostleRestoration);
         TESTS.register("black_key_rites", () -> VampireGameTests::blackKeyRites);
+        TESTS.register("sacraments", () -> VampireGameTests::sacraments);
     }
 
     public static void register(IEventBus modBus) {
@@ -155,5 +161,38 @@ public final class VampireGameTests {
             h.assertTrue(pecked.getHealth() < pecked.getMaxHealth(), "and the crows have been at their work");
             h.succeed();
         });
+    }
+
+    private static void sacraments(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 0.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        MagusData d = ModAttachments.get(p);
+
+        var vex = h.spawnWithNoFreeWill(EntityTypes.VEX, new BlockPos(2, 1, 0));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 2));
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 0));
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(0, 1, -5));
+        h.assertTrue(ModMagecraft.BAPTISM_RITE.get().castCost(null) == 0, "the Baptism Rite asks for none of the singer's own power");
+        ModMagecraft.BAPTISM_RITE.get().perform(p, level, d, 1f);
+        h.assertTrue(vex.isDeadOrDying(), "it sends a spirit back");
+        h.assertTrue(zombie.getHealth() == zombie.getMaxHealth() - Sacraments.BaptismRite.BODY_DAMAGE, "it barely touches a body");
+        h.assertTrue(pig.getHealth() == pig.getMaxHealth(), "the living are untouched");
+        h.assertTrue(apostle.getHealth() == apostle.getMaxHealth(), "and its words cannot reach a Dead Apostle");
+
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);   // creative waives the Keys
+        ModMagecraft.TEMPLE.get().perform(p, level, d, 1f);
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TempleEntity.class), t -> true).isEmpty(), "no Temple without Black Keys to stake it");
+        p.getInventory().add(new ItemStack(ModItems.BLACK_KEY.get(), 5));
+        ModMagecraft.TEMPLE.get().perform(p, level, d, 1f);
+        var temples = level.getEntities(EntityTypeTest.forClass(TempleEntity.class), t -> true);
+        h.assertTrue(temples.size() == 1 && p.getInventory().countItem(ModItems.BLACK_KEY.get()) == 1, "four Keys stake the Temple");
+        Vec3 wall = h.absoluteVec(new Vec3(0.5, 1, 0.5 - TempleEntity.RADIUS));
+        apostle.snapTo(wall.x, wall.y, wall.z, 0, 0);
+        temples.get(0).wall(level);
+        h.assertTrue(apostle.getHealth() < apostle.getMaxHealth() && apostle.getRemainingFireTicks() > 0, "a vampire touching its wall burns");
+        h.assertTrue(pig.getRemainingFireTicks() <= 0, "the wall is nothing to the living");
+        h.succeed();
     }
 }
