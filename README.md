@@ -287,6 +287,62 @@ The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk regi
 
 `/magus eyes <player> give <eye> | clear` puts an attuned eye in the slot; `/magus info` shows it.
 
+## Phase 9: Projection & Unlimited Blade Works (done; 3D models in progress)
+
+After the TYPE-MOON wiki's "Projection Magecraft", "Unlimited Blade Works", "Reality Marble", "Kanshou and Bakuya", "Rho Aias", "Caladbolg", "Hrunting" and "EMIYA" pages. Code in `.projection`; gap-fills are marked.
+
+### Structural Grasp and Tracing
+
+- A **Tracer** (Sword element or Sword Origin) reads a blade "as if viewing a blueprint": twice a second, every blade in view is recorded in an **inner armory** (up to 256). That covers what the crosshair rests on (a mob's held blade, an item frame, a dropped item), blades within 8 blocks in front of you, and your own. `N` selects the next recorded blade (sneak: the previous one).
+- **Tracing** (the Projection craft cast by a Tracer) copies the selected blade from memory, one rank lower (each enchantment loses a level). A traced copy lasts until it breaks or is thrown away with `Q`; plain Projection still fades.
+- **Broken Phantasm**: sneak-use a traced blade to hurl it. It detonates where it lands, with power from its damage and enchantments.
+
+### Archer's arsenal
+
+- **Kanshou and Bakuya**: the married falchions. Holding both grants Resistance; a thrown one flies back while you hold the other. Reinforcing the pair turns them into **Overedge** longswords while the Reinforcement lasts (canon names the form; its numbers are a gap-fill).
+- **Archer's bow**: "a matte black Western-style straight bow". It looses the Noble Phantasms below as arrows.
+- **Caladbolg II**: a space-twisting drill that pierces whatever it meets and detonates.
+- **Hrunting**: a red bolt that keeps chasing its target while you keep aiming. Each loosing needs a longer charge (20, 25, then 30 s, canon), resetting after a minute's rest.
+
+### Rho Aias
+
+Chanted with an open hand: a shield of light petals in front of you that stops projectiles only. Outside Unlimited Blade Works it opens 4 petals, inside all 7. Each petal soaks one projectile up to its strength, then breaks, and every broken petal hurts your arm. It costs 2.5 times a Projection to raise, drains prana while held, and falls when your hand is no longer empty, your prana fails or a minute passes.
+
+### Unlimited Blade Works
+
+- Only a magus of the **Sword Origin** with at least **10 recorded blades** can open it (150 prana).
+- **The aria**: eight lines, one every 1.25 s, shown from the lang file. Archer's wording is `ubw.fatemagecraft.verse_<n>`; Shirou's twilight uses `ubw.fatemagecraft.shirou_verse_<n>`, falling back to Archer's line where his is not given.
+- **The marble**: a heatless fire runs out across the ground, then a 24-block sphere is drawn over the world (no blocks change), fixed where it opened. Inside is a wasteland of cracked earth, swords standing like grave markers and great gears turning in the sky. The landscape is random each time:
+  - Shirou's burning sunset over warm earth;
+  - Archer's cold ash-grey smog, with ash falling and embers drifting.
+- **Inside**: Tracing is free, `B` launches a volley of five recorded swords at what you look at, and Rho Aias opens all seven petals.
+- **Its limits** (gap-fills): the drain rises the longer it stands (8 prana/s, plus 1 every 10 s), it lasts 3 minutes at most, and it closes when its owner steps out.
+
+### The Origin/Element ritual
+
+A gap-fill you chose: canon has no way to change an Origin or Element. Stand in a Ritual Circle with four Ritual Pedestals two blocks out on each side, all holding reagents of one Origin or Element. Open your circuits and use the Azoth Dagger, then stay in the circle holding it for 20 s.
+
+- An **Origin** replaces your old one. An **Element** is added, or, if you are sneaking when the rite begins, replaces your whole alignment.
+- The reagents are spent, and you are left with Weakness II for a minute and Nausea for 10 s.
+
+| Target | Reagents (any of) |
+|---|---|
+| Fire / Water / Earth | Ruby or Blaze Powder / Sapphire or Prismarine Crystals / Topaz or Clay Ball |
+| Wind / Ether | Feather or Breeze Rod / Cut Amethyst or Ender Pearl |
+| Sword (Element) / Hollow | Iron Ingot / Echo Shard |
+| Sword (Origin) | any sword |
+| Severing and Binding / Consumption | Shears or String / Rotten Flesh or Bone |
+| Stagnation / Nothingness / Prohibition | Packed Ice or Clock / Glass Bottle / Iron Bars or Iron Chain |
+
+### Grimoires and the hill of swords
+
+- **Grimoires**: ancient grimoires of **Rho Aias** and **Unlimited Blade Works** turn up rarely in the chests that hold other grimoires. So do **blade records** of Kanshou and Bakuya, Caladbolg II, Hrunting and Archer's bow. Only a Tracer can read a blade record, and deciphering one records the blade in the armory (a gap-fill: canon's Structural Grasp needs the blade itself).
+- **The hill of swords** (a gap-fill): a rare mound of coarse dirt and gravel in plains, savanna, badlands and windswept hills, with 34 blades planted in it like graves. Two are Archer's Noble Phantasms, recorded on sight; three ordinary blades can be pulled free.
+
+### 3D models
+
+Kanshou, Bakuya and Caladbolg II are Blockbench meshes measured off the wiki art (see "Textures and models"). Hrunting, Archer's bow and the Overedge forms still use their flat icons.
+
 ## Phase 10: the Holy Church & Dead Apostles (in progress)
 
 After the TYPE-MOON wiki's "Holy Church", "Sacraments", "Black Key", "Dead Apostle" (2000 and Remake) and "The Twenty-seven Dead Apostle Ancestors" pages. Vampires follow the Tsukihime Remake's ranks; the Black Key rites come from both continuities. Code in `.church` and `.vampire`; every number is a gap-fill.
