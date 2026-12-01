@@ -52,6 +52,7 @@ public final class VampireGameTests {
         TESTS.register("black_key_rites", () -> VampireGameTests::blackKeyRites);
         TESTS.register("sacraments", () -> VampireGameTests::sacraments);
         TESTS.register("church_arms", () -> VampireGameTests::churchArms);
+        TESTS.register("church_structure", () -> VampireGameTests::churchStructure);
     }
 
     public static void register(IEventBus modBus) {
@@ -248,5 +249,28 @@ public final class VampireGameTests {
                     "vestments take most of a projectile, health " + p.getHealth());
             h.succeed();
         });
+    }
+
+    private static void churchStructure(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        for (int cx = (o.getX() - 32) >> 4; cx <= (o.getX() + 32) >> 4; cx++)
+            for (int cz = (o.getZ() - 32) >> 4; cz <= (o.getZ() + 32) >> 4; cz++) level.setChunkForced(cx, cz, true);
+        var piece = new com.fatemagecraft.church.ChurchPiece(level.getRandom(), o.getX(), o.getZ());
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                piece.getBoundingBox(), net.minecraft.world.level.ChunkPos.containing(o), o);
+        var box = net.minecraft.world.phys.AABB.of(piece.getBoundingBox());
+        h.assertTrue(level.getEntitiesOfClass(Priest.class, box).size() == 1, "a priest keeps the altar");
+        h.assertTrue(level.getEntitiesOfClass(Executor.class, box).size() == 1, "an Executor is stationed inside");
+        int quartz = 0, iron = 0, pews = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(piece.getBoundingBox().minX(), piece.getBoundingBox().minY(), piece.getBoundingBox().minZ(),
+                piece.getBoundingBox().maxX(), piece.getBoundingBox().maxY(), piece.getBoundingBox().maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) quartz++;
+            if (b.is(net.minecraft.world.level.block.Blocks.IRON_BLOCK)) iron++;
+            if (b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS)) pews++;
+        }
+        h.assertTrue(quartz == 3 && iron == 6 && pews > 10, "altar, cross and pews stand: " + quartz + "/" + iron + "/" + pews);
+        h.succeed();
     }
 }

@@ -26,6 +26,11 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> HILL_OF_SWORDS_PIECE =
             PIECES.register("hill_of_swords", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.projection.HillOfSwordsPiece::new);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.church.ChurchStructure>> CHURCH =
+            TYPES.register("church", () -> () -> com.fatemagecraft.church.ChurchStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> CHURCH_PIECE =
+            PIECES.register("church", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.church.ChurchPiece::new);
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         PIECES.register(modBus);
