@@ -3,6 +3,8 @@ package com.fatemagecraft.gametest;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModTags;
+import com.fatemagecraft.church.Executor;
+import com.fatemagecraft.church.Priest;
 import com.fatemagecraft.church.Sacraments;
 import com.fatemagecraft.church.TempleEntity;
 import com.fatemagecraft.magus.MagusData;
@@ -49,6 +51,7 @@ public final class VampireGameTests {
         TESTS.register("dead_apostle_restoration", () -> VampireGameTests::deadApostleRestoration);
         TESTS.register("black_key_rites", () -> VampireGameTests::blackKeyRites);
         TESTS.register("sacraments", () -> VampireGameTests::sacraments);
+        TESTS.register("church_arms", () -> VampireGameTests::churchArms);
     }
 
     public static void register(IEventBus modBus) {
@@ -194,5 +197,56 @@ public final class VampireGameTests {
         h.assertTrue(apostle.getHealth() < apostle.getMaxHealth() && apostle.getRemainingFireTicks() > 0, "a vampire touching its wall burns");
         h.assertTrue(pig.getRemainingFireTicks() <= 0, "the wall is nothing to the living");
         h.succeed();
+    }
+
+    private static void churchArms(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 0.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+
+        Executor executor = h.spawnWithNoFreeWill(ModEntities.EXECUTOR.get(), new BlockPos(3, 1, 0));
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(3, 1, 4));
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 0));
+        h.assertTrue(Executor.isHeretic(apostle, level) && !Executor.isHeretic(pig, level) && !Executor.isHeretic(p, level),
+                "Executors hunt vampires, not beasts or an honest magus");
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.TABOO, 200));
+        h.assertTrue(Executor.isHeretic(p, level), "nor do they spare a magus under Taboo");
+        p.removeEffect(ModEffects.TABOO);
+
+        executor.performRangedAttack(apostle, 1f);
+        h.assertTrue(!level.getEntities(EntityTypeTest.forClass(BlackKeyEntity.class), k -> k.getOwner() == executor).isEmpty(), "an Executor throws Black Keys");
+        var shot = level.damageSources().thrown(new BlackKeyEntity(level, p, new ItemStack(ModItems.BLACK_KEY.get())), p);
+        executor.hurtServer(level, shot, 10f);
+        float lost = executor.getMaxHealth() - executor.getHealth();   // its armour takes a little more off
+        h.assertTrue(lost > 0 && lost <= 10f * Executor.VESTMENT_PROJECTILE_FACTOR + 0.01f,
+                "its vestments turn projectiles aside");
+
+        Priest priest = h.spawnWithNoFreeWill(ModEntities.PRIEST.get(), new BlockPos(-3, 1, 3));
+        priest.teach(p);
+        h.assertTrue(ModAttachments.get(p).knows(ModMagecraft.BAPTISM_RITE.get().id()), "the priest teaches the Baptism Rite freely");
+        h.assertTrue(priest.getOffers().size() == 3, "and supplies the Church's arms");
+
+        var arrow = level.damageSources().thrown(new BlackKeyEntity(level, executor, new ItemStack(ModItems.BLACK_KEY.get())), executor);
+        // A fresh player is protected for its first seconds, and each hit leaves a short grace: space the blows out.
+        h.runAfterDelay(65, () -> {
+            p.hurtServer(level, arrow, 6f);
+            h.assertTrue(p.getHealth() == p.getMaxHealth() - 6f, "bare, a projectile lands in full, health " + p.getHealth());
+            p.setHealth(p.getMaxHealth());
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(ModItems.ASH_LOCK.get()));
+        });
+        h.runAfterDelay(90, () -> {
+            p.hurtServer(level, arrow, 6f);
+            h.assertTrue(p.getHealth() == p.getMaxHealth(), "an Ash Lock stops a projectile outright");
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.EXECUTOR_VESTMENTS.get()));
+        });
+        h.runAfterDelay(115, () -> {
+            p.hurtServer(level, arrow, 10f);
+            h.assertTrue(Math.abs(p.getMaxHealth() - p.getHealth() - 10f * Executor.VESTMENT_PROJECTILE_FACTOR) < 0.01f,
+                    "vestments take most of a projectile, health " + p.getHealth());
+            h.succeed();
+        });
     }
 }

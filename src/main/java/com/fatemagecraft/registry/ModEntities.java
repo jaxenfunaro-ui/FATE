@@ -41,6 +41,15 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.vampire.Ghoul>of(com.fatemagecraft.vampire.Ghoul::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** Phase 10: an Executor of the Holy Church, and the priest who keeps a chapel. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.Executor>> EXECUTOR = ENTITIES.register("executor",
+            id -> EntityType.Builder.<com.fatemagecraft.church.Executor>of(com.fatemagecraft.church.Executor::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.Priest>> PRIEST = ENTITIES.register("priest",
+            id -> EntityType.Builder.<com.fatemagecraft.church.Priest>of(com.fatemagecraft.church.Priest::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     /** Phase 10: a standing Temple, the Church's vampire-burning Bounded Field. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.TempleEntity>> TEMPLE = ENTITIES.register("temple",
             id -> EntityType.Builder.<com.fatemagecraft.church.TempleEntity>of(com.fatemagecraft.church.TempleEntity::new, MobCategory.MISC)
@@ -55,6 +64,8 @@ public final class ModEntities {
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
+            e.put(EXECUTOR.get(), com.fatemagecraft.church.Executor.attributes().build());
+            e.put(PRIEST.get(), com.fatemagecraft.church.Priest.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
             e.put(THE_DEAD.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
             e.put(GHOUL.get(), com.fatemagecraft.vampire.Ghoul.attributes().build());
