@@ -1298,6 +1298,20 @@ public final class ModGameTests {
                 }
             }
         }
+        // Prana flow: each frame lights only circuit texels, and over the loop every one gets a turn.
+        for (long s = 0; s < 6; s++) {
+            int fw = com.fatemagecraft.magus.circuit.CircuitPattern.TORSO_W;
+            int[] core = com.fatemagecraft.magus.circuit.CircuitPattern.paint(s, 40, 2f, fw);
+            boolean[] lit = new boolean[core.length];
+            for (int f = 0; f < com.fatemagecraft.magus.circuit.CircuitPattern.FLOW_FRAMES; f++) {
+                int[] frame = com.fatemagecraft.magus.circuit.CircuitPattern.flow(core, fw, f);
+                for (int i = 0; i < core.length; i++) {
+                    h.assertTrue(frame[i] == 0 || core[i] != 0, "flow stays on the traces");
+                    lit[i] |= frame[i] != 0;
+                }
+            }
+            for (int i = 0; i < core.length; i++) h.assertTrue(lit[i] == (core[i] != 0), "the flow passes through every trace texel");
+        }
         // Slim arm, wide arm or leg, torso.
         for (int w : new int[]{3 * com.fatemagecraft.magus.circuit.CircuitPattern.RES, 4 * com.fatemagecraft.magus.circuit.CircuitPattern.RES,
                 8 * com.fatemagecraft.magus.circuit.CircuitPattern.RES}) {
