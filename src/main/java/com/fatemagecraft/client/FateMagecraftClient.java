@@ -150,6 +150,9 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
         event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
         event.registerEntityRenderer(ModEntities.EYE_MERCHANT.get(), com.fatemagecraft.client.vfx.EyeMerchantRenderer::new);
+        // shortcut: the Dead and Ghouls wear the vanilla zombie until their Blockbench models land (Phase 10 step 8).
+        event.registerEntityRenderer(ModEntities.THE_DEAD.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+        event.registerEntityRenderer(ModEntities.GHOUL.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
         event.registerBlockEntityRenderer(com.fatemagecraft.registry.ModBlockEntities.RITUAL_PEDESTAL.get(), com.fatemagecraft.client.vfx.PedestalRenderer::new);
         com.fatemagecraft.familiar.FamiliarTypes.all().values().forEach(h ->
                 event.registerEntityRenderer(h.get(), com.fatemagecraft.client.vfx.FamiliarRenderer::new));

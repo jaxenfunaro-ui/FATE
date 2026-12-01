@@ -32,8 +32,22 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Phase 10: the Dead (Rank I) and Ghouls (Rank II), a vampire's corpse familiars. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.TheDead>> THE_DEAD = ENTITIES.register("the_dead",
+            id -> EntityType.Builder.<com.fatemagecraft.vampire.TheDead>of(com.fatemagecraft.vampire.TheDead::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.Ghoul>> GHOUL = ENTITIES.register("ghoul",
+            id -> EntityType.Builder.<com.fatemagecraft.vampire.Ghoul>of(com.fatemagecraft.vampire.Ghoul::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
+            e.put(THE_DEAD.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
+            e.put(GHOUL.get(), com.fatemagecraft.vampire.Ghoul.attributes().build());
+        });
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build()));
     }

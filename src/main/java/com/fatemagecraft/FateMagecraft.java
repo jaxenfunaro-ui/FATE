@@ -36,6 +36,7 @@ public final class FateMagecraft {
         ModCreativeTabs.register(modBus);
         ModGameTests.register(modBus);
         com.fatemagecraft.gametest.ProjectionGameTests.register(modBus);
+        com.fatemagecraft.gametest.VampireGameTests.register(modBus);
         modBus.addListener(ModNetwork::register);
     }
 }
