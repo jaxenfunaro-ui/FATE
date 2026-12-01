@@ -1,6 +1,5 @@
 package com.fatemagecraft.church;
 
-import com.fatemagecraft.registry.ModTags;
 import com.fatemagecraft.vfx.MagicFx;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +41,7 @@ public class TempleEntity extends Entity {
     /** Burns and throws back every vampire touching the wall. */
     public void wall(ServerLevel sl) {
         Vec3 c = position();
-        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(RADIUS + 2), e -> e.isAlive() && e.is(ModTags.VAMPIRIC))) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(RADIUS + 2), e -> e.isAlive() && com.fatemagecraft.vampire.Vampirism.isVampiric(e))) {
             Vec3 d = new Vec3(e.getX() - c.x, 0, e.getZ() - c.z);
             double dist = d.length();
             if (Math.abs(dist - RADIUS) > 1) continue;

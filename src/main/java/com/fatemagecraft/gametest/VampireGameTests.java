@@ -17,6 +17,7 @@ import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.registry.ModItems;
 import com.fatemagecraft.vampire.DeadApostle;
 import com.fatemagecraft.vampire.Ghoul;
+import com.fatemagecraft.vampire.Vampirism;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,6 +54,7 @@ public final class VampireGameTests {
         TESTS.register("sacraments", () -> VampireGameTests::sacraments);
         TESTS.register("church_arms", () -> VampireGameTests::churchArms);
         TESTS.register("church_structure", () -> VampireGameTests::churchStructure);
+        TESTS.register("player_vampirism", () -> VampireGameTests::playerVampirism);
     }
 
     public static void register(IEventBus modBus) {
@@ -271,6 +273,65 @@ public final class VampireGameTests {
             if (b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS)) pews++;
         }
         h.assertTrue(quartz == 3 && iron == 6 && pews > 10, "altar, cross and pews stand: " + quartz + "/" + iron + "/" + pews);
+        h.succeed();
+    }
+
+    private static ServerPlayer mortal(GameTestHelper h, double x, double z, boolean magus) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(x, 1, z));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        MagusData d = ModAttachments.get(p);
+        d.setAwakened(magus);   // a new player may awaken by chance: pin it either way
+        if (magus) d.setCircuitQuantity(30);
+        return p;
+    }
+
+    private static void playerVampirism(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        DeadApostle sire = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(4, 1, 4));
+        ServerPlayer p = mortal(h, 0.5, 0.5, true), plain = mortal(h, -3.5, 0.5, false);
+
+        Vampirism.killedBy(plain, sire);
+        h.assertTrue(!Vampirism.isVampire(plain), "an ordinary victim does not become a vampire");
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> sire.getUUID().equals(d.sire())).size() == 1, "their corpse rises as the Dead");
+        Vampirism.killedBy(p, sire);
+        h.assertTrue(Vampirism.state(p).rank() == Vampirism.UNDEAD && Vampirism.state(p).sire().get().equals(sire.getUUID()),
+                "a magus with the potential rises as an Undead bound to the sire");
+        h.assertTrue(Vampirism.isVampiric(p) && Executor.isHeretic(p, level), "and is now the Church's quarry");
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+                > plain.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), "stronger than a human");
+
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 0));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 2));
+        float before = Vampirism.state(p).blood();
+        h.assertTrue(Vampirism.drink(p, pig) && Vampirism.state(p).blood() == before + Vampirism.ANIMAL_BLOOD, "the blood of animals will do");
+        h.assertTrue(!Vampirism.drink(p, zombie), "the undead have none to give");
+
+        p.setHealth(10);
+        Vampirism.second(p);
+        h.assertTrue(p.getHealth() > 10 && Vampirism.state(p).blood() < before + Vampirism.ANIMAL_BLOOD, "the Curse of Restoration winds wounds back for blood");
+        float hurt = p.getHealth();
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.PURIFIED, 100));
+        Vampirism.second(p);
+        h.assertTrue(p.getHealth() == hurt, "but not a Black Key's wound");
+
+        p.setData(ModAttachments.VAMPIRE, Vampirism.state(p).withDrunk(1000));
+        Vampirism.climb(p);
+        h.assertTrue(Vampirism.state(p).rank() == Vampirism.NIGHTMARE, "blood alone climbs no higher than Nightmare under a sire, rank " + Vampirism.state(p).rank());
+        sire.kill(level);
+        h.assertTrue(Vampirism.state(p).rank() == Vampirism.DEAD_APOSTLE && Vampirism.state(p).sire().isEmpty(), "the sire dead, a Dead Apostle");
+        h.assertTrue(p.getInventory().hasAnyMatching(s -> s.getItem() instanceof com.fatemagecraft.eye.MysticEyeItem), "with the Mystic Eyes of Enchantment");
+
+        Villager villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(-1, 1, 3));
+        villager.setHealth(1);
+        h.assertTrue(Vampirism.drink(p, villager) && level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> p.getUUID().equals(d.sire())).size() == 1,
+                "a villager it drinks dry rises as its Dead");
+
+        ServerPlayer researcher = mortal(h, 3.5, -3.5, true);
+        com.fatemagecraft.magus.OriginRitual.complete(researcher, com.fatemagecraft.magus.OriginRitual.VAMPIRISM, false);
+        h.assertTrue(Vampirism.state(researcher).rank() == Vampirism.DEAD_APOSTLE && Vampirism.state(researcher).sire().isEmpty(),
+                "the ritual makes a Dead Apostle with no sire");
         h.succeed();
     }
 }

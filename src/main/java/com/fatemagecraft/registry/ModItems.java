@@ -74,6 +74,8 @@ public final class ModItems {
                         // no equipment asset: client.vfx.EyeFaceLayer draws the glasses on the face
                         net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build()));
     }
+    /** Phase 10: a Dead Apostle's black blood, left when it dies; the reagent of the vampirism ritual. */
+    public static final DeferredItem<Item> BLACK_BLOOD = ITEMS.registerSimpleItem("black_blood", p -> p.stacksTo(16).rarity(Rarity.RARE));
     /** Phase 10: the Ash Lock, the Scriptural Weapon most Executors prefer (behaviour in church.ChurchEvents). */
     public static final DeferredItem<Item> ASH_LOCK = ITEMS.registerSimpleItem("ash_lock", p -> p.durability(250).rarity(Rarity.UNCOMMON));
     /** Phase 10: an Executor's enchanted vestments, worn on the chest (behaviour in church.ChurchEvents). */
@@ -126,6 +128,7 @@ public final class ModItems {
         list.addAll(MYSTIC_EYE_KILLER_STYLES);
         list.add(MALACHITE);
         list.add(ASH_LOCK);
+        list.add(BLACK_BLOOD);
         list.add(EXECUTOR_VESTMENTS);
         list.addAll(MYSTIC_EYES.values());
         return list;

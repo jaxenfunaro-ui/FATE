@@ -48,6 +48,13 @@ public final class ModAttachments {
                     .sync(com.fatemagecraft.magus.circuit.CircuitLook.STREAM_CODEC)
                     .build());
 
+    /** A player's vampirism (Phase 10), saved and kept through death: undeath is not cured by dying. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.vampire.VampireState>> VAMPIRE = ATTACHMENTS.register("vampire",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.VampireState.HUMAN)
+                    .serialize(com.fatemagecraft.vampire.VampireState.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }
