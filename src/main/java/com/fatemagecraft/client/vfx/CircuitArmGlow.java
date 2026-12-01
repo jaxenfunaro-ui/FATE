@@ -126,6 +126,9 @@ public final class CircuitArmGlow {
         float bright = brightness(look);
         int color = CircuitController.circuitColor(look.heat());
         int w = which.width(isSlim), res = CircuitPattern.RES;
+        float flow = System.currentTimeMillis() % 100_000 / 1000f * CircuitPattern.FLOW_FRAMES * 1.2f;   // 1.2 pulses a second
+        int flowFrame = (int) flow % CircuitPattern.FLOW_FRAMES;
+        float flowFade = flow - (int) flow;
         Vector3f centre = new Vector3f(which.x0(isSlim) * res + w / 2f, which.y0 * res + CircuitPattern.LENGTH / 2f, 0);
         for (int i = 0; i < SIDES.length; i++) {
             // Only faces turned toward the camera (at the pose's origin): the blend pipelines draw
@@ -145,6 +148,13 @@ public final class CircuitArmGlow {
                     OverlayTexture.NO_OVERLAY, null, ARGB.scaleRGB(0xFF000000 | color, bright * 0.6f));
             after.submitModelPart(face, pose, layers[0], LightCoordsUtil.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, null, ARGB.scaleRGB(0xFF000000 | ARGB.srgbLerp(0.3f, color, 0xFFFFFF), bright * 0.85f));
+            // Prana running down the traces: two neighbouring flow frames cross-faded (additive, so
+            // the fade is exact). It runs faster and brighter while chanting.
+            for (int f = 0; f < 2; f++) {
+                float weight = (f == 0 ? 1 - flowFade : flowFade) * bright * (0.55f + 0.45f * look.chant());
+                after.submitModelPart(face, pose, layers[3 + (flowFrame + f) % CircuitPattern.FLOW_FRAMES], LightCoordsUtil.FULL_BRIGHT,
+                        OverlayTexture.NO_OVERLAY, null, ARGB.scaleRGB(0xFF000000 | ARGB.srgbLerp(0.6f, color, 0xFFFFFF), weight));
+            }
             pose.popPose();
         }
         pose.popPose();
@@ -237,7 +247,7 @@ public final class CircuitArmGlow {
         return ports;
     }
 
-    /** [cores, bloom, shade] for this magus's body part, built once per circuit stats; {@link #NONE} if it has none. */
+    /** [cores, bloom, shade, then the flow frames] for this magus's body part, built once per circuit stats; {@link #NONE} if it has none. */
     private static RenderType[] layers(UUID id, CircuitLook look, boolean isSlim, Part which) {
         int q = Math.round(look.quality() * 20);
         String key = id + "/" + look.circuits() + "/" + q + "/" + isSlim + "/" + which;
@@ -246,8 +256,17 @@ public final class CircuitArmGlow {
             if (core == null) return NONE;
             int w = which.width(isSlim);
             Identifier bloom = upload(CircuitPattern.glow(core, w), CircuitPattern.texWidth(w));
-            return new RenderType[]{RenderTypes.energySwirl(upload(core, CircuitPattern.texWidth(w)), 0, 0), RenderTypes.energySwirl(bloom, 0, 0),
-                    RenderTypes.entityTranslucentEmissive(bloom)};
+            RenderType[] out = new RenderType[3 + CircuitPattern.FLOW_FRAMES];
+            out[0] = RenderTypes.energySwirl(upload(core, CircuitPattern.texWidth(w)), 0, 0);
+            out[1] = RenderTypes.energySwirl(bloom, 0, 0);
+            out[2] = RenderTypes.entityTranslucentEmissive(bloom);
+            for (int f = 0; f < CircuitPattern.FLOW_FRAMES; f++) {
+                // Each bead with a soft halo of its own.
+                int[] bead = CircuitPattern.flow(core, w, f), halo = CircuitPattern.glow(bead, w);
+                for (int i = 0; i < bead.length; i++) bead[i] = Math.min(255, (bead[i] >>> 24) + (halo[i] >>> 24) / 2) << 24;
+                out[3 + f] = RenderTypes.energySwirl(upload(bead, CircuitPattern.texWidth(w)), 0, 0);
+            }
+            return out;
         });
     }
 
