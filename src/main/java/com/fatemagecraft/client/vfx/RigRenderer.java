@@ -11,14 +11,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The Church's priest and Executor.
- * shortcut: both borrow Rodin's rig (eye_merchant) until their cassocks are modelled (Phase 10 step 8).
+ * A mob drawn with GeckoLib from its Blockbench rig: {@code geckolib/models|animations/entity/<rig>}
+ * and {@code textures/entity/<rig>.png}. Used by the Phase 10 clergy and vampires.
  */
-public class ChurchmanRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEntityRenderer<T, ChurchmanRenderer.State> {
+public class RigRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEntityRenderer<T, RigRenderer.State> {
     public static class State extends LivingEntityRenderState implements GeoRenderState {}
 
-    public ChurchmanRenderer(EntityRendererProvider.Context context) {
-        super(context, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "eye_merchant")));
+    public RigRenderer(EntityRendererProvider.Context context, String rig) {
+        super(context, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, rig)));
         this.shadowRadius = 0.5f;
     }
 
