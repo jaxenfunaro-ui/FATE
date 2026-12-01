@@ -27,6 +27,8 @@ public class DegenItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!player.isShiftKeyDown()) return InteractionResult.PASS;
+        // A projected Degen is an image of the épée, not Illya's hair: it cannot become a familiar.
+        if (player.getItemInHand(hand).has(com.fatemagecraft.registry.ModDataComponents.PROJECTED.get())) return InteractionResult.FAIL;
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
         FamiliarEntity.spawn(sp.level(), FamiliarTypes.of(FamiliarKind.ZAHRE), sp, sp.position().add(0, 2.4, 0));

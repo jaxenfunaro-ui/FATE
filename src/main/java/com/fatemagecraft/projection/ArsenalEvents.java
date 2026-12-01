@@ -39,7 +39,8 @@ public final class ArsenalEvents {
     @SubscribeEvent
     public static void onAttributes(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack.has(ProjectionRegistry.OVEREDGE.get())) {
+        // Overedge lasts while the Reinforcement does (the flag itself was never removed).
+        if (stack.has(ProjectionRegistry.OVEREDGE.get()) && stack.has(com.fatemagecraft.registry.ModDataComponents.REINFORCED.get())) {
             event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(OVEREDGE_DAMAGE, 4.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
             event.addModifier(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(OVEREDGE_REACH, 1.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
         }

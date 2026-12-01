@@ -61,9 +61,25 @@ public record VfxPayload(Kind kind, int entity, Vec3 a, Vec3 b, int color, float
             },
             buf -> {
                 FriendlyByteBuf f = new FriendlyByteBuf(buf);
-                return new VfxPayload(f.readEnum(Kind.class), f.readVarInt(), readVec(f), readVec(f),
-                        f.readInt(), f.readFloat(), f.readVarInt());
+                Kind kind = f.readEnum(Kind.class);
+                int entity = f.readVarInt();
+                Vec3 a = readVec(f), b = readVec(f);
+                int color = f.readInt();
+                float size = f.readFloat();
+                int duration = f.readVarInt();
+                // Bound what a server can make the client draw: a beam a billion blocks long, an
+                // endless effect or a sky-sized ring would stall or exhaust the client.
+                if (!Float.isFinite(size)) size = 1f;
+                size = Math.max(0f, Math.min(VfxPayload.MAX_SIZE, size));
+                duration = Math.max(1, Math.min(VfxPayload.MAX_DURATION, duration));
+                if (!(a.lengthSqr() < Double.MAX_VALUE) || !(b.lengthSqr() < Double.MAX_VALUE)) b = a;
+                if (b.distanceToSqr(a) > VfxPayload.MAX_REACH * VfxPayload.MAX_REACH) b = a.add(b.subtract(a).normalize().scale(VfxPayload.MAX_REACH));
+                return new VfxPayload(kind, entity, a, b, color, size, duration);
             });
+
+    private static final float MAX_SIZE = 64f;
+    private static final int MAX_DURATION = 2400;
+    private static final double MAX_REACH = 256;
 
     private static void writeVec(FriendlyByteBuf f, Vec3 v) {
         f.writeDouble(v.x);

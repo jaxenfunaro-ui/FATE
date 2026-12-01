@@ -3,6 +3,6 @@
   "function": "fatemagecraft:church_arms",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 320,
+  "max_ticks": 560,
   "padding": 24
 }

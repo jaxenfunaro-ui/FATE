@@ -20,9 +20,10 @@ import java.util.function.Consumer;
  * wrong reason).
  *
  * <p>Every test function in the mod is registered through {@link #arena}: it force-loads the chunks
- * within {@value #RADIUS} blocks of the test's origin and holds the test body back until all of them
- * tick entities. With the whole suite starting at once that takes anywhere from 1 to about 100
- * ticks, which is why every {@code test_instance} carries 160 spare ticks in {@code max_ticks}.
+ * within {@value #RADIUS} blocks of the test's origin, plus one ring more (a forced chunk only ticks
+ * entities once its neighbours are loaded), and holds the test body back until they tick entities. Loading takes a moment of real time, and the test server runs ticks as fast as it
+ * can meanwhile, so a lone test can burn hundreds of ticks waiting. Every {@code test_instance} therefore carries 400 spare
+ * ticks in {@code max_ticks}.
  * The runner unforces every forced chunk when the batch ends.
  */
 final class TestArena {
@@ -36,10 +37,15 @@ final class TestArena {
             ServerLevel level = h.getLevel();
             BlockPos o = h.absolutePos(BlockPos.ZERO);
             List<ChunkPos> chunks = new ArrayList<>();
-            for (int cx = (o.getX() - RADIUS) >> 4; cx <= (o.getX() + RADIUS) >> 4; cx++)
-                for (int cz = (o.getZ() - RADIUS) >> 4; cz <= (o.getZ() + RADIUS) >> 4; cz++) {
+            int x0 = (o.getX() - RADIUS) >> 4, x1 = (o.getX() + RADIUS) >> 4;
+            int z0 = (o.getZ() - RADIUS) >> 4, z1 = (o.getZ() + RADIUS) >> 4;
+            // A forced chunk only ticks entities once its neighbours are loaded too, so force one
+            // ring more than the arena and wait for the arena itself.
+            for (int cx = x0 - 1; cx <= x1 + 1; cx++)
+                for (int cz = z0 - 1; cz <= z1 + 1; cz++) {
                     level.setChunkForced(cx, cz, true);
-                    chunks.add(new ChunkPos(cx, cz));
+                    level.getChunk(cx, cz);   // load it now, on this thread: the runner ticks faster than chunks load
+                    if (cx >= x0 && cx <= x1 && cz >= z0 && cz <= z1) chunks.add(new ChunkPos(cx, cz));
                 }
             // Forcing a chunk is not instant, so poll. A sequence is the safe way to wait: the test
             // body may schedule freely from inside it, whereas a delayed step (runAfterDelay) that

@@ -79,7 +79,7 @@ public final class MagusCommand {
                         .then(player()
                                 .then(Commands.literal("add").then(enumArg("element", Element.values()).executes(ctx -> {
                                     Element e = parse(ctx, "element", Element.values());
-                                    return edit(ctx, (p, d) -> d.addElement(e));
+                                    return edit(ctx, (p, d) -> { d.addElement(e); com.fatemagecraft.magus.MagusAwakening.grantStarterCrafts(d); });
                                 })))
                                 .then(Commands.literal("remove").then(enumArg("element", Element.values()).executes(ctx -> {
                                     Element e = parse(ctx, "element", Element.values());

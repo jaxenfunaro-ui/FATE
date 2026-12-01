@@ -81,6 +81,7 @@ public final class ProjectionGameTests {
         d.setCircuitQuantity(30);
         d.setCircuitQuality(1.0f);
         d.setElements(EnumSet.of(Element.SWORD));
+        d.setOrigin(Origin.UNAWAKENED);   // a random awakening may have given an Origin; the ritual tests expect none
         return p;
     }
 

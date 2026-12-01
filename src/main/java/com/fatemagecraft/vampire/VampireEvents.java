@@ -36,7 +36,8 @@ public final class VampireEvents {
      * slain by someone else is a gap-fill). A Dead Apostle leaves its black blood behind, and what
      * it kills rises.
      */
-    @SubscribeEvent
+    /** LOWEST, after the Magic Crest's Preservation (LOW): a death the crest cancels turns no one and kills no child. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity().level() instanceof ServerLevel sl)) return;
         UUID dead = event.getEntity().getUUID();

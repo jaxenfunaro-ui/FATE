@@ -90,6 +90,7 @@ public class MagecraftTableBlock extends Block {
             return fail(sp, "message.fatemagecraft.table_needs_circuits");
         }
         if (charge.storedOd() <= 0) return fail(sp, "message.fatemagecraft.gem_uncharged");
+        if (stack.getCount() > 1) return fail(sp, "message.fatemagecraft.one_vessel");   // one cost would inscribe the whole stack
 
         List<Magecraft> known = new ArrayList<>();
         for (Identifier id : data.castableCrafts()) { // crest formulae included

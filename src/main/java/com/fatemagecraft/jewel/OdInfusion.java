@@ -42,6 +42,12 @@ public final class OdInfusion {
         if (player.tickCount % INTERVAL != 0 || !isInfusing(player, data)) return;
         ItemStack stack = player.getMainHandItem();
         OdVessel vessel = (OdVessel) stack.getItem();
+        // A stack shares one charge component: filling it would charge every gem for the Od of one.
+        if (stack.getCount() > 1) {
+            if (player.tickCount % 60 == 0)
+                player.sendOverlayMessage(Component.translatable("message.fatemagecraft.one_vessel").withStyle(ChatFormatting.GRAY));
+            return;
+        }
 
         float room = vessel.capacity(stack) - vessel.storedOd(stack);
         if (vessel.isSaturated(stack)) return;

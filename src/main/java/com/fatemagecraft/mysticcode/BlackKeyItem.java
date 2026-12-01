@@ -40,7 +40,8 @@ public class BlackKeyItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
-        int count = player.isShiftKeyDown() ? Math.min(3, player.getAbilities().instabuild ? 3 : stack.getCount()) : 1;
+        // The fan throws three; with fewer than three in the stack a sneak-throw throws one.
+        int count = player.isShiftKeyDown() && (player.getAbilities().instabuild || stack.getCount() >= 3) ? 3 : 1;
         float[] spread = count == 3 ? new float[]{-7f, 0f, 7f} : new float[]{0f};
         for (float yaw : spread) {
             BlackKeyEntity key = new BlackKeyEntity(sl, player, stack.copyWithCount(1));
@@ -49,8 +50,8 @@ public class BlackKeyItem extends Item {
             sl.addFreshEntity(key);
         }
         sl.playSound(null, player, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.8f, 1.6f);
-        stack.consume(count, player);
         player.getCooldowns().addCooldown(stack, (count == 3 ? 16 : 6) + (player.isSprinting() ? 14 : 0));
+        stack.consume(count, player);   // after the cooldown: an emptied stack's cooldown would land on air
         return InteractionResult.SUCCESS_SERVER;
     }
 

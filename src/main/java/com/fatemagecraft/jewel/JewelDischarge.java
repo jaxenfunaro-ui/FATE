@@ -68,8 +68,8 @@ public final class JewelDischarge {
         craft.discharge(new JewelContext(player, level, center, prana, element, gem.grade(), resonant));
 
         // Faithful rule: the vessel is spent. No creative exemption.
+        player.getCooldowns().addCooldown(stack, 10);   // before shrinking: an emptied stack's cooldown lands on air
         stack.shrink(1);
-        player.getCooldowns().addCooldown(stack, 10);
         MagusSync.sendNow(player);
         return InteractionResult.SUCCESS_SERVER;
     }

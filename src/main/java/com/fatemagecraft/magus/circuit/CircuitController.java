@@ -57,6 +57,7 @@ public final class CircuitController {
         } else {
             level.playSound(null, player, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.5f, 1.7f);
             player.sendOverlayMessage(Component.translatable("message.fatemagecraft.circuits_off").withStyle(ChatFormatting.DARK_GRAY));
+            if (data.isChanting()) MagicFx.circleStop(player);   // the circle would otherwise spin on for everyone nearby
             data.clearAria();
         }
     }

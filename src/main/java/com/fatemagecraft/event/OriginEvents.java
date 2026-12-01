@@ -94,7 +94,7 @@ public final class OriginEvents {
             }
         }
         DamageSource src = event.getSource();
-        if (src.getEntity() instanceof ServerPlayer attacker && src.getDirectEntity() == attacker
+        if (src.getEntity() instanceof ServerPlayer attacker && com.fatemagecraft.util.Damage.isMelee(src)
                 && origin(attacker) == Origin.CONSUMPTION) {
             MagusData d = ModAttachments.get(attacker);
             d.setOd(d.od() + event.getInflictedDamage());

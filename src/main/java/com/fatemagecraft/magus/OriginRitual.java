@@ -167,6 +167,7 @@ public final class OriginRitual {
         if (t.origin() != null) d.setOrigin(t.origin());
         else if (replace) d.setElements(EnumSet.of(t.element()));
         else d.addElement(t.element());
+        com.fatemagecraft.magus.MagusAwakening.grantStarterCrafts(d);   // the new element's or Origin's craft, now, not at next login
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, AFTERMATH_TICKS, 1, false, false, true));
         p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0, false, false, true));
         p.level().playSound(null, p, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 0.6f);

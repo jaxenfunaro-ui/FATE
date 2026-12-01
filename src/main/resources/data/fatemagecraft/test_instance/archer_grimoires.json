@@ -3,6 +3,6 @@
   "function": "fatemagecraft:archer_grimoires",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 200,
+  "max_ticks": 440,
   "padding": 6
 }

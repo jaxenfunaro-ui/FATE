@@ -145,11 +145,14 @@ public final class Vampirism {
      */
     public static boolean drink(ServerPlayer p, LivingEntity prey) {
         VampireState s = state(p);
-        if (s.rank() == 0 || !prey.isAlive() || prey.is(EntityTypeTags.UNDEAD) || isVampiric(prey)) return false;
+        if (s.rank() == 0 || !p.isAlive() || !prey.isAlive() || prey.is(EntityTypeTags.UNDEAD) || isVampiric(prey)
+                || prey instanceof net.minecraft.world.entity.decoration.ArmorStand) return false;
         ServerLevel level = p.level();
         boolean human = prey instanceof AbstractVillager || prey instanceof Player;
         float gained = human ? HUMAN_BLOOD : ANIMAL_BLOOD;
-        prey.hurtServer(level, level.damageSources().playerAttack(p), BITE_DAMAGE);
+        // Blood only from a bite that lands: not through PvP protection, creative, Taboo or the
+        // prey's invulnerability frames (which also paces repeated bites to vanilla's 10 ticks).
+        if (!prey.hurtServer(level, level.damageSources().playerAttack(p), BITE_DAMAGE)) return false;
         level.playSound(null, p, SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.8f, 0.7f);
         MagicFx.motes(level, prey.getEyePosition(), 8, 0.2, 0.02, 0x8A0F1E);
         // A villager drunk dry by a full Dead Apostle rises as its Dead.

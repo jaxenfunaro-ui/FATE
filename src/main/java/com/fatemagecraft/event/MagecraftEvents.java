@@ -32,7 +32,7 @@ public final class MagecraftEvents {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         float amount = event.getAmount();
         // Melee with a reinforced weapon: the attacker is also the direct source.
-        if (event.getSource().getEntity() instanceof LivingEntity attacker && event.getSource().getDirectEntity() == attacker) {
+        if (event.getSource().getEntity() instanceof LivingEntity attacker && com.fatemagecraft.util.Damage.isMelee(event.getSource())) {
             amount *= Reinforcement.outgoingMultiplier(attacker);
         }
         amount *= Reinforcement.incomingMultiplier(event.getEntity());
@@ -90,5 +90,36 @@ public final class MagecraftEvents {
             if (c == player.getInventory()) continue;
             if (Projection.isExpired(slot.getItem(), now)) slot.set(ItemStack.EMPTY);
         }
+    }
+
+    // ---- Projection: a copy made of prana must not become a real item ----
+    // Vanilla's repair recipe, anvil and grindstone build fresh stacks from their inputs, which
+    // would drop the Projected component: two hollow copies repaired into a permanent item, a
+    // traced copy's enchantments moved onto a real one, or ground into experience.
+
+    private static boolean projected(ItemStack s) {
+        return !s.isEmpty() && s.has(ModDataComponents.PROJECTED.get());
+    }
+
+    @SubscribeEvent
+    public static void onAnvil(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
+        if (projected(event.getLeft()) || projected(event.getRight())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onGrindstone(net.neoforged.neoforge.event.GrindstoneEvent.OnPlaceItem event) {
+        if (projected(event.getTopItem()) || projected(event.getBottomItem())) event.setCanceled(true);
+    }
+
+    /** Anything crafted from a projection is itself a projection, fading with the soonest of its inputs. */
+    @SubscribeEvent
+    public static void onCrafted(net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent event) {
+        com.fatemagecraft.magecraft.craft.Projected soonest = null;
+        Container grid = event.getInventory();
+        for (int i = 0; i < grid.getContainerSize(); i++) {
+            var p = grid.getItem(i).get(ModDataComponents.PROJECTED.get());
+            if (p != null && (soonest == null || p.expiresAt() < soonest.expiresAt())) soonest = p;
+        }
+        if (soonest != null && !event.getCrafting().isEmpty()) event.getCrafting().set(ModDataComponents.PROJECTED.get(), soonest);
     }
 }

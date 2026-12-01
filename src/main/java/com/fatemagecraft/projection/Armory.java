@@ -41,6 +41,12 @@ public record Armory(List<ItemStack> blades, int selected) {
         if (copy.isDamageableItem()) copy.setDamageValue(0);   // the wear goes, the item stays damageable
         copy.remove(ModDataComponents.PROJECTED.get());
         copy.remove(ModDataComponents.REINFORCED.get());
+        // Volatile state is not part of a blade's identity: a Mystic Code's stored Od changes every
+        // half-second while infused, and each change used to be recorded as a new blade until the
+        // armory was full for good. Anvil cost and Overedge likewise.
+        copy.remove(ModDataComponents.MYSTIC_CODE.get());
+        copy.remove(net.minecraft.core.component.DataComponents.REPAIR_COST);
+        copy.remove(ProjectionRegistry.OVEREDGE.get());
         return copy;
     }
 

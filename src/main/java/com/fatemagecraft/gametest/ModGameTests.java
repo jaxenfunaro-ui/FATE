@@ -82,6 +82,7 @@ public final class ModGameTests {
         TESTS.register("volumen_guard", () -> arena(ModGameTests::volumenGuard));
         TESTS.register("azoth_offhand", () -> arena(ModGameTests::azothOffhand));
         TESTS.register("zelretch_beam", () -> arena(ModGameTests::zelretchBeam));
+        TESTS.register("audit_regressions", () -> arena(ModGameTests::auditRegressions));
         TESTS.register("aria_chant", () -> arena(ModGameTests::ariaChant));
         TESTS.register("reinforcement_overload", () -> arena(ModGameTests::reinforcementOverload));
         TESTS.register("projection_tracing", () -> arena(ModGameTests::projectionTracing));
@@ -1145,7 +1146,11 @@ public final class ModGameTests {
     private static void crestWormsAbsorb(GameTestHelper h) {
         ServerPlayer p = magus(h);
         MagusData d = ModAttachments.get(p);
+        // A floor: the plot floats `padding` blocks up, so the zombie used to fall and its fall damage passed for a bite.
+        for (int x = -2; x <= 5; x++) for (int z = -2; z <= 4; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
         var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 1));
+        // Shade it: a zombie burning in the sun lost health without any bite, and could die before the worms arrived.
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
         ModMagecraft.CREST_WORMS.get().perform(p, h.getLevel(), d, 1f);
         h.assertTrue(FamiliarService.familiars(p, FamiliarKind.CREST_WORM).size() == 4, "3 + Mystery worms");
         d.setOd(10);
@@ -1464,6 +1469,63 @@ public final class ModGameTests {
             var t = com.fatemagecraft.eye.EyeService.weighted(r);
             h.assertTrue(t.inbornWeight() > 0, "never born with " + t);
         }
+        h.succeed();
+    }
+
+    /** Regressions for the December 2026 audit: each assertion is one bug that was fixed. */
+    private static void auditRegressions(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+
+        // A stack of gems shares one charge component: infusing it charged all 16 for the Od of one.
+        ItemStack stack = new ItemStack(ModItems.CUT_QUARTZ.get(), 16);
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        p.setShiftKeyDown(true);
+        float od = d.od();
+        for (int i = 0; i < 40; i++) { p.tickCount = i; OdInfusion.tick(p, d); }
+        h.assertTrue(ModItems.CUT_QUARTZ.get().storedOd(p.getMainHandItem()) == 0 && d.od() == od, "a stack of gems is not infused");
+        p.setShiftKeyDown(false);
+
+        // Blood only from a bite that lands: not from an armour stand, not from an untouchable target.
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);   // a creative attacker hurts even invulnerable things
+        com.fatemagecraft.vampire.Vampirism.turn(p, com.fatemagecraft.vampire.Vampirism.UNDEAD, null);
+        float blood = com.fatemagecraft.vampire.Vampirism.state(p).blood();
+        var stand = h.spawn(EntityTypes.ARMOR_STAND, new BlockPos(1, 1, 0));
+        h.assertTrue(!com.fatemagecraft.vampire.Vampirism.drink(p, stand), "an armour stand has no blood");
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-1, 1, 0));
+        pig.setPermanentlyInvulnerable(true);
+        h.assertTrue(!com.fatemagecraft.vampire.Vampirism.drink(p, pig), "no blood when the bite is refused");
+        h.assertTrue(com.fatemagecraft.vampire.Vampirism.state(p).blood() == blood, "and no blood gained");
+        pig.setPermanentlyInvulnerable(false);
+        h.assertTrue(com.fatemagecraft.vampire.Vampirism.drink(p, pig), "a landed bite drinks");
+        h.assertTrue(!com.fatemagecraft.vampire.Vampirism.drink(p, pig), "a second bite inside the pig's invulnerability frames does not");
+
+        // The Volumen stops blows and projectiles only, not spells.
+        ItemStack vol = new ItemStack(ModItems.VOLUMEN_HYDRARGYRUM.get());
+        ModItems.VOLUMEN_HYDRARGYRUM.get().setStoredOd(vol, 100);
+        MysticCodeItem.setState(vol, MysticCodeItem.state(vol).withMode(VolumenHydrargyrumItem.AUTO_GUARD).withActive(true));
+        p.getInventory().setItem(9, vol);
+        Pig attacker = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 3));
+        h.assertTrue(!VolumenHydrargyrumItem.tryGuard(p, level.damageSources().indirectMagic(attacker, attacker), 5), "a spell gets through the mercury");
+        h.assertTrue(VolumenHydrargyrumItem.tryGuard(p, level.damageSources().mobAttack(attacker), 5), "a blow does not");
+
+        // Overedge lasts only while the blades are reinforced.
+        ItemStack kanshou = new ItemStack(com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get());
+        kanshou.set(com.fatemagecraft.projection.ProjectionRegistry.OVEREDGE.get(), net.minecraft.util.Unit.INSTANCE);
+        double plain = kanshou.getAttributeModifiers().compute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 1.0, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        double withEvent = net.neoforged.neoforge.common.CommonHooks.computeModifiedAttributes(kanshou, kanshou.getAttributeModifiers())
+                .compute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 1.0, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        h.assertTrue(withEvent == plain, "an unreinforced Overedge blade gets no bonus (" + plain + " vs " + withEvent + ")");
+
+        // A projected copy is not a crest Core.
+        p.getInventory().clearContent();
+        ItemStack copy = new ItemStack(ModItems.AZOTH_DAGGER.get());
+        copy.set(ModDataComponents.PROJECTED.get(), new com.fatemagecraft.magecraft.craft.Projected(Long.MAX_VALUE / 8, false));
+        p.getInventory().setItem(0, copy);
+        p.experienceLevel = 30;
+        d.setCrest(null);
+        h.assertTrue(!com.fatemagecraft.lineage.LineageService.found(p, d) && d.crest().isEmpty(), "a projected dagger cannot found a lineage");
         h.succeed();
     }
 }

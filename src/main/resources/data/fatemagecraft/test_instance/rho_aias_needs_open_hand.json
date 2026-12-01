@@ -3,6 +3,6 @@
   "function": "fatemagecraft:rho_aias_needs_open_hand",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 260,
+  "max_ticks": 500,
   "padding": 6
 }

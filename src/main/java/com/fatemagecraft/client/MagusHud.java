@@ -92,7 +92,7 @@ public final class MagusHud {
         animate(d);
         fade = alpha;
         Font font = mc.font;
-        float t = System.currentTimeMillis() / 1000f;
+        float t = System.currentTimeMillis() % 1_000_000L / 1000f;   // keep it small: a float of epoch millis steps every ~131 s
 
         int y = Y;
         circuits(g, font, d, y, t);

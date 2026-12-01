@@ -3,6 +3,6 @@
   "function": "fatemagecraft:broken_phantasm_burst",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 240,
+  "max_ticks": 480,
   "padding": 6
 }

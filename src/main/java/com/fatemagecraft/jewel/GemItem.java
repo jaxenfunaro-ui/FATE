@@ -52,9 +52,10 @@ public class GemItem extends Item implements OdVessel {
     // ---- Use ----
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        // A cut diamond held in a ready Ritual Circle is offered to Spiritual Surgery, not broken.
-        if (this.grade == GemGrade.DIAMOND && com.fatemagecraft.eye.EyeRitual.begin(player, player.getItemInHand(hand)))
-            return InteractionResult.CONSUME;
+        // A cut diamond held in a Ritual Circle is offered to Spiritual Surgery. If the rite refuses
+        // (closed circuits, missing reagents), it says why; the diamond must not burst instead.
+        if (this.grade == GemGrade.DIAMOND && com.fatemagecraft.eye.EyeRitual.circleUnder(player) != null)
+            return com.fatemagecraft.eye.EyeRitual.begin(player, player.getItemInHand(hand)) ? InteractionResult.CONSUME : InteractionResult.FAIL;
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         return JewelDischarge.discharge(sp, hand, player.getItemInHand(hand), this);
     }

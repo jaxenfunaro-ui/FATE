@@ -11,6 +11,11 @@ public final class ModNetwork {
 
     private static final String PROTOCOL = "8";
 
+    /** Only a living player who is not spectating may work magecraft (no casting from a corpse or as a ghost). */
+    public static boolean canAct(ServerPlayer sp) {
+        return sp.isAlive() && !sp.isSpectator();
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
 
@@ -21,7 +26,7 @@ public final class ModNetwork {
         registrar.playToClient(OpenTablePayload.TYPE, OpenTablePayload.STREAM_CODEC);
         registrar.playToClient(FamiliarPayloads.ViewThrough.TYPE, FamiliarPayloads.ViewThrough.STREAM_CODEC);
         registrar.playToServer(FamiliarPayloads.Command.TYPE, FamiliarPayloads.Command.STREAM_CODEC, (payload, ctx) -> {
-            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (!(ctx.player() instanceof ServerPlayer sp) || !canAct(sp)) return;
             switch (payload.action()) {
                 case FamiliarPayloads.Command.ORDER -> com.fatemagecraft.familiar.FamiliarService.cycleOrders(sp);
                 case FamiliarPayloads.Command.DISMISS -> com.fatemagecraft.familiar.FamiliarService.dismissAll(sp);
@@ -34,10 +39,10 @@ public final class ModNetwork {
         });
 
         registrar.playToServer(com.fatemagecraft.projection.ArmoryPayload.TYPE, com.fatemagecraft.projection.ArmoryPayload.STREAM_CODEC, (payload, ctx) -> {
-            if (ctx.player() instanceof ServerPlayer sp) com.fatemagecraft.projection.ArmoryPayload.handle(sp, payload);
+            if (ctx.player() instanceof ServerPlayer sp && canAct(sp)) com.fatemagecraft.projection.ArmoryPayload.handle(sp, payload);
         });
         registrar.playToServer(EyePayload.TYPE, EyePayload.STREAM_CODEC, (payload, ctx) -> {
-            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (!(ctx.player() instanceof ServerPlayer sp) || !canAct(sp)) return;
             if (payload.action() == EyePayload.TOGGLE) com.fatemagecraft.eye.EyeService.toggle(sp);
             else if (payload.action() == EyePayload.SLOT)
                 sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, p) -> new com.fatemagecraft.eye.EyeMenu(id, inv,
@@ -46,13 +51,13 @@ public final class ModNetwork {
 
         registrar.playToServer(TableActionPayload.TYPE, TableActionPayload.STREAM_CODEC,
                 (payload, ctx) -> {
-                    if (ctx.player() instanceof ServerPlayer sp)
+                    if (ctx.player() instanceof ServerPlayer sp && canAct(sp))
                         com.fatemagecraft.lineage.LineageService.act(sp, payload.action(), payload.craft().orElse(null));
                 });
 
         registrar.playToServer(ToggleCircuitsPayload.TYPE, ToggleCircuitsPayload.STREAM_CODEC,
                 (payload, ctx) -> {
-                    if (ctx.player() instanceof ServerPlayer sp) {
+                    if (ctx.player() instanceof ServerPlayer sp && canAct(sp)) {
                         CircuitController.toggle(sp);
                         MagusSync.sendNow(sp);
                     }
@@ -60,7 +65,7 @@ public final class ModNetwork {
 
         registrar.playToServer(ChantPayload.TYPE, ChantPayload.STREAM_CODEC,
                 (payload, ctx) -> {
-                    if (!(ctx.player() instanceof ServerPlayer sp)) return;
+                    if (!(ctx.player() instanceof ServerPlayer sp) || !canAct(sp)) return;
                     switch (payload.action()) {
                         case TOGGLE -> AriaChant.toggle(sp);
                         case NEXT_CRAFT -> AriaChant.cycleCraft(sp);
