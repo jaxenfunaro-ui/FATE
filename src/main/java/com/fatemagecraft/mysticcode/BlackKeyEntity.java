@@ -29,6 +29,8 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
     /** Conceptual weapon of the Church: devastating against the undead and Dead Apostles. */
     public static final float UNDEAD_MULTIPLIER = 2.5f;
     public static final int PIN_TICKS = 60;
+    /** How long a Key's wound keeps a vampire from restoring itself. */
+    public static final int PURIFY_TICKS = 200;
     private static final int HOLY = 0xCFE8FF;
 
     public BlackKeyEntity(EntityType<? extends BlackKeyEntity> type, Level level) {
@@ -53,6 +55,7 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
         target.hurtServer(sl, damageSources().thrown(this, getOwner()), damage);
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PIN_TICKS, 3, false, false, true));
         target.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, PIN_TICKS, 0, false, false, true));
+        if (target.is(ModTags.VAMPIRIC)) target.addEffect(new MobEffectInstance(ModEffects.PURIFIED, PURIFY_TICKS, 0, false, false, true));
         if (unholy) MagicFx.glyphs(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 10, 0.3, HOLY);
     }
 

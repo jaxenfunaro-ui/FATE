@@ -3,7 +3,20 @@ package com.fatemagecraft.gametest;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModTags;
+import com.fatemagecraft.mysticcode.BlackKeyEntity;
+import com.fatemagecraft.registry.ModEffects;
+import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.vampire.DeadApostle;
 import com.fatemagecraft.vampire.Ghoul;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.MoonPhase;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.Vec3;
 import com.fatemagecraft.vampire.TheDead;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +30,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.function.Consumer;
 
 /** In-game tests for Phase 10 (the Holy Church and Dead Apostles), each bound to a test_instance JSON. */
+@SuppressWarnings("removal")
 public final class VampireGameTests {
     private VampireGameTests() {}
 
@@ -25,6 +39,7 @@ public final class VampireGameTests {
 
     static {
         TESTS.register("the_dead_and_ghoul", () -> VampireGameTests::theDeadAndGhoul);
+        TESTS.register("dead_apostle_restoration", () -> VampireGameTests::deadApostleRestoration);
     }
 
     public static void register(IEventBus modBus) {
@@ -57,5 +72,49 @@ public final class VampireGameTests {
         h.assertTrue(dead.isDeadOrDying() && ghoul.isDeadOrDying(), "the sire's dead crumble with it");
         h.assertTrue(stray.isAlive(), "a stray does not");
         h.succeed();
+    }
+
+    private static void deadApostleRestoration(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.assertTrue(DeadApostle.moonFactor(MoonPhase.FULL_MOON) == 1f && DeadApostle.moonFactor(MoonPhase.NEW_MOON) == 0.25f,
+                "the Curse of Restoration waxes and wanes with the moon");
+
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(0, 1, 0));
+        apostle.setHealth(40);
+        float back = apostle.restore();
+        h.assertTrue(back >= 1f && apostle.getHealth() == 40 + back, "its wounds wind back");
+        h.assertTrue(apostle.blood() == DeadApostle.MAX_BLOOD - back, "at the cost of blood");
+        apostle.setBlood(0);
+        h.assertTrue(apostle.restore() == 0, "with no blood there is no restoration");
+
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 0));
+        apostle.setBlood(50);
+        h.assertTrue(apostle.doHurtTarget(level, pig) && apostle.blood() == 50 + DeadApostle.BITE_BLOOD, "a bite on the living refills it");
+
+        Villager villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+        apostle.killedEntity(level, villager, level.damageSources().generic());
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> apostle.getUUID().equals(d.sire())).size() == 1,
+                "a villager it kills rises as its Dead");
+
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 3.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, apostle.getEyePosition());
+        float yaw = p.getYRot(), pitch = p.getXRot();
+        p.snapTo(at.x, at.y, at.z, yaw + 180, pitch);
+        p.setYHeadRot(yaw + 180);   // a player's gaze follows the head, which snapTo leaves alone
+        h.assertTrue(!apostle.enchant(p), "no eye contact, no Enchantment");
+        p.snapTo(at.x, at.y, at.z, yaw, pitch);
+        p.setYHeadRot(yaw);
+        h.assertTrue(apostle.enchant(p) && p.hasEffect(MobEffects.SLOWNESS), "meeting its eyes holds the victim");
+
+        BlackKeyEntity key = new BlackKeyEntity(level, p, new ItemStack(ModItems.BLACK_KEY.get()));
+        key.shootFromRotation(p, pitch, yaw, 0f, 2.4f, 0f);
+        level.addFreshEntity(key);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(apostle.hasEffect(ModEffects.PURIFIED), "a Black Key's wound purifies");
+            h.assertTrue(apostle.getHealth() < apostle.getMaxHealth() && apostle.restore() == 0, "and the wound will not wind back");
+            h.succeed();
+        });
     }
 }
