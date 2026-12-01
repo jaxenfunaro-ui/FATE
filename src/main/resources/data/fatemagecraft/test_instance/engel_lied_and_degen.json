@@ -3,6 +3,6 @@
   "function": "fatemagecraft:engel_lied_and_degen",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 80,
+  "max_ticks": 240,
   "padding": 16
 }

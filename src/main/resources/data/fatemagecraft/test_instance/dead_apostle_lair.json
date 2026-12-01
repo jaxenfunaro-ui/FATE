@@ -3,6 +3,6 @@
   "function": "fatemagecraft:dead_apostle_lair",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 80,
+  "max_ticks": 240,
   "padding": 32
 }

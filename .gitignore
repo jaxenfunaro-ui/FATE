@@ -8,3 +8,4 @@ out/
 bin/
 run-server/
 run-screenshots/
+__pycache__/

@@ -139,24 +139,10 @@ public final class ModGameTests {
         TESTS.register("eye_inborn", () -> arena(ModGameTests::eyeInborn));
     }
 
-    /**
-     * A test only force-loads the chunks under its structure, and ours is the one-block
-     * minecraft:empty, but tests place mobs, familiars and items blocks away from it. Near a chunk
-     * border those land in a chunk that never ticks, so the test fails at random. Force-load the
-     * chunks around it too; the runner unforces every forced chunk when the batch ends.
-     */
+    /** Every test runs in a ticking arena (see {@link TestArena}). */
     private static Consumer<GameTestHelper> arena(Consumer<GameTestHelper> test) {
-        return h -> {
-            BlockPos o = h.absolutePos(BlockPos.ZERO);
-            for (int cx = (o.getX() - ARENA) >> 4; cx <= (o.getX() + ARENA) >> 4; cx++)
-                for (int cz = (o.getZ() - ARENA) >> 4; cz <= (o.getZ() + ARENA) >> 4; cz++)
-                    h.getLevel().setChunkForced(cx, cz, true);
-            test.accept(h);
-        };
+        return TestArena.arena(test);
     }
-
-    /** Blocks around a test's origin that must tick (a Bounded Field's radius plus a margin). */
-    private static final int ARENA = 24;
 
     public static void register(IEventBus modBus) {
         TESTS.register(modBus);
@@ -846,7 +832,10 @@ public final class ModGameTests {
         h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
         var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
         var be = field(h, p, BoundedFieldMode.ALARM);
-        h.runAfterDelay(2, () -> {
+        // Steps in a sequence, not a delayed step that schedules another: the runner iterates its
+        // delayed steps while they run, so adding one from inside is not safe.
+        WorkshopBlockEntity[] second = new WorkshopBlockEntity[1];
+        h.startSequence().thenExecuteAfter(2, () -> {
             WorkshopService.claim(p, ws);
             h.assertTrue(d.workshop().isPresent() && d.workshop().get().pos().equals(ws.getBlockPos()), "the claim is remembered");
             h.assertTrue(WorkshopService.inside(p) == ws, "standing in my Workshop");
@@ -856,14 +845,12 @@ public final class ModGameTests {
 
             BlockPos rel2 = new BlockPos(4, 1, 0);
             h.setBlock(rel2, ModBlocks.WORKSHOP_CORE.get());
-            var ws2 = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel2));
-            h.runAfterDelay(2, () -> {
-                WorkshopService.claim(p, ws2);
-                h.assertTrue(ws.owner() == null, "claiming a new Workshop abandons the old one");
-                h.assertTrue(WorkshopService.inside(p) == ws2, "now standing in the new one");
-                h.succeed();
-            });
-        });
+            second[0] = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel2));
+        }).thenExecuteAfter(2, () -> {
+            WorkshopService.claim(p, second[0]);
+            h.assertTrue(ws.owner() == null, "claiming a new Workshop abandons the old one");
+            h.assertTrue(WorkshopService.inside(p) == second[0], "now standing in the new one");
+        }).thenSucceed();
     }
 
     // =====================================================================================

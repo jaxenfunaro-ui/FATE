@@ -48,14 +48,14 @@ public final class VampireGameTests {
             DeferredRegister.create(Registries.TEST_FUNCTION, FateMagecraft.MOD_ID);
 
     static {
-        TESTS.register("the_dead_and_ghoul", () -> VampireGameTests::theDeadAndGhoul);
-        TESTS.register("dead_apostle_restoration", () -> VampireGameTests::deadApostleRestoration);
-        TESTS.register("black_key_rites", () -> VampireGameTests::blackKeyRites);
-        TESTS.register("sacraments", () -> VampireGameTests::sacraments);
-        TESTS.register("church_arms", () -> VampireGameTests::churchArms);
-        TESTS.register("church_structure", () -> VampireGameTests::churchStructure);
-        TESTS.register("player_vampirism", () -> VampireGameTests::playerVampirism);
-        TESTS.register("dead_apostle_lair", () -> VampireGameTests::deadApostleLair);
+        TESTS.register("the_dead_and_ghoul", () -> TestArena.arena(VampireGameTests::theDeadAndGhoul));
+        TESTS.register("dead_apostle_restoration", () -> TestArena.arena(VampireGameTests::deadApostleRestoration));
+        TESTS.register("black_key_rites", () -> TestArena.arena(VampireGameTests::blackKeyRites));
+        TESTS.register("sacraments", () -> TestArena.arena(VampireGameTests::sacraments));
+        TESTS.register("church_arms", () -> TestArena.arena(VampireGameTests::churchArms));
+        TESTS.register("church_structure", () -> TestArena.arena(VampireGameTests::churchStructure));
+        TESTS.register("player_vampirism", () -> TestArena.arena(VampireGameTests::playerVampirism));
+        TESTS.register("dead_apostle_lair", () -> TestArena.arena(VampireGameTests::deadApostleLair));
     }
 
     public static void register(IEventBus modBus) {
