@@ -287,6 +287,39 @@ The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk regi
 
 `/magus eyes <player> give <eye> | clear` puts an attuned eye in the slot; `/magus info` shows it.
 
+## Phase 10: the Holy Church & Dead Apostles (in progress)
+
+After the TYPE-MOON wiki's "Holy Church", "Sacraments", "Black Key", "Dead Apostle" (2000 and Remake) and "The Twenty-seven Dead Apostle Ancestors" pages. Vampires follow the Tsukihime Remake's ranks; the Black Key rites come from both continuities. Code in `.church` and `.vampire`; every number is a gap-fill.
+
+### The Church
+
+- **Black Keys** now leave a vampire **Purified** for 10 s: the Key "call[s] forth the original laws of nature" it obeyed as a human, so the wound will not restore. Thrown at a sprint they use the **Iron Plate Effect** (1.5x damage and a heavy shove).
+- **Burial rites** are engraved by crafting a Key with a reagent, and take effect on whatever the Key pierces: **Cremation** (blaze powder, bursts into flame), **Internment** (clay, turns to stone), **Mummification** (sand, withers dry), **Excarnation** (feather, crows pick the target apart).
+- **Baptism Rite** (chant, no prana): "overwhelming against Spiritual Bodies" (vexes, phantoms, ghasts), barely touches the walking dead, and cannot reach a Dead Apostle or a Servant. A priest teaches it freely (sneak-use him).
+- **Temple** (chant, four Black Keys): a 6-block Bounded Field for 30 s whose wall burns and throws back any vampire that touches it, in or out.
+- **Ash Lock**: held in either hand it stops a projectile outright; in the main hand its blows land 5 harder. **Executor's Vestments** (chest) take 80% off projectiles, nothing off blades.
+- **Executors** hunt vampires (mob or player) and magi under the Taboo effect with thrown Black Keys. **Priests** sell Keys, Ash Locks and vestments.
+- **Churches** generate in plains, meadows and forests, after the Kotomine Church: a priest at the altar, an Executor inside the door.
+
+### Vampires
+
+| Rank | Name | In the mod |
+|------|------|-----------|
+| I | The Dead (Corpse) | mindless corpse bound to a sire; burns in the sun |
+| II | Ghoul | faster, stronger, mends itself on what it kills |
+| III | Undead | where a turned player starts |
+| IV, V | Nightkin, Nightmare | reached by blood drunk (60, 180); only weakened by the sun |
+| VI | Dead Apostle | the mob; for a player, 360 blood drunk and no living sire |
+
+- A **Dead Apostle** restores 1 to 4 health a second by the moon's phase (the **Curse of Restoration**), paid in blood it refills by biting. Villagers it kills rise as its Dead, and a player who meets its eyes is held (Mystic Eye Killers shut them out). When it dies, everything it sired dies with it and it leaves a **Vial of Black Blood**.
+- **Becoming one:** killed by a Dead Apostle, a magus with 20 or more circuits rises as an Undead bound to it; anyone else's corpse rises as the Dead. Or a magus turns themself at the Ritual Circle with four vials of black blood on the pedestals (the Origin ritual's rite, Azoth Dagger in hand), and has no sire.
+- **Being one:** blood drains slowly and the body breaks down at zero; sneak-use the living with an empty hand to drink (animals 6, villagers and players 15). Strength and speed rise with rank. Sunlight burns (a helmet shades you). At Rank VI you are given the Mystic Eyes of Enchantment, and villagers you drink dry rise as your Dead.
+- **Lairs** generate in dark forests, taigas and swamps: a windowless keep, the Dead in the hall, and in the cellar a coffin, a Dead Apostle lord (160 health) and its Ghouls.
+
+Not yet done: models for the new mobs (the Dead, Ghouls and Dead Apostles wear the zombie; the clergy borrow Rodin's rig), item and effect icons, a blood display, and grimoires beyond the two Sacraments. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
+
+Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

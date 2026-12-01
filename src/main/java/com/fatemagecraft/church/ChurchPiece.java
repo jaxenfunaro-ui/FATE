@@ -62,6 +62,8 @@ public class ChurchPiece extends ScatteredFeaturePiece {
         generateBox(l, bb, MID - 2, 1, 0, MID + 2, 1, NAVE, base, air, false);
         generateBox(l, bb, 1, 1, NAVE + 1, WIDTH - 2, 1, LENGTH - 2, air, air, false);
         generateBox(l, bb, MID - 1, 1, 1, MID + 1, 1, NAVE - 1, air, air, false);
+        // No flat ceiling: the nave is open to the rafters, so the round window shows from inside.
+        generateBox(l, bb, 1, 5, NAVE + 1, WIDTH - 2, 5, LENGTH - 2, air, air, false);
         // The door, and the arch from the tower into the nave.
         generateBox(l, bb, MID, 1, 0, MID, 3, 0, air, air, false);
         generateBox(l, bb, MID - 1, 1, NAVE, MID + 1, 3, NAVE, air, air, false);

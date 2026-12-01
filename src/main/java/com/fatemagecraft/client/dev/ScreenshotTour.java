@@ -616,6 +616,29 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> mc.options.setCameraType(CameraType.FIRST_PERSON)));
         s.add(shot(10, "40_falchions_first_person"));
 
+        // ---- Phase 10: the church and the Dead Apostle's lair ----
+        s.add(new Step(2, () -> {
+            cmd("difficulty easy");   // the tour world is peaceful, where vampires cannot stand
+            cmd("gamerule spawn_mobs false");
+            cmd("place structure fatemagecraft:church 400 -60 0");
+            cmd("tp @p 386.5 -55 -13 -43 2");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }));
+        s.add(shot(60, "41_church"));
+        // from just inside the door down the aisle to the altar, then from the altar back
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest] feet run tp @p ^ ^1.2 ^9 facing entity @e[type=fatemagecraft:priest,limit=1,sort=nearest]")));
+        s.add(shot(30, "41_church_nave"));
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] run tp @p ~ ~3 ~ facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest]")));
+        s.add(shot(30, "41_church_altar"));
+        s.add(new Step(2, () -> {
+            cmd("place structure fatemagecraft:dead_apostle_lair 480 -60 0");
+            cmd("tp @p 466.5 -55 -13 -43 2");
+        }));
+        s.add(shot(60, "42_lair"));
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest] run tp @p ~3 ~2 ~3 facing entity @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest]")));
+        s.add(shot(30, "42_lair_cellar"));
+        s.add(new Step(2, () -> cmd("difficulty peaceful")));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {
