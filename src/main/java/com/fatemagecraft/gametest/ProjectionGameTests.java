@@ -216,6 +216,7 @@ public final class ProjectionGameTests {
     private static void rhoAiasStopsArrows(GameTestHelper h) {
         ServerPlayer p = tracer(h);
         p.snapTo(p.getX(), p.getY(), p.getZ(), -90, 0);           // facing +X
+        p.setYHeadRot(-90);                                       // a player looks where the head points, which snapTo leaves alone
         RhoAiasEntity shield = RhoAias.open(p, ModAttachments.get(p));
         h.assertTrue(shield != null && shield.petals() == 4, "four petals open outside the marble");
         Vec3 from = p.getEyePosition().add(6, -0.2, 0);
