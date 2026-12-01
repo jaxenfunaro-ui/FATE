@@ -218,6 +218,7 @@
   "entity.fatemagecraft.priest": "Priest",
   "item.fatemagecraft.ash_lock": "Ash Lock",
   "item.fatemagecraft.black_blood": "Vial of Black Blood",
+  "hud.fatemagecraft.blood": "BLOOD · %s",
   "vampire.fatemagecraft.rank_3": "Undead (Rank III)",
   "vampire.fatemagecraft.rank_4": "Nightkin (Rank IV)",
   "vampire.fatemagecraft.rank_5": "Nightmare (Rank V)",

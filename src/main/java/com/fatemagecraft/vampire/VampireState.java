@@ -29,6 +29,13 @@ public record VampireState(int rank, float blood, float drunk, Optional<UUID> si
             Codec.BOOL.optionalFieldOf("eyed", false).forGetter(VampireState::eyed)
     ).apply(i, VampireState::new));
 
+    /** What the owner's client needs for the HUD: rank and blood. The rest stays on the server. */
+    public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, VampireState> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.composite(
+                    net.minecraft.network.codec.ByteBufCodecs.VAR_INT, VampireState::rank,
+                    net.minecraft.network.codec.ByteBufCodecs.FLOAT, VampireState::blood,
+                    (rank, blood) -> new VampireState(rank, blood, 0, Optional.empty(), false));
+
     public VampireState withRank(int r) { return new VampireState(r, blood, drunk, sire, eyed); }
     public VampireState withBlood(float b) { return new VampireState(rank, Math.clamp(b, 0f, Vampirism.MAX_BLOOD), drunk, sire, eyed); }
     public VampireState withDrunk(float d) { return new VampireState(rank, blood, d, sire, eyed); }

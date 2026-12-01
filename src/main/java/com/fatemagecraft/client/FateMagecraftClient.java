@@ -146,18 +146,31 @@ public final class FateMagecraftClient {
         event.register(EyeClient.TOGGLE_EYES);
     }
 
+    private static boolean hasRig(net.minecraft.client.renderer.entity.EntityRendererProvider.Context context, String rig) {
+        return context.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                com.fatemagecraft.FateMagecraft.MOD_ID, "geckolib/models/entity/" + rig + ".geo.json")).isPresent();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T extends com.fatemagecraft.vampire.TheDead> net.minecraft.client.renderer.entity.EntityRenderer<T, ?> vampire(
+            net.minecraft.client.renderer.entity.EntityRendererProvider.Context context, String rig) {
+        return hasRig(context, rig) ? new com.fatemagecraft.client.vfx.RigRenderer<>(context, rig)
+                : (net.minecraft.client.renderer.entity.EntityRenderer) new net.minecraft.client.renderer.entity.ZombieRenderer(context);
+    }
+
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
         event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
         event.registerEntityRenderer(ModEntities.EYE_MERCHANT.get(), com.fatemagecraft.client.vfx.EyeMerchantRenderer::new);
-        // shortcut: the Dead and Ghouls wear the vanilla zombie until their Blockbench models land (Phase 10 step 8).
-        event.registerEntityRenderer(ModEntities.THE_DEAD.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.GHOUL.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+        // Phase 10 mobs: each uses its own Blockbench rig once it is exported, and a stand-in until then
+        // (the vampires wear the vanilla zombie, the clergy borrow Rodin's rig).
+        event.registerEntityRenderer(ModEntities.THE_DEAD.get(), c -> vampire(c, "the_dead"));
+        event.registerEntityRenderer(ModEntities.GHOUL.get(), c -> vampire(c, "ghoul"));
+        event.registerEntityRenderer(ModEntities.DEAD_APOSTLE.get(), c -> vampire(c, "dead_apostle"));
+        event.registerEntityRenderer(ModEntities.EXECUTOR.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "executor") ? "executor" : "eye_merchant"));
+        event.registerEntityRenderer(ModEntities.PRIEST.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "priest") ? "priest" : "eye_merchant"));
         // The Temple is drawn by its VFX rings; the entity itself has no body.
         event.registerEntityRenderer(ModEntities.TEMPLE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.EXECUTOR.get(), com.fatemagecraft.client.vfx.ChurchmanRenderer::new);
-        event.registerEntityRenderer(ModEntities.PRIEST.get(), com.fatemagecraft.client.vfx.ChurchmanRenderer::new);
-        event.registerEntityRenderer(ModEntities.DEAD_APOSTLE.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
         event.registerBlockEntityRenderer(com.fatemagecraft.registry.ModBlockEntities.RITUAL_PEDESTAL.get(), com.fatemagecraft.client.vfx.PedestalRenderer::new);
         com.fatemagecraft.familiar.FamiliarTypes.all().values().forEach(h ->
                 event.registerEntityRenderer(h.get(), com.fatemagecraft.client.vfx.FamiliarRenderer::new));

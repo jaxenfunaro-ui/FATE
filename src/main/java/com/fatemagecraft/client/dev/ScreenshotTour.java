@@ -631,13 +631,21 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] run tp @p ~ ~3 ~ facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest]")));
         s.add(shot(30, "41_church_altar"));
         s.add(new Step(2, () -> {
-            cmd("place structure fatemagecraft:dead_apostle_lair 480 -60 0");
-            cmd("tp @p 466.5 -55 -13 -43 2");
+            // the flat world is too shallow for the cellar: raise the ground under the lair first
+            cmd("fill 470 -60 -10 500 -52 20 minecraft:stone");
+            cmd("place structure fatemagecraft:dead_apostle_lair 480 -51 0");
+            cmd("tp @p 466.5 -46 -13 -43 2");
         }));
         s.add(shot(60, "42_lair"));
         s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest] run tp @p ~3 ~2 ~3 facing entity @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest]")));
         s.add(shot(30, "42_lair_cellar"));
-        s.add(new Step(2, () -> cmd("difficulty peaceful")));
+        // the blood gauge of a vampire player
+        s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.vampire.Vampirism.turn(sp, com.fatemagecraft.vampire.Vampirism.NIGHTKIN, null))));
+        s.add(shot(30, "43_vampire_hud"));
+        s.add(new Step(2, () -> {
+            onServer(sp -> sp.setData(com.fatemagecraft.registry.ModAttachments.VAMPIRE, com.fatemagecraft.vampire.VampireState.HUMAN));
+            cmd("difficulty peaceful");
+        }));
 
         // ---- done ----
         s.add(new Step(20, () -> {

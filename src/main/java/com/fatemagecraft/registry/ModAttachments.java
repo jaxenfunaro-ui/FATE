@@ -53,6 +53,7 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.VampireState.HUMAN)
                     .serialize(com.fatemagecraft.vampire.VampireState.MAP_CODEC)
                     .copyOnDeath()
+                    .sync(com.fatemagecraft.vampire.VampireState.STREAM_CODEC)
                     .build());
 
     public static MagusData get(Player player) {

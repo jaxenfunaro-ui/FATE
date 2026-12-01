@@ -21,8 +21,22 @@ import java.util.UUID;
  * "should a Dead Apostle be killed then all of its children vampires should die as well"
  * (see {@link VampireEvents}).
  */
-public class TheDead extends Zombie {
+public class TheDead extends Zombie implements com.geckolib.animatable.GeoEntity {
+    private final com.geckolib.animatable.instance.AnimatableInstanceCache geoCache = com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+    private static final com.geckolib.animation.RawAnimation IDLE = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.idle");
+    private static final com.geckolib.animation.RawAnimation WALK = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.walk");
     private @Nullable UUID sire;
+
+    @Override
+    public void registerControllers(com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new com.geckolib.animation.AnimationController<TheDead>("main", 4,
+                test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
+    }
+
+    @Override
+    public com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
 
     public TheDead(EntityType<? extends TheDead> type, Level level) {
         super(type, level);

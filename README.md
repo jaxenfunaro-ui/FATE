@@ -313,10 +313,10 @@ After the TYPE-MOON wiki's "Holy Church", "Sacraments", "Black Key", "Dead Apost
 
 - A **Dead Apostle** restores 1 to 4 health a second by the moon's phase (the **Curse of Restoration**), paid in blood it refills by biting. Villagers it kills rise as its Dead, and a player who meets its eyes is held (Mystic Eye Killers shut them out). When it dies, everything it sired dies with it and it leaves a **Vial of Black Blood**.
 - **Becoming one:** killed by a Dead Apostle, a magus with 20 or more circuits rises as an Undead bound to it; anyone else's corpse rises as the Dead. Or a magus turns themself at the Ritual Circle with four vials of black blood on the pedestals (the Origin ritual's rite, Azoth Dagger in hand), and has no sire.
-- **Being one:** blood drains slowly and the body breaks down at zero; sneak-use the living with an empty hand to drink (animals 6, villagers and players 15). Strength and speed rise with rank. Sunlight burns (a helmet shades you). At Rank VI you are given the Mystic Eyes of Enchantment, and villagers you drink dry rise as your Dead.
+- **Being one:** blood drains slowly and the body breaks down at zero; sneak-use the living with an empty hand to drink (animals 6, villagers and players 15). Strength and speed rise with rank. Sunlight burns (a helmet shades you). Your blood and rank show as a red gauge on the HUD. At Rank VI you are given the Mystic Eyes of Enchantment, and villagers you drink dry rise as your Dead.
 - **Lairs** generate in dark forests, taigas and swamps: a windowless keep, the Dead in the hall, and in the cellar a coffin, a Dead Apostle lord (160 health) and its Ghouls.
 
-Not yet done: models for the new mobs (the Dead, Ghouls and Dead Apostles wear the zombie; the clergy borrow Rodin's rig), item and effect icons, a blood display, and grimoires beyond the two Sacraments. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
+Not yet done: models for the new mobs (the Dead, Ghouls and Dead Apostles wear the zombie; the clergy borrow Rodin's rig), item and effect icons, and grimoires beyond the two Sacraments. The rigs are scripted in `tools/blockbench/phase10_mobs.js` and the renderers switch to each mob's own rig as soon as its `geckolib/models/entity/<mob>.geo.json` exists. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
 
 Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
 
