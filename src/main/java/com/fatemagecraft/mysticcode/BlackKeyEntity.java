@@ -31,7 +31,15 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
     public static final int PIN_TICKS = 60;
     /** How long a Key's wound keeps a vampire from restoring itself. */
     public static final int PURIFY_TICKS = 200;
+    /** Iron Plate Effect: how much harder the martial throw lands. */
+    public static final float IRON_PLATE_MULTIPLIER = 1.5f;
     private static final int HOLY = 0xCFE8FF;
+
+    /**
+     * Iron Plate Effect (鉄甲作用): "a secret martial arts technique rather than a form of magecraft"
+     * that multiplies the force of impact, likened to being struck by a car.
+     */
+    public boolean ironPlate;
 
     public BlackKeyEntity(EntityType<? extends BlackKeyEntity> type, Level level) {
         super(type, level);
@@ -51,11 +59,18 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
         super.onHitEntity(hit);
         if (!(level() instanceof ServerLevel sl) || !(hit.getEntity() instanceof LivingEntity target)) return;
         boolean unholy = target.is(EntityTypeTags.UNDEAD) || target.is(ModTags.VAMPIRIC);
-        float damage = BASE_DAMAGE * (unholy ? UNDEAD_MULTIPLIER : 1f);
+        float damage = BASE_DAMAGE * (unholy ? UNDEAD_MULTIPLIER : 1f) * (ironPlate ? IRON_PLATE_MULTIPLIER : 1f);
         target.hurtServer(sl, damageSources().thrown(this, getOwner()), damage);
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PIN_TICKS, 3, false, false, true));
         target.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, PIN_TICKS, 0, false, false, true));
         if (target.is(ModTags.VAMPIRIC)) target.addEffect(new MobEffectInstance(ModEffects.PURIFIED, PURIFY_TICKS, 0, false, false, true));
+        if (ironPlate) {
+            target.push(getDeltaMovement().normalize().scale(1.6).add(0, 0.35, 0));
+            target.needsSync = true;
+            MagicFx.shockwave(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 1.5f, HOLY);
+        }
+        BurialRite rite = getItem().get(com.fatemagecraft.registry.ModDataComponents.BLACK_KEY_RITE.get());
+        if (rite != null) rite.apply(sl, target);
         if (unholy) MagicFx.glyphs(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 10, 0.3, HOLY);
     }
 

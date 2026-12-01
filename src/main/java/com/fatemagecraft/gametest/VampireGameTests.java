@@ -4,6 +4,8 @@ import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModTags;
 import com.fatemagecraft.mysticcode.BlackKeyEntity;
+import com.fatemagecraft.mysticcode.BurialRite;
+import com.fatemagecraft.registry.ModDataComponents;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.registry.ModItems;
 import com.fatemagecraft.vampire.DeadApostle;
@@ -40,6 +42,7 @@ public final class VampireGameTests {
     static {
         TESTS.register("the_dead_and_ghoul", () -> VampireGameTests::theDeadAndGhoul);
         TESTS.register("dead_apostle_restoration", () -> VampireGameTests::deadApostleRestoration);
+        TESTS.register("black_key_rites", () -> VampireGameTests::blackKeyRites);
     }
 
     public static void register(IEventBus modBus) {
@@ -114,6 +117,42 @@ public final class VampireGameTests {
         h.runAfterDelay(10, () -> {
             h.assertTrue(apostle.hasEffect(ModEffects.PURIFIED), "a Black Key's wound purifies");
             h.assertTrue(apostle.getHealth() < apostle.getMaxHealth() && apostle.restore() == 0, "and the wound will not wind back");
+            h.succeed();
+        });
+    }
+
+    private static void blackKeyRites(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Pig burnt = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 0));
+        BurialRite.CREMATION.apply(level, burnt);
+        h.assertTrue(burnt.getRemainingFireTicks() > 0, "Cremation: bursts into flame");
+        Pig stoned = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 2));
+        BurialRite.INTERNMENT.apply(level, stoned);
+        h.assertTrue(stoned.hasEffect(ModEffects.PETRIFYING), "Internment: turns to stone");
+        Pig dried = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 2));
+        BurialRite.MUMMIFICATION.apply(level, dried);
+        h.assertTrue(dried.hasEffect(MobEffects.WITHER), "Mummification: withers dry");
+        Pig pecked = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 0));
+        BurialRite.EXCARNATION.apply(level, pecked);
+        h.assertTrue(pecked.hasEffect(ModEffects.EXCARNATION), "Excarnation: the crows descend");
+
+        // The real throw: an engraved Key lays its rite, and the Iron Plate Effect lands harder than a plain Key.
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 3.5));
+        Villager target = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(0, 1, 0));
+        float full = target.getHealth();
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        ItemStack engraved = new ItemStack(ModItems.BLACK_KEY.get());
+        engraved.set(ModDataComponents.BLACK_KEY_RITE.get(), BurialRite.INTERNMENT);
+        BlackKeyEntity key = new BlackKeyEntity(level, p, engraved);
+        key.ironPlate = true;
+        key.shootFromRotation(p, p.getXRot(), p.getYRot(), 0f, 2.4f, 0f);
+        level.addFreshEntity(key);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(target.hasEffect(ModEffects.PETRIFYING), "the thrown Key lays its rite");
+            h.assertTrue(target.getHealth() <= full - BlackKeyEntity.BASE_DAMAGE * BlackKeyEntity.IRON_PLATE_MULTIPLIER + 0.01f, "the Iron Plate Effect hits harder");
+            h.assertTrue(pecked.getHealth() < pecked.getMaxHealth(), "and the crows have been at their work");
             h.succeed();
         });
     }

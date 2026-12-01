@@ -59,6 +59,10 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> PURIFIED = EFFECTS.register("purified",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xCFE8FF));
 
+    /** Excarnation Rite: crows picking the Key's target apart. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.ExcarnationEffect> EXCARNATION =
+            EFFECTS.register("excarnation", com.fatemagecraft.effect.ExcarnationEffect::new);
+
     public static void register(IEventBus modBus) {
         EFFECTS.register(modBus);
     }
