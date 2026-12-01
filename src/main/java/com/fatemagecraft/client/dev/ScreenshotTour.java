@@ -601,6 +601,21 @@ public final class ScreenshotTour {
         }));
         s.add(shot(60, "39_hill_of_swords"));
 
+        // ---- Phase 9: Archer's 3D arsenal in hand ----
+        s.add(new Step(2, () -> {
+            cmd("tp @p 330.5 -60 0.5 180 10");
+            onServer(sp -> {
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get()));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                        new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.BAKUYA.get()));
+            });
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(20, "40_falchions_held"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.FIRST_PERSON)));
+        s.add(shot(10, "40_falchions_first_person"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

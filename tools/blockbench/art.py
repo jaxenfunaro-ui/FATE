@@ -1334,6 +1334,101 @@ def gem_swatch(light, dark):
     return lambda u, v, x, y: "#FFFFFF" if (x, y) == (2, 2) else mix(light, dark, (u + v) / 2)
 
 
+# ---- Phase 9: 3D Kanshou and Bakuya --------------------------------------------------------
+#
+# The falchions are measured off the TYPE-MOON wiki's "Kanshou bakuya v3.png" (1050x1517, the
+# left blade). Image pixel (ix, iy) -> model (8 + (ix - KB_CX) * KB_S, (KB_BASE - iy) * KB_S): the
+# pommel's foot sits at model y 0 and the blade's spine runs up the middle of the 16-unit column.
+# The blade's broad faces carry a decal: a 24x24-unit square centred on KB_DECAL_C, painted at
+# 16 px per unit into the atlas's top-left 384x384.
+KB_S, KB_CX, KB_BASE = 0.014, 260, 1500
+KB_DECAL_C, KB_DECAL_SIZE, KB_DECAL_PX = (8.0, 12.5), 24.0, 384
+
+
+def _hex_edge(x, y, r):
+    """Distance (in units of r) from a point to the nearest edge of a flat-topped hex lattice."""
+    q = (2 / 3 * x) / r
+    rr = (-1 / 3 * x + math.sqrt(3) / 3 * y) / r
+    # cube rounding to the nearest hex centre
+    cx, cz = q, rr
+    cy = -cx - cz
+    rx, ry, rz = round(cx), round(cy), round(cz)
+    dx, dy, dz = abs(rx - cx), abs(ry - cy), abs(rz - cz)
+    if dx > dy and dx > dz: rx = -ry - rz
+    elif dy > dz: ry = -rx - rz
+    else: rz = -rx - ry
+    hx = r * 3 / 2 * rx
+    hy = r * math.sqrt(3) * (rz + rx / 2)
+    px, py = abs(x - hx), abs(y - hy)
+    # flat-topped hex of circumradius r: inradius r*sqrt(3)/2
+    d = max(py, px * math.sqrt(3) / 2 + py / 2)
+    return (r * math.sqrt(3) / 2 - d) / r
+
+
+def falchion_material(kind: str) -> Canvas:
+    """Kanshou (black, a dark-red tortoise-shell hex lattice, a pale inlay) or Bakuya (white with a
+    lavender sheen, a black inlay), after "Kanshou bakuya v3.png". Both: a slim triangular inlay
+    rising from the guard, a yin-yang at its foot, a copper guard and pommel, black leather wrap.
+    512x512 at 16 px per unit: blade decal (0,0 384x384), copper (384,0 128x128), wrap (384,128
+    128x128), silver ring (384,256 128x128), dark (0,384 128x128)."""
+    c = Canvas(512, 512)
+    black = kind == "kanshou"
+    def paint(ix, iy):
+            t = max(0.0, min(1.0, (1140 - iy) / 1090))          # 0 at the guard, 1 at the tip
+            across = max(0.0, min(1.0, (ix - 160) / 200))       # 0 at the edge, 1 at the spine
+            if black:
+                col = mix("#2A272C", "#121014", abs(across - 0.35) * 1.6)
+                if _hex_edge(ix, iy, 40) < 0.05:
+                    col = "#6A1A20"
+            else:
+                col = mix("#F6F2FC", "#B9A8DC", abs(across - 0.3) * 1.3)
+                col = mix(col, "#FFFFFF", max(0.0, 0.35 - abs(t - 0.22)) * 1.2)   # the sheen above the hilt
+            # the inlay: apex at (262, 818), widening to the guard
+            if 818 < iy < 1110:
+                half = (iy - 818) / (1110 - 818) * 44
+                if abs(ix - 260) < half:
+                    col = mix("#E2D8F2", "#FFFFFF", 0.3 * (1 - (iy - 818) / 300)) if black else "#141216"
+            # the yin-yang at the inlay's foot
+            dx, dy = ix - 250, iy - 1090
+            r = 38
+            if math.hypot(dx, dy) < r:
+                light = (dx > 0) != (math.hypot(dx, dy - r / 2) < r / 2) or math.hypot(dx, dy + r / 2) < r / 2
+                if math.hypot(dx, dy - r / 2) < r / 7: light = False
+                if math.hypot(dx, dy + r / 2) < r / 7: light = True
+                col = "#F2EEF8" if light else "#141216"
+            return col
+
+    # each texel averages 3x3 samples so the inlay and the yin-yang keep smooth edges
+    for py in range(KB_DECAL_PX):
+        for px in range(KB_DECAL_PX):
+            acc = [0, 0, 0]
+            for sy in (0.17, 0.5, 0.83):
+                for sx in (0.17, 0.5, 0.83):
+                    X = KB_DECAL_C[0] + ((px + sx) / KB_DECAL_PX - 0.5) * KB_DECAL_SIZE
+                    Y = KB_DECAL_C[1] - ((py + sy) / KB_DECAL_PX - 0.5) * KB_DECAL_SIZE
+                    r, g, b = rgb(paint(KB_CX + (X - 8) / KB_S, KB_BASE - Y / KB_S))
+                    acc[0] += r; acc[1] += g; acc[2] += b
+            c.set(px, py, hexc([v / 9 for v in acc]))
+    swatch(c, 384, 0, 128, 128, lambda u, v, x, y: shade(mix("#D08A44", "#7A3E1C", v), 1.1) if (x * 3 + y) % 9 == 0
+           else mix("#D08A44", "#7A3E1C", v))                                       # copper
+    def strap(u, v, x, y):   # leather straps wound on the bias: each turn lit along its middle, dark where it overlaps the next
+        k = ((x * 0.8 + y) % 14) / 14
+        if k > 0.88: return "#0A0809"
+        return mix("#4A4548", "#1A1719", abs(k - 0.4) * 2)
+    swatch(c, 384, 128, 128, 128, strap)                                             # leather wrap
+
+    def flutes(u, v, x, y):  # dark bronze, lit on the edge side, carved with grooves running down the cap
+        col = mix("#C0702A", "#3A200E", min(1.0, u * 1.2))
+        if x % 6 == 0 and y > 4:
+            col = mix(col, "#1E1006", 0.7)
+        return col
+    swatch(c, 412, 128, 36, 128, flutes)
+    swatch(c, 448, 128, 64, 64, lambda u, v, x, y: mix("#6A3A16", "#3A200E", (u + v) / 2))   # the pommel's foot
+    swatch(c, 384, 256, 128, 128, lambda u, v, x, y: mix("#E8ECF2", "#7A808A", v))     # silver ring
+    swatch(c, 0, 384, 128, 128, lambda u, v, x, y: mix("#2A2A30", "#18181C", v))
+    return c
+
+
 def code_material(kind: str) -> Canvas:
     """Each model's 64x64 atlas: blade (0,0 32x32, gradient across U), metal (32,0 32x16),
     grip (32,16 32x16), jewel (0,32 16x16), accent (16,32 16x16), dark (32,32 16x16),

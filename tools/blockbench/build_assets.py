@@ -119,6 +119,8 @@ def textures() -> dict[str, art.Canvas]:
     for k in ("azoth_dagger", "black_key", "jeweled_sword_zelretch", "volumen_hydrargyrum"):
         t[f"item/3d/{k}"] = art.code_material(k)
     t["item/3d/gandr_orb"] = art.gandr_material()
+    for k in ("kanshou", "bakuya"):                                    # Phase 9: 3D falchions
+        t[f"item/3d/{k}"] = art.falchion_material(k)
     for i, gem in enumerate(("ruby", "sapphire", "topaz", "jade")):           # 32x32 blocks
         t[f"block/{gem}_ore"] = art.ore(stone, gem, i)
         t[f"block/deepslate_{gem}_ore"] = art.ore(deep, gem, i)

@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import sys
 
+import art
 from bb_client import Blockbench
 from meshes import ASSETS, NS, Mesh, MeshModel, add, cross, dot, face_normal, lathe, mul, norm, orient_outward, rot_y, slab, sweep
 
@@ -294,6 +295,128 @@ def gandr_orb() -> MeshModel:
     return m
 
 
+# =============================================================================================
+# Phase 9: Archer's arsenal
+# =============================================================================================
+
+# The falchions' blade section: a sharp cutting edge at x = -1, a flat, thick spine at x = +1.
+FALCHION_SECTION = [(-1, 0), (-0.3, -0.72), (0.55, -1), (1, -0.85), (1, 0.85), (0.55, 1), (-0.3, 0.72)]
+# Kanshou's outline off "Kanshou bakuya v3.png", rows from the tip down to the blade's foot:
+# (image y, cutting edge x, spine x).
+FALCHION_ROWS = [(44, 364, 365), (50, 362, 366), (60, 356, 364), (80, 340, 363), (100, 324, 361), (130, 299, 360),
+                 (160, 277, 359), (190, 257, 361), (220, 239, 363), (250, 223, 364), (280, 209, 369), (310, 197, 374),
+                 (340, 186, 371), (370, 178, 360), (400, 174, 351), (430, 170, 343), (460, 166, 337), (490, 164, 331),
+                 (520, 162, 326), (550, 161, 321), (580, 160, 318), (640, 160, 314), (700, 160, 314), (760, 160, 315),
+                 (820, 161, 319), (880, 163, 325), (940, 163, 336), (1000, 161, 351), (1030, 159, 358), (1060, 155, 360),
+                 (1090, 149, 352), (1120, 141, 346), (1148, 131, 262)]
+
+
+def loft_part(mesh, rings, role, cap_role=None, sides=12, swatch_units=None):
+    """A closed shape lofted through rings, each an ellipse given by the two ends of its long axis
+    (a, b) in the XY plane and its half depth along Z: lets a ring sit on a slant, as a pommel's
+    band does. Around the ring the U parameter folds (0 at a, 1 at b), so an "across" swatch wraps
+    without a seam; the along parameter is the distance down each column of vertices (slanted rings
+    sit closer together on one side than the other). With swatch_units
+    (the swatch width in model units), each ring's U span shrinks to its own half circumference,
+    so a tapering shape keeps one texel density all the way round."""
+    verts, faces, roles, params, centres = [], [], [], [], []
+    along = [0.0] * sides
+    prev = None
+    for r, (a, b, depth) in enumerate(rings):
+        c = mul(add(a, b), 0.5)
+        centres.append(c)
+        half = mul(sub_v(b, a), 0.5)
+        ring = [add(c, add(mul(half, -math.cos(2 * math.pi * k / sides)), (0.0, 0.0, depth * math.sin(2 * math.pi * k / sides))))
+                for k in range(sides)]
+        arc = [0.0]   # arc length from a to b along one side
+        for k in range(1, sides // 2 + 1):
+            arc.append(arc[-1] + math.dist(ring[k - 1], ring[k]))
+        span = arc[-1] / swatch_units if swatch_units else 1.0
+        for k in range(sides):
+            if prev:
+                along[k] += math.dist(prev[k], ring[k])
+            f = arc[k if k <= sides // 2 else sides - k] / arc[-1]
+            verts.append(ring[k])
+            params.append((0.5 + (f - 0.5) * span, along[k]))
+        prev = ring
+    for r in range(len(rings) - 1):
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            faces.append([r * sides + k, r * sides + k2, (r + 1) * sides + k2, (r + 1) * sides + k])
+            roles.append(role)
+    if cap_role:
+        for r in (0, len(rings) - 1):
+            ci = len(verts)
+            verts.append(centres[r])
+            params.append((None, 0.0))
+            for k in range(sides):
+                faces.append([ci, r * sides + k, r * sides + (k + 1) % sides])
+                roles.append(cap_role)
+    return add_part(mesh, (verts, faces, roles, params), centres)
+
+
+def falchion(kind: str) -> MeshModel:
+    """Kanshou or Bakuya, measured off the TYPE-MOON wiki's "Kanshou bakuya v3.png": a curved
+    single-edged falchion widening toward a clipped point, its spine nearly straight; a copper guard
+    cupping the yin-yang at the foot of the blade's inlay, with a rivet; a black leather-wrapped grip
+    that bends toward the edge side; a ringed silver collar and a copper pommel. The blade's faces
+    carry the painted decal (art.falchion_material): Kanshou black with a dark-red tortoise-shell
+    lattice and a pale inlay, Bakuya white-violet with a black inlay. Both blades are the same
+    shape (canon: a matched pair)."""
+    s, cx, base = art.KB_S, art.KB_CX, art.KB_BASE
+
+    def P(ix, iy, z=8.0):
+        return (8 + (ix - cx) * s, (base - iy) * s, z)
+
+    sw = {"blade": ("material", (0, 0, 384, 384), "decal",
+                    (rot_z((art.KB_DECAL_C[0], art.KB_DECAL_C[1], 8.0), -45), rot_z((1, 0, 0), -45, (0, 0, 0)),
+                     rot_z((0, 1, 0), -45, (0, 0, 0)), art.KB_DECAL_SIZE)),
+          "metal": ("material", (384, 0, 512, 128)), "grip": ("material", (384, 128, 512, 256)),
+          # the leather wrap: around the grip (half way, mirrored) across 26 px, along it at 16 px/unit
+          "wrap": ("material", (384, 128, 410, 256), "across"),
+          # the pommel's carved bronze: around (folded) across 30 px, along at 16 px/unit; its foot flat
+          "pommel": ("material", (412, 128, 448, 256), "across"), "pommel_foot": ("material", (448, 128, 512, 192)),
+          "accent": ("material", (384, 256, 512, 384)), "dark": ("material", (0, 384, 128, 512))}
+    m = MeshModel(f"{kind}_3d", code_tex(kind), sw, density=16.0)
+
+    # the blade, swept up its centre line from the foot to the tip
+    rows = FALCHION_ROWS[::-1]
+    span = rows[0][0] - rows[-1][0]
+    path, scales = [], []
+    for iy, left, right in rows:
+        t = (rows[0][0] - iy) / span                       # 0 at the foot, 1 at the tip
+        path.append(P((left + right) / 2, iy))
+        scales.append((max(0.01, (right - left) / 2 * s), 0.3 - 0.24 * t ** 1.2))
+    add_part(m.mesh("blade"), sweep(path, FALCHION_SECTION, scales, "blade", up=(0, 0, 1), cap_role="blade"), path)
+
+    hilt = m.mesh("hilt")
+    # the copper guard: a plate cupping the yin-yang, from the blade's foot to the horn by the spine
+    cup = [(250 + 46 * math.cos(math.radians(a)), 1092 + 46 * math.sin(math.radians(a))) for a in range(15, 170, 15)]
+    outline = [(190, 1146), (240, 1178), (318, 1186), (338, 1160), (352, 1105), (374, 1062), (344, 1066), (306, 1088)] \
+        + cup + [(206, 1124)]
+    poly = [P(ix, iy)[:2] for ix, iy in outline]
+    poly = poly[::-1] if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) < 0 else poly
+    add_part(hilt, slab(poly, 0.9, "metal", origin=(0, 0, 8), axes=((1, 0, 0), (0, 1, 0)), normal=(0, 0, 1)),
+             [P(200, 1150), P(340, 1150)])
+    rx, ry = P(287, 1174)[:2]                              # the rivet, through both faces
+    tube(hilt, [(rx, ry, 7.45), (rx, ry, 8.55)], [0.09, 0.09], "accent", sides=6, cap_role="accent", up=(0, 1, 0))
+    # the grip, bending toward the edge side, wrapped in black leather
+    grip = [P(290, 1180), P(292, 1240), P(296, 1300), P(305, 1350), P(318, 1392), P(328, 1428)]
+    ring10 = circle(10)   # vertices on the fold lines (0 and 180 degrees), so no face spans the fold
+    add_part(m.mesh("grip"), sweep(grip, ring10, [(0.56, 0.48)] * len(grip), "wrap",
+                                    section_u=[abs(math.atan2(y, x)) / math.pi for x, y in ring10]), grip)
+    # the pommel: a hoof-shaped bronze cap carved with flutes, under a thin silver band that crosses
+    # the grip's end on a slant (low on the edge side); the cap bulges toward the edge and ends in a
+    # flat, slanted foot. Rings measured off the art: (edge-side point, spine-side point, half depth).
+    band = [((298, 1436), (358, 1389), 0.53), ((296, 1443), (363, 1394), 0.53)]
+    loft_part(hilt, [(P(*a), P(*b), d) for a, b, d in band], "accent", cap_role="accent")
+    cap = [((296, 1442), (362, 1394), 0.5), ((290, 1458), (376, 1413), 0.58), ((289, 1474), (377, 1438), 0.62),
+           ((290, 1487), (370, 1465), 0.56), ((291, 1492), (362, 1480), 0.5), ((293, 1496), (350, 1492), 0.42)]
+    loft_part(m.mesh("pommel"), [(P(*a), P(*b), d) for a, b, d in cap], "pommel", cap_role="pommel_foot",
+              swatch_units=36 / 16)
+    return on_diagonal(m)
+
+
 def run_codes(bb, ba):
     print("codes:")
     for builder in (azoth_dagger, black_key, zelretch):
@@ -307,6 +430,10 @@ def run(names):
     import build_assets as ba
     if not names or "codes" in names:
         run_codes(bb, ba)
+    if not names or "arsenal" in names:
+        print("arsenal:")
+        for kind in ("kanshou", "bakuya"):
+            falchion(kind).write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
     if not names or "gems" in names:
         print("gems:")
         for cut in ("oval",):

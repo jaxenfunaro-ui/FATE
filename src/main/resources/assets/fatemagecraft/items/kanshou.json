@@ -8,8 +8,23 @@
       "model": "fatemagecraft:item/kanshou_overedge"
     },
     "on_false": {
-      "type": "minecraft:model",
-      "model": "fatemagecraft:item/kanshou"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "fatemagecraft:item/kanshou"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "fatemagecraft:item/kanshou_3d"
+      }
     }
   }
 }
