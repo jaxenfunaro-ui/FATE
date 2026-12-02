@@ -59,6 +59,7 @@ public final class VampireGameTests {
         TESTS.register("dead_apostle_lair", () -> TestArena.arena(VampireGameTests::deadApostleLair));
         TESTS.register("body_double", () -> TestArena.arena(VampireGameTests::bodyDouble));
         TESTS.register("burial_agency", () -> TestArena.arena(VampireGameTests::burialAgency));
+        TESTS.register("seventh_seat", () -> TestArena.arena(VampireGameTests::seventhSeat));
     }
 
     public static void register(IEventBus modBus) {
@@ -361,6 +362,41 @@ public final class VampireGameTests {
         Vampirism.turn(vampire, Vampirism.DEAD_APOSTLE, null);
         h.assertTrue(!com.fatemagecraft.church.BurialAgency.eligible(vampire), "the Church does not seat its own quarry");
         h.succeed();
+    }
+
+    /** A reserve duels Ciel for the 7th seat and her Scripture; the Scripture ends what it kills for good. */
+    private static void seventhSeat(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = mortal(h, 0.5, 0.5, false);
+        h.assertTrue(com.fatemagecraft.church.BurialAgency.challenge(p) == null, "only a reserve may challenge for the seat");
+        com.fatemagecraft.church.BurialAgency.join(p);
+        var ciel = com.fatemagecraft.church.BurialAgency.challenge(p);
+        h.assertTrue(ciel != null && ciel.duel() && ciel.isQuarry(p), "the priest's word brings Ciel to duel the reserve");
+        ciel.hurtServer(level, level.damageSources().playerAttack(p), 1000f);
+        h.assertTrue(ciel.isAlive(), "Ciel cannot die: she yields");
+        h.assertTrue(com.fatemagecraft.church.BurialAgency.state(p).seat() == com.fatemagecraft.church.BurialAgency.CIEL
+                && p.getInventory().countItem(ModItems.SEVENTH_SCRIPTURE.get()) == 1, "the 7th seat and the Seventh Holy Scripture pass to the victor");
+
+        h.assertTrue(!com.fatemagecraft.church.SeventhScriptureItem.canWield(p), "sixty kilograms will not swing unreinforced");
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 600));
+        h.assertTrue(com.fatemagecraft.church.SeventhScriptureItem.canWield(p), "a reinforced body swings it");
+        DeadApostle lord = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(2, 1, 0));
+        lord.makeLord();
+        com.fatemagecraft.church.SeventhScriptureItem.drive(p, lord, lord.position());
+        h.assertTrue(lord.hasEffect(ModEffects.PURIFIED) && lord.getHealth() < lord.getMaxHealth() * 0.5f,
+                "one drive tears half a Dead Apostle away and stops its Restoration, health " + lord.getHealth());
+        h.assertTrue(!lord.entityTags().contains(com.fatemagecraft.church.SeventhScriptureItem.DISPERSED), "a survivor keeps its soul");
+        h.runAfterDelay(25, () -> {
+            lord.setHealth(5);
+            com.fatemagecraft.church.SeventhScriptureItem.drive(p, lord, lord.position());
+            h.assertTrue(!lord.isAlive() && lord.entityTags().contains(com.fatemagecraft.church.SeventhScriptureItem.DISPERSED),
+                    "what it kills has its soul dispersed");
+            ServerPlayer vampire = mortal(h, -4.5, 3.5, true);
+            Vampirism.turn(vampire, Vampirism.DEAD_APOSTLE, null);
+            var hunter = com.fatemagecraft.church.BurialAgency.send(vampire, false, 5);
+            h.assertTrue(hunter != null && hunter.isQuarry(vampire) && !hunter.isQuarry(p), "on the hunt, Ciel goes for vampires only");
+            h.succeed();
+        });
     }
 
     private static void playerVampirism(GameTestHelper h) {

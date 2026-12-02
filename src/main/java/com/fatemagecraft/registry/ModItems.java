@@ -86,6 +86,9 @@ public final class ModItems {
                             .setAsset(net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
                                     net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fatemagecraft.FateMagecraft.MOD_ID, "executor_vestments")))
                             .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER).build()));
+    /** The Burial Agency's Seventh Holy Scripture: Ciel's pile bunker, won with her seat. */
+    public static final DeferredItem<com.fatemagecraft.church.SeventhScriptureItem> SEVENTH_SCRIPTURE = ITEMS.registerItem("seventh_scripture",
+            com.fatemagecraft.church.SeventhScriptureItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     /** Yvette L. Lehrman's Seeing Emotions eye is cut from malachite; a rare find in copper ore. */
     public static final DeferredItem<Item> MALACHITE = ITEMS.registerSimpleItem("malachite");
 
@@ -133,6 +136,7 @@ public final class ModItems {
         list.add(ASH_LOCK);
         list.add(BLACK_BLOOD);
         list.add(EXECUTOR_VESTMENTS);
+        list.add(SEVENTH_SCRIPTURE);
         list.addAll(MYSTIC_EYES.values());
         return list;
     }

@@ -18,7 +18,10 @@ public final class VampireEvents {
     static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         BodyDouble.tick(p);
-        if (p.tickCount % 20 == 0) Vampirism.second(p);
+        if (p.tickCount % 20 == 0) {
+            Vampirism.second(p);
+            com.fatemagecraft.church.BurialAgency.huntChance(p);
+        }
     }
 
     /** Sneak-use the living with an empty hand to drink, or one of your own Dead to ride it as a double. */

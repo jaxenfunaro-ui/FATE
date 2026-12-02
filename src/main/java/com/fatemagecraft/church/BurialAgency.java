@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -70,6 +71,47 @@ public final class BurialAgency {
         p.setData(ModAttachments.AGENCY, new AgencyState(RESERVE, 0));
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.agency_joined", seatName(RESERVE)).withStyle(ChatFormatting.DARK_PURPLE));
         return true;
+    }
+
+    /** Chance each night-time second that Ciel comes for a player Dead Apostle: about one night in eight. */
+    public static final int HUNT_ODDS = 3000;
+
+    /** A reserve member sends word through a priest, and Ciel comes to settle the 7th seat. */
+    public static @Nullable Ciel challenge(ServerPlayer p) {
+        if (state(p).seat() != RESERVE || !p.level().getEntitiesOfClass(Ciel.class, p.getBoundingBox().inflate(96)).isEmpty()) return null;
+        Ciel ciel = send(p, true, 6);
+        if (ciel != null) p.sendSystemMessage(Component.translatable("message.fatemagecraft.ciel_duel").withStyle(ChatFormatting.DARK_PURPLE));
+        return ciel;
+    }
+
+    /** By night Ciel sometimes comes for a player Dead Apostle. */
+    public static void huntChance(ServerPlayer p) {
+        ServerLevel level = p.level();
+        if (Vampirism.state(p).rank() < Vampirism.DEAD_APOSTLE || level.isBrightOutside()
+                || p.getRandom().nextInt(HUNT_ODDS) != 0
+                || !level.getEntitiesOfClass(Ciel.class, p.getBoundingBox().inflate(96)).isEmpty()) return;
+        send(p, false, 14);
+    }
+
+    public static @Nullable Ciel send(ServerPlayer p, boolean duel, double distance) {
+        ServerLevel level = p.level();
+        Ciel ciel = ModEntities.CIEL.get().create(level, EntitySpawnReason.EVENT);
+        if (ciel == null) return null;
+        double a = p.getRandom().nextDouble() * Math.PI * 2;
+        double x = p.getX() + Math.cos(a) * distance, z = p.getZ() + Math.sin(a) * distance;
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+        ciel.snapTo(x, Math.max(y, p.getY()), z, 0, 0);
+        ciel.sendFor(p, duel);
+        level.addFreshEntity(ciel);
+        return ciel;
+    }
+
+    /** Ciel yields: the 7th seat, and the Seventh Holy Scripture with it. */
+    public static void ceded(ServerPlayer p) {
+        p.setData(ModAttachments.AGENCY, state(p).withSeat(CIEL));
+        ItemStack scripture = new ItemStack(com.fatemagecraft.registry.ModItems.SEVENTH_SCRIPTURE.get());
+        if (!p.getInventory().add(scripture)) p.spawnAtLocation(p.level(), scripture);
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.ciel_yields", seatName(CIEL)).withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     /**

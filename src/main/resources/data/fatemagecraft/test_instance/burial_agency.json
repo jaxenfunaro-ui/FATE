@@ -3,6 +3,6 @@
   "function": "fatemagecraft:burial_agency",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 500,
+  "max_ticks": 800,
   "padding": 32
 }
