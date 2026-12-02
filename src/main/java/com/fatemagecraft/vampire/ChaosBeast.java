@@ -123,6 +123,7 @@ public class ChaosBeast extends Monster implements com.geckolib.animatable.GeoEn
     public void aiStep() {
         super.aiStep();
         if (!(level() instanceof ServerLevel sl) || tickCount % 10 != 0) return;
+        if (owner == null) return;   // summoned on its own: a beast like any other
         NrvnqsrChaos master = master();
         if (master == null) {   // without its source there is nothing to hold its shape
             MagicFx.curse(sl, position().add(0, getBbHeight() * 0.5, 0), 12, 0.4, 0.02);

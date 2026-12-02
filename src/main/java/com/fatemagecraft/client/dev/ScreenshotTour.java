@@ -722,6 +722,23 @@ public final class ScreenshotTour {
             cmd("tp @p 526.5 -59.6 -1.5 0 4");
         }));
         s.add(shot(30, "47_agency_and_roa"));
+        // Nrvnqsr Chaos and the beasts of his chaos, on open ground at night
+        s.add(new Step(2, () -> {
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("time set midnight");
+            cmd("fill 500 -61 20 552 -61 60 minecraft:grass_block");
+            cmd("fill 500 -60 20 552 -50 60 minecraft:air");
+            cmd("summon fatemagecraft:nrvnqsr_chaos 526.5 -60 36.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            String[][] beasts = {{"chaos_hound", "521.5", "33.5"}, {"chaos_wolf", "531.5", "33.5"}, {"chaos_leopard", "518.5", "38.5"},
+                    {"chaos_unicorn", "535", "39"}, {"chaos_crab_spider", "513", "44"}, {"chaos_wyrm", "540", "45"},
+                    {"chaos_beast_999", "526.5", "47"}, {"chaos_crow", "524", "31"}};
+            for (String[] b : beasts)
+                cmd("summon fatemagecraft:" + b[0] + " " + b[1] + " " + (b[0].equals("chaos_crow") || b[0].equals("chaos_wyrm") ? "-57" : "-60") + " " + b[2]
+                        + " {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            cmd("effect give @p minecraft:night_vision 60 0 true");
+            cmd("tp @p 526.5 -56.5 26 0 10");
+        }));
+        s.add(shot(40, "48_nrvnqsr_chaos"));
         s.add(new Step(2, () -> {
             onServer(sp -> sp.setData(com.fatemagecraft.registry.ModAttachments.VAMPIRE, com.fatemagecraft.vampire.VampireState.HUMAN));
             cmd("difficulty peaceful");

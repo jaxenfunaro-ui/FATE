@@ -389,6 +389,23 @@ The vestments show on the body as a black cassock, and the Excarnation Rite brin
 
 Gap-fills, all mine: the blood cost and mist body of a double, the escape threshold, Narbareck coming in person, the seat ladder, the duel for Ciel's seat (the user's design), the Scripture's numbers, Roa waking in villagers, and the looks of Narbareck (manga only) and Roa beyond "originally had blonde hair". Ciel, Narbareck and Roa have GeckoLib rigs from the same `phase10_mobs.js`. The other Dead Apostle Ancestors are planned for later.
 
+### Nrvnqsr Chaos, tenth of the Twenty-seven
+
+Once the alchemist Fabro Rowan, now "a living mass of chaotic matter" holding 666 beasts in the Reality Marble inside his body, the Lair of the Beast King. He is "one and 666", and a boss bar counts his lives.
+
+- **Lives:** a blow to his body costs one life, because the chaos just reforms. A bane (fire, a holy rite, a Black Key) costs four, and the Seventh Holy Scripture costs sixty. Falls and suffocation cost nothing.
+- **His beasts** each carry lives: hounds and wolves (1 and 2), leopards (5), blue crows (1, flying), and the Phantasmal Species, a unicorn (30) and a winged lizard (40, flying). The Phantasmal Species shrug off half of any blow that isn't holy. When he gets serious, three crab-spiders (60 each) come out of his chest.
+- **Returning chaos:** a slain beast becomes a puddle of chaos that crawls back to give him its lives. Blades only splash it; a bane destroys it, and the lives in it with it. Idle beasts rejoin him.
+- **Moves:**
+  - Up close, a crocodile's jaws burst from his coat.
+  - At range, the **Soil of Genesis** (taught him by Roa) pins its prey and swallows it a little more each second, with a hundred of his lives away from him until it ends.
+  - He **devours** what he kills: animals give 1 life, villagers 6, players 10 plus a share of a magus's circuits.
+  - Pressed down to 250 lives, he condenses into the **999th Beast**. The lives it uses are spent, and when it falls he reforms with what's left.
+- **Daylight:** he is weakened by day but not burned. His Mystic Eyes of Enchantment are weak.
+- **Spawning: not decided yet.** For now he only appears through `/summon fatemagecraft:nrvnqsr_chaos`.
+
+Gap-fills, all mine: the life costs, which banes end chaos, beast stats, every threshold and cooldown, and the looks of the beasts beyond "black, the crows blue". Models come from `phase10_mobs.js` (Nrvnqsr) and `tools/blockbench/chaos_beasts.js` (the beasts, on the quadruped rig; the crow and the winged lizard get wings from `add_wing`).
+
 Left out: beast familiars, Idea Blood.
 
 Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
