@@ -163,6 +163,9 @@ public class VolumenHydrargyrumItem extends MysticCodeItem {
     /** Attempts to stop a hit of {@code amount}. Returns true if the mercury took it. */
     public static boolean tryGuard(ServerPlayer player, DamageSource source, float amount) {
         if (source.getDirectEntity() == null || source.getDirectEntity() == player) return false;
+        // Only what has a body: blows and projectiles. Magic, explosions and the like get through,
+        // as the mercury could not stop the Origin Bullet (README: "melee hits and projectiles").
+        if (!source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) && !com.fatemagecraft.util.Damage.isMelee(source)) return false;
         ItemStack stack = findGuard(player);
         if (stack == null) return false;
         // The mercury wall is still up from the last block: absorb follow-ups for free. A cancelled hit

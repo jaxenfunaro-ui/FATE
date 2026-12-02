@@ -601,6 +601,121 @@ public final class ScreenshotTour {
         }));
         s.add(shot(60, "39_hill_of_swords"));
 
+        // ---- Phase 9: Archer's 3D arsenal in hand ----
+        s.add(new Step(2, () -> {
+            cmd("tp @p 330.5 -60 0.5 180 10");
+            onServer(sp -> {
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get()));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                        new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.BAKUYA.get()));
+            });
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(20, "40_falchions_held"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.FIRST_PERSON)));
+        s.add(shot(10, "40_falchions_first_person"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.CALADBOLG.get()));
+            sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        })));
+        s.add(shot(40, "40_caladbolg_first_person"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        s.add(shot(20, "40_caladbolg_held"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.HRUNTING.get()));
+            sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.ARCHERS_BOW.get()));
+        })));
+        s.add(shot(40, "40_hrunting_and_bow_held"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            for (var hand : net.minecraft.world.InteractionHand.values()) {
+                var blade = new net.minecraft.world.item.ItemStack(hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                        ? com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get() : com.fatemagecraft.projection.ProjectionRegistry.BAKUYA.get());
+                blade.set(com.fatemagecraft.projection.ProjectionRegistry.OVEREDGE.get(), net.minecraft.util.Unit.INSTANCE);
+                sp.setItemInHand(hand, blade);
+            }
+        })));
+        s.add(shot(40, "40_overedge_held"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.FIRST_PERSON)));
+        s.add(shot(40, "40_overedge_first_person"));
+
+        // ---- Phase 10: the church and the Dead Apostle's lair ----
+        s.add(new Step(2, () -> {
+            cmd("difficulty easy");   // the tour world is peaceful, where vampires cannot stand
+            cmd("gamerule spawn_mobs false");
+            cmd("place structure fatemagecraft:church 400 -60 0");
+            cmd("tp @p 386.5 -55 -13 -43 2");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }));
+        s.add(shot(60, "41_church"));
+        // from just inside the door down the aisle to the altar, then from the altar back
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest] feet run tp @p ^ ^1.2 ^9 facing entity @e[type=fatemagecraft:priest,limit=1,sort=nearest]")));
+        s.add(shot(30, "41_church_nave"));
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] run tp @p ~ ~3 ~ facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest]")));
+        s.add(shot(30, "41_church_altar"));
+        s.add(new Step(2, () -> {
+            // the flat world is too shallow for the cellar: raise the ground under the lair first
+            cmd("fill 470 -60 -10 500 -52 20 minecraft:stone");
+            cmd("place structure fatemagecraft:dead_apostle_lair 480 -51 0");
+            cmd("tp @p 466.5 -46 -13 -43 2");
+        }));
+        s.add(shot(60, "42_lair"));
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest] run tp @p ~3 ~2 ~3 facing entity @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest]")));
+        s.add(shot(30, "42_lair_cellar"));
+        // the Phase 10 mobs in a row, under a roof so the sun leaves the vampires be
+        s.add(new Step(2, () -> {
+            cmd("fill 519 -61 2 533 -61 9 minecraft:glowstone");
+            cmd("fill 519 -55 2 533 -55 9 minecraft:smooth_stone");
+            cmd("fill 519 -60 9 533 -56 9 minecraft:calcite");
+            String[] mobs = {"the_dead", "ghoul", "dead_apostle", "executor", "priest"};
+            for (int i = 0; i < mobs.length; i++)
+                cmd("summon fatemagecraft:" + mobs[i] + " " + (521.5 + i * 2.5) + " -60 7.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            cmd("tp @p 526.5 -59.6 0.5 0 2");
+        }));
+        s.add(shot(40, "44_church_and_vampire_mobs"));
+        s.add(new Step(2, () -> cmd("tp @p 523.5 -59.6 4.2 0 2")));
+        s.add(shot(20, "44_vampires_close"));
+        s.add(new Step(2, () -> cmd("tp @p 529.2 -59.6 4.2 0 2")));
+        s.add(shot(20, "44_clergy_close"));
+        // the blood gauge of a vampire player
+        s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.vampire.Vampirism.turn(sp, com.fatemagecraft.vampire.Vampirism.NIGHTKIN, null))));
+        s.add(shot(30, "43_vampire_hud"));
+        // the Phase 10 icons: the three items in the hotbar, the two effects at the top right
+        s.add(new Step(2, () -> {
+            cmd("clear @p");
+            give("fatemagecraft:ash_lock", "fatemagecraft:executor_vestments", "fatemagecraft:black_blood 4", "fatemagecraft:black_key 8");
+            // a Sacrament's scripture beside an ordinary written grimoire
+            give("fatemagecraft:grimoire[fatemagecraft:grimoire={craft:\"fatemagecraft:temple\",author:\"The Holy Church\"}]",
+                    "fatemagecraft:grimoire[fatemagecraft:grimoire={craft:\"fatemagecraft:gandr\",author:\"Dev\"}]");
+            cmd("effect give @p fatemagecraft:purified 60");
+            cmd("effect give @p fatemagecraft:excarnation 60");
+        }));
+        s.add(shot(30, "45_phase10_icons"));
+        s.add(new Step(2, () -> cmd("effect clear @p")));
+        // the vestments as worn, and the Excarnation Rite's crows on a villager
+        s.add(new Step(2, () -> {
+            cmd("item replace entity @p armor.chest with fatemagecraft:executor_vestments");
+            cmd("tp @p 526.5 -60 4.5 180 8");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(20, "46_vestments_worn"));
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("item replace entity @p armor.chest with minecraft:air");
+            cmd("summon minecraft:villager 526.5 -60 4.5 {NoAI:1b,Invulnerable:1b,Tags:[\"crowbait\"]}");
+            cmd("tp @p 526.5 -59 0 0 12");
+            onServer(sp -> sp.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, sp.getBoundingBox().inflate(8),
+                    v -> v.entityTags().contains("crowbait")).forEach(v -> com.fatemagecraft.mysticcode.BurialRite.EXCARNATION.apply(sp.level(), v)));
+        }));
+        s.add(shot(14, "46_excarnation_crows"));
+        s.add(new Step(2, () -> {
+            onServer(sp -> sp.setData(com.fatemagecraft.registry.ModAttachments.VAMPIRE, com.fatemagecraft.vampire.VampireState.HUMAN));
+            cmd("difficulty peaceful");
+        }));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

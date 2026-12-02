@@ -3,6 +3,6 @@
   "function": "fatemagecraft:rho_aias_petals_break",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 100,
+  "max_ticks": 500,
   "padding": 6
 }

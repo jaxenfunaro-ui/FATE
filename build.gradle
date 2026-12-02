@@ -41,6 +41,8 @@ neoForge {
             type = 'gameTestServer'
             gameDirectory = new File(outDir, 'run')
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            // -Pfate_tests=fatemagecraft:the_dead* runs only the matching tests (wildcards allowed).
+            if (project.hasProperty('fate_tests')) programArguments.addAll('--tests', project.property('fate_tests'))
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'

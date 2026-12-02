@@ -92,7 +92,7 @@ public final class MagusHud {
         animate(d);
         fade = alpha;
         Font font = mc.font;
-        float t = System.currentTimeMillis() / 1000f;
+        float t = System.currentTimeMillis() % 1_000_000L / 1000f;   // keep it small: a float of epoch millis steps every ~131 s
 
         int y = Y;
         circuits(g, font, d, y, t);
@@ -115,6 +115,17 @@ public final class MagusHud {
         if (held > 0) g.fill(X, y + 3, X + Math.round(W * held), y + 4, f(0xFFB8F59A));
         small(g, font, Component.literal("MANA %d%%".formatted(Math.round(d.ambientMana() * 100))), X + W + 5, y - 1, TEXT_DIM);
         y += 9;
+
+        // A vampire's blood: what is left before the body starts to break down.
+        var vampire = mc.player.getData(ModAttachments.VAMPIRE);
+        if (vampire.rank() > 0) {
+            float blood = vampire.blood() / com.fatemagecraft.vampire.Vampirism.MAX_BLOOD;
+            int bloodColor = blood < 0.15f ? ARGB.srgbLerp(0.5f + 0.5f * Mth.sin(t * 6), 0xFFE0304A, 0xFF3A0A10) : 0xFF8A0F1E;
+            gauge(g, y, 3, new float[] {blood}, new int[] {bloodColor});
+            small(g, font, Component.translatable("hud.fatemagecraft.blood", com.fatemagecraft.vampire.Vampirism.rankName(vampire.rank())),
+                    X + W + 5, y - 1, 0xFFC8404A);
+            y += 9;
+        }
 
         if (!d.isChanting()) {
             Magecraft craft = AriaChant.selected(d);

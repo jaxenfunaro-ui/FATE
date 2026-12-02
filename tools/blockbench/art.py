@@ -1334,6 +1334,280 @@ def gem_swatch(light, dark):
     return lambda u, v, x, y: "#FFFFFF" if (x, y) == (2, 2) else mix(light, dark, (u + v) / 2)
 
 
+# ---- Phase 9: 3D Kanshou and Bakuya --------------------------------------------------------
+#
+# The falchions are measured off the TYPE-MOON wiki's "Kanshou bakuya v3.png" (1050x1517, the
+# left blade). Image pixel (ix, iy) -> model (8 + (ix - KB_CX) * KB_S, (KB_BASE - iy) * KB_S): the
+# pommel's foot sits at model y 0 and the blade's spine runs up the middle of the 16-unit column.
+# The blade's broad faces carry a decal: a 24x24-unit square centred on KB_DECAL_C, painted at
+# 16 px per unit into the atlas's top-left 384x384.
+KB_S, KB_CX, KB_BASE = 0.014, 260, 1500
+KB_DECAL_C, KB_DECAL_SIZE, KB_DECAL_PX = (8.0, 12.5), 24.0, 384
+
+
+def _hex_edge(x, y, r):
+    """Distance (in units of r) from a point to the nearest edge of a flat-topped hex lattice."""
+    q = (2 / 3 * x) / r
+    rr = (-1 / 3 * x + math.sqrt(3) / 3 * y) / r
+    # cube rounding to the nearest hex centre
+    cx, cz = q, rr
+    cy = -cx - cz
+    rx, ry, rz = round(cx), round(cy), round(cz)
+    dx, dy, dz = abs(rx - cx), abs(ry - cy), abs(rz - cz)
+    if dx > dy and dx > dz: rx = -ry - rz
+    elif dy > dz: ry = -rx - rz
+    else: rz = -rx - ry
+    hx = r * 3 / 2 * rx
+    hy = r * math.sqrt(3) * (rz + rx / 2)
+    px, py = abs(x - hx), abs(y - hy)
+    # flat-topped hex of circumradius r: inradius r*sqrt(3)/2
+    d = max(py, px * math.sqrt(3) / 2 + py / 2)
+    return (r * math.sqrt(3) / 2 - d) / r
+
+
+def falchion_material(kind: str) -> Canvas:
+    """Kanshou (black, a dark-red tortoise-shell hex lattice, a pale inlay) or Bakuya (white with a
+    lavender sheen, a black inlay), after "Kanshou bakuya v3.png". Both: a slim triangular inlay
+    rising from the guard, a yin-yang at its foot, a copper guard and pommel, black leather wrap.
+    512x512 at 16 px per unit: blade decal (0,0 384x384), copper (384,0 128x128), wrap (384,128
+    128x128), silver ring (384,256 128x128), dark (0,384 128x128)."""
+    c = Canvas(512, 512)
+    black = kind == "kanshou"
+    def paint(ix, iy):
+            t = max(0.0, min(1.0, (1140 - iy) / 1090))          # 0 at the guard, 1 at the tip
+            across = max(0.0, min(1.0, (ix - 160) / 200))       # 0 at the edge, 1 at the spine
+            if black:
+                col = mix("#2A272C", "#121014", abs(across - 0.35) * 1.6)
+                if _hex_edge(ix, iy, 40) < 0.05:
+                    col = "#6A1A20"
+            else:
+                col = mix("#F6F2FC", "#B9A8DC", abs(across - 0.3) * 1.3)
+                col = mix(col, "#FFFFFF", max(0.0, 0.35 - abs(t - 0.22)) * 1.2)   # the sheen above the hilt
+            # the inlay: apex at (262, 818), widening to the guard
+            if 818 < iy < 1110:
+                half = (iy - 818) / (1110 - 818) * 44
+                if abs(ix - 260) < half:
+                    col = mix("#E2D8F2", "#FFFFFF", 0.3 * (1 - (iy - 818) / 300)) if black else "#141216"
+            # the yin-yang at the inlay's foot
+            dx, dy = ix - 250, iy - 1090
+            r = 38
+            if math.hypot(dx, dy) < r:
+                light = (dx > 0) != (math.hypot(dx, dy - r / 2) < r / 2) or math.hypot(dx, dy + r / 2) < r / 2
+                if math.hypot(dx, dy - r / 2) < r / 7: light = False
+                if math.hypot(dx, dy + r / 2) < r / 7: light = True
+                col = "#F2EEF8" if light else "#141216"
+            return col
+
+    # each texel averages 3x3 samples so the inlay and the yin-yang keep smooth edges
+    for py in range(KB_DECAL_PX):
+        for px in range(KB_DECAL_PX):
+            acc = [0, 0, 0]
+            for sy in (0.17, 0.5, 0.83):
+                for sx in (0.17, 0.5, 0.83):
+                    X = KB_DECAL_C[0] + ((px + sx) / KB_DECAL_PX - 0.5) * KB_DECAL_SIZE
+                    Y = KB_DECAL_C[1] - ((py + sy) / KB_DECAL_PX - 0.5) * KB_DECAL_SIZE
+                    r, g, b = rgb(paint(KB_CX + (X - 8) / KB_S, KB_BASE - Y / KB_S))
+                    acc[0] += r; acc[1] += g; acc[2] += b
+            c.set(px, py, hexc([v / 9 for v in acc]))
+    swatch(c, 384, 0, 128, 128, lambda u, v, x, y: shade(mix("#D08A44", "#7A3E1C", v), 1.1) if (x * 3 + y) % 9 == 0
+           else mix("#D08A44", "#7A3E1C", v))                                       # copper
+    def strap(u, v, x, y):   # leather straps wound on the bias: each turn lit along its middle, dark where it overlaps the next
+        k = ((x * 0.8 + y) % 14) / 14
+        if k > 0.88: return "#0A0809"
+        return mix("#4A4548", "#1A1719", abs(k - 0.4) * 2)
+    swatch(c, 384, 128, 128, 128, strap)                                             # leather wrap
+
+    def flutes(u, v, x, y):  # dark bronze, lit on the edge side, carved with grooves running down the cap
+        col = mix("#C0702A", "#3A200E", min(1.0, u * 1.2))
+        if x % 6 == 0 and y > 4:
+            col = mix(col, "#1E1006", 0.7)
+        return col
+    swatch(c, 412, 128, 36, 128, flutes)
+    swatch(c, 448, 128, 64, 64, lambda u, v, x, y: mix("#6A3A16", "#3A200E", (u + v) / 2))   # the pommel's foot
+    swatch(c, 384, 256, 128, 128, lambda u, v, x, y: mix("#E8ECF2", "#7A808A", v))     # silver ring
+    swatch(c, 0, 384, 128, 128, lambda u, v, x, y: mix("#2A2A30", "#18181C", v))
+    return c
+
+
+# Caladbolg II is measured off the TYPE-MOON wiki's "Caladbolg v2.png" (386x2214): image pixel
+# (ix, iy) -> model (8 + (ix - CAL_CX) * CAL_S, (CAL_BASE - iy) * CAL_S). The guard's outline and
+# its two navy lightning-shaped inlays are kept here so the mesh and its decal share them.
+CAL_S, CAL_CX, CAL_BASE = 0.0115, 190, 2195
+CAL_GUARD = [(118, 1600), (104, 1610), (90, 1619), (76, 1627), (62, 1633), (48, 1639), (34, 1645), (20, 1652), (34, 1686),
+             (48, 1704), (62, 1716), (76, 1723), (90, 1727), (104, 1736), (118, 1744), (140, 1742), (160, 1725),
+             (178, 1745), (192, 1790), (206, 1745), (222, 1725), (244, 1738), (272, 1737), (286, 1727), (300, 1719),
+             (314, 1716), (328, 1703), (342, 1685), (356, 1650), (342, 1637), (328, 1633), (314, 1628), (300, 1619),
+             (286, 1610), (272, 1600)]
+CAL_INLAYS = [[(55, 1680), (113, 1660), (87, 1690), (147, 1673)], [(321, 1680), (263, 1660), (289, 1690), (229, 1673)]]
+CAL_DECAL_C, CAL_DECAL_SIZE, CAL_DECAL_PX = (188, 1680), 4.6, 74
+
+
+def _seg_dist(p, a, b):
+    ax, ay = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / max(1e-9, ax * ax + ay * ay)))
+    return math.hypot(p[0] - a[0] - ax * t, p[1] - a[1] - ay * t)
+
+
+def _inside(p, poly):
+    c = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > p[1]) != (y2 > p[1]) and p[0] < x1 + (x2 - x1) * (p[1] - y1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def caladbolg_material() -> Canvas:
+    """Caladbolg II after "Caladbolg v2.png", 256x256 at 16 px per unit.
+    - helix (0,0 64x128): the drill, mapped across by the position within each turn (0 just under a
+      ridge, 1 at the ridge's edge): deep shadow under the ridge, the thin navy line, then polished
+      chrome rising to a white highlight and a bright rim at the edge.
+    - guard decal (64,0 74x74): cream gold shading to ochre at the inked outline, two navy inlays.
+    - step (64,80 32x32): the ridge's underside. Then light/mid/dark tones, picked by which way a face
+      points: steel (144,0), gold (0,128), blue (64,128), dark steel (128,128)."""
+    c = Canvas(256, 256)
+
+    def helix(u, v, x, y):
+        stops = [(0.0, "#4C5260"), (0.04, "#4C5260"), (0.045, "#22309A"), (0.10, "#22309A"), (0.105, "#6E7482"),
+                 (0.16, "#9CA2AE"), (0.42, "#F8FAFC"), (0.68, "#D8DCE4"), (0.92, "#9EA4B0"), (0.94, "#FFFFFF"), (1.0, "#FFFFFF")]
+        for (a, ca), (b, cb) in zip(stops, stops[1:]):
+            if a <= u <= b:
+                return mix(ca, cb, (u - a) / max(1e-6, b - a))
+        return "#FFFFFF"
+    swatch(c, 0, 0, 64, 128, helix)
+
+    def guard_px(px, py):
+        ix = CAL_DECAL_C[0] + ((px + 0.5) / CAL_DECAL_PX - 0.5) * CAL_DECAL_SIZE / CAL_S
+        iy = CAL_DECAL_C[1] + ((py + 0.5) / CAL_DECAL_PX - 0.5) * CAL_DECAL_SIZE / CAL_S
+        p = (ix, iy)
+        if not _inside(p, CAL_GUARD):
+            return "#94783A"
+        if any(_seg_dist(p, a, b) < 8.5 for line in CAL_INLAYS for a, b in zip(line, line[1:])):
+            return "#1E2A7A"
+        d = min(_seg_dist(p, a, b) for a, b in zip(CAL_GUARD, CAL_GUARD[1:] + CAL_GUARD[:1]))
+        if d < 2.5:
+            return "#5E4E28"
+        col = mix("#FFF8DA", "#EADBA2", max(0.0, min(1.0, (iy - 1610) / 140)))
+        return mix("#C2A660", col, min(1.0, d / 16))
+    for py in range(CAL_DECAL_PX):
+        for px in range(CAL_DECAL_PX):
+            c.set(64 + px, py, guard_px(px, py))
+    swatch(c, 64, 80, 32, 32, lambda u, v, x, y: mix("#1E2A80", "#141A50", v))
+    tones = {(144, 0): ("#FBFCFE", "#E4E8EE"), (144, 32): ("#C2C8D2", "#A6ACB8"), (144, 64): ("#7C828E", "#5A5F6B"),
+             (0, 128): ("#FFF9DC", "#F4EAC0"), (0, 160): ("#EADCA4", "#D8C68A"), (0, 192): ("#B89C58", "#94783A"),
+             (64, 128): ("#6E80E0", "#5466CC"), (64, 160): ("#3446B0", "#28389A"), (64, 192): ("#1A2468", "#121A4E"),
+             (128, 128): ("#A4AAB4", "#8A909A"), (160, 128): ("#3E424A", "#30333A"), (192, 128): ("#16171B", "#0E0F12")}
+    for (x0, y0), (a, b) in tones.items():
+        swatch(c, x0, y0, 64 if x0 < 128 or y0 < 128 else 32, 32, lambda u, v, x, y, a=a, b=b: mix(a, b, v))
+    return c
+
+
+# Hrunting is measured off the TYPE-MOON wiki's "Hruntingarrow1.png" (688x2012): image pixel (ix, iy)
+# -> model (8 + (ix - HR_CX) * HR_S, (HR_BASE - iy) * HR_S). HR_OUTLINE is its silhouette, traced
+# from the art's alpha and simplified (image px, clockwise): the swept-back barbs are flat blades,
+# so the outline given thickness is their shape.
+HR_S, HR_CX, HR_BASE = 0.012, 346, 2000
+HR_OUTLINE = [(350, 18), (350, 30), (358, 50), (358, 86), (362, 90), (362, 182), (366, 186), (370, 274), (374, 278), (374, 302), (378, 306), (378, 330), (382, 334), (382, 378), (374, 406), (378, 442), (366, 478), (366, 506), (362, 510), (370, 514), (366, 526), (366, 706), (370, 710), (370, 726), (374, 730), (374, 746), (378, 750), (390, 818), (398, 830), (418, 890), (418, 894), (410, 890), (358, 838), (354, 842), (354, 914), (366, 926), (366, 970), (362, 974), (362, 1002), (354, 1022), (350, 1110), (354, 1114), (354, 1134), (366, 1138), (378, 1126), (386, 1106), (386, 1118), (382, 1122), (382, 1166), (378, 1170), (378, 1242), (374, 1246), (374, 1258), (378, 1262), (382, 1414), (386, 1418), (386, 1454), (390, 1458), (390, 1482), (394, 1486), (398, 1526), (418, 1590), (426, 1602), (394, 1558), (366, 1498), (362, 1502), (362, 1586), (366, 1590), (370, 1690), (374, 1694), (374, 1718), (378, 1722), (382, 1762), (390, 1782), (390, 1790), (382, 1798), (374, 1822), (374, 1866), (382, 1882), (406, 1906), (426, 1918), (426, 1926), (406, 1962), (362, 1990), (330, 1990), (306, 1982), (290, 1970), (270, 1946), (262, 1930), (262, 1918), (278, 1910), (306, 1882), (314, 1866), (314, 1822), (310, 1818), (310, 1806), (298, 1786), (310, 1746), (318, 1666), (322, 1662), (326, 1506), (330, 1502), (330, 1322), (326, 1318), (326, 1306), (322, 1302), (318, 1306), (310, 1334), (274, 1398), (282, 1374), (286, 1334), (294, 1310), (294, 1282), (298, 1278), (302, 1190), (306, 1186), (306, 1126), (310, 1122), (310, 1038), (318, 1026), (314, 970), (310, 966), (310, 930), (306, 926), (306, 902), (302, 898), (302, 874), (298, 870), (294, 842), (306, 862), (326, 878), (334, 870), (334, 806), (318, 786), (314, 790), (286, 830), (266, 870), (266, 878), (266, 842), (270, 838), (270, 822), (274, 818), (274, 802), (282, 778), (282, 750), (294, 710), (294, 686), (306, 646), (306, 622), (310, 618), (310, 594), (314, 590), (310, 442), (306, 438), (306, 418), (302, 414), (294, 370), (302, 386), (314, 398), (318, 394), (318, 326), (322, 322), (322, 298), (326, 294), (326, 270), (330, 266), (334, 178), (338, 174), (338, 102), (342, 98), (342, 54), (346, 50)]
+HR_DECAL_C, HR_DECAL_SIZE, HR_DECAL_PX = (346, 1000), 24.5, 196
+
+
+def hrunting_material() -> Canvas:
+    """Hrunting: glossy black metal. 256x256. The blade decal (0,0 196x196, 8 px per unit) is lit
+    down the spine and along the outline's edges, dark between; the round parts take light, mid
+    and dark gunmetal by which way they face (196,0 60x32 each, 16 px per unit)."""
+    c = Canvas(256, 256)
+    poly = HR_OUTLINE
+    for py in range(HR_DECAL_PX):
+        for px_ in range(HR_DECAL_PX):
+            ix = HR_DECAL_C[0] + ((px_ + 0.5) / HR_DECAL_PX - 0.5) * HR_DECAL_SIZE / HR_S
+            iy = HR_DECAL_C[1] + ((py + 0.5) / HR_DECAL_PX - 0.5) * HR_DECAL_SIZE / HR_S
+            p = (ix, iy)
+            if not _inside(p, poly):
+                c.set(px_, py, "#101014")
+                continue
+            edge = min(_seg_dist(p, a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+            spine = abs(ix - HR_CX)
+            col = mix("#3E4048", "#141418", min(1.0, spine / 26))
+            if edge < 5:
+                col = mix("#6A6E78", col, edge / 5)
+            c.set(px_, py, col)
+    for i, (a, b) in enumerate((("#7A7E88", "#5C6068"), ("#34363E", "#26282E"), ("#141518", "#0C0C0F"))):
+        swatch(c, 196, 32 * i, 60, 32, lambda u, v, x, y, a=a, b=b: mix(a, b, v))
+    swatch(c, 196, 96, 60, 32, lambda u, v, x, y: "#2C2E34" if (y // 3) % 2 else "#1A1B20")   # the carved grip
+    return c
+
+
+# The Overedge forms are measured off the TYPE-MOON wiki's "Kanshou bakuya M.png" (left sword, 1050x2450):
+# image pixel (ix, iy) -> model (8 + (ix - OE_CX) * OE_S, (OE_BASE - iy) * OE_S). OE_OUTLINE is its
+# silhouette traced from the art's alpha and simplified (image px): the feathered spikes along the
+# back are flat, so the outline given thickness is their shape. Both blades share it (a matched pair).
+OE_S, OE_CX, OE_BASE = 0.0115, 300, 2440
+OE_OUTLINE = [(418, 22), (426, 50), (430, 170), (434, 174), (430, 378), (426, 382), (426, 434), (422, 438), (422, 506), (374, 742), (374, 850), (370, 854), (370, 898), (390, 926), (390, 970), (398, 1006), (394, 1010), (382, 998), (362, 1006), (382, 1066), (386, 1098), (394, 1106), (410, 1078), (414, 1078), (414, 1110), (398, 1138), (406, 1174), (402, 1190), (386, 1214), (382, 1250), (370, 1274), (374, 1282), (402, 1266), (398, 1274), (402, 1310), (374, 1346), (366, 1366), (370, 1382), (382, 1362), (398, 1358), (390, 1370), (390, 1386), (394, 1390), (414, 1390), (398, 1434), (414, 1450), (414, 1462), (402, 1482), (394, 1534), (382, 1554), (374, 1590), (382, 1594), (410, 1566), (410, 1590), (394, 1638), (398, 1654), (394, 1658), (410, 1670), (410, 1698), (414, 1702), (422, 1702), (434, 1686), (462, 1674), (422, 1750), (422, 1774), (438, 1786), (438, 1822), (442, 1826), (466, 1806), (490, 1794), (466, 1826), (462, 1846), (446, 1874), (446, 1898), (450, 1902), (470, 1902), (462, 1922), (446, 1942), (450, 1946), (470, 1946), (474, 1942), (478, 1946), (498, 1946), (498, 1950), (422, 1998), (430, 2010), (410, 2022), (434, 2038), (402, 2054), (418, 2074), (378, 2074), (366, 2086), (362, 2098), (342, 2118), (334, 2150), (334, 2178), (338, 2262), (354, 2318), (362, 2326), (378, 2374), (366, 2410), (346, 2426), (314, 2434), (290, 2422), (286, 2418), (294, 2402), (298, 2366), (282, 2298), (274, 2282), (274, 2254), (270, 2250), (274, 2122), (266, 2102), (250, 2090), (234, 2090), (214, 2102), (194, 2102), (194, 2014), (186, 1994), (186, 1970), (198, 1918), (166, 1882), (170, 1306), (166, 1302), (166, 934), (162, 930), (162, 894), (166, 890), (170, 742), (174, 738), (186, 598), (190, 594), (202, 502), (210, 486), (230, 402), (258, 314), (286, 258), (286, 250), (298, 234), (314, 190), (366, 94)]
+OE_DECAL_C, OE_DECAL_SIZE, OE_DECAL_PX = (300, 1220), 28.5, 448
+
+
+def overedge_material(kind: str) -> Canvas:
+    """Overedge Kanshou (black, a dark-red tortoise-shell lattice) or Bakuya (white-violet): the
+    blade decal (0,0 448x448) is lit along the outline's edges, sheened down the middle, and its
+    lower back is broken into feather-like streaks, as in the art. Swatches at x 448: the grip's
+    dark wrap (448,0 64x128) and the copper collars (448,128 64x64)."""
+    from PIL import ImageFilter
+    c = Canvas(512, 512)
+    n = OE_DECAL_PX
+    per = OE_DECAL_SIZE / OE_S / n                          # image px per decal px
+    ox, oy = OE_DECAL_C[0] - n / 2 * per, OE_DECAL_C[1] - n / 2 * per
+    mask = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(mask).polygon([((x - ox) / per, (y - oy) / per) for x, y in OE_OUTLINE], fill=255)
+    inner = mask.filter(ImageFilter.MinFilter(5))
+    mk, ik = mask.load(), inner.load()
+    dark = kind == "kanshou"
+    base, sheen, streak, rim = (("#23262C", "#6A7078", "#9098A2", "#8A9098") if dark
+                                else ("#C8C2E2", "#F2F0FA", "#8A84B4", "#FFFFFF"))
+    rnd = random.Random(7 if dark else 11)
+    streaks = set()
+    for _ in range(900):                                    # short slanted strokes, thickest low on the back
+        iy = rnd.uniform(700, 2100)
+        ix = rnd.uniform(180, 470)
+        w = min(1, (iy - 700) / 900) * min(1, max(0, (ix - 220) / 140))
+        if rnd.random() > w:
+            continue
+        L = rnd.uniform(25, 70)
+        for t in range(int(L)):
+            sx, sy = ix + t * 0.35, iy - t
+            streaks.add((int((sx - ox) / per), int((sy - oy) / per)))
+    for py in range(n):
+        for px_ in range(n):
+            if not mk[px_, py]:
+                c.set(px_, py, "#101014")
+                continue
+            ix, iy = ox + (px_ + 0.5) * per, oy + (py + 0.5) * per
+            col = mix(base, sheen, max(0.0, 1 - abs(ix - 290) / 110) * 0.55 * max(0.0, 1 - abs(iy - 900) / 900))
+            if dark and iy < 1900:                          # the hexagonal lattice, dark red, fading low
+                r0 = int(iy / 78)                           # hex cell centres: rows 78 px apart, offset by half
+                ds = sorted(math.hypot(ix - (q + 0.5 * (r % 2)) * 90, iy - r * 78)
+                            for r in range(r0 - 1, r0 + 3) for q in range(int(ix / 90) - 1, int(ix / 90) + 3))
+                if ds[1] - ds[0] < 9:                       # on the edge between the two nearest cells
+                    col = mix(col, "#8A1A1E", 0.7 * min(1.0, (1900 - iy) / 500))
+            if (px_, py) in streaks:
+                col = streak
+            if not ik[px_, py]:
+                col = mix(col, rim, 0.6)
+            c.set(px_, py, col)
+    swatch(c, 448, 0, 64, 128, lambda u, v, x, y: "#2E342E" if (y // 4) % 2 else "#1C201C")
+    swatch(c, 448, 128, 64, 64, lambda u, v, x, y: mix("#D08A40", "#7A4418", v))
+    return c
+
+
+def bow_material() -> Canvas:
+    """Archer's bow: matte black limbs (light, mid and dark by facing, 0,0 / 0,16 / 0,32, 64x16 at
+    16 px per unit), a dark leather grip wrap (0,48) and the pale string (60,48)."""
+    c = Canvas(64, 64)
+    for i, (a, b) in enumerate((("#4A4850", "#3A3840"), ("#2A282F", "#222027"), ("#151418", "#0F0E11"))):
+        swatch(c, 0, 16 * i, 64, 16, lambda u, v, x, y, a=a, b=b: mix(a, b, v))
+    swatch(c, 0, 48, 60, 16, lambda u, v, x, y: "#4A2A22" if (x // 3) % 2 else "#3A201A")
+    swatch(c, 60, 48, 4, 16, lambda u, v, x, y: "#E8E2D0")
+    return c
+
+
 def code_material(kind: str) -> Canvas:
     """Each model's 64x64 atlas: blade (0,0 32x32, gradient across U), metal (32,0 32x16),
     grip (32,16 32x16), jewel (0,32 16x16), accent (16,32 16x16), dark (32,32 16x16),

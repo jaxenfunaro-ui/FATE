@@ -104,7 +104,7 @@ Every magus knows these (older saves learn them on login). All three can also be
   - From a gem, it reinforces the off-hand item.
 - **Projection** (30 prana, Sword element gets the discount): copies the item held by what you look at, else your off-hand, else your main hand; with nothing to copy, an iron sword.
   - Plain Projection: no enchantments, 25% durability, fades after 30 s × Mystery.
-  - **Tracing** (Sword element or Sword Origin): melee weapons only, enchantments kept, full durability, fades after 2 min × Mystery; costs 20 + 6 per enchantment level.
+  - **Tracing** (Sword element or Sword Origin): melee weapons only, enchantments kept, full durability, and (since Phase 9) does not fade until broken or dismissed; costs 20 + 6 per enchantment level.
   - Copies fade in the inventory, on the ground, and in containers (swept when opened).
 - **Gandr** (6 prana per bolt): a black-red curse bolt. 2 + 1.5 × Mystery magic damage and Weakness (II from Mystery 2.5), plus Nausea from Mystery 2.
   - **Gandr machine gun**: with 40+ circuits it fires `4 + (circuits − 40) / 10` bolts, one every 2 ticks, paid up front.
@@ -287,6 +287,102 @@ The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk regi
 
 `/magus eyes <player> give <eye> | clear` puts an attuned eye in the slot; `/magus info` shows it.
 
+## Phase 9: Projection & Unlimited Blade Works (done; 3D models in progress)
+
+After the TYPE-MOON wiki's "Projection Magecraft", "Unlimited Blade Works", "Reality Marble", "Kanshou and Bakuya", "Rho Aias", "Caladbolg", "Hrunting" and "EMIYA" pages. Code in `.projection`; gap-fills are marked.
+
+### Structural Grasp and Tracing
+
+- A **Tracer** (Sword element or Sword Origin) reads a blade "as if viewing a blueprint": twice a second, every blade in view is recorded in an **inner armory** (up to 256). That covers what the crosshair rests on (a mob's held blade, an item frame, a dropped item), blades within 8 blocks in front of you, and your own. `N` selects the next recorded blade (sneak: the previous one).
+- **Tracing** (the Projection craft cast by a Tracer) copies the selected blade from memory, one rank lower (each enchantment loses a level). A traced copy lasts until it breaks or is thrown away with `Q`; plain Projection still fades.
+- **Broken Phantasm**: sneak-use a traced blade to hurl it. It detonates where it lands, with power from its damage and enchantments.
+
+### Archer's arsenal
+
+- **Kanshou and Bakuya**: the married falchions. Holding both grants Resistance; a thrown one flies back while you hold the other. Reinforcing the pair turns them into **Overedge** longswords while the Reinforcement lasts (canon names the form; its numbers are a gap-fill).
+- **Archer's bow**: "a matte black Western-style straight bow". It looses the Noble Phantasms below as arrows.
+- **Caladbolg II**: a space-twisting drill that pierces whatever it meets and detonates.
+- **Hrunting**: a red bolt that keeps chasing its target while you keep aiming. Each loosing needs a longer charge (20, 25, then 30 s, canon), resetting after a minute's rest.
+
+### Rho Aias
+
+Chanted with an open hand: a shield of light petals in front of you that stops projectiles only. Outside Unlimited Blade Works it opens 4 petals, inside all 7. Each petal soaks one projectile up to its strength, then breaks, and every broken petal hurts your arm. It costs 2.5 times a Projection to raise, drains prana while held, and falls when your hand is no longer empty, your prana fails or a minute passes.
+
+### Unlimited Blade Works
+
+- Only a magus of the **Sword Origin** with at least **10 recorded blades** can open it (150 prana).
+- **The aria**: eight lines, one every 1.25 s, shown from the lang file. Archer's wording is `ubw.fatemagecraft.verse_<n>`; Shirou's twilight uses `ubw.fatemagecraft.shirou_verse_<n>`, falling back to Archer's line where his is not given.
+- **The marble**: a heatless fire runs out across the ground, then a 24-block sphere is drawn over the world (no blocks change), fixed where it opened. Inside is a wasteland of cracked earth, swords standing like grave markers and great gears turning in the sky. The landscape is random each time:
+  - Shirou's burning sunset over warm earth;
+  - Archer's cold ash-grey smog, with ash falling and embers drifting.
+- **Inside**: Tracing is free, `B` launches a volley of five recorded swords at what you look at, and Rho Aias opens all seven petals.
+- **Its limits** (gap-fills): the drain rises the longer it stands (8 prana/s, plus 1 every 10 s), it lasts 3 minutes at most, and it closes when its owner steps out.
+
+### The Origin/Element ritual
+
+A gap-fill you chose: canon has no way to change an Origin or Element. Stand in a Ritual Circle with four Ritual Pedestals two blocks out on each side, all holding reagents of one Origin or Element. Open your circuits and use the Azoth Dagger, then stay in the circle holding it for 20 s.
+
+- An **Origin** replaces your old one. An **Element** is added, or, if you are sneaking when the rite begins, replaces your whole alignment.
+- The reagents are spent, and you are left with Weakness II for a minute and Nausea for 10 s.
+
+| Target | Reagents (any of) |
+|---|---|
+| Fire / Water / Earth | Ruby or Blaze Powder / Sapphire or Prismarine Crystals / Topaz or Clay Ball |
+| Wind / Ether | Feather or Breeze Rod / Cut Amethyst or Ender Pearl |
+| Sword (Element) / Hollow | Iron Ingot / Echo Shard |
+| Sword (Origin) | any sword |
+| Severing and Binding / Consumption | Shears or String / Rotten Flesh or Bone |
+| Stagnation / Nothingness / Prohibition | Packed Ice or Clock / Glass Bottle / Iron Bars or Iron Chain |
+
+### Grimoires and the hill of swords
+
+- **Grimoires**: ancient grimoires of **Rho Aias** and **Unlimited Blade Works** turn up rarely in the chests that hold other grimoires. So do **blade records** of Kanshou and Bakuya, Caladbolg II, Hrunting and Archer's bow. Only a Tracer can read a blade record, and deciphering one records the blade in the armory (a gap-fill: canon's Structural Grasp needs the blade itself).
+- **The hill of swords** (a gap-fill): a rare mound of coarse dirt and gravel in plains, savanna, badlands and windswept hills, with 34 blades planted in it like graves. Two are Archer's Noble Phantasms, recorded on sight; three ordinary blades can be pulled free.
+
+### 3D models
+
+Kanshou, Bakuya and Caladbolg II are Blockbench meshes measured off the wiki art (see "Textures and models"). Hrunting, Archer's bow and the Overedge forms still use their flat icons.
+
+## Phase 10: the Holy Church & Dead Apostles (in progress)
+
+After the TYPE-MOON wiki's "Holy Church", "Sacraments", "Black Key", "Dead Apostle" (2000 and Remake) and "The Twenty-seven Dead Apostle Ancestors" pages. Vampires follow the Tsukihime Remake's ranks; the Black Key rites come from both continuities. Code in `.church` and `.vampire`; every number is a gap-fill.
+
+### The Church
+
+- **Black Keys** now leave a vampire **Purified** for 10 s: the Key "call[s] forth the original laws of nature" it obeyed as a human, so the wound will not restore. Thrown at a sprint they use the **Iron Plate Effect** (1.5x damage and a heavy shove).
+- **Burial rites** are engraved by crafting a Key with a reagent, and take effect on whatever the Key pierces: **Cremation** (blaze powder, bursts into flame), **Internment** (clay, turns to stone), **Mummification** (sand, withers dry), **Excarnation** (feather, crows pick the target apart).
+- **Baptism Rite** (chant, no prana): "overwhelming against Spiritual Bodies" (vexes, phantoms, ghasts), barely touches the walking dead, and cannot reach a Dead Apostle or a Servant. A priest teaches it freely (sneak-use him).
+- **Temple** (chant, four Black Keys): a 6-block Bounded Field for 30 s whose wall burns and throws back any vampire that touches it, in or out.
+- **Ash Lock**: held in either hand it stops a projectile outright; in the main hand its blows land 5 harder. **Executor's Vestments** (chest) take 80% off projectiles, nothing off blades.
+- **Executors** hunt vampires (mob or player) and magi under the Taboo effect with thrown Black Keys. **Priests** sell Keys, Ash Locks, vestments and one copy of the Temple's scripture (40 emeralds).
+- **Sacrament grimoires** (Baptism Rite, Temple) are bound as scripture: black leather, silver fittings and a silver cross. Besides the rare ancient copies in dungeon chests, the church's vestry chest behind the altar holds Black Keys and candles, and about half the time one of the two Sacraments. Selling and stocking them is a gap-fill.
+- **Churches** generate in plains, meadows and forests, after the Kotomine Church: a priest at the altar, an Executor inside the door.
+
+### Vampires
+
+| Rank | Name | In the mod |
+|------|------|-----------|
+| I | The Dead (Corpse) | mindless corpse bound to a sire; burns in the sun |
+| II | Ghoul | faster, stronger, mends itself on what it kills |
+| III | Undead | where a turned player starts |
+| IV, V | Nightkin, Nightmare | reached by blood drunk (60, 180); only weakened by the sun |
+| VI | Dead Apostle | the mob; for a player, 360 blood drunk and no living sire |
+
+- A **Dead Apostle** restores 1 to 4 health a second by the moon's phase (the **Curse of Restoration**), paid in blood it refills by biting. Villagers it kills rise as its Dead, and a player who meets its eyes is held (Mystic Eye Killers shut them out). When it dies, everything it sired dies with it and it leaves a **Vial of Black Blood**.
+- **Becoming one:** killed by a Dead Apostle, a magus with 20 or more circuits rises as an Undead bound to it; anyone else's corpse rises as the Dead. Or a magus turns themself at the Ritual Circle with four vials of black blood on the pedestals (the Origin ritual's rite, Azoth Dagger in hand), and has no sire.
+- **Being one:** blood drains slowly and the body breaks down at zero; sneak-use the living with an empty hand to drink (animals 6, villagers and players 15). Strength and speed rise with rank. Sunlight burns (a helmet shades you). Your blood and rank show as a red gauge on the HUD. At Rank VI you are given the Mystic Eyes of Enchantment, and villagers you drink dry rise as your Dead.
+- **Lairs** generate in dark forests, taigas and swamps: a windowless keep, the Dead in the hall, and in the cellar a coffin, a Dead Apostle lord (160 health) and its Ghouls.
+
+The five mobs have their own GeckoLib rigs (about 100 cubes each on one shared skeleton, with idle and walk cycles), built in Blockbench from `tools/blockbench/phase10_mobs.js` after the wiki's art: the Dead as the Remake's gaunt grey corpses, the Ghoul as the suited man with the cracked face from the Tsukihime manga, the Dead Apostle as a fair-haired gentleman in a pale suit, the Executor in the hooded coat and silver cross of Fate/Zero with Black Keys fanned in his hand, and the priest after Risei Kotomine. `tools/blockbench/phase10_fix_thin_uv.py` fits the UVs of thin faces after an export.
+
+The item and effect icons are painted by `tools/blockbench/phase10_icons.py` (the Purified icon is the Baptism Rite's sign from the wiki).
+
+The vestments show on the body as a black cassock, and the Excarnation Rite brings down a flock of crows (the mod's own `crow` particle) that circle the target and stoop onto it.
+
+Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
+
+Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -388,7 +484,7 @@ Three automated layers, none of which needs anyone at the keyboard:
 
 | Layer | Command | Covers |
 |---|---|---|
-| Game tests | `./gradlew runGameTestServer` | 47 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, all six elemental crafts, and every familiar (upkeep and starving, orders, sense sharing, jewel familiars, Engel Lied and the Degen, guards defending, crest worms absorbing, binding a bat, Trimmau worn and dismissed, Shape ist Leben). Expect `All 47 required tests passed`. |
+| Game tests | `./gradlew runGameTestServer` | 84 in-world tests with mock players: chant timing, crests, costs, every craft, guard windows, beam pulses, real click/damage paths, grimoire study and writing, founding, engraving, refining, splitting, preservation, graft rejection, all three field modes, field upkeep, the Workshop bonuses, every Origin craft and passive, Origin Awakening, all six elemental crafts, and every familiar (upkeep and starving, orders, sense sharing, jewel familiars, Engel Lied and the Degen, guards defending, crest worms absorbing, binding a bat, Trimmau worn and dismissed, Shape ist Leben). Expect `All 84 required tests passed`. A single test runs with `-Pfate_tests=fatemagecraft:<name>`. |
 | Headless server | `python tools/rcon/run_scenarios.py` | Starts the `headlessServer` run (`run-server/`, fresh flat world), plays `tools/rcon/scenarios.json` over RCON: Gandr and Black Key projectiles, Reinforced armour, Projection fading on the ground, ore loot, ancient grimoires in dungeon chests, block drops for the table, stone and core, jade ore, and a masterless familiar coming apart. Filters: `run_scenarios.py gandr`; `--keep-world`; `--attach` to an already running server. |
 | Screenshot tour | `python tools/screenshots/run_tour.py` | Starts the `screenshotTour` client (`run-screenshots/`), which builds a flat creative world, plays a scripted tour and quits. 43 shots land in `run-screenshots/screenshots/tour_*.png`: HUD, circuits, chanting, every item texture, creative tab, Gandr machine gun, Tracing, Zelretch beam, Volumen, jewel burst, grimoires, the lineage screen, the Workshop and the field anchors, a Flame Lance, the Origin effects, the familiars, the owl's eyes, the circuits on the arm, Mystic Eyes and the Rail Zeppelin. A game window shows for about a minute. |
 

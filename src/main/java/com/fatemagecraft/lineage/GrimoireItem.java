@@ -167,8 +167,8 @@ public class GrimoireItem extends Item {
             if (elapsed % 60 == 0) sl.playSound(null, sp, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.6f, 0.8f + sp.getRandom().nextFloat() * 0.4f);
         }
 
-        int total = data.studyProgress(c.craft()) + (blade != null
-                ? rate(data, com.fatemagecraft.magus.Element.SWORD, c.ancient()) : rate(data, craft, c.ancient()));
+        int total = data.studyProgress(c.craft()) + Math.round(com.fatemagecraft.association.Department.studyFactor(sp, c.ancient()) * (blade != null
+                ? rate(data, com.fatemagecraft.magus.Element.SWORD, c.ancient()) : rate(data, craft, c.ancient())));
         int needed = (blade != null ? BLADE_RECORD_TICKS : requiredTicks(craft)) * SCALE;
         if (total >= needed) {
             data.setStudyProgress(c.craft(), 0);

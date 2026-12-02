@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "fatemagecraft:church",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 24,
+    "salt": 70130417
+  }
+}

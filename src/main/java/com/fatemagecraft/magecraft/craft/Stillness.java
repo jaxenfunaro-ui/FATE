@@ -36,6 +36,7 @@ public final class Stillness extends SignatureCraft {
             e.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 2, false, false, true));
             e.setDeltaMovement(Vec3.ZERO);
             e.needsSync = true;
+            e.syncVelocity = true;   // needsSync reaches only other clients; a player moves itself
         }
         for (Projectile p : level.getEntitiesOfClass(Projectile.class, new AABB(c, c).inflate(r))) {
             if (p.getOwner() == caster) continue;

@@ -4,12 +4,42 @@
     "property": "minecraft:has_component",
     "component": "fatemagecraft:overedge",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "fatemagecraft:item/bakuya_overedge"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "fatemagecraft:item/bakuya_overedge"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "fatemagecraft:item/bakuya_overedge_3d"
+      }
     },
     "on_false": {
-      "type": "minecraft:model",
-      "model": "fatemagecraft:item/bakuya"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "fatemagecraft:item/bakuya"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "fatemagecraft:item/bakuya_3d"
+      }
     }
   }
 }

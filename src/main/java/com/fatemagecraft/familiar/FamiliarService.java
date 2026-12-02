@@ -182,8 +182,14 @@ public final class FamiliarService {
 
     /** Binds an animal: it must be a living, non-hostile creature that nobody has bound yet. */
     public static boolean bind(ServerPlayer owner, LivingEntity target) {
-        if (!(target instanceof Mob m) || target instanceof Enemy || target instanceof FamiliarEntity || bond(m).bound()
-                || target instanceof Player) {
+        // Animals only (bats, rats, birds, fish): not villagers, golems or the mod's NPCs, and not a
+        // pet that belongs to someone else (FOLLOW would teleport it out of its owner's pen).
+        boolean animal = target instanceof net.minecraft.world.entity.animal.Animal
+                || target instanceof net.minecraft.world.entity.ambient.AmbientCreature
+                || target instanceof net.minecraft.world.entity.animal.fish.WaterAnimal;
+        boolean othersPet = target instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null
+                && !owner.getUUID().equals(pet.getOwnerReference().getUUID());
+        if (!(target instanceof Mob m) || !animal || othersPet || target instanceof Enemy || target instanceof FamiliarEntity || bond(m).bound()) {
             owner.sendSystemMessage(Component.translatable("message.fatemagecraft.familiar_cannot_bind").withStyle(ChatFormatting.GRAY), true);
             return false;
         }

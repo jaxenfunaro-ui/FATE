@@ -8,7 +8,11 @@ off the model's median (> 1.6x), and collapsed UVs.
 
 Declared exceptions (designed mappings, see mesh_assets.py) are skipped by object name: blades (and the Azoth's blade plate) span
 their gradient across the face width, spheres map longitude and height onto a painted reflection,
-and eyes and the worm's mouth project their painted motif whole (decals).
+eyes and the worm's mouth project their painted motif whole (decals), and Kanshou and Bakuya's
+pommels carry their carved flutes continuously round the cap, so the grooves bunch together where
+the cap rounds in at its foot (as the canon art's flutes converge). Caladbolg's drill maps across
+by the position within each turn of its spiral, so its painted line follows the helix, and its
+guard faces carry a decal.
 
     python tools/blockbench/audit_obj.py [model.obj ...]     # default: every OBJ under models/
 """
@@ -24,7 +28,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src/main/resources/assets/fatemagecraft"
-EXCEPTIONS = {"blade", "plate", "mercury", "orb", "eye", "mouth"}
+EXCEPTIONS = {"blade", "plate", "mercury", "orb", "eye", "mouth", "pommel", "drill", "guard"}
 
 
 def texture_px(obj_path: Path) -> int:

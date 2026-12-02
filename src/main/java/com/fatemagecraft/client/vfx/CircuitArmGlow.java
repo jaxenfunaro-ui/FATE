@@ -162,7 +162,7 @@ public final class CircuitArmGlow {
 
     /** 0..1: how much light the circuits add. */
     static float brightness(CircuitLook look) {
-        float t = System.currentTimeMillis() / 1000f;
+        float t = System.currentTimeMillis() % 1_000_000L / 1000f;   // keep it small: a float of epoch millis steps every ~131 s
         float bright = 0.7f + 0.25f * look.chant() + 0.1f * look.heat() + 0.05f * Mth.sin(t * 3f);
         if (look.overheating()) bright *= 0.55f + 0.45f * Math.abs(Mth.sin(t * 17f)); // ragged flicker
         return Mth.clamp(bright, 0.15f, 1f);

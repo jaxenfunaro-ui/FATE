@@ -79,5 +79,6 @@ public final class JewelBurst extends Magecraft {
             default -> {}
         }
         target.needsSync = true;
+        target.syncVelocity = true;   // needsSync reaches only other clients; a player moves itself
     }
 }

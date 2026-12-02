@@ -39,6 +39,12 @@ public final class ModDataComponents {
                     .networkSynchronized(MysticCodeState.STREAM_CODEC)
                     .ignoreSwapAnimation());
 
+    /** The burial rite engraved on a Black Key. Absent on a plain Key. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.fatemagecraft.mysticcode.BurialRite>> BLACK_KEY_RITE =
+            COMPONENTS.registerComponentType("black_key_rite", b -> b
+                    .persistent(com.fatemagecraft.mysticcode.BurialRite.CODEC)
+                    .networkSynchronized(com.fatemagecraft.mysticcode.BurialRite.STREAM_CODEC));
+
     /** Reinforcement (強化) laid on a weapon, tool or armour piece. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Reinforced>> REINFORCED =
             COMPONENTS.registerComponentType("reinforced", b -> b

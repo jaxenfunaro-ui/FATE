@@ -48,6 +48,27 @@ public final class ModAttachments {
                     .sync(com.fatemagecraft.magus.circuit.CircuitLook.STREAM_CODEC)
                     .build());
 
+    /** A player's vampirism (Phase 10), saved and kept through death: undeath is not cured by dying. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.vampire.VampireState>> VAMPIRE = ATTACHMENTS.register("vampire",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.VampireState.HUMAN)
+                    .serialize(com.fatemagecraft.vampire.VampireState.MAP_CODEC)
+                    .copyOnDeath()
+                    .sync(com.fatemagecraft.vampire.VampireState.STREAM_CODEC)
+                    .build());
+
+    /** A player's standing with the Mage's Association (Phase 11), saved and kept through death. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.association.AssociationState>> ASSOCIATION = ATTACHMENTS.register("association",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.association.AssociationState.OUTSIDER)
+                    .serialize(com.fatemagecraft.association.AssociationState.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Every patented Magic Formula (Phase 11), held on the overworld and saved with it. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.association.PatentRegistry>> PATENTS = ATTACHMENTS.register("patents",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.association.PatentRegistry.EMPTY)
+                    .serialize(com.fatemagecraft.association.PatentRegistry.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

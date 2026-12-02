@@ -205,7 +205,7 @@ public final class AriaChant {
         if (craft == null) return;
 
         var preview = new CastContext.Preview(player, data, tier);
-        float cost = craft.castCost(preview) * tier.costMultiplier();
+        float cost = craft.castCost(preview) * tier.costMultiplier() * com.fatemagecraft.association.Department.costFactor(player, craft);
         var result = PranaService.channel(player, data, cost, craft.element());
         if (!result.success()) {
             player.level().playSound(null, player, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 1.6f);
@@ -217,6 +217,7 @@ public final class AriaChant {
         }
         craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier), result.paid()));
         com.fatemagecraft.lineage.LineageService.onCast(player, data, craft.id());
+        com.fatemagecraft.association.Patents.onUse(player, craft.id());
         MagusSync.sendNow(player);
     }
 

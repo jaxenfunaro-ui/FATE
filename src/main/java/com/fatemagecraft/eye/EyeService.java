@@ -171,6 +171,10 @@ public final class EyeService {
     // =====================================================================================
 
     public static void tick(ServerPlayer p) {
+        if (!p.isAlive() || p.isSpectator()) {
+            if (state(p).active()) close(p, null);
+            return;
+        }
         EyeState s = state(p);
         MysticEyeType type = attuned(p);
         if (!s.active()) {
@@ -191,7 +195,9 @@ public final class EyeService {
         Integer misfire = MISFIRE.computeIfPresent(p.getUUID(), (k, v) -> v - 1);
         if (misfire != null && misfire <= 0) { close(p, "message.fatemagecraft.eye_settle"); return; }
 
-        if (open % 20 == 0) {
+        // Charged at the start of each second open (tick 1, 21, 41...): charging at the end let a
+        // player blink (B, act, B within 19 ticks) and never pay.
+        if (open % 20 == 1) {
             MagusData data = ModAttachments.get(p);
             float cost = type.rank().odPerSecond();
             if (type == MysticEyeType.PRECOGNITION && open > PRECOG_OVERLOAD_TICKS) cost *= 2;   // information overload
@@ -223,6 +229,7 @@ public final class EyeService {
         if (target == caster || !target.isAlive()) return false;
         if (!(target instanceof Player tp)) return true;
         if (tp.isSpectator() || tp.isCreative()) return false;
+        if (!caster.canHarmPlayer(tp)) return false;   // PvP off or friendly team: fire and debuffs would bypass it
         if (type.kind() != MysticEyeType.Kind.CONTACT) return true;
         return looksAt(tp, caster) && !wearsKillers(tp);
     }

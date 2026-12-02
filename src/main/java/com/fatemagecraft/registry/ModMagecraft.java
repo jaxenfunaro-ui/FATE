@@ -73,6 +73,12 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.familiar.FamiliarCrafts.CrestWorms> CREST_WORMS =
             CRAFTS.register("crest_worms", com.fatemagecraft.familiar.FamiliarCrafts.CrestWorms::new);
 
+    // ---- The Holy Church's Sacraments (Phase 10) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.church.Sacraments.BaptismRite> BAPTISM_RITE =
+            CRAFTS.register("baptism_rite", com.fatemagecraft.church.Sacraments.BaptismRite::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.church.Sacraments.Temple> TEMPLE =
+            CRAFTS.register("temple", com.fatemagecraft.church.Sacraments.Temple::new);
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

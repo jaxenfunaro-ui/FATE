@@ -26,6 +26,21 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> HILL_OF_SWORDS_PIECE =
             PIECES.register("hill_of_swords", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.projection.HillOfSwordsPiece::new);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.church.ChurchStructure>> CHURCH =
+            TYPES.register("church", () -> () -> com.fatemagecraft.church.ChurchStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> CHURCH_PIECE =
+            PIECES.register("church", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.church.ChurchPiece::new);
+
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.vampire.LairStructure>> LAIR =
+            TYPES.register("dead_apostle_lair", () -> () -> com.fatemagecraft.vampire.LairStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> LAIR_PIECE =
+            PIECES.register("dead_apostle_lair", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.vampire.LairPiece::new);
+
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.association.BranchChapterStructure>> BRANCH_CHAPTER =
+            TYPES.register("branch_chapter", () -> () -> com.fatemagecraft.association.BranchChapterStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> BRANCH_CHAPTER_PIECE =
+            PIECES.register("branch_chapter", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.association.BranchChapterPiece::new);
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         PIECES.register(modBus);

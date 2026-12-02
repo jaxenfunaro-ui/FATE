@@ -52,6 +52,17 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> EYE_REJECTION = EFFECTS.register("eye_rejection",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x9AD8C0));
 
+    /**
+     * A Black Key's wound on a vampire: the Key of Providence calls back the laws it obeyed as a
+     * human, "preventing [it] through purification from healing". Stops the Curse of Restoration.
+     */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> PURIFIED = EFFECTS.register("purified",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xCFE8FF));
+
+    /** Excarnation Rite: crows picking the Key's target apart. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.ExcarnationEffect> EXCARNATION =
+            EFFECTS.register("excarnation", com.fatemagecraft.effect.ExcarnationEffect::new);
+
     public static void register(IEventBus modBus) {
         EFFECTS.register(modBus);
     }

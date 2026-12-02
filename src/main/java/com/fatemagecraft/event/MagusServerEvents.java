@@ -31,6 +31,15 @@ public final class MagusServerEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MagusData data = ModAttachments.get(player);
+        if (!com.fatemagecraft.network.ModNetwork.canAct(player)) {
+            // Dead (until respawn) or spectating: nothing keeps working. Close the circuits, which
+            // also drops the chant, and the queued Gandr bolts.
+            if (data.isChanting()) com.fatemagecraft.magecraft.AriaChant.cancel(player, data, "message.fatemagecraft.chant_cancelled");
+            if (data.circuitsActive()) CircuitController.setActive(player, data, false);
+            if (data.gandrShots() > 0) data.queueGandr(0, 0f);
+            MagusSync.tick(player, data);
+            return;
+        }
         CircuitController.tick(player, data);
         OdInfusion.tick(player, data);
         AriaChant.tick(player, data);
@@ -62,8 +71,11 @@ public final class MagusServerEvents {
         if (event.getEntity() instanceof ServerPlayer player) MagusSync.sendNow(player);
     }
 
-    /** After death the new body starts with closed circuits and a full Od pool. */
-    @SubscribeEvent
+    /**
+     * After death the new body starts with closed circuits and a full Od pool. LOWEST, so it runs
+     * after NeoForge copies the attachment (same priority otherwise, order between mods unspecified).
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void onClone(PlayerEvent.Clone event) {
         if (!event.isWasDeath()) return;
         MagusData data = ModAttachments.get(event.getEntity());

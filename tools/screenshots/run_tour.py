@@ -31,6 +31,8 @@ EXPECTED = [
     "28_eye_ritual_and_rodin", "29_mystic_eyes_open", "29_mystic_eyes_closed", "29_eye_flame", "29_eye_distortion", "29_eye_petrification", "29_eye_death_perception", "29_eye_binding", "29_eye_enchantment", "29_eye_seeing_emotions", "30_mystic_eye_killers", "30_mystic_eye_killers_ciel", "30_mystic_eye_killers_mikiya", "30_mystic_eye_killers_touko", "30_mystic_eye_killers_mash", "31_rail_zeppelin", "31_rail_zeppelin_auction", "31_rail_zeppelin_dining", "31_rail_zeppelin_lobby", "31_rail_zeppelin_sleeper",
     "32_rho_aias", "33_ubw_fire", "34_ubw_twilight", "35_ubw_launch", "36_ubw_embers", "37_ubw_sky_first_person",
     "38_origin_ritual", "39_hill_of_swords",
+    "40_falchions_held", "40_falchions_first_person", "40_caladbolg_first_person", "40_caladbolg_held", "40_hrunting_and_bow_held", "40_overedge_held", "40_overedge_first_person",
+    "41_church", "41_church_nave", "41_church_altar", "42_lair", "42_lair_cellar", "44_church_and_vampire_mobs", "44_vampires_close", "44_clergy_close", "43_vampire_hud", "45_phase10_icons", "46_vestments_worn", "46_excarnation_crows",
 ]
 
 

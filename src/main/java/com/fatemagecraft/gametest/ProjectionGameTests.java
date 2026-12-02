@@ -47,25 +47,25 @@ public final class ProjectionGameTests {
             DeferredRegister.create(Registries.TEST_FUNCTION, FateMagecraft.MOD_ID);
 
     static {
-        TESTS.register("armory_grasp_and_trace", () -> ProjectionGameTests::armoryGraspAndTrace);
-        TESTS.register("broken_phantasm_burst", () -> ProjectionGameTests::brokenPhantasmBurst);
-        TESTS.register("planted_blade_pull", () -> ProjectionGameTests::plantedBladePull);
-        TESTS.register("traced_copy_dismissed", () -> ProjectionGameTests::tracedCopyDismissed);
-        TESTS.register("married_blade_returns", () -> ProjectionGameTests::marriedBladeReturns);
-        TESTS.register("married_blades_overedge", () -> ProjectionGameTests::marriedBladesOveredge);
-        TESTS.register("caladbolg_pierces", () -> ProjectionGameTests::caladbolgPierces);
-        TESTS.register("hrunting_charge", () -> ProjectionGameTests::hruntingCharge);
-        TESTS.register("traced_phantasm_rank_lower", () -> ProjectionGameTests::tracedPhantasmRankLower);
-        TESTS.register("rho_aias_stops_arrows", () -> ProjectionGameTests::rhoAiasStopsArrows);
-        TESTS.register("rho_aias_petals_break", () -> ProjectionGameTests::rhoAiasPetalsBreak);
-        TESTS.register("rho_aias_needs_open_hand", () -> ProjectionGameTests::rhoAiasNeedsOpenHand);
-        TESTS.register("ubw_needs_origin_and_blades", () -> ProjectionGameTests::ubwNeedsOriginAndBlades);
-        TESTS.register("ubw_aria_opens", () -> ProjectionGameTests::ubwAriaOpens);
-        TESTS.register("ubw_inside", () -> ProjectionGameTests::ubwInside);
-        TESTS.register("ubw_aria_wording", () -> ProjectionGameTests::ubwAriaWording);
-        TESTS.register("origin_ritual", () -> ProjectionGameTests::originRitual);
-        TESTS.register("element_ritual", () -> ProjectionGameTests::elementRitual);
-        TESTS.register("archer_grimoires", () -> ProjectionGameTests::archerGrimoires);
+        TESTS.register("armory_grasp_and_trace", () -> TestArena.arena(ProjectionGameTests::armoryGraspAndTrace));
+        TESTS.register("broken_phantasm_burst", () -> TestArena.arena(ProjectionGameTests::brokenPhantasmBurst));
+        TESTS.register("planted_blade_pull", () -> TestArena.arena(ProjectionGameTests::plantedBladePull));
+        TESTS.register("traced_copy_dismissed", () -> TestArena.arena(ProjectionGameTests::tracedCopyDismissed));
+        TESTS.register("married_blade_returns", () -> TestArena.arena(ProjectionGameTests::marriedBladeReturns));
+        TESTS.register("married_blades_overedge", () -> TestArena.arena(ProjectionGameTests::marriedBladesOveredge));
+        TESTS.register("caladbolg_pierces", () -> TestArena.arena(ProjectionGameTests::caladbolgPierces));
+        TESTS.register("hrunting_charge", () -> TestArena.arena(ProjectionGameTests::hruntingCharge));
+        TESTS.register("traced_phantasm_rank_lower", () -> TestArena.arena(ProjectionGameTests::tracedPhantasmRankLower));
+        TESTS.register("rho_aias_stops_arrows", () -> TestArena.arena(ProjectionGameTests::rhoAiasStopsArrows));
+        TESTS.register("rho_aias_petals_break", () -> TestArena.arena(ProjectionGameTests::rhoAiasPetalsBreak));
+        TESTS.register("rho_aias_needs_open_hand", () -> TestArena.arena(ProjectionGameTests::rhoAiasNeedsOpenHand));
+        TESTS.register("ubw_needs_origin_and_blades", () -> TestArena.arena(ProjectionGameTests::ubwNeedsOriginAndBlades));
+        TESTS.register("ubw_aria_opens", () -> TestArena.arena(ProjectionGameTests::ubwAriaOpens));
+        TESTS.register("ubw_inside", () -> TestArena.arena(ProjectionGameTests::ubwInside));
+        TESTS.register("ubw_aria_wording", () -> TestArena.arena(ProjectionGameTests::ubwAriaWording));
+        TESTS.register("origin_ritual", () -> TestArena.arena(ProjectionGameTests::originRitual));
+        TESTS.register("element_ritual", () -> TestArena.arena(ProjectionGameTests::elementRitual));
+        TESTS.register("archer_grimoires", () -> TestArena.arena(ProjectionGameTests::archerGrimoires));
     }
 
     public static void register(IEventBus modBus) {
@@ -81,7 +81,22 @@ public final class ProjectionGameTests {
         d.setCircuitQuantity(30);
         d.setCircuitQuality(1.0f);
         d.setElements(EnumSet.of(Element.SWORD));
+        d.setOrigin(Origin.UNAWAKENED);   // a random awakening may have given an Origin; the ritual tests expect none
         return p;
+    }
+
+    /**
+     * An awakened magus who cannot Trace. A new player's awakening is random and may roll a Sword
+     * element or Origin (about 1 in 60), so pin both.
+     */
+    @SuppressWarnings("removal")
+    private static ServerPlayer nonTracer(GameTestHelper h) {
+        ServerPlayer plain = h.makeMockServerPlayerInLevel();
+        MagusData d = ModAttachments.get(plain);
+        d.setAwakened(true);
+        d.setElements(EnumSet.of(Element.FIRE));
+        d.setOrigin(Origin.UNAWAKENED);
+        return plain;
     }
 
     /** A blade seen once is recorded once, then traced from memory with nothing in hand; the copy never fades. */
@@ -216,6 +231,7 @@ public final class ProjectionGameTests {
     private static void rhoAiasStopsArrows(GameTestHelper h) {
         ServerPlayer p = tracer(h);
         p.snapTo(p.getX(), p.getY(), p.getZ(), -90, 0);           // facing +X
+        p.setYHeadRot(-90);                                       // a player looks where the head points, which snapTo leaves alone
         RhoAiasEntity shield = RhoAias.open(p, ModAttachments.get(p));
         h.assertTrue(shield != null && shield.petals() == 4, "four petals open outside the marble");
         Vec3 from = p.getEyePosition().add(6, -0.2, 0);
@@ -225,8 +241,7 @@ public final class ProjectionGameTests {
         h.getLevel().addFreshEntity(arrow);
         float hp = p.getHealth();
 
-        ServerPlayer plain = h.makeMockServerPlayerInLevel();
-        ModAttachments.get(plain).setAwakened(true);
+        ServerPlayer plain = nonTracer(h);
         h.assertTrue(RhoAias.open(plain, ModAttachments.get(plain)) == null, "a magus who cannot Trace cannot hold it");
         h.succeedWhen(() -> {
             h.assertTrue(arrow.isRemoved(), "the arrow is stopped");
@@ -357,8 +372,7 @@ public final class ProjectionGameTests {
         ItemStack record = com.fatemagecraft.lineage.GrimoireItem.bladeRecord(ProjectionRegistry.KANSHOU.get());
         h.assertTrue(com.fatemagecraft.lineage.GrimoireItem.blade(com.fatemagecraft.lineage.GrimoireItem.content(record)) == ProjectionRegistry.KANSHOU.get(),
                 "a blade record names its blade");
-        ServerPlayer plain = h.makeMockServerPlayerInLevel();
-        ModAttachments.get(plain).setAwakened(true);
+        ServerPlayer plain = nonTracer(h);
         plain.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, record.copy());
         h.assertTrue(!plain.getMainHandItem().use(h.getLevel(), plain, net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction(),
                 "a magus who cannot trace cannot read it");
@@ -402,13 +416,11 @@ public final class ProjectionGameTests {
         h.assertTrue(RhoAias.petals(p) == 7, "Rho Aias opens all seven petals inside");
         h.assertTrue(UnlimitedBladeWorks.launch(p), "a volley is launched");
         h.assertTrue(!h.getLevel().getEntitiesOfClass(LaunchedBlade.class, p.getBoundingBox().inflate(6)).isEmpty(), "swords rise behind the magus");
-        h.runAfterDelay(20, () -> {
-            p.teleportTo(p.getX() + 40, p.getY(), p.getZ());
-            h.runAfterDelay(3, () -> {
-                h.assertTrue(m.phase() == RealityMarbleEntity.CLOSING && !UnlimitedBladeWorks.inside(p), "stepping out closes the marble");
-                h.succeed();
-            });
-        });
+        h.startSequence()
+                .thenExecuteAfter(20, () -> p.teleportTo(p.getX() + 40, p.getY(), p.getZ()))
+                .thenExecuteAfter(3, () -> h.assertTrue(m.phase() == RealityMarbleEntity.CLOSING && !UnlimitedBladeWorks.inside(p),
+                        "stepping out closes the marble"))
+                .thenSucceed();
     }
 
     private static double attack(ItemStack s) {

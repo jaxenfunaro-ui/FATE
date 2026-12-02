@@ -55,14 +55,19 @@ public final class OriginRitual {
 
     /** What a set of reagents asks for: an Origin, or an Element. Exactly one is non-null. */
     public record Target(@Nullable Origin origin, @Nullable Element element, Predicate<ItemStack> reagent) {
-        public int color() { return element != null ? element.color() : ORIGIN_COLOR; }
+        /** Neither an Origin nor an Element: the rite by which a magus makes a Dead Apostle of themself (Phase 10). */
+        public boolean vampirism() { return origin == null && element == null; }
+        public int color() { return vampirism() ? 0x8A0F1E : element != null ? element.color() : ORIGIN_COLOR; }
         public Component name() {
+            if (vampirism()) return com.fatemagecraft.vampire.Vampirism.rankName(com.fatemagecraft.vampire.Vampirism.DEAD_APOSTLE);
             return Component.translatable(element != null ? element.translationKey() : origin.translationKey());
         }
     }
 
     private static Target origin(Origin o, Predicate<ItemStack> r) { return new Target(o, null, r); }
     private static Target element(Element e, Predicate<ItemStack> r) { return new Target(null, e, r); }
+
+    public static final Target VAMPIRISM = new Target(null, null, s -> s.is(ModItems.BLACK_BLOOD.get()));
 
     /** The reagents (gap-fills): each Element by its jewel or a thing of its nature, each Origin by its concept. */
     public static final List<Target> TARGETS = List.of(
@@ -78,7 +83,9 @@ public final class OriginRitual {
             origin(Origin.CONSUMPTION, s -> s.is(Items.ROTTEN_FLESH) || s.is(Items.BONE)),
             origin(Origin.STAGNATION, s -> s.is(Items.PACKED_ICE) || s.is(Items.CLOCK)),
             origin(Origin.NOTHINGNESS, s -> s.is(Items.GLASS_BOTTLE)),
-            origin(Origin.PROHIBITION, s -> s.is(Items.IRON_BARS) || s.is(Items.IRON_CHAIN)));
+            origin(Origin.PROHIBITION, s -> s.is(Items.IRON_BARS) || s.is(Items.IRON_CHAIN)),
+            // Phase 10 (gap-fill): four vials of a Dead Apostle's black blood, as Nrvnqsr Chaos turned himself by magecraft.
+            VAMPIRISM);
 
     private record Rite(BlockPos circle, Target target, boolean replace, int ticks) {}
 
@@ -105,7 +112,8 @@ public final class OriginRitual {
         Target t = target(p.level(), circle);
         if (t == null) return fail(p, "message.fatemagecraft.origin_ritual_reagents");
         boolean replace = t.element() != null && p.isShiftKeyDown();
-        if (t.origin() == d.origin() || (t.element() != null && !replace && d.elements().contains(t.element())))
+        if (t.vampirism() ? com.fatemagecraft.vampire.Vampirism.isVampire(p)
+                : t.origin() == d.origin() || (t.element() != null && !replace && d.elements().contains(t.element())))
             return fail(p, "message.fatemagecraft.origin_ritual_already", t.name());
         RITES.put(p.getUUID(), new Rite(circle, t, replace, 0));
         p.sendOverlayMessage(Component.translatable("message.fatemagecraft.origin_ritual_begin", t.name(), SECONDS)
@@ -150,9 +158,16 @@ public final class OriginRitual {
     /** Writes the new Origin or Element into the magus, and leaves them spent. */
     public static void complete(ServerPlayer p, Target t, boolean replace) {
         MagusData d = ModAttachments.get(p);
+        if (t.vampirism()) {
+            com.fatemagecraft.vampire.Vampirism.turn(p, com.fatemagecraft.vampire.Vampirism.DEAD_APOSTLE, null);
+            p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0, false, false, true));
+            p.level().playSound(null, p, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6f, 0.6f);
+            return;
+        }
         if (t.origin() != null) d.setOrigin(t.origin());
         else if (replace) d.setElements(EnumSet.of(t.element()));
         else d.addElement(t.element());
+        com.fatemagecraft.magus.MagusAwakening.grantStarterCrafts(d);   // the new element's or Origin's craft, now, not at next login
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, AFTERMATH_TICKS, 1, false, false, true));
         p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0, false, false, true));
         p.level().playSound(null, p, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 0.6f);

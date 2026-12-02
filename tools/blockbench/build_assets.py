@@ -119,6 +119,13 @@ def textures() -> dict[str, art.Canvas]:
     for k in ("azoth_dagger", "black_key", "jeweled_sword_zelretch", "volumen_hydrargyrum"):
         t[f"item/3d/{k}"] = art.code_material(k)
     t["item/3d/gandr_orb"] = art.gandr_material()
+    for k in ("kanshou", "bakuya"):                                    # Phase 9: 3D falchions
+        t[f"item/3d/{k}"] = art.falchion_material(k)
+    t["item/3d/caladbolg"] = art.caladbolg_material()
+    t["item/3d/hrunting"] = art.hrunting_material()
+    t["item/3d/archers_bow"] = art.bow_material()
+    for kind in ("kanshou", "bakuya"):
+        t[f"item/3d/{kind}_overedge"] = art.overedge_material(kind)
     for i, gem in enumerate(("ruby", "sapphire", "topaz", "jade")):           # 32x32 blocks
         t[f"block/{gem}_ore"] = art.ore(stone, gem, i)
         t[f"block/deepslate_{gem}_ore"] = art.ore(deep, gem, i)
@@ -451,6 +458,17 @@ BLADE_DISPLAY = {
     "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.38, 0.38, 0.38]},
     "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.7, 0.7, 0.7]},
     "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [0.8, 0.8, 0.8]},
+}
+
+# The vanilla bow's transforms (the 3D bow is sprite-sized, on the sprite diagonal), item/generated's elsewhere.
+BOW_DISPLAY = {
+    "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+    "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
 }
 
 ORB_DISPLAY = {

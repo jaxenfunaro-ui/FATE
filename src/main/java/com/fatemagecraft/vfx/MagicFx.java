@@ -63,6 +63,20 @@ public final class MagicFx {
         level.sendParticles(ModParticles.CURSE_SMOKE.get(), at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
+    /**
+     * Crows circling {@code target} and stooping on it (the Excarnation Rite). Each is sent alone
+     * with a count of zero, so the client gets the offset to the circle's centre exactly.
+     */
+    public static void crows(ServerLevel level, net.minecraft.world.entity.LivingEntity target, int count) {
+        var r = level.getRandom();
+        Vec3 centre = target.position().add(0, target.getBbHeight() * 0.75, 0);
+        for (int i = 0; i < count; i++) {
+            double a = r.nextDouble() * Math.PI * 2, rad = 1.3 + r.nextDouble() * 0.7;
+            Vec3 at = target.position().add(Math.cos(a) * rad, target.getBbHeight() + 0.3 + r.nextDouble() * 0.9, Math.sin(a) * rad);
+            level.sendParticles(ModParticles.CROW.get(), at.x, at.y, at.z, 0, centre.x - at.x, centre.y - at.y, centre.z - at.z, 1.0);
+        }
+    }
+
     /** Any of the mod's untinted particles (hearts, cloud, ink, stone chips, flame, water) at {@code at}. */
     public static void puff(ServerLevel level, net.minecraft.core.particles.SimpleParticleType type, Vec3 at, int count, double spread, double speed) {
         level.sendParticles(type, at.x, at.y, at.z, count, spread, spread * 0.5, spread, speed);

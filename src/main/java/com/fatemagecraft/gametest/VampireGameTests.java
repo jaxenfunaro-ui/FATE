@@ -1,0 +1,377 @@
+package com.fatemagecraft.gametest;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.registry.ModEntities;
+import com.fatemagecraft.registry.ModTags;
+import com.fatemagecraft.church.Executor;
+import com.fatemagecraft.church.Priest;
+import com.fatemagecraft.church.Sacraments;
+import com.fatemagecraft.church.TempleEntity;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModMagecraft;
+import com.fatemagecraft.mysticcode.BlackKeyEntity;
+import com.fatemagecraft.mysticcode.BurialRite;
+import com.fatemagecraft.registry.ModDataComponents;
+import com.fatemagecraft.registry.ModEffects;
+import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.vampire.DeadApostle;
+import com.fatemagecraft.vampire.Ghoul;
+import com.fatemagecraft.vampire.Vampirism;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.MoonPhase;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.Vec3;
+import com.fatemagecraft.vampire.TheDead;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Consumer;
+
+/** In-game tests for Phase 10 (the Holy Church and Dead Apostles), each bound to a test_instance JSON. */
+@SuppressWarnings("removal")
+public final class VampireGameTests {
+    private VampireGameTests() {}
+
+    private static final DeferredRegister<Consumer<GameTestHelper>> TESTS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, FateMagecraft.MOD_ID);
+
+    static {
+        TESTS.register("the_dead_and_ghoul", () -> TestArena.arena(VampireGameTests::theDeadAndGhoul));
+        TESTS.register("dead_apostle_restoration", () -> TestArena.arena(VampireGameTests::deadApostleRestoration));
+        TESTS.register("black_key_rites", () -> TestArena.arena(VampireGameTests::blackKeyRites));
+        TESTS.register("sacraments", () -> TestArena.arena(VampireGameTests::sacraments));
+        TESTS.register("church_arms", () -> TestArena.arena(VampireGameTests::churchArms));
+        TESTS.register("church_structure", () -> TestArena.arena(VampireGameTests::churchStructure));
+        TESTS.register("player_vampirism", () -> TestArena.arena(VampireGameTests::playerVampirism));
+        TESTS.register("dead_apostle_lair", () -> TestArena.arena(VampireGameTests::deadApostleLair));
+    }
+
+    public static void register(IEventBus modBus) {
+        TESTS.register(modBus);
+    }
+
+    private static void theDeadAndGhoul(GameTestHelper h) {
+        Pig sire = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 0));
+        TheDead dead = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(2, 1, 0));
+        Ghoul ghoul = h.spawnWithNoFreeWill(ModEntities.GHOUL.get(), new BlockPos(0, 1, 2));
+        TheDead stray = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(2, 1, 2));
+        dead.setSire(sire.getUUID());
+        ghoul.setSire(sire.getUUID());
+
+        for (TheDead d : new TheDead[]{dead, ghoul}) {
+            h.assertTrue(d.is(ModTags.VAMPIRIC), "vampiric, so Black Keys bite");
+            h.assertTrue(d.is(EntityTypeTags.UNDEAD) && d.is(EntityTypeTags.BURN_IN_DAYLIGHT), "undead and burnt by the sun");
+            h.assertTrue(!d.canAttack(sire), "never turns on its sire");
+            h.assertTrue(!d.isBaby(), "no child corpses");
+        }
+        h.assertTrue(!dead.canAttack(ghoul), "nor on the sire's other dead");
+        h.assertTrue(stray.canAttack(sire), "a stray has no such bond");
+
+        Pig prey = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 1));
+        ghoul.setHealth(10);
+        ghoul.killedEntity(h.getLevel(), prey, h.getLevel().damageSources().generic());
+        h.assertTrue(ghoul.getHealth() == 10 + Ghoul.DEVOUR_HEAL, "a Ghoul mends itself on what it kills");
+
+        sire.kill(h.getLevel());
+        h.assertTrue(dead.isDeadOrDying() && ghoul.isDeadOrDying(), "the sire's dead crumble with it");
+        h.assertTrue(stray.isAlive(), "a stray does not");
+        h.succeed();
+    }
+
+    private static void deadApostleRestoration(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.assertTrue(DeadApostle.moonFactor(MoonPhase.FULL_MOON) == 1f && DeadApostle.moonFactor(MoonPhase.NEW_MOON) == 0.25f,
+                "the Curse of Restoration waxes and wanes with the moon");
+
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(0, 1, 0));
+        apostle.setHealth(40);
+        float back = apostle.restore();
+        h.assertTrue(back >= 1f && apostle.getHealth() == 40 + back, "its wounds wind back");
+        h.assertTrue(apostle.blood() == DeadApostle.MAX_BLOOD - back, "at the cost of blood");
+        apostle.setBlood(0);
+        h.assertTrue(apostle.restore() == 0, "with no blood there is no restoration");
+
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 0));
+        apostle.setBlood(50);
+        h.assertTrue(apostle.doHurtTarget(level, pig) && apostle.blood() == 50 + DeadApostle.BITE_BLOOD, "a bite on the living refills it");
+
+        Villager villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+        apostle.killedEntity(level, villager, level.damageSources().generic());
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> apostle.getUUID().equals(d.sire())).size() == 1,
+                "a villager it kills rises as its Dead");
+
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 3.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, apostle.getEyePosition());
+        float yaw = p.getYRot(), pitch = p.getXRot();
+        p.snapTo(at.x, at.y, at.z, yaw + 180, pitch);
+        p.setYHeadRot(yaw + 180);   // a player's gaze follows the head, which snapTo leaves alone
+        h.assertTrue(!apostle.enchant(p), "no eye contact, no Enchantment");
+        p.snapTo(at.x, at.y, at.z, yaw, pitch);
+        p.setYHeadRot(yaw);
+        h.assertTrue(apostle.enchant(p) && p.hasEffect(MobEffects.SLOWNESS), "meeting its eyes holds the victim");
+
+        BlackKeyEntity key = new BlackKeyEntity(level, p, new ItemStack(ModItems.BLACK_KEY.get()));
+        key.shootFromRotation(p, pitch, yaw, 0f, 2.4f, 0f);
+        level.addFreshEntity(key);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(apostle.hasEffect(ModEffects.PURIFIED), "a Black Key's wound purifies");
+            h.assertTrue(apostle.getHealth() < apostle.getMaxHealth() && apostle.restore() == 0, "and the wound will not wind back");
+            h.succeed();
+        });
+    }
+
+    private static void blackKeyRites(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Pig burnt = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 0));
+        BurialRite.CREMATION.apply(level, burnt);
+        h.assertTrue(burnt.getRemainingFireTicks() > 0, "Cremation: bursts into flame");
+        Pig stoned = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 2));
+        BurialRite.INTERNMENT.apply(level, stoned);
+        h.assertTrue(stoned.hasEffect(ModEffects.PETRIFYING), "Internment: turns to stone");
+        Pig dried = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 2));
+        BurialRite.MUMMIFICATION.apply(level, dried);
+        h.assertTrue(dried.hasEffect(MobEffects.WITHER), "Mummification: withers dry");
+        Pig pecked = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 0));
+        BurialRite.EXCARNATION.apply(level, pecked);
+        h.assertTrue(pecked.hasEffect(ModEffects.EXCARNATION), "Excarnation: the crows descend");
+
+        // The real throw: an engraved Key lays its rite, and the Iron Plate Effect lands harder than a plain Key.
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 3.5));
+        Villager target = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(0, 1, 0));
+        float full = target.getHealth();
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        ItemStack engraved = new ItemStack(ModItems.BLACK_KEY.get());
+        engraved.set(ModDataComponents.BLACK_KEY_RITE.get(), BurialRite.INTERNMENT);
+        BlackKeyEntity key = new BlackKeyEntity(level, p, engraved);
+        key.ironPlate = true;
+        // aimed straight at the target's middle: a mock player's look angles are not reliable here
+        Vec3 aim = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(key.position());
+        key.shoot(aim.x, aim.y, aim.z, 2.4f, 0f);
+        h.assertTrue(level.addFreshEntity(key), "the Key is thrown");
+        // poll rather than wait a fixed delay: the Key's flight and the first peck land on uneven ticks
+        h.succeedWhen(() -> {
+            h.assertTrue(target.hasEffect(ModEffects.PETRIFYING), "the thrown Key lays its rite");
+            h.assertTrue(target.getHealth() <= full - BlackKeyEntity.BASE_DAMAGE * BlackKeyEntity.IRON_PLATE_MULTIPLIER + 0.01f, "the Iron Plate Effect hits harder");
+            h.assertTrue(pecked.getHealth() < pecked.getMaxHealth(), "and the crows have been at their work");
+        });
+    }
+
+    private static void sacraments(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 0.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        MagusData d = ModAttachments.get(p);
+
+        var vex = h.spawnWithNoFreeWill(EntityTypes.VEX, new BlockPos(2, 1, 0));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 2));
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 0));
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(0, 1, -5));
+        h.assertTrue(ModMagecraft.BAPTISM_RITE.get().castCost(null) == 0, "the Baptism Rite asks for none of the singer's own power");
+        ModMagecraft.BAPTISM_RITE.get().perform(p, level, d, 1f);
+        h.assertTrue(vex.isDeadOrDying(), "it sends a spirit back");
+        h.assertTrue(zombie.getHealth() == zombie.getMaxHealth() - Sacraments.BaptismRite.BODY_DAMAGE, "it barely touches a body");
+        h.assertTrue(pig.getHealth() == pig.getMaxHealth(), "the living are untouched");
+        h.assertTrue(apostle.getHealth() == apostle.getMaxHealth(), "and its words cannot reach a Dead Apostle");
+
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);   // creative waives the Keys
+        ModMagecraft.TEMPLE.get().perform(p, level, d, 1f);
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TempleEntity.class), t -> true).isEmpty(), "no Temple without Black Keys to stake it");
+        p.getInventory().add(new ItemStack(ModItems.BLACK_KEY.get(), 5));
+        ModMagecraft.TEMPLE.get().perform(p, level, d, 1f);
+        var temples = level.getEntities(EntityTypeTest.forClass(TempleEntity.class), t -> true);
+        h.assertTrue(temples.size() == 1 && p.getInventory().countItem(ModItems.BLACK_KEY.get()) == 1, "four Keys stake the Temple");
+        Vec3 wall = h.absoluteVec(new Vec3(0.5, 1, 0.5 - TempleEntity.RADIUS));
+        apostle.snapTo(wall.x, wall.y, wall.z, 0, 0);
+        temples.get(0).wall(level);
+        h.assertTrue(apostle.getHealth() < apostle.getMaxHealth() && apostle.getRemainingFireTicks() > 0, "a vampire touching its wall burns");
+        h.assertTrue(pig.getRemainingFireTicks() <= 0, "the wall is nothing to the living");
+        h.succeed();
+    }
+
+    private static void churchArms(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 1, 0.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+
+        Executor executor = h.spawnWithNoFreeWill(ModEntities.EXECUTOR.get(), new BlockPos(3, 1, 0));
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(3, 1, 4));
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(-2, 1, 0));
+        h.assertTrue(Executor.isHeretic(apostle, level) && !Executor.isHeretic(pig, level) && !Executor.isHeretic(p, level),
+                "Executors hunt vampires, not beasts or an honest magus");
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.TABOO, 200));
+        h.assertTrue(Executor.isHeretic(p, level), "nor do they spare a magus under Taboo");
+        p.removeEffect(ModEffects.TABOO);
+
+        executor.performRangedAttack(apostle, 1f);
+        h.assertTrue(!level.getEntities(EntityTypeTest.forClass(BlackKeyEntity.class), k -> k.getOwner() == executor).isEmpty(), "an Executor throws Black Keys");
+        var shot = level.damageSources().thrown(new BlackKeyEntity(level, p, new ItemStack(ModItems.BLACK_KEY.get())), p);
+        executor.hurtServer(level, shot, 10f);
+        float lost = executor.getMaxHealth() - executor.getHealth();   // its armour takes a little more off
+        h.assertTrue(lost > 0 && lost <= 10f * Executor.VESTMENT_PROJECTILE_FACTOR + 0.01f,
+                "its vestments turn projectiles aside");
+
+        Priest priest = h.spawnWithNoFreeWill(ModEntities.PRIEST.get(), new BlockPos(-3, 1, 3));
+        priest.teach(p);
+        h.assertTrue(ModAttachments.get(p).knows(ModMagecraft.BAPTISM_RITE.get().id()), "the priest teaches the Baptism Rite freely");
+        h.assertTrue(priest.getOffers().size() == 4, "and supplies the Church's arms");
+        var tome = priest.getOffers().get(3).getResult().get(com.fatemagecraft.registry.ModDataComponents.GRIMOIRE.get());
+        h.assertTrue(tome != null && tome.craft().equals(ModMagecraft.TEMPLE.getId()) && tome.author().equals(Priest.CHURCH),
+                "and sells the Temple's scripture");
+
+        var arrow = level.damageSources().thrown(new BlackKeyEntity(level, executor, new ItemStack(ModItems.BLACK_KEY.get())), executor);
+        // A fresh player is protected for its first seconds, and each hit leaves a short grace: space the blows out.
+        h.runAfterDelay(65, () -> {
+            p.hurtServer(level, arrow, 6f);
+            h.assertTrue(p.getHealth() == p.getMaxHealth() - 6f, "bare, a projectile lands in full, health " + p.getHealth());
+            p.setHealth(p.getMaxHealth());
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(ModItems.ASH_LOCK.get()));
+        });
+        h.runAfterDelay(90, () -> {
+            p.hurtServer(level, arrow, 6f);
+            h.assertTrue(p.getHealth() == p.getMaxHealth(), "an Ash Lock stops a projectile outright");
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.EXECUTOR_VESTMENTS.get()));
+        });
+        h.runAfterDelay(115, () -> {
+            p.hurtServer(level, arrow, 10f);
+            h.assertTrue(Math.abs(p.getMaxHealth() - p.getHealth() - 10f * Executor.VESTMENT_PROJECTILE_FACTOR) < 0.01f,
+                    "vestments take most of a projectile, health " + p.getHealth());
+            h.succeed();
+        });
+    }
+
+    private static void churchStructure(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var piece = new com.fatemagecraft.church.ChurchPiece(level.getRandom(), o.getX(), o.getZ());
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                piece.getBoundingBox(), net.minecraft.world.level.ChunkPos.containing(o), o);
+        var box = net.minecraft.world.phys.AABB.of(piece.getBoundingBox());
+        h.assertTrue(level.getEntitiesOfClass(Priest.class, box).size() == 1, "a priest keeps the altar");
+        h.assertTrue(level.getEntitiesOfClass(Executor.class, box).size() == 1, "an Executor is stationed inside");
+        int quartz = 0, iron = 0, pews = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(piece.getBoundingBox().minX(), piece.getBoundingBox().minY(), piece.getBoundingBox().minZ(),
+                piece.getBoundingBox().maxX(), piece.getBoundingBox().maxY(), piece.getBoundingBox().maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) quartz++;
+            if (b.is(net.minecraft.world.level.block.Blocks.IRON_BLOCK)) iron++;
+            if (b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS)) pews++;
+        }
+        h.assertTrue(quartz == 3 && iron == 6 && pews > 10, "altar, cross and pews stand: " + quartz + "/" + iron + "/" + pews);
+        var vestry = BlockPos.betweenClosedStream(piece.getBoundingBox())
+                .map(level::getBlockEntity).filter(e -> e instanceof net.minecraft.world.level.block.entity.ChestBlockEntity).findFirst();
+        h.assertTrue(vestry.isPresent(), "a vestry chest stands behind the altar");
+        // roll the vestry's table until it gives up a scripture: Keys always, a Sacrament in half the chests
+        var table = level.getServer().reloadableRegistries().getLootTable(com.fatemagecraft.church.ChurchPiece.VESTRY);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(o))
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        boolean scripture = false;
+        for (int i = 0; i < 40 && !scripture; i++)
+            for (ItemStack s : table.getRandomItems(params)) {
+                var c = s.get(com.fatemagecraft.registry.ModDataComponents.GRIMOIRE.get());
+                scripture |= c != null && (c.craft().equals(ModMagecraft.BAPTISM_RITE.getId()) || c.craft().equals(ModMagecraft.TEMPLE.getId()));
+            }
+        h.assertTrue(scripture, "the vestry holds the Sacraments' scripture");
+        h.succeed();
+    }
+
+    private static ServerPlayer mortal(GameTestHelper h, double x, double z, boolean magus) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(x, 1, z));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        MagusData d = ModAttachments.get(p);
+        d.setAwakened(magus);   // a new player may awaken by chance: pin it either way
+        if (magus) d.setCircuitQuantity(30);
+        return p;
+    }
+
+    private static void playerVampirism(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        DeadApostle sire = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(4, 1, 4));
+        ServerPlayer p = mortal(h, 0.5, 0.5, true), plain = mortal(h, -3.5, 0.5, false);
+
+        Vampirism.killedBy(plain, sire);
+        h.assertTrue(!Vampirism.isVampire(plain), "an ordinary victim does not become a vampire");
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> sire.getUUID().equals(d.sire())).size() == 1, "their corpse rises as the Dead");
+        Vampirism.killedBy(p, sire);
+        h.assertTrue(Vampirism.state(p).rank() == Vampirism.UNDEAD && Vampirism.state(p).sire().get().equals(sire.getUUID()),
+                "a magus with the potential rises as an Undead bound to the sire");
+        h.assertTrue(Vampirism.isVampiric(p) && Executor.isHeretic(p, level), "and is now the Church's quarry");
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+                > plain.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), "stronger than a human");
+
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 0));
+        var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 2));
+        float before = Vampirism.state(p).blood();
+        h.assertTrue(Vampirism.drink(p, pig) && Vampirism.state(p).blood() == before + Vampirism.ANIMAL_BLOOD, "the blood of animals will do");
+        h.assertTrue(!Vampirism.drink(p, zombie), "the undead have none to give");
+
+        p.setHealth(10);
+        Vampirism.second(p);
+        h.assertTrue(p.getHealth() > 10 && Vampirism.state(p).blood() < before + Vampirism.ANIMAL_BLOOD, "the Curse of Restoration winds wounds back for blood");
+        float hurt = p.getHealth();
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.PURIFIED, 100));
+        Vampirism.second(p);
+        h.assertTrue(p.getHealth() == hurt, "but not a Black Key's wound");
+
+        p.setData(ModAttachments.VAMPIRE, Vampirism.state(p).withDrunk(1000));
+        Vampirism.climb(p);
+        h.assertTrue(Vampirism.state(p).rank() == Vampirism.NIGHTMARE, "blood alone climbs no higher than Nightmare under a sire, rank " + Vampirism.state(p).rank());
+        sire.kill(level);
+        h.assertTrue(Vampirism.state(p).rank() == Vampirism.DEAD_APOSTLE && Vampirism.state(p).sire().isEmpty(), "the sire dead, a Dead Apostle");
+        h.assertTrue(p.getInventory().hasAnyMatching(s -> s.getItem() instanceof com.fatemagecraft.eye.MysticEyeItem), "with the Mystic Eyes of Enchantment");
+
+        Villager villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(-1, 1, 3));
+        villager.setHealth(1);
+        h.assertTrue(Vampirism.drink(p, villager) && level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> p.getUUID().equals(d.sire())).size() == 1,
+                "a villager it drinks dry rises as its Dead");
+
+        ServerPlayer researcher = mortal(h, 3.5, -3.5, true);
+        com.fatemagecraft.magus.OriginRitual.complete(researcher, com.fatemagecraft.magus.OriginRitual.VAMPIRISM, false);
+        h.assertTrue(Vampirism.state(researcher).rank() == Vampirism.DEAD_APOSTLE && Vampirism.state(researcher).sire().isEmpty(),
+                "the ritual makes a Dead Apostle with no sire");
+        h.succeed();
+    }
+
+    private static void deadApostleLair(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var piece = new com.fatemagecraft.vampire.LairPiece(level.getRandom(), o.getX(), o.getZ());
+        var fp = piece.getBoundingBox();   // worldgen builds in full-height chunk boxes: the cellar lies below the piece's own
+        var column = new net.minecraft.world.level.levelgen.structure.BoundingBox(fp.minX(), level.getMinY(), fp.minZ(), fp.maxX(), level.getMaxY(), fp.maxZ());
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                column, net.minecraft.world.level.ChunkPos.containing(o), o);
+        var box = net.minecraft.world.phys.AABB.of(piece.getBoundingBox()).inflate(0, 8, 0);
+        var lords = level.getEntitiesOfClass(DeadApostle.class, box);
+        h.assertTrue(lords.size() == 1 && lords.get(0).getMaxHealth() == DeadApostle.LORD_HEALTH && lords.get(0).getUUID().equals(piece.lordId()),
+                "the lord waits by its coffin");
+        var minions = level.getEntitiesOfClass(TheDead.class, box, d -> piece.lordId().equals(d.sire()));
+        h.assertTrue(minions.size() == 6 && minions.stream().filter(d -> d instanceof Ghoul).count() == 2, "four Dead in the hall and two Ghouls below, all its own: " + minions.size());
+        lords.get(0).kill(level);
+        h.assertTrue(minions.stream().allMatch(d -> d.isDeadOrDying()), "and all of them fall with it");
+        h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box, i -> i.getItem().is(ModItems.BLACK_BLOOD.get())).isEmpty(),
+                "leaving its black blood");
+        h.succeed();
+    }
+}

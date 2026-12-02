@@ -59,7 +59,7 @@ public final class EyeEvents {
             return;
         }
         // Death Perception: a melee blow along the lines of death, armour or not.
-        if (src.getDirectEntity() instanceof Player p && src.getEntity() == p
+        if (src.getDirectEntity() instanceof Player p && com.fatemagecraft.util.Damage.isMelee(src)
                 && EyeService.open(p) == MysticEyeType.DEATH_PERCEPTION && Aim.trace(p, EyeService.RANGE).entity() == victim) {
             event.setAmount(event.getAmount() * 3f);
             event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> 0f);

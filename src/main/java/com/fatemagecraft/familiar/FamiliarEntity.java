@@ -161,12 +161,14 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel sl)) return;
+        if (!(level() instanceof ServerLevel sl) || !isAlive()) return;   // dying: die() already dropped what it carried
         age++;
         if (attackCooldown > 0) attackCooldown--;
         Player owner = owner();
         if (kind.temporary() && age > kind.lifetime) { unravel(sl, false); return; }
         if (owner == null || !owner.isAlive() || owner.level() != level() || distanceToSqr(owner) > LEASH * LEASH * 4) {
+            // A worn Trimmau steps off first: worn, she has no physics and would fall through the world.
+            if (isWorn()) takeOff();
             // A familiar cannot live without its master's prana for long.
             if (age % 20 == 0 && ++starve > 10) unravel(sl, true);
             return;
@@ -300,17 +302,25 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
+    private boolean volumenDropped;
+
+    private void dropVolumenOnce(ServerLevel sl) {
+        if (volumenDropped) return;
+        volumenDropped = true;
+        FamiliarService.dropVolumen(sl, this);
+    }
+
     private void unravel(ServerLevel sl, boolean starved) {
         MagicFx.motes(sl, position().add(0, getBbHeight() * 0.5, 0), 12, 0.3, 0.05, kind.color);
         if (starved && owner() instanceof ServerPlayer sp) FamiliarService.lost(sp, this);
-        if (kind == FamiliarKind.TRIMMAU) FamiliarService.dropVolumen(sl, this);
+        if (kind == FamiliarKind.TRIMMAU) dropVolumenOnce(sl);
         discard();
     }
 
     @Override
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && owner() instanceof ServerPlayer sp) FamiliarService.lost(sp, this);
-        if (level() instanceof ServerLevel sl && kind == FamiliarKind.TRIMMAU) FamiliarService.dropVolumen(sl, this);
+        if (level() instanceof ServerLevel sl && kind == FamiliarKind.TRIMMAU) dropVolumenOnce(sl);
         super.die(source);
     }
 
@@ -387,6 +397,10 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         }
         return super.mobInteract(player, hand);
     }
+
+    /** Worn, she sits inside her master's hitbox: the wearer's own crosshair (and others' blows) must pass through. */
+    @Override public boolean isPickable() { return !isWorn() && super.isPickable(); }
+    @Override public boolean canBeHitByProjectile() { return !isWorn() && super.canBeHitByProjectile(); }
 
     /** Worn: she wraps her master, unseen and untouchable, moving with them. */
     public void wear(Player owner) {
