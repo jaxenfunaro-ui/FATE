@@ -716,6 +716,20 @@ public final class ScreenshotTour {
             cmd("difficulty peaceful");
         }));
 
+        // ---- Phase 11: the Clock Tower campus, and down into the Spiritual Tomb of Albion ----
+        s.add(new Step(2, () -> {
+            cmd("place structure fatemagecraft:clock_tower 600 -60 0");
+            cmd("tp @p 652 -22 -28 facing 612 -42 20");
+        }));
+        s.add(shot(60, "48_clock_tower_campus"));
+        s.add(new Step(2, () -> onServer(com.fatemagecraft.association.AlbionTomb::travelDown)));
+        s.add(shot(240, "49_albion_magisfair"));
+        s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 7 16 -7 facing 0 17 0")));
+        s.add(shot(80, "49_albion_ancient_heart"));
+        s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 0 -33 -11 facing 0 -30 13")));
+        s.add(shot(80, "49_albion_observatory"));
+        s.add(new Step(2, () -> cmd("execute in minecraft:overworld run tp @p 0 -59 0")));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

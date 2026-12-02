@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:albion_tomb",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 480,
+  "padding": 32
+}

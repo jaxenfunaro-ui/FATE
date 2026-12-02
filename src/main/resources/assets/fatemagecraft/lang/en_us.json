@@ -549,5 +549,16 @@
   "message.fatemagecraft.campus_repels": "Something about this old university makes you want to be anywhere else",
   "entity.fatemagecraft.albion_bubble": "Bubble of Albion",
   "message.fatemagecraft.albion_surfaces": "The rock shudders and gives way: a bubble of the Spiritual Tomb of Albion has surfaced beside you",
-  "message.fatemagecraft.albion_rumbles": "The bubble of Albion groans: it is sinking back into the deep"
+  "message.fatemagecraft.albion_rumbles": "The bubble of Albion groans: it is sinking back into the deep",
+  "message.fatemagecraft.descent_offer": "[Take the Management Department's way down into the Spiritual Tomb of Albion]",
+  "message.fatemagecraft.descent_already": "You are already in Albion",
+  "message.fatemagecraft.descent_campus": "The entrances to Albion are kept on the Clock Tower's campus, by its clerks",
+  "message.fatemagecraft.descent_rank": "Only magi of %s or above are let down into Albion",
+  "message.fatemagecraft.descended": "Far below London you come out in Magisfair, the mining city of the Spiritual Tomb of Albion",
+  "message.fatemagecraft.ascent_offer": "[Pay your way out of Albion: %s emeralds]",
+  "message.fatemagecraft.ascent_permit": "[Show your permit and return to the surface]",
+  "message.fatemagecraft.ascent_not_below": "You are not in Albion",
+  "message.fatemagecraft.ascent_fee": "Leaving Albion early costs %s emeralds, unless you hold a permit",
+  "message.fatemagecraft.ascended": "You pay your way out and climb back to the surface, a Survivor",
+  "message.fatemagecraft.ascended_permit": "Your permit is stamped and you return to the surface"
 }

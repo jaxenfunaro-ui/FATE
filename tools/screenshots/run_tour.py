@@ -33,6 +33,7 @@ EXPECTED = [
     "38_origin_ritual", "39_hill_of_swords",
     "40_falchions_held", "40_falchions_first_person", "40_caladbolg_first_person", "40_caladbolg_held", "40_hrunting_and_bow_held", "40_overedge_held", "40_overedge_first_person",
     "41_church", "41_church_nave", "41_church_altar", "42_lair", "42_lair_cellar", "44_church_and_vampire_mobs", "44_vampires_close", "44_clergy_close", "43_vampire_hud", "45_phase10_icons", "46_vestments_worn", "46_excarnation_crows",
+    "48_clock_tower_campus", "49_albion_magisfair", "49_albion_ancient_heart", "49_albion_observatory",
 ]
 
 

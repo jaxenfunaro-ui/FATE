@@ -81,6 +81,18 @@ public final class ModAttachments {
                     .serialize(com.fatemagecraft.association.PatentRegistry.MAP_CODEC)
                     .build());
 
+    /** Where a magus came down into Albion from (Phase 11), to return them there. */
+    public static final Supplier<AttachmentType<java.util.Optional<net.minecraft.core.GlobalPos>>> ALBION_RETURN = ATTACHMENTS.register("albion_return",
+            () -> AttachmentType.builder(() -> java.util.Optional.<net.minecraft.core.GlobalPos>empty())
+                    .serialize(net.minecraft.core.GlobalPos.CODEC.optionalFieldOf("pos"))
+                    .copyOnDeath()
+                    .build());
+    /** On the Albion dimension: whether Magisfair, the Ancient Heart and the Observatory are built. */
+    public static final Supplier<AttachmentType<Boolean>> ALBION_BUILT = ATTACHMENTS.register("albion_built",
+            () -> AttachmentType.builder(() -> false)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("built"))
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

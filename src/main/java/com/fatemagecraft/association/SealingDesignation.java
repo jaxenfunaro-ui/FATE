@@ -93,19 +93,24 @@ public final class SealingDesignation {
     /** At a clerk: a designee is offered only the lifting of their seal. */
     public static void offer(ServerPlayer p) {
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.designee_at_desk").withStyle(ChatFormatting.DARK_RED));
-        p.sendSystemMessage(Component.translatable("message.fatemagecraft.revoke_offer", REVOKE_FEE)
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.revoke_offer", fee(p))
                 .withStyle(s -> s.withColor(ChatFormatting.YELLOW).withClickEvent(new ClickEvent.RunCommand("/magus revoke"))));
+    }
+
+    /** The contribution asked: half at the Carillon Observatory itself, where seals are decided. */
+    public static int fee(ServerPlayer p) {
+        return AlbionTomb.atObservatory(p) ? REVOKE_FEE / 2 : REVOKE_FEE;
     }
 
     public static boolean revoke(ServerPlayer p) {
         String fail = !designated(p) ? "message.fatemagecraft.revoke_not_designated"
                 : !Enrollment.nearClerk(p) ? "message.fatemagecraft.enroll_no_clerk"
-                : !p.hasInfiniteMaterials() && Patents.count(p) < REVOKE_FEE ? "message.fatemagecraft.revoke_fee" : null;
+                : !p.hasInfiniteMaterials() && Patents.count(p) < fee(p) ? "message.fatemagecraft.revoke_fee" : null;
         if (fail != null) {
-            p.sendSystemMessage(Component.translatable(fail, REVOKE_FEE).withStyle(ChatFormatting.RED));
+            p.sendSystemMessage(Component.translatable(fail, fee(p)).withStyle(ChatFormatting.RED));
             return false;
         }
-        if (!p.hasInfiniteMaterials()) Patents.pay(p, REVOKE_FEE);
+        if (!p.hasInfiniteMaterials()) Patents.pay(p, fee(p));
         p.setData(ModAttachments.ASSOCIATION, Admission.state(p).withDesignated(false));
         p.level().playSound(null, p.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1f, 1.4f);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.revoked").withStyle(ChatFormatting.GOLD));

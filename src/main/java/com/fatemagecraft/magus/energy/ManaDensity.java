@@ -56,6 +56,7 @@ public final class ManaDensity {
     private static float dimensionBase(ServerLevel level) {
         if (level.dimension() == Level.END) return 0.65f;
         if (level.dimension() == Level.NETHER) return 0.40f;
+        if (level.dimension() == com.fatemagecraft.association.AlbionTomb.LEVEL) return 0.80f;   // Od Vena, Britain's leyline cavern
         return 0.35f;
     }
 

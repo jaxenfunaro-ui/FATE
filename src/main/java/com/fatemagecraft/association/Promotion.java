@@ -92,6 +92,7 @@ public final class Promotion {
         }
         Patents.collect(p);
         Bounties.turnIn(p);
+        AlbionTomb.offer(p);
         Patents.offer(p);
         MagusRank current = s.magusRank();
         p.sendSystemMessage(Component.translatable(s.fes() ? "message.fatemagecraft.standing_fes" : "message.fatemagecraft.standing",

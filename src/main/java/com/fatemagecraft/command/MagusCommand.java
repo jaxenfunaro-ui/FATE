@@ -75,6 +75,9 @@ public final class MagusCommand {
                         ctx.getSource().getPlayerOrException(), craft(ctx)) ? 1 : 0)))
                 .then(Commands.literal("revoke").executes(ctx -> com.fatemagecraft.association.SealingDesignation.revoke(
                         ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("albion")
+                        .then(Commands.literal("descend").executes(ctx -> com.fatemagecraft.association.AlbionTomb.descend(ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                        .then(Commands.literal("ascend").executes(ctx -> com.fatemagecraft.association.AlbionTomb.ascend(ctx.getSource().getPlayerOrException()) ? 1 : 0)))
                 .then(Commands.literal("reroll").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player().executes(ctx -> edit(ctx, (p, d) -> MagusAwakening.awaken(d, p.getRandom())))))
                 .then(Commands.literal("circuits").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
