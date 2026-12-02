@@ -521,7 +521,7 @@
   "department.fatemagecraft.astromancy.perk": "Every craft costs 20% less to chant at night",
   "department.fatemagecraft.creation.perk": "Reinforcement, Projection and Unlimited Blade Works cost 20% less to chant",
   "department.fatemagecraft.curses.perk": "Gandr costs 20% less to chant",
-  "department.fatemagecraft.archaeology.perk": "Its teaching pays off in the Spiritual Tomb of Albion (not yet open)",
+  "department.fatemagecraft.archaeology.perk": "Bubbles of the Spiritual Tomb of Albion surface twice as often for you, and stay open twice as long",
   "department.fatemagecraft.modern_magecraft_theory.perk": "Engraving a crest costs one level less",
   "message.fatemagecraft.prospectus": "The faculties of the Clock Tower (you study %s; click one to enroll):",
   "message.fatemagecraft.department_line": "  (%s; Lord %s; %s)",
@@ -546,5 +546,8 @@
   "message.fatemagecraft.revoke_fee": "Lifting a seal takes a contribution of %s emeralds",
   "message.fatemagecraft.revoked": "The Carillon Observatory lifts your Sealing Designation",
   "message.fatemagecraft.bounty_paid": "The Association buys back %s heretic's crest(s): %s emeralds",
-  "message.fatemagecraft.campus_repels": "Something about this old university makes you want to be anywhere else"
+  "message.fatemagecraft.campus_repels": "Something about this old university makes you want to be anywhere else",
+  "entity.fatemagecraft.albion_bubble": "Bubble of Albion",
+  "message.fatemagecraft.albion_surfaces": "The rock shudders and gives way: a bubble of the Spiritual Tomb of Albion has surfaced beside you",
+  "message.fatemagecraft.albion_rumbles": "The bubble of Albion groans: it is sinking back into the deep"
 }

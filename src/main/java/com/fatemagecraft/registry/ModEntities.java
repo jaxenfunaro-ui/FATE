@@ -91,6 +91,12 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Phase 11: a surfaced bubble of the Spiritual Tomb of Albion (invisible; it keeps the bubble's clock). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.AlbionBubble>> ALBION_BUBBLE = ENTITIES.register("albion_bubble",
+            id -> EntityType.Builder.<com.fatemagecraft.association.AlbionBubble>of(com.fatemagecraft.association.AlbionBubble::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(Integer.MAX_VALUE)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
@@ -102,13 +108,13 @@ public final class ModEntities {
             e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
+            e.put(MICHAEL_ROA.get(), com.fatemagecraft.vampire.MichaelRoa.attributes().build());
             e.put(THE_DEAD.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
             e.put(GHOUL.get(), com.fatemagecraft.vampire.Ghoul.attributes().build());
         });
         modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) ->
                 e.register(HERETIC_MAGUS.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                         net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-            e.put(MICHAEL_ROA.get(), com.fatemagecraft.vampire.MichaelRoa.attributes().build());
                         net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
                         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->

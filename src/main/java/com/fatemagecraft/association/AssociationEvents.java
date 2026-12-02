@@ -17,5 +17,6 @@ public final class AssociationEvents {
         if (p.tickCount % 10 == 0) Promotion.tick(p);
         SealingDesignation.tick(p);
         Campus.tick(p);
+        Albion.tick(p);
     }
 }

@@ -42,6 +42,7 @@ public final class AssociationGameTests {
         TESTS.register("sealing_designation", () -> TestArena.arena(AssociationGameTests::sealingDesignation));
         TESTS.register("heretic_bounties", () -> TestArena.arena(AssociationGameTests::hereticBounties));
         TESTS.register("clock_tower_campus", () -> TestArena.arena(AssociationGameTests::campus));
+        TESTS.register("albion_bubble", () -> TestArena.arena(AssociationGameTests::albionBubble));
     }
 
     public static void register(IEventBus modBus) {
@@ -260,6 +261,39 @@ public final class AssociationGameTests {
         h.assertTrue(shelves > 100 && bars == 25, "the records, and the sealed shaft: " + shelves + "/" + bars);
         h.assertTrue(com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, false)))
                 && !com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, true))), "the Bounded Field turns away ordinary people, not magi");
+        h.succeed();
+    }
+
+    private static void albionBubble(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = h.absolutePos(new BlockPos(10, -12, 10));
+        int r = com.fatemagecraft.association.AlbionBubble.RADIUS + 2;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r)))
+            level.setBlock(p, Blocks.DEEPSLATE.defaultBlockState(), 2);
+        h.assertTrue(com.fatemagecraft.association.AlbionBubble.fits(level, c), "a bubble fits in solid rock");
+        level.setBlock(c.above(2), Blocks.WATER.defaultBlockState(), 2);
+        h.assertTrue(!com.fatemagecraft.association.AlbionBubble.fits(level, c), "but not where water stands");
+        level.setBlock(c.above(2), Blocks.DEEPSLATE.defaultBlockState(), 2);
+
+        Vec3 mouth = Vec3.atBottomCenterOf(c.offset(r, -2, 0));
+        var bubble = com.fatemagecraft.association.AlbionBubble.open(level, c, mouth, 200);
+        int air = 0, bone = 0, barrels = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
+            var b = level.getBlockState(p);
+            if (b.isAir()) air++;
+            if (b.is(Blocks.BONE_BLOCK)) bone++;
+            if (b.is(Blocks.BARREL)) barrels++;
+        }
+        h.assertTrue(air > 300 && bone > 100 && barrels == 1, "a cavern walled in the dragon's bone, with its cache: " + air + "/" + bone + "/" + barrels);
+
+        ServerPlayer p = magus(h, true);
+        p.teleportTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+        bubble.collapse();
+        h.assertTrue(bubble.isRemoved() && p.position().distanceTo(mouth) < 1, "closing, it sets those inside down at its mouth");
+        int left = 0;
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-3, -2, -3), c.offset(3, 2, 3)))
+            if (level.getBlockState(q).isAir() || level.getBlockState(q).is(Blocks.BARREL)) left++;
+        h.assertTrue(left == 0, "and fills back in: " + left);
         h.succeed();
     }
 
