@@ -50,6 +50,14 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.church.Priest>of(com.fatemagecraft.church.Priest::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.Narbareck>> NARBARECK = ENTITIES.register("narbareck",
+            id -> EntityType.Builder.<com.fatemagecraft.church.Narbareck>of(com.fatemagecraft.church.Narbareck::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.Ciel>> CIEL = ENTITIES.register("ciel",
+            id -> EntityType.Builder.<com.fatemagecraft.church.Ciel>of(com.fatemagecraft.church.Ciel::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     /** Phase 10: a standing Temple, the Church's vampire-burning Bounded Field. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.TempleEntity>> TEMPLE = ENTITIES.register("temple",
             id -> EntityType.Builder.<com.fatemagecraft.church.TempleEntity>of(com.fatemagecraft.church.TempleEntity::new, MobCategory.MISC)
@@ -61,10 +69,32 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Phase 10 extras: Michael Roa Valdamjong, the reincarnating "Extra" Ancestor. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.MichaelRoa>> MICHAEL_ROA = ENTITIES.register("michael_roa",
+            id -> EntityType.Builder.<com.fatemagecraft.vampire.MichaelRoa>of(com.fatemagecraft.vampire.MichaelRoa::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     /** Phase 11: a clerk of the Mage's Association, keeping a branch chapter. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.AssociationClerk>> ASSOCIATION_CLERK = ENTITIES.register("association_clerk",
             id -> EntityType.Builder.<com.fatemagecraft.association.AssociationClerk>of(com.fatemagecraft.association.AssociationClerk::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    /** Phase 11: a Sealing Designation Enforcer, and the heretic magi they hunt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.Enforcer>> ENFORCER = ENTITIES.register("enforcer",
+            id -> EntityType.Builder.<com.fatemagecraft.association.Enforcer>of(com.fatemagecraft.association.Enforcer::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.HereticMagus>> HERETIC_MAGUS = ENTITIES.register("heretic_magus",
+            id -> EntityType.Builder.<com.fatemagecraft.association.HereticMagus>of(com.fatemagecraft.association.HereticMagus::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    /** Phase 11: a surfaced bubble of the Spiritual Tomb of Albion (invisible; it keeps the bubble's clock). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.AlbionBubble>> ALBION_BUBBLE = ENTITIES.register("albion_bubble",
+            id -> EntityType.Builder.<com.fatemagecraft.association.AlbionBubble>of(com.fatemagecraft.association.AlbionBubble::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(Integer.MAX_VALUE)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static void register(IEventBus modBus) {
@@ -72,11 +102,21 @@ public final class ModEntities {
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
             e.put(EXECUTOR.get(), com.fatemagecraft.church.Executor.attributes().build());
             e.put(PRIEST.get(), com.fatemagecraft.church.Priest.attributes().build());
+            e.put(NARBARECK.get(), com.fatemagecraft.church.Narbareck.attributes().build());
+            e.put(CIEL.get(), com.fatemagecraft.church.Ciel.attributes().build());
             e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
+            e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
+            e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
+            e.put(MICHAEL_ROA.get(), com.fatemagecraft.vampire.MichaelRoa.attributes().build());
             e.put(THE_DEAD.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
             e.put(GHOUL.get(), com.fatemagecraft.vampire.Ghoul.attributes().build());
         });
+        modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) ->
+                e.register(HERETIC_MAGUS.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                        net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build()));
     }

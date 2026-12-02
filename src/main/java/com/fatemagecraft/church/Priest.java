@@ -61,7 +61,8 @@ public class Priest extends AbstractVillager implements com.geckolib.animatable.
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!isAlive() || isTrading()) return super.mobInteract(player, hand);
         if (player.isShiftKeyDown()) {
-            if (player instanceof ServerPlayer sp) teach(sp);
+            // a reserve of the Burial Agency sends word for Ciel through him; anyone else is taught the Rite
+            if (player instanceof ServerPlayer sp && BurialAgency.challenge(sp) == null) teach(sp);
             return InteractionResult.SUCCESS_SERVER;
         }
         if (!level().isClientSide() && !getOffers().isEmpty()) {

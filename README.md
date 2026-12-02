@@ -379,7 +379,17 @@ The item and effect icons are painted by `tools/blockbench/phase10_icons.py` (th
 
 The vestments show on the body as a black cassock, and the Excarnation Rite brings down a flock of crows (the mod's own `crow` particle) that circle the target and stoop onto it.
 
-Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
+### Mist, the Burial Agency and the Serpent of Akasha
+
+- **Mist and body doubles** (wiki: a Dead Apostle moves "their consciousness into body doubles ... created from their Dead familiars"; cut off, the double "returns to dust, which gives them the impression of turning into mist"). A player Dead Apostle sneak-uses one of their own Dead, for 10 blood, to look out through it and walk it; sneak to cut the flow. The double crumbles, and the body, unseen and untouchable meanwhile, reforms where it stood. A mob Dead Apostle below 30% health escapes as mist into one of its Dead (once a minute).
+- **The Burial Agency** ("operates and scouts entirely on ability"): destroy a Dead Apostle lord and **Narbareck**, its head, comes to offer you the reserve (8th) seat; use her to accept. Members climb the seats canon leaves unnamed (4th at 5 Dead Apostles destroyed, 3rd at 12, 2nd at 25; a lord counts 3). Vampires and magi under Taboo are never seated. Merem Solomon (5th) and Mr. Dawn (6th) are on the roster but not yet in the game.
+- **Ciel** (7th seat) hunts player Dead Apostles by night, now and then: three Black Keys at a time, and the Scripture up close. As a reserve, sneak-use a church's priest to send word, and she comes to duel you for her seat. She cannot die (as in the original Tsukihime); brought down, she yields the **7th seat and the Seventh Holy Scripture**.
+- **Seventh Holy Scripture** ("an enormous pile bunker", made "to renounce the heretical doctrine of Reincarnation"): hold use to brace it for a second, release to drive the stake (4.5 blocks). It needs a reinforced body (Strength) to swing at all, and drags its bearer down otherwise. A vampire it hits loses its Restoration and half its health on top of the blow; what it kills has its soul dispersed.
+- **Michael Roa Valdamjong**, the "Extra" Ancestor, wakes by chance in a villager near a player at night. He breeds the Dead like a queen bee (what his Dead kill rises as his, and feeds him) and throws Black Keys as the priest he was. Killed, he wakes again in a new host a day later. Only the Seventh Holy Scripture ends him, and then he never returns. He counts as a lord for the Agency.
+
+Gap-fills, all mine: the blood cost and mist body of a double, the escape threshold, Narbareck coming in person, the seat ladder, the duel for Ciel's seat (the user's design), the Scripture's numbers, Roa waking in villagers, and the looks of Narbareck (manga only) and Roa beyond "originally had blonde hair". Ciel, Narbareck and Roa have GeckoLib rigs from the same `phase10_mobs.js`. The other Dead Apostle Ancestors are planned for later.
+
+Left out: beast familiars, Idea Blood.
 
 Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
 

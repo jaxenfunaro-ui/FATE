@@ -49,6 +49,18 @@ public final class ModAttachments {
                     .build());
 
     /** A player's vampirism (Phase 10), saved and kept through death: undeath is not cured by dying. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.church.AgencyState>> AGENCY = ATTACHMENTS.register("agency",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.church.AgencyState.OUTSIDE)
+                    .serialize(com.fatemagecraft.church.AgencyState.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Michael Roa's reincarnation, kept on the overworld. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.vampire.RoaCycle>> ROA = ATTACHMENTS.register("roa",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.RoaCycle.UNBORN)
+                    .serialize(com.fatemagecraft.vampire.RoaCycle.MAP_CODEC)
+                    .build());
+
     public static final Supplier<AttachmentType<com.fatemagecraft.vampire.VampireState>> VAMPIRE = ATTACHMENTS.register("vampire",
             () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.VampireState.HUMAN)
                     .serialize(com.fatemagecraft.vampire.VampireState.MAP_CODEC)
@@ -67,6 +79,18 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<com.fatemagecraft.association.PatentRegistry>> PATENTS = ATTACHMENTS.register("patents",
             () -> AttachmentType.builder(() -> com.fatemagecraft.association.PatentRegistry.EMPTY)
                     .serialize(com.fatemagecraft.association.PatentRegistry.MAP_CODEC)
+                    .build());
+
+    /** Where a magus came down into Albion from (Phase 11), to return them there. */
+    public static final Supplier<AttachmentType<java.util.Optional<net.minecraft.core.GlobalPos>>> ALBION_RETURN = ATTACHMENTS.register("albion_return",
+            () -> AttachmentType.builder(() -> java.util.Optional.<net.minecraft.core.GlobalPos>empty())
+                    .serialize(net.minecraft.core.GlobalPos.CODEC.optionalFieldOf("pos"))
+                    .copyOnDeath()
+                    .build());
+    /** On the Albion dimension: whether Magisfair, the Ancient Heart and the Observatory are built. */
+    public static final Supplier<AttachmentType<Boolean>> ALBION_BUILT = ATTACHMENTS.register("albion_built",
+            () -> AttachmentType.builder(() -> false)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("built"))
                     .build());
 
     public static MagusData get(Player player) {

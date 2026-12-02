@@ -41,6 +41,11 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> BRANCH_CHAPTER_PIECE =
             PIECES.register("branch_chapter", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.association.BranchChapterPiece::new);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.association.CampusStructure>> CAMPUS =
+            TYPES.register("clock_tower", () -> () -> com.fatemagecraft.association.CampusStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> CAMPUS_PIECE =
+            PIECES.register("clock_tower", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.association.CampusPiece::new);
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         PIECES.register(modBus);

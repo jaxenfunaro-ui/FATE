@@ -127,13 +127,13 @@ public final class Patents {
         return p.level().getGameTime() / DAY;
     }
 
-    private static int count(ServerPlayer p) {
+    static int count(ServerPlayer p) {
         int n = 0;
         for (ItemStack s : p.getInventory()) if (s.is(Items.EMERALD)) n += s.getCount();
         return n;
     }
 
-    private static void pay(ServerPlayer p, int amount) {
+    static void pay(ServerPlayer p, int amount) {
         for (ItemStack s : p.getInventory()) {
             if (amount <= 0) return;
             if (!s.is(Items.EMERALD)) continue;

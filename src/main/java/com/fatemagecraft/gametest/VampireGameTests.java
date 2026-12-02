@@ -15,6 +15,7 @@ import com.fatemagecraft.mysticcode.BurialRite;
 import com.fatemagecraft.registry.ModDataComponents;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.vampire.BodyDouble;
 import com.fatemagecraft.vampire.DeadApostle;
 import com.fatemagecraft.vampire.Ghoul;
 import com.fatemagecraft.vampire.Vampirism;
@@ -56,6 +57,10 @@ public final class VampireGameTests {
         TESTS.register("church_structure", () -> TestArena.arena(VampireGameTests::churchStructure));
         TESTS.register("player_vampirism", () -> TestArena.arena(VampireGameTests::playerVampirism));
         TESTS.register("dead_apostle_lair", () -> TestArena.arena(VampireGameTests::deadApostleLair));
+        TESTS.register("body_double", () -> TestArena.arena(VampireGameTests::bodyDouble));
+        TESTS.register("burial_agency", () -> TestArena.arena(VampireGameTests::burialAgency));
+        TESTS.register("seventh_seat", () -> TestArena.arena(VampireGameTests::seventhSeat));
+        TESTS.register("michael_roa", () -> TestArena.arena(VampireGameTests::michaelRoa));
     }
 
     public static void register(IEventBus modBus) {
@@ -304,6 +309,131 @@ public final class VampireGameTests {
         d.setAwakened(magus);   // a new player may awaken by chance: pin it either way
         if (magus) d.setCircuitQuantity(30);
         return p;
+    }
+
+    /** A Dead Apostle's mist: a wounded one slips into one of its Dead; a player one rides a double and comes home. */
+    private static void bodyDouble(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(0, 1, 0));
+        TheDead far = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(8, 1, 6));
+        far.setSire(apostle.getUUID());
+        Vec3 refuge = far.position();
+        apostle.hurtServer(level, level.damageSources().magic(), apostle.getMaxHealth() * 0.8f);
+        h.assertTrue(apostle.isAlive() && apostle.position().distanceTo(refuge) < 0.5, "the wounded Dead Apostle turns to mist and is gone into its Dead");
+        h.assertTrue(!far.isAlive() || far.isRemoved(), "which goes to dust");
+
+        ServerPlayer p = mortal(h, -4.5, 0.5, true);
+        Vampirism.turn(p, Vampirism.DEAD_APOSTLE, null);
+        TheDead own = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(-4, 1, 6));
+        own.setSire(p.getUUID());
+        TheDead stranger = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(-2, 1, 6));
+        Vec3 home = p.position();
+        float blood = Vampirism.state(p).blood();
+        h.assertTrue(!BodyDouble.enter(p, stranger), "only your own Dead will carry you");
+        h.assertTrue(BodyDouble.enter(p, own) && p.getCamera() == own && Vampirism.state(p).blood() == blood - BodyDouble.BLOOD_COST,
+                "a player Dead Apostle looks out through one of its Dead, for blood");
+        h.assertTrue(!p.hurtServer(level, level.damageSources().magic(), 5f), "the body gone to mist takes no harm");
+        BodyDouble.release(p);
+        h.assertTrue(own.isRemoved() && p.getCamera() == p && p.position().distanceTo(home) < 0.5,
+                "cutting the flow turns the double to dust and the body reforms where it stood");
+        h.succeed();
+    }
+
+    /** Destroy a lord and Narbareck comes with the reserve seat; more kills raise a member through the unnamed seats. */
+    private static void burialAgency(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = mortal(h, 0.5, 0.5, false);
+        DeadApostle lord = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(3, 1, 0));
+        lord.makeLord();
+        lord.hurtServer(level, level.damageSources().playerAttack(p), 1000f);
+        h.assertTrue(!lord.isAlive(), "the lord is destroyed");
+        var found = level.getEntitiesOfClass(com.fatemagecraft.church.Narbareck.class, p.getBoundingBox().inflate(8));
+        h.assertTrue(found.size() == 1 && p.getUUID().equals(found.get(0).invited()), "Narbareck comes to the one who destroyed it");
+        found.get(0).mobInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        var agency = com.fatemagecraft.church.BurialAgency.state(p);
+        h.assertTrue(agency.seat() == com.fatemagecraft.church.BurialAgency.RESERVE, "and seats them in reserve");
+        for (int i = 0; i < 5; i++) {
+            DeadApostle prey = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(-3, 1, 2 + i));
+            prey.hurtServer(level, level.damageSources().playerAttack(p), 1000f);
+        }
+        h.assertTrue(com.fatemagecraft.church.BurialAgency.state(p).seat() == 4, "five more Dead Apostles earn the fourth seat, seat "
+                + com.fatemagecraft.church.BurialAgency.state(p).seat());
+
+        ServerPlayer vampire = mortal(h, -4.5, -2.5, true);
+        Vampirism.turn(vampire, Vampirism.DEAD_APOSTLE, null);
+        h.assertTrue(!com.fatemagecraft.church.BurialAgency.eligible(vampire), "the Church does not seat its own quarry");
+        h.succeed();
+    }
+
+    /** A reserve duels Ciel for the 7th seat and her Scripture; the Scripture ends what it kills for good. */
+    private static void seventhSeat(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = mortal(h, 0.5, 0.5, false);
+        h.assertTrue(com.fatemagecraft.church.BurialAgency.challenge(p) == null, "only a reserve may challenge for the seat");
+        com.fatemagecraft.church.BurialAgency.join(p);
+        var ciel = com.fatemagecraft.church.BurialAgency.challenge(p);
+        h.assertTrue(ciel != null && ciel.duel() && ciel.isQuarry(p), "the priest's word brings Ciel to duel the reserve");
+        ciel.hurtServer(level, level.damageSources().playerAttack(p), 1000f);
+        h.assertTrue(ciel.isAlive(), "Ciel cannot die: she yields");
+        h.assertTrue(com.fatemagecraft.church.BurialAgency.state(p).seat() == com.fatemagecraft.church.BurialAgency.CIEL
+                && p.getInventory().countItem(ModItems.SEVENTH_SCRIPTURE.get()) == 1, "the 7th seat and the Seventh Holy Scripture pass to the victor");
+
+        h.assertTrue(!com.fatemagecraft.church.SeventhScriptureItem.canWield(p), "sixty kilograms will not swing unreinforced");
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 600));
+        h.assertTrue(com.fatemagecraft.church.SeventhScriptureItem.canWield(p), "a reinforced body swings it");
+        DeadApostle lord = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(2, 1, 0));
+        lord.makeLord();
+        com.fatemagecraft.church.SeventhScriptureItem.drive(p, lord, lord.position());
+        h.assertTrue(lord.hasEffect(ModEffects.PURIFIED) && lord.getHealth() < lord.getMaxHealth() * 0.5f,
+                "one drive tears half a Dead Apostle away and stops its Restoration, health " + lord.getHealth());
+        h.assertTrue(!lord.entityTags().contains(com.fatemagecraft.church.SeventhScriptureItem.DISPERSED), "a survivor keeps its soul");
+        h.runAfterDelay(25, () -> {
+            lord.setHealth(5);
+            com.fatemagecraft.church.SeventhScriptureItem.drive(p, lord, lord.position());
+            h.assertTrue(!lord.isAlive() && lord.entityTags().contains(com.fatemagecraft.church.SeventhScriptureItem.DISPERSED),
+                    "what it kills has its soul dispersed");
+            ServerPlayer vampire = mortal(h, -4.5, 3.5, true);
+            Vampirism.turn(vampire, Vampirism.DEAD_APOSTLE, null);
+            var hunter = com.fatemagecraft.church.BurialAgency.send(vampire, false, 5);
+            h.assertTrue(hunter != null && hunter.isQuarry(vampire) && !hunter.isQuarry(p), "on the hunt, Ciel goes for vampires only");
+            h.succeed();
+        });
+    }
+
+    /** Roa wakes in a host, breeds the Dead, reincarnates when killed, and is ended only by the Scripture. */
+    private static void michaelRoa(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        level.setData(com.fatemagecraft.registry.ModAttachments.ROA, com.fatemagecraft.vampire.RoaCycle.UNBORN);
+        var host = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(0, 1, 0));
+        var roa = com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(host));
+        h.assertTrue(roa != null && host.isRemoved() && roa.isLord(), "the Serpent wakes in a villager host");
+        var other = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(4, 1, 0));
+        h.assertTrue(com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(other)) == null, "and there is only ever one of him");
+
+        TheDead worker = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(2, 1, 3));
+        worker.setSire(roa.getUUID());
+        roa.setBlood(50);
+        worker.killedEntity(level, other, level.damageSources().mobAttack(worker));
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> roa.getUUID().equals(d.sire())).size() == 2
+                && roa.blood() > 50, "what his Dead kill rises as his, and feeds him");
+
+        roa.hurtServer(level, level.damageSources().magic(), 10000f);
+        h.assertTrue(!roa.isAlive() && com.fatemagecraft.vampire.RoaCycle.of(level).phase() == com.fatemagecraft.vampire.RoaCycle.Phase.WAITING,
+                "killed by anything else, he waits to wake again");
+        var next = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(-4, 1, 0));
+        var reborn = com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(next));
+        h.assertTrue(reborn != null, "and does, in a new host");
+
+        ServerPlayer p = mortal(h, 0.5, -3.5, false);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 600));
+        reborn.setHealth(5);
+        com.fatemagecraft.church.SeventhScriptureItem.drive(p, reborn, reborn.position());
+        var last = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(-4, 1, 4));
+        h.assertTrue(!reborn.isAlive() && com.fatemagecraft.vampire.RoaCycle.of(level).phase() == com.fatemagecraft.vampire.RoaCycle.Phase.ENDED
+                && com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(last)) == null,
+                "the Seventh Holy Scripture disperses his soul: he never wakes again");
+        level.setData(com.fatemagecraft.registry.ModAttachments.ROA, com.fatemagecraft.vampire.RoaCycle.UNBORN);
+        h.succeed();
     }
 
     private static void playerVampirism(GameTestHelper h) {

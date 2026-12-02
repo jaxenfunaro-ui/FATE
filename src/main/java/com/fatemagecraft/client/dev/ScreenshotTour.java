@@ -711,10 +711,35 @@ public final class ScreenshotTour {
                     v -> v.entityTags().contains("crowbait")).forEach(v -> com.fatemagecraft.mysticcode.BurialRite.EXCARNATION.apply(sp.level(), v)));
         }));
         s.add(shot(14, "46_excarnation_crows"));
+        // the Phase 10 extras: Ciel, Narbareck and Michael Roa, with the Seventh Holy Scripture in hand
+        s.add(new Step(2, () -> {
+            cmd("tp @e[tag=crowbait] 526 -200 4");   // out of sight: a kill would leave its death puff in the shot
+            String[] extras = {"ciel", "narbareck", "michael_roa"};
+            for (int i = 0; i < extras.length; i++)
+                cmd("summon fatemagecraft:" + extras[i] + " " + (523.5 + i * 3) + " -60 4.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            cmd("clear @p");
+            give("fatemagecraft:seventh_scripture");
+            cmd("tp @p 526.5 -59.6 -1.5 0 4");
+        }));
+        s.add(shot(30, "47_agency_and_roa"));
         s.add(new Step(2, () -> {
             onServer(sp -> sp.setData(com.fatemagecraft.registry.ModAttachments.VAMPIRE, com.fatemagecraft.vampire.VampireState.HUMAN));
             cmd("difficulty peaceful");
         }));
+
+        // ---- Phase 11: the Clock Tower campus, and down into the Spiritual Tomb of Albion ----
+        s.add(new Step(2, () -> {
+            cmd("place structure fatemagecraft:clock_tower 600 -60 0");
+            cmd("tp @p 652 -22 -28 facing 612 -42 20");
+        }));
+        s.add(shot(60, "48_clock_tower_campus"));
+        s.add(new Step(2, () -> onServer(com.fatemagecraft.association.AlbionTomb::travelDown)));
+        s.add(shot(240, "49_albion_magisfair"));
+        s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 7 16 -7 facing 0 17 0")));
+        s.add(shot(80, "49_albion_ancient_heart"));
+        s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 0 -33 -11 facing 0 -30 13")));
+        s.add(shot(80, "49_albion_observatory"));
+        s.add(new Step(2, () -> cmd("execute in minecraft:overworld run tp @p 0 -59 0")));
 
         // ---- done ----
         s.add(new Step(20, () -> {

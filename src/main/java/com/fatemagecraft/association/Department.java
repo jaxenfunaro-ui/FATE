@@ -19,8 +19,8 @@ import java.util.Set;
  * field cheaper to chant ({@link #CHEAPER}; for Individual Fundamentals, the crafts of one's own
  * Origin); General Fundamentals speeds study, Lore reads ancient
  * tomes at full speed, Astromancy makes every craft cheaper at night, Modern Magecraft Theory makes
- * engraving a crest cost a level less. Archaeology's teaching pays off in the Spiritual Tomb of
- * Albion, which is still to come.
+ * engraving a crest cost a level less, and Archaeology finds Albion's bubbles twice as often and
+ * holds them open twice as long (see {@link Albion}).
  */
 public enum Department {
     GENERAL_FUNDAMENTALS("Mystile", "Trambelio", Faction.DEMOCRATIC),

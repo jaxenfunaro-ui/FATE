@@ -39,6 +39,11 @@ public final class AssociationGameTests {
         TESTS.register("association_promotion", () -> TestArena.arena(AssociationGameTests::promotion));
         TESTS.register("association_departments", () -> TestArena.arena(AssociationGameTests::departments));
         TESTS.register("association_patents", () -> TestArena.arena(AssociationGameTests::patents));
+        TESTS.register("sealing_designation", () -> TestArena.arena(AssociationGameTests::sealingDesignation));
+        TESTS.register("heretic_bounties", () -> TestArena.arena(AssociationGameTests::hereticBounties));
+        TESTS.register("clock_tower_campus", () -> TestArena.arena(AssociationGameTests::campus));
+        TESTS.register("albion_bubble", () -> TestArena.arena(AssociationGameTests::albionBubble));
+        TESTS.register("albion_tomb", () -> TestArena.arena(AssociationGameTests::albionTomb));
     }
 
     public static void register(IEventBus modBus) {
@@ -183,6 +188,137 @@ public final class AssociationGameTests {
         ModAttachments.get(a).setCrest(null);
         h.assertTrue(Promotion.missing(a, MagusRank.CAUSE).stream().noneMatch(c -> c.getString().contains("formula")),
                 "a patent stands for a Magecraft of one's own");
+        h.succeed();
+    }
+
+    private static void sealingDesignation(GameTestHelper h) {
+        ServerPlayer p = magus(h, true);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        MagusData d = ModAttachments.get(p);
+        d.learn(com.fatemagecraft.projection.ProjectionRegistry.UBW_CRAFT.get().id());
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.gifts(p) == 1, "a Reality Marble alone is one gift");
+        d.setCrest(new MagicCrest(MagicCrest.MAX_TIER, "Test", List.of(), 0));
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.gifts(p) == com.fatemagecraft.association.SealingDesignation.GIFTS,
+                "a crest at its last tier is another");
+        com.fatemagecraft.association.SealingDesignation.designate(p);
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.designated(p) && !com.fatemagecraft.association.SealingDesignation.hermit(p),
+                "designated, and outside any Workshop a Philosopher");
+
+        var enforcer = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ENFORCER.get(), new BlockPos(3, 1, 3));
+        var heretic = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.HERETIC_MAGUS.get(), new BlockPos(1, 1, 3));
+        ServerPlayer plain = magus(h, true);
+        h.assertTrue(com.fatemagecraft.association.Enforcer.isQuarry(p, h.getLevel()), "Enforcers hunt a Philosopher");
+        h.assertTrue(com.fatemagecraft.association.Enforcer.isQuarry(heretic, h.getLevel()), "and heretic magi");
+        h.assertTrue(!com.fatemagecraft.association.Enforcer.isQuarry(plain, h.getLevel()) && !com.fatemagecraft.association.Enforcer.isQuarry(enforcer, h.getLevel()),
+                "not ordinary magi, nor each other");
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.dispatch(p) == com.fatemagecraft.association.SealingDesignation.SQUAD,
+                "a squad is dispatched");
+
+        h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ASSOCIATION_CLERK.get(), new BlockPos(2, 1, 0));
+        p.getInventory().clearContent();
+        h.assertTrue(!com.fatemagecraft.association.SealingDesignation.revoke(p), "lifting the seal takes a contribution");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, com.fatemagecraft.association.SealingDesignation.REVOKE_FEE));
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.revoke(p) && !com.fatemagecraft.association.SealingDesignation.designated(p),
+                "and the contribution lifts it");
+        h.succeed();
+    }
+
+    private static void hereticBounties(GameTestHelper h) {
+        ServerPlayer p = magus(h, true);
+        p.getInventory().clearContent();
+        p.getInventory().add(com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(2, com.fatemagecraft.association.HereticMagus.LINEAGE, List.of(), 0)));
+        p.getInventory().add(com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(3, "Archibald", List.of(), 0)));
+        h.assertTrue(com.fatemagecraft.association.Bounties.turnIn(p) == 2 * com.fatemagecraft.association.Bounties.PER_TIER,
+                "a heretic's crest is bought back by its tier");
+        h.assertTrue(p.getInventory().countItem(com.fatemagecraft.registry.ModItems.MAGIC_CREST.get()) == 1, "an honest family's crest is not taken");
+
+        h.succeed();
+    }
+
+    private static void campus(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var piece = new com.fatemagecraft.association.CampusPiece(level.getRandom(), o.getX(), o.getZ());
+        var bb = piece.getBoundingBox();
+        // a piece this size spans several chunks: build it chunk by chunk, as world generation does
+        for (int cx = bb.minX() >> 4; cx <= bb.maxX() >> 4; cx++)
+            for (int cz = bb.minZ() >> 4; cz <= bb.maxZ() >> 4; cz++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(cx, cz);
+                var box = new net.minecraft.world.level.levelgen.structure.BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(),
+                        chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box, chunk, o);
+            }
+        bb = piece.getBoundingBox();
+        h.assertTrue(level.getEntitiesOfClass(AssociationClerk.class, AABB.of(bb)).size() == 2, "clerks keep the registry desk and the records hall");
+        int gold = 0, faces = 0, shelves = 0, bars = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY() - 8, bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(Blocks.GOLD_BLOCK)) gold++;
+            if (b.is(Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.WHITE))) faces++;
+            if (b.is(Blocks.BOOKSHELF)) shelves++;
+            if (b.is(Blocks.IRON_BARS)) bars++;
+        }
+        h.assertTrue(faces == 80 && gold == 98, "four clock faces with gilded rims, and the finial: " + faces + "/" + gold);
+        h.assertTrue(shelves > 100 && bars == 25, "the records, and the sealed shaft: " + shelves + "/" + bars);
+        h.assertTrue(com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, false)))
+                && !com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, true))), "the Bounded Field turns away ordinary people, not magi");
+        h.succeed();
+    }
+
+    private static void albionBubble(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = h.absolutePos(new BlockPos(10, -12, 10));
+        int r = com.fatemagecraft.association.AlbionBubble.RADIUS + 2;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r)))
+            level.setBlock(p, Blocks.DEEPSLATE.defaultBlockState(), 2);
+        h.assertTrue(com.fatemagecraft.association.AlbionBubble.fits(level, c), "a bubble fits in solid rock");
+        level.setBlock(c.above(2), Blocks.WATER.defaultBlockState(), 2);
+        h.assertTrue(!com.fatemagecraft.association.AlbionBubble.fits(level, c), "but not where water stands");
+        level.setBlock(c.above(2), Blocks.DEEPSLATE.defaultBlockState(), 2);
+
+        Vec3 mouth = Vec3.atBottomCenterOf(c.offset(r, -2, 0));
+        var bubble = com.fatemagecraft.association.AlbionBubble.open(level, c, mouth, 200);
+        int air = 0, bone = 0, barrels = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
+            var b = level.getBlockState(p);
+            if (b.isAir()) air++;
+            if (b.is(Blocks.BONE_BLOCK)) bone++;
+            if (b.is(Blocks.BARREL)) barrels++;
+        }
+        h.assertTrue(air > 300 && bone > 100 && barrels == 1, "a cavern walled in the dragon's bone, with its cache: " + air + "/" + bone + "/" + barrels);
+
+        ServerPlayer p = magus(h, true);
+        p.teleportTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+        bubble.collapse();
+        h.assertTrue(bubble.isRemoved() && p.position().distanceTo(mouth) < 1, "closing, it sets those inside down at its mouth");
+        int left = 0;
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-3, -2, -3), c.offset(3, 2, 3)))
+            if (level.getBlockState(q).isAir() || level.getBlockState(q).is(Blocks.BARREL)) left++;
+        h.assertTrue(left == 0, "and fills back in: " + left);
+        h.succeed();
+    }
+
+    private static void albionTomb(GameTestHelper h) {
+        // the test server loads no datapack dimensions: build Albion's places in the test world instead
+        ServerLevel l = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(40, 0, 40));
+        com.fatemagecraft.association.AlbionTomb.build(l, o);
+        var m = o.offset(com.fatemagecraft.association.AlbionTomb.MAGISFAIR);
+        h.assertTrue(l.getBlockState(m.above()).is(com.fatemagecraft.registry.ModBlocks.MAGECRAFT_TABLE.get()), "Criegula stands in Magisfair");
+        var heart = o.offset(com.fatemagecraft.association.AlbionTomb.HEART);
+        h.assertTrue(l.getBlockState(heart.above(3)).is(Blocks.SHROOMLIGHT) && l.getBlockState(heart.below()).is(Blocks.REINFORCED_DEEPSLATE),
+                "the Ancient Heart, in unmarkable walls");
+        var obs = o.offset(com.fatemagecraft.association.AlbionTomb.OBSERVATORY);
+        h.assertTrue(l.getBlockState(obs.above(8)).is(Blocks.BELL), "the great bell of the Carillon Observatory");
+        h.assertTrue(l.getBlockState(o.offset(10, 30, 0)).is(Blocks.LADDER), "a shaft runs down through the layers");
+        h.assertTrue(l.getEntitiesOfClass(AssociationClerk.class, new AABB(m).inflate(30)).size() == 1
+                && l.getEntitiesOfClass(AssociationClerk.class, new AABB(obs).inflate(30)).size() == 1, "clerks keep Magisfair and the Observatory");
+
+        ServerPlayer p = magus(h, true);
+        learn(ModAttachments.get(p), Admission.EXAM_CRAFTS);
+        Admission.invite(p);
+        h.assertTrue(!com.fatemagecraft.association.AlbionTomb.descend(p), "the way down is from the campus");
+        h.assertTrue(!com.fatemagecraft.association.AlbionTomb.ascend(p), "and the way up from below");
         h.succeed();
     }
 

@@ -91,6 +91,8 @@ public final class Promotion {
             p.sendSystemMessage(Component.translatable("message.fatemagecraft.fes_granted").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         Patents.collect(p);
+        Bounties.turnIn(p);
+        AlbionTomb.offer(p);
         Patents.offer(p);
         MagusRank current = s.magusRank();
         p.sendSystemMessage(Component.translatable(s.fes() ? "message.fatemagecraft.standing_fes" : "message.fatemagecraft.standing",

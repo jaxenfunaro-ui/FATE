@@ -42,7 +42,8 @@ public class AssociationClerk extends PathfinderMob implements com.geckolib.anim
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND) {
             var state = Admission.state(sp);
-            if (!state.member()) Admission.invite(sp);
+            if (state.designated()) SealingDesignation.offer(sp);
+            else if (!state.member()) Admission.invite(sp);
             else if (sp.isShiftKeyDown()) Enrollment.prospectus(sp);
             else Promotion.review(sp);
         }
