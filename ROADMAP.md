@@ -55,6 +55,29 @@ Left out on purpose: the sexual parts of the canon (the Lust Worms' sexual feedi
 - Phase 11: Albion's Magical Beasts (canon does not describe them; any design is a gap-fill); the fairy domain 80 to 400 km down; Albion's link to Avalon.
 - A large asset audit (for now assets are "fairly close").
 
+## Mystic Codes, materials and blocks
+
+The mod has the jewels (ruby, sapphire, topaz, jade, the cut gems, malachite), the Azoth Dagger, Gandr orbs, Volumen Hydrargyrum, Trimmau, Degen, the Jeweled Sword Zelretch, Black Keys, Executor vestments, the Seventh Scripture, the Mystic Eye items and Killers, grimoires, the Magic Crest item, ash locks and black blood; blocks for the Magecraft Table, Workshop Core, Bounded Field stone, Jewel Barrier, Ritual Circle, Ritual Pedestal and gem ores. From the wiki's "Mystic Code" list and the pages behind it, what could come next:
+
+**Mystic Codes with no Grail tie** (the wiki's two kinds: Auxiliary ones store or amplify Magical Energy; Specialized ones hold a set spell):
+- **Thompson Contender and Origin Bullets** (Kiritsugu, Fate/Zero): bullets made from his own ribs; pairs with Time Alteration. Gap-fill: only a player whose Origin is Severing and Binding could make them.
+- **Tokiomi's jeweled staff**: a Tohsaka jewel tool that casts quickly and is not used up, unlike Rin's single jewels. Also **Kirei's Azoth Sword** made the same way (the mod's Azoth Dagger is close).
+- **Rin's Pendant**: the Tohsaka heirloom jewel holding years of prana, spent to save a dying life.
+- **Fragarach** (Bazett, Fate/hollow ataraxia): the Enforcers' answer-counter; fits the Phase 11 Enforcers.
+- **Etherlite** and **Barrel Replica** (Sion, Melty Blood): Atlas; belong to the Alchemy phase.
+- **Holy Shrouds**: Shroud of Magdalene (binds men), Shroud of Martin, Shroud of Valentinus; fit the Phase 10 Church.
+- **Add** (Gray, Case Files): a pseudo-personality cage that becomes a scythe.
+- **Primeval Batteries**, **Erosion**, **Waver's cigars** and **Melvin's violin** (Case Files); **Mystic Locks**; **Salamander Skin Gloves**; **Bronze-Link Manipulators** (Apocrypha, animal spirits moving them); **Kairi Shishigou's** shotgun, heart grenades and animal-part charms (Apocrypha); **Heine Istari's dog robot**.
+- **The El-Melloi Supreme Mystic Code** (three Magical Energy Reactors, before Volumen) and **Gemini** (Meluastea): the Lords' family heirlooms; fit Phase 11's Grand rank.
+- **Kaleidosticks** (Magical Ruby and Sapphire) and the **Treasure Chest**: wait for the Kaleidoscope phase.
+- Grail-tied, so on hold: the Dress of Heaven, the Book of False Attendant, Rule Breaker and other Noble Phantasms, Prelati's Spellbook, CHALDEAS and the FGO Mystic Codes.
+
+**Materials and ritual ingredients** (canon names; recipes would be gap-fill):
+- Mercury (Volumen's body, Kayneth's circles), blood (a magus's own, as a medium; Waver's chicken blood circle belongs to the Grail War), bone (Origin Bullets), dragon bone and fossils from Albion, Mystic-Eye-bearing eyes, animal parts (Shishigou's charms), crest-worms (Phase 12).
+- Fate/Grand Order's ascension materials (Proof of Hero, Dragon Fang, Phoenix Feather, Void's Dust, Homunculus Baby, Evil Bone, Ghost Lantern, Serpent Jewel, Octuplet Crystals, Dragon's Reverse Scale, Heart of the Foreign God and the rest) have canon names and blurbs but are FGO game items; using them would be a flagged choice.
+
+**Blocks**: a magic circle drawn in mercury or blood, the Ritual Circle's canon forms; Tohsaka and Einzbern workshop furniture; Holy Shroud banners; bubble-of-Albion dragon bone (built now from vanilla bone). Most canon places in "Magical Workshops" above would bring their own blocks.
+
 ## Magical Workshops
 
 From the wiki's "Magical Workshop" page: territories "seen as alternative worlds created for the purpose of the practice of magecraft", made over "years, decades, generations of labour"; "if a Magic Crest is an artificial organ, then a Magical Workshop is like an artificial world". No matter how powerful a magus is, inside another magus's Workshop the Mysteries and magecraft they can use are "severely limited; the very land and air would be against them". Magical communication is cut off inside a historical Workshop. A Workshop can be stolen. Magi build them underground (the power of the Earth, strong in England, so the Clock Tower is full of underground Workshops) or at the highest point (the power of the Heavens). Using a large area of wilderness as a Workshop is an old European tradition.
