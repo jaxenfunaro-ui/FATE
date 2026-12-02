@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/fatemagecraft/geckolib/models/entity"
 AXES = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}
 
-for mob in ("the_dead", "ghoul", "dead_apostle", "executor", "priest", "ciel", "narbareck", "michael_roa"):
+for mob in ("the_dead", "ghoul", "dead_apostle", "executor", "priest", "ciel", "narbareck", "michael_roa",
+            "association_clerk", "enforcer", "heretic_magus"):
     path = ROOT / f"{mob}.geo.json"
     geo = json.loads(path.read_text(encoding="utf-8"))
     fixed = 0

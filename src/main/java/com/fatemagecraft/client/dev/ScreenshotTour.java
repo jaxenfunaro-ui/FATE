@@ -733,6 +733,13 @@ public final class ScreenshotTour {
             cmd("tp @p 652 -22 -28 facing 612 -42 20");
         }));
         s.add(shot(60, "48_clock_tower_campus"));
+        s.add(new Step(2, () -> {
+            String[] magi = {"association_clerk", "enforcer", "heretic_magus"};
+            for (int i = 0; i < magi.length; i++)
+                cmd("summon fatemagecraft:" + magi[i] + " " + (697.5 + i * 3) + " -60 4.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            cmd("tp @p 700.5 -59.4 -1.5 0 4");
+        }));
+        s.add(shot(40, "48_association_magi"));
         s.add(new Step(2, () -> onServer(com.fatemagecraft.association.AlbionTomb::travelDown)));
         s.add(shot(240, "49_albion_magisfair"));
         s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 7 16 -7 facing 0 17 0")));
