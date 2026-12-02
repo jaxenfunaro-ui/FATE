@@ -39,6 +39,8 @@ public final class AssociationGameTests {
         TESTS.register("association_promotion", () -> TestArena.arena(AssociationGameTests::promotion));
         TESTS.register("association_departments", () -> TestArena.arena(AssociationGameTests::departments));
         TESTS.register("association_patents", () -> TestArena.arena(AssociationGameTests::patents));
+        TESTS.register("sealing_designation", () -> TestArena.arena(AssociationGameTests::sealingDesignation));
+        TESTS.register("heretic_bounties", () -> TestArena.arena(AssociationGameTests::hereticBounties));
     }
 
     public static void register(IEventBus modBus) {
@@ -183,6 +185,50 @@ public final class AssociationGameTests {
         ModAttachments.get(a).setCrest(null);
         h.assertTrue(Promotion.missing(a, MagusRank.CAUSE).stream().noneMatch(c -> c.getString().contains("formula")),
                 "a patent stands for a Magecraft of one's own");
+        h.succeed();
+    }
+
+    private static void sealingDesignation(GameTestHelper h) {
+        ServerPlayer p = magus(h, true);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        MagusData d = ModAttachments.get(p);
+        d.learn(com.fatemagecraft.projection.ProjectionRegistry.UBW_CRAFT.get().id());
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.gifts(p) == 1, "a Reality Marble alone is one gift");
+        d.setCrest(new MagicCrest(MagicCrest.MAX_TIER, "Test", List.of(), 0));
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.gifts(p) == com.fatemagecraft.association.SealingDesignation.GIFTS,
+                "a crest at its last tier is another");
+        com.fatemagecraft.association.SealingDesignation.designate(p);
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.designated(p) && !com.fatemagecraft.association.SealingDesignation.hermit(p),
+                "designated, and outside any Workshop a Philosopher");
+
+        var enforcer = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ENFORCER.get(), new BlockPos(3, 1, 3));
+        var heretic = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.HERETIC_MAGUS.get(), new BlockPos(1, 1, 3));
+        ServerPlayer plain = magus(h, true);
+        h.assertTrue(com.fatemagecraft.association.Enforcer.isQuarry(p, h.getLevel()), "Enforcers hunt a Philosopher");
+        h.assertTrue(com.fatemagecraft.association.Enforcer.isQuarry(heretic, h.getLevel()), "and heretic magi");
+        h.assertTrue(!com.fatemagecraft.association.Enforcer.isQuarry(plain, h.getLevel()) && !com.fatemagecraft.association.Enforcer.isQuarry(enforcer, h.getLevel()),
+                "not ordinary magi, nor each other");
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.dispatch(p) == com.fatemagecraft.association.SealingDesignation.SQUAD,
+                "a squad is dispatched");
+
+        h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ASSOCIATION_CLERK.get(), new BlockPos(2, 1, 0));
+        p.getInventory().clearContent();
+        h.assertTrue(!com.fatemagecraft.association.SealingDesignation.revoke(p), "lifting the seal takes a contribution");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, com.fatemagecraft.association.SealingDesignation.REVOKE_FEE));
+        h.assertTrue(com.fatemagecraft.association.SealingDesignation.revoke(p) && !com.fatemagecraft.association.SealingDesignation.designated(p),
+                "and the contribution lifts it");
+        h.succeed();
+    }
+
+    private static void hereticBounties(GameTestHelper h) {
+        ServerPlayer p = magus(h, true);
+        p.getInventory().clearContent();
+        p.getInventory().add(com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(2, com.fatemagecraft.association.HereticMagus.LINEAGE, List.of(), 0)));
+        p.getInventory().add(com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(3, "Archibald", List.of(), 0)));
+        h.assertTrue(com.fatemagecraft.association.Bounties.turnIn(p) == 2 * com.fatemagecraft.association.Bounties.PER_TIER,
+                "a heretic's crest is bought back by its tier");
+        h.assertTrue(p.getInventory().countItem(com.fatemagecraft.registry.ModItems.MAGIC_CREST.get()) == 1, "an honest family's crest is not taken");
+
         h.succeed();
     }
 

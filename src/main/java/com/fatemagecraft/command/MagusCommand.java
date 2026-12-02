@@ -73,6 +73,8 @@ public final class MagusCommand {
                         })))
                 .then(Commands.literal("patent").then(craftArg().executes(ctx -> com.fatemagecraft.association.Patents.file(
                         ctx.getSource().getPlayerOrException(), craft(ctx)) ? 1 : 0)))
+                .then(Commands.literal("revoke").executes(ctx -> com.fatemagecraft.association.SealingDesignation.revoke(
+                        ctx.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("reroll").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player().executes(ctx -> edit(ctx, (p, d) -> MagusAwakening.awaken(d, p.getRandom())))))
                 .then(Commands.literal("circuits").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -193,7 +195,7 @@ public final class MagusCommand {
         var assoc = com.fatemagecraft.association.Admission.state(target);
         lines.add("§7Association: §f%s".formatted(!assoc.member() ? "outsider" : "%s%s, %s%s".formatted(
                 assoc.magusRank().name().toLowerCase(java.util.Locale.ROOT), assoc.fes() ? " + fes" : "",
-                com.fatemagecraft.association.Department.of(assoc.department()).id(), assoc.color().isEmpty() ? "" : ", color " + assoc.color())));
+                com.fatemagecraft.association.Department.of(assoc.department()).id(), assoc.color().isEmpty() ? "" : ", color " + assoc.color())) + (assoc.designated() ? " §4(Sealing Designation)" : ""));
         lines.add("§7Ambient Mana: §f%.0f%% §7(leyline %+.0f%%)".formatted(d.ambientMana() * 100, leyline * 100));
         for (String line : lines) source.sendSuccess(() -> Component.literal(line), false);
         return 1;

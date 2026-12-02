@@ -67,16 +67,33 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Phase 11: a Sealing Designation Enforcer, and the heretic magi they hunt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.Enforcer>> ENFORCER = ENTITIES.register("enforcer",
+            id -> EntityType.Builder.<com.fatemagecraft.association.Enforcer>of(com.fatemagecraft.association.Enforcer::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.HereticMagus>> HERETIC_MAGUS = ENTITIES.register("heretic_magus",
+            id -> EntityType.Builder.<com.fatemagecraft.association.HereticMagus>of(com.fatemagecraft.association.HereticMagus::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
             e.put(EXECUTOR.get(), com.fatemagecraft.church.Executor.attributes().build());
             e.put(PRIEST.get(), com.fatemagecraft.church.Priest.attributes().build());
             e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
+            e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
+            e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
             e.put(THE_DEAD.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
             e.put(GHOUL.get(), com.fatemagecraft.vampire.Ghoul.attributes().build());
         });
+        modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) ->
+                e.register(HERETIC_MAGUS.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                        net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build()));
     }

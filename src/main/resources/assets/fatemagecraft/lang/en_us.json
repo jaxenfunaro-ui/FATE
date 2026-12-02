@@ -517,5 +517,15 @@
   "message.fatemagecraft.patent_fee": "Filing a patent costs %2$s emeralds",
   "message.fatemagecraft.patent_filed": "The Department of Policies licenses %s to you; royalties will follow",
   "message.fatemagecraft.royalties": "Royalties on your %2$s patent(s): %1$s emeralds",
-  "message.fatemagecraft.patent_offer": "[File a patent on %s for %s emeralds]"
+  "message.fatemagecraft.patent_offer": "[File a patent on %s for %s emeralds]",
+  "entity.fatemagecraft.enforcer": "Enforcer",
+  "entity.fatemagecraft.heretic_magus": "Heretic Magus",
+  "message.fatemagecraft.designated": "Far below London, in the Carillon Observatory, a great bell rings: you are under Sealing Designation. Stay in your Workshop as a Hermit, or be hunted as a Philosopher",
+  "message.fatemagecraft.enforcers_come": "Enforcers of the Association have found you",
+  "message.fatemagecraft.designee_at_desk": "The clerk's face goes still: you are under Sealing Designation",
+  "message.fatemagecraft.revoke_offer": "[Contribute %s emeralds to the Association to have your seal lifted]",
+  "message.fatemagecraft.revoke_not_designated": "You are under no Sealing Designation",
+  "message.fatemagecraft.revoke_fee": "Lifting a seal takes a contribution of %s emeralds",
+  "message.fatemagecraft.revoked": "The Carillon Observatory lifts your Sealing Designation",
+  "message.fatemagecraft.bounty_paid": "The Association buys back %s heretic's crest(s): %s emeralds"
 }
