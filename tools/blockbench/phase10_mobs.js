@@ -1,4 +1,4 @@
-// Phase 10 mob rigs (the Dead, Ghoul, Dead Apostle, Executor, priest), built in Blockbench through
+// Phase 10 mob rigs (the Dead, Ghoul, Dead Apostle, Executor, priest, Ciel, Narbareck, Michael Roa), built in Blockbench through
 // the blockbench-copilot `execute_script` tool. Paste this whole file as the script body with
 // `params: {mob: 'the_dead' | 'ghoul' | 'dead_apostle' | 'executor' | 'priest'}`.
 //
@@ -295,6 +295,87 @@ const mobs = {
     cube('hand_left', 'book_spine', [-7.35, 9.4, -0.35], [-6.45, 12.6, -0.1], { r: [0, 0, 8] });
     cube('hand_left', 'book_clasp', [-7.4, 10.7, -2.7], [-6.4, 11.2, -2.5], { r: [0, 0, 8] });
     pose({ arm_upper_right: [24, 0, 8], arm_lower_right: [50, 0, 0], hand_right: [0, 0, 20], arm_upper_left: [0, 0, -5], arm_lower_left: [8, 0, 0] });
+  },
+
+  // Ciel, seventh seat of the Burial Agency: blue hair in a pixie cut, the Agency's dark habit split
+  // for running, white collar and silver cross, Black Keys fanned in the right hand.
+  ciel() {
+    body(0.2);
+    robe('habit', 3.0, true);
+    hair([[-3.7, 1.6, 1.5, -5], [-2.2, 1.5, 1.9, 3], [-0.7, 1.6, 1.6, -4], [0.9, 1.5, 2.0, 5], [2.4, 1.4, 1.5, -3]], 25.2);
+    pair('head', 'hair_tuft', [3.3, 26, -2.8], [4.15, 28.2, -1.4], { r: [0, 0, -8] }, false);
+    cube('head', 'hair_nape', [-3.2, 24.4, 3.1], [3.2, 25.6, 3.95]);
+    pair('head', 'eye_core', [0.9, 27.5, -3.6], [2.5, 28.4, -3.42], {}, false);
+    pair('head', 'brow', [0.8, 28.8, -3.75], [2.6, 29.2, -3.45], {}, false);
+    cube('head', 'mouth_line', [-0.9, 24.9, -3.6], [0.9, 25.15, -3.42]);
+    cube('neck', 'collar_white', [-1.3, 23, -1.3], [1.3, 24, 1.3]);
+    cube('chest', 'habit_collar', [-1.7, 22.5, -1.7], [1.7, 23.4, 1.7], { i: 0.05 });
+    cube('chest', 'habit_yoke', [-3.3, 21.2, -2.35], [3.3, 22.7, -1.95]);
+    pendant('cross', 19.2);
+    cube('spine', 'habit_belt', [-3.1, 13.5, -1.7], [3.1, 14.3, 1.7], { i: 0.12 });
+    cube('spine', 'habit_belt_buckle', [-0.5, 13.4, -1.95], [0.5, 14.4, -1.75]);
+    pair('hand', 'glove_cuff', [4.35, 12.2, -1.4], [6.65, 12.9, 0.9]);
+    pair('leg_lower', 'stocking_top', [0.35, 5.2, -1.65], [3.65, 5.8, 1.65]);
+    pair('foot', 'boot_strap', [0.4, 1.2, -2.2], [3.6, 1.7, 1.6]);
+    [-22, 0, 22].forEach((a, i) => {
+      const x = 5.5 + (i - 1) * 0.7;
+      cube('hand_right', 'key_hilt' + i, [x - 0.2, 9.6, -2.3], [x + 0.2, 10.4, -1.2], { r: [0, a * 0.5, 0], o: [x, 10, -1.2] });
+      cube('hand_right', 'key_guard' + i, [x - 0.45, 9.75, -2.55], [x + 0.45, 10.25, -2.3], { r: [0, a * 0.5, 0], o: [x, 10, -1.2] });
+      cube('hand_right', 'key_blade_core' + i, [x - 0.15, 9.85, -10.5], [x + 0.15, 10.15, -2.5], { r: [0, a * 0.5, 0], o: [x, 10, -1.2] });
+    });
+    pose({ arm_upper_right: [18, 0, 6], arm_lower_right: [40, 0, 0], arm_upper_left: [0, 0, -4], head: [0, 0, 3] });
+  },
+
+  // Narbareck, head of the Burial Agency. Canon shows her only in the Lunar Legend manga: a young
+  // woman. Gap-fill: long dark hair, a floor-length black habit with a purple stole and a gold cross.
+  narbareck() {
+    body(0.2);
+    robe('habit', 0.6, false);
+    hair([[-3.7, 2.4, 1.4, 0], [-1.2, 2.4, 1.1, 0], [1.3, 2.4, 1.4, 0]], 23);
+    cube('chest', 'hair_long_back', [-3.6, 15.5, 2.05], [3.6, 23.2, 2.85]);
+    pair('chest', 'hair_long_side', [2.4, 18.6, -1.6], [3.6, 23.6, -0.6], { r: [0, 0, 4] }, false);
+    pair('head', 'eye_line', [0.9, 27.9, -3.6], [2.4, 28.2, -3.42], {}, false);
+    pair('head', 'brow', [0.8, 28.8, -3.75], [2.6, 29.2, -3.45], { r: [0, 0, 6] }, false);
+    cube('head', 'mouth_line', [-0.9, 24.9, -3.6], [0.9, 25.15, -3.42]);
+    cube('neck', 'collar_white', [-1.3, 23, -1.3], [1.3, 24, 1.3]);
+    cube('chest', 'habit_collar', [-1.7, 22.5, -1.7], [1.7, 23.4, 1.7], { i: 0.05 });
+    cube('chest', 'stole_neck', [-2.6, 22.6, 1.3], [2.6, 23.5, 2.4], { i: 0.04 });
+    pair('chest', 'stole_chest', [1.3, 17.6, -2.6], [2.9, 22.6, -2.2], {}, false);
+    pair('hips', 'stole_fall', [1.3, 5.6, -2.95], [2.9, 17.8, -2.5], {}, false);
+    pair('hips', 'stole_cross_upright', [1.95, 6.6, -3.1], [2.25, 9, -2.9], {}, false);
+    pair('hips', 'stole_cross_bar', [1.5, 8, -3.1], [2.7, 8.3, -2.9], {}, false);
+    pendant('gold_cross', 19.8);
+    cube('spine', 'habit_sash', [-3.2, 13.6, -1.75], [3.2, 14.6, 1.75], { i: 0.12 });
+    pair('hand', 'glove_cuff', [4.35, 12.2, -1.4], [6.65, 12.9, 0.9]);
+    pose({ arm_upper_right: [10, 0, 4], arm_lower_right: [30, 0, 0], arm_upper_left: [10, 0, -4], arm_lower_left: [30, 0, 0] });
+  },
+
+  // Michael Roa Valdamjong as he first was: "Roa originally had blonde hair". Gap-fill for the rest:
+  // a once-priest's long dark coat worn open, long fair hair tied back, red eyes, fangs and claws.
+  michael_roa() {
+    body(0);
+    suit('coat', 4.2);
+    drop('tie', 'tie_knot');
+    hair([[-3.6, 2.2, 1.4, -3], [-1.5, 1.8, 1.9, 4], [0.3, 2, 1.5, -2], [2.1, 1.6, 2.2, 5]], 24.2);
+    // the tail of hair tied at the nape, hanging down the back
+    cube('head', 'hair_tie', [-0.7, 24.6, 3.9], [0.7, 25.6, 4.6]);
+    cube('chest', 'hair_tail', [-0.9, 15.5, 2.15], [0.9, 23.2, 2.9], { r: [4, 0, 0], o: [0, 23, 2.5] });
+    cube('chest', 'hair_tail_tip', [-0.6, 14.3, 2.4], [0.6, 15.6, 3.0], { r: [6, 0, 0], o: [0, 15.5, 2.7] });
+    pair('head', 'eye_core', [1, 27.6, -3.6], [2.4, 28.3, -3.42], {}, false);
+    cube('head', 'brow', [-3, 28.9, -3.75], [3, 29.4, -3.4]);
+    cube('head', 'mouth_line', [-1.3, 24.9, -3.6], [1.3, 25.2, -3.42]);
+    pair('head', 'fang', [0.6, 24.3, -3.7], [0.95, 25, -3.45], {}, false);
+    claws('claw', 1.8);
+    // a high clerical collar, standing open, and the coat's long tails
+    cube('chest', 'coat_collar_back', [-3, 22.6, 1.5], [3, 24.6, 2.3]);
+    pair('chest', 'coat_collar', [1.8, 22.4, -1.6], [3.5, 24.4, 2.2], { r: [0, 0, 12] }, false);
+    cube('chest', 'shirt_black', [-1.6, 18.5, -2.4], [1.6, 22.6, -2.05]);
+    cube('hips', 'coat_vent', [-0.3, 4.2, 2.05], [0.3, 12.5, 2.3]);
+    pair('hips', 'coat_tail_tip', [0.6, 3.3, 1.6], [3.4, 4.4, 2.2], { r: [-6, 0, -4] }, false);
+    pair('arm_upper', 'coat_shoulder_pad', [4.2, 22.6, -1.7], [7.2, 23.1, 1.7]);
+    pair('arm_lower', 'coat_cuff', [4.25, 12.2, -1.5], [6.75, 13.4, 1.5]);
+    drop('shirt_cuff_right', 'shirt_cuff_left');   // inside the coat's cuffs
+    pose({ head: [4, 0, -4], arm_upper_right: [8, 0, 10], arm_lower_right: [20, 0, 0], arm_upper_left: [0, 0, -6], arm_lower_left: [10, 0, 0] });
   },
 };
 

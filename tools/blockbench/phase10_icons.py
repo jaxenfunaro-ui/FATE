@@ -289,7 +289,44 @@ def grimoire_scripture(size=32) -> Canvas:
     return c
 
 
+def seventh_scripture(size=32) -> Canvas:
+    """The Seventh Holy Scripture: "an enormous pile bunker" (TYPE-MOON wiki), Ciel's remodel of a
+    bayonet-shaped holy relic, its stake the horn of a unicorn. Laid diagonally: a grip at the lower
+    left, the long iron housing with a silver cross, and the pale horn stake driving out at the top
+    right, two spent scripture pages fluttering from the breech."""
+    c = Canvas(size, size)
+    iron, dark, light = "#3A3E48", "#1E2028", "#7A808E"
+
+    def band(p0, p1, half, col_fn):
+        (x0, y0), (x1, y1) = p0, p1
+        dx, dy = x1 - x0, y1 - y0
+        n = math.hypot(dx, dy)
+        nx, ny = -dy / n * half, dx / n * half
+        pts = [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
+        for (x, y) in c.poly(pts):
+            t = ((x - x0) * nx + (y - y0) * ny) / (half * half)   # -1 .. 1 across the band
+            c.set(x, y, col_fn(t))
+
+    band((21, 10), (29, 2), 2.1, lambda t: mix("#F4F1E6", "#B8B09A", (t + 1) / 2))        # the horn stake
+    band((8, 23), (23, 8), 4.2, lambda t: shade(iron, 1.3 - 0.35 * (t + 1)))           # the housing
+    band((9, 22), (22, 9), 1.2, lambda t: shade(light, 1.0 - 0.2 * t))                 # its top rail
+    band((3, 28), (9, 22), 1.6, lambda t: mix("#5A3A24", "#2E1C10", (t + 1) / 2))       # the grip
+    for (x, y) in c.line((10, 26), (12, 28)) | c.line((13, 23), (15, 25)):              # the trigger guard
+        c.set(x, y, dark)
+    for (x, y) in c.line((14, 17), (17, 14)):                                           # the silver cross
+        c.set(x, y, "#E4E8F0")
+    for (x, y) in c.line((14, 14), (17, 17)):
+        if abs(x - 15.5) < 1.2: c.set(x, y, "#E4E8F0")
+    c.set(21, 9, "#C8A048"); c.set(22, 10, "#C8A048")                                   # the muzzle ring
+    c.outline(OUTLINE)
+    for (x0, y0) in ((25, 18), (28, 22)):                                               # spent pages
+        for (x, y) in c.poly([(x0, y0), (x0 + 3, y0 - 1), (x0 + 4, y0 + 2), (x0 + 1, y0 + 3)]):
+            c.set(x, y, "#EFE6CC" if (x + y) % 3 else "#C8BC98")
+    return c
+
+
 ICONS = {
+    "item/seventh_scripture": seventh_scripture,
     "item/grimoire_scripture": grimoire_scripture,
     "item/ash_lock": ash_lock,
     "item/executor_vestments": executor_vestments,

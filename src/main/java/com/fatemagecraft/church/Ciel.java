@@ -112,7 +112,8 @@ public class Ciel extends PathfinderMob implements RangedAttackMob, com.geckolib
             driveCooldown = DRIVE_COOLDOWN;
         }
         ServerPlayer q = quarry == null ? null : sl.getServer().getPlayerList().getPlayer(quarry);
-        boolean over = --stay <= 0 || q == null || !q.isAlive() || (!duel && sl.isBrightOutside());
+        // one summoned without a quarry (by command) just stays her time out
+        boolean over = --stay <= 0 || (quarry != null && (q == null || !q.isAlive() || (!duel && sl.isBrightOutside())));
         if (over) leaving = 0;
     }
 

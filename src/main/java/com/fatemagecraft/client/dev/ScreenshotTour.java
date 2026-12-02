@@ -711,6 +711,17 @@ public final class ScreenshotTour {
                     v -> v.entityTags().contains("crowbait")).forEach(v -> com.fatemagecraft.mysticcode.BurialRite.EXCARNATION.apply(sp.level(), v)));
         }));
         s.add(shot(14, "46_excarnation_crows"));
+        // the Phase 10 extras: Ciel, Narbareck and Michael Roa, with the Seventh Holy Scripture in hand
+        s.add(new Step(2, () -> {
+            cmd("tp @e[tag=crowbait] 526 -200 4");   // out of sight: a kill would leave its death puff in the shot
+            String[] extras = {"ciel", "narbareck", "michael_roa"};
+            for (int i = 0; i < extras.length; i++)
+                cmd("summon fatemagecraft:" + extras[i] + " " + (523.5 + i * 3) + " -60 4.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            cmd("clear @p");
+            give("fatemagecraft:seventh_scripture");
+            cmd("tp @p 526.5 -59.6 -1.5 0 4");
+        }));
+        s.add(shot(30, "47_agency_and_roa"));
         s.add(new Step(2, () -> {
             onServer(sp -> sp.setData(com.fatemagecraft.registry.ModAttachments.VAMPIRE, com.fatemagecraft.vampire.VampireState.HUMAN));
             cmd("difficulty peaceful");
