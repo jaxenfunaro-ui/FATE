@@ -36,6 +36,11 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> LAIR_PIECE =
             PIECES.register("dead_apostle_lair", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.vampire.LairPiece::new);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.association.BranchChapterStructure>> BRANCH_CHAPTER =
+            TYPES.register("branch_chapter", () -> () -> com.fatemagecraft.association.BranchChapterStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> BRANCH_CHAPTER_PIECE =
+            PIECES.register("branch_chapter", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.association.BranchChapterPiece::new);
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         PIECES.register(modBus);

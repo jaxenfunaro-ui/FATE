@@ -168,6 +168,7 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.GHOUL.get(), c -> vampire(c, "ghoul"));
         event.registerEntityRenderer(ModEntities.DEAD_APOSTLE.get(), c -> vampire(c, "dead_apostle"));
         event.registerEntityRenderer(ModEntities.EXECUTOR.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "executor") ? "executor" : "eye_merchant"));
+        event.registerEntityRenderer(ModEntities.ASSOCIATION_CLERK.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "association_clerk") ? "association_clerk" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.PRIEST.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "priest") ? "priest" : "eye_merchant"));
         // The Temple is drawn by its VFX rings; the entity itself has no body.
         event.registerEntityRenderer(ModEntities.TEMPLE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

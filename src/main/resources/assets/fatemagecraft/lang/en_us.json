@@ -441,5 +441,21 @@
   "message.fatemagecraft.ubw_left": "You stepped out of the marble, and the world returns",
   "message.fatemagecraft.ubw_spent": "The marble can be held no longer, and the world returns",
   "message.fatemagecraft.ubw_launch_outside": "Blades can only be launched inside Unlimited Blade Works",
-  "message.fatemagecraft.ubw_no_gem": "A Reality Marble cannot be kept in a gem"
+  "message.fatemagecraft.ubw_no_gem": "A Reality Marble cannot be kept in a gem",
+  "entity.fatemagecraft.association_clerk": "Association Clerk",
+  "rank.fatemagecraft.outsider": "Outsider",
+  "rank.fatemagecraft.frame": "Frame: Youngest Child",
+  "rank.fatemagecraft.count": "Count: Eldest Child",
+  "rank.fatemagecraft.cause": "Cause: Open",
+  "rank.fatemagecraft.pride": "Pride: Law",
+  "rank.fatemagecraft.brand": "Brand: Color",
+  "rank.fatemagecraft.grand": "Grand: Crown",
+  "message.fatemagecraft.admission_not_magus": "The clerk looks through you: the Association registers magi, not ordinary people",
+  "message.fatemagecraft.admission_refused": "You fail the entrance exam. Come back knowing at least %s crafts, with a Magic Crest, or with outstanding circuits",
+  "message.fatemagecraft.admitted.lineage": "As the successor of a lineage you are spared the exam. The Color Card Invitation registers you as a Frame",
+  "message.fatemagecraft.admitted.talent": "Your outstanding talent is recommendation enough. The Color Card Invitation registers you as a Frame",
+  "message.fatemagecraft.admitted.exam": "You pass the entrance exam. The Color Card Invitation registers you as a Frame",
+  "message.fatemagecraft.soul_color": "The ceremony reads the colour of your soul: %s; Origin: %s",
+  "message.fatemagecraft.already_registered": "You are already registered with the Association, as %s",
+  "message.fatemagecraft.standing": "The Association has you on record as %s"
 }

@@ -61,11 +61,18 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Phase 11: a clerk of the Mage's Association, keeping a branch chapter. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.AssociationClerk>> ASSOCIATION_CLERK = ENTITIES.register("association_clerk",
+            id -> EntityType.Builder.<com.fatemagecraft.association.AssociationClerk>of(com.fatemagecraft.association.AssociationClerk::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
             e.put(EXECUTOR.get(), com.fatemagecraft.church.Executor.attributes().build());
             e.put(PRIEST.get(), com.fatemagecraft.church.Priest.attributes().build());
+            e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
             e.put(THE_DEAD.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
             e.put(GHOUL.get(), com.fatemagecraft.vampire.Ghoul.attributes().build());

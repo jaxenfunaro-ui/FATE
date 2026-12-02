@@ -56,6 +56,13 @@ public final class ModAttachments {
                     .sync(com.fatemagecraft.vampire.VampireState.STREAM_CODEC)
                     .build());
 
+    /** A player's standing with the Mage's Association (Phase 11), saved and kept through death. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.association.AssociationState>> ASSOCIATION = ATTACHMENTS.register("association",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.association.AssociationState.OUTSIDER)
+                    .serialize(com.fatemagecraft.association.AssociationState.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }
