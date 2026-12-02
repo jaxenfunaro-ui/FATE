@@ -50,6 +50,10 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.church.Priest>of(com.fatemagecraft.church.Priest::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.Narbareck>> NARBARECK = ENTITIES.register("narbareck",
+            id -> EntityType.Builder.<com.fatemagecraft.church.Narbareck>of(com.fatemagecraft.church.Narbareck::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     /** Phase 10: a standing Temple, the Church's vampire-burning Bounded Field. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.church.TempleEntity>> TEMPLE = ENTITIES.register("temple",
             id -> EntityType.Builder.<com.fatemagecraft.church.TempleEntity>of(com.fatemagecraft.church.TempleEntity::new, MobCategory.MISC)
@@ -82,6 +86,7 @@ public final class ModEntities {
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
             e.put(EXECUTOR.get(), com.fatemagecraft.church.Executor.attributes().build());
             e.put(PRIEST.get(), com.fatemagecraft.church.Priest.attributes().build());
+            e.put(NARBARECK.get(), com.fatemagecraft.church.Narbareck.attributes().build());
             e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
             e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());

@@ -59,6 +59,8 @@ public final class VampireEvents {
             apostle.spawnAtLocation(sl, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BLACK_BLOOD.get()));
             for (ServerPlayer p : sl.players())
                 if (Vampirism.state(p).sire().filter(dead::equals).isPresent()) Vampirism.free(p);
+            if (event.getSource().getEntity() instanceof ServerPlayer slayer)
+                com.fatemagecraft.church.BurialAgency.slew(slayer, apostle);
         }
         if (event.getEntity() instanceof ServerPlayer victim && event.getSource().getEntity() instanceof DeadApostle killer)
             Vampirism.killedBy(victim, killer);

@@ -58,6 +58,7 @@ public final class VampireGameTests {
         TESTS.register("player_vampirism", () -> TestArena.arena(VampireGameTests::playerVampirism));
         TESTS.register("dead_apostle_lair", () -> TestArena.arena(VampireGameTests::deadApostleLair));
         TESTS.register("body_double", () -> TestArena.arena(VampireGameTests::bodyDouble));
+        TESTS.register("burial_agency", () -> TestArena.arena(VampireGameTests::burialAgency));
     }
 
     public static void register(IEventBus modBus) {
@@ -333,6 +334,32 @@ public final class VampireGameTests {
         BodyDouble.release(p);
         h.assertTrue(own.isRemoved() && p.getCamera() == p && p.position().distanceTo(home) < 0.5,
                 "cutting the flow turns the double to dust and the body reforms where it stood");
+        h.succeed();
+    }
+
+    /** Destroy a lord and Narbareck comes with the reserve seat; more kills raise a member through the unnamed seats. */
+    private static void burialAgency(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = mortal(h, 0.5, 0.5, false);
+        DeadApostle lord = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(3, 1, 0));
+        lord.makeLord();
+        lord.hurtServer(level, level.damageSources().playerAttack(p), 1000f);
+        h.assertTrue(!lord.isAlive(), "the lord is destroyed");
+        var found = level.getEntitiesOfClass(com.fatemagecraft.church.Narbareck.class, p.getBoundingBox().inflate(8));
+        h.assertTrue(found.size() == 1 && p.getUUID().equals(found.get(0).invited()), "Narbareck comes to the one who destroyed it");
+        found.get(0).mobInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        var agency = com.fatemagecraft.church.BurialAgency.state(p);
+        h.assertTrue(agency.seat() == com.fatemagecraft.church.BurialAgency.RESERVE, "and seats them in reserve");
+        for (int i = 0; i < 5; i++) {
+            DeadApostle prey = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(-3, 1, 2 + i));
+            prey.hurtServer(level, level.damageSources().playerAttack(p), 1000f);
+        }
+        h.assertTrue(com.fatemagecraft.church.BurialAgency.state(p).seat() == 4, "five more Dead Apostles earn the fourth seat, seat "
+                + com.fatemagecraft.church.BurialAgency.state(p).seat());
+
+        ServerPlayer vampire = mortal(h, -4.5, -2.5, true);
+        Vampirism.turn(vampire, Vampirism.DEAD_APOSTLE, null);
+        h.assertTrue(!com.fatemagecraft.church.BurialAgency.eligible(vampire), "the Church does not seat its own quarry");
         h.succeed();
     }
 

@@ -49,6 +49,12 @@ public final class ModAttachments {
                     .build());
 
     /** A player's vampirism (Phase 10), saved and kept through death: undeath is not cured by dying. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.church.AgencyState>> AGENCY = ATTACHMENTS.register("agency",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.church.AgencyState.OUTSIDE)
+                    .serialize(com.fatemagecraft.church.AgencyState.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static final Supplier<AttachmentType<com.fatemagecraft.vampire.VampireState>> VAMPIRE = ATTACHMENTS.register("vampire",
             () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.VampireState.HUMAN)
                     .serialize(com.fatemagecraft.vampire.VampireState.MAP_CODEC)

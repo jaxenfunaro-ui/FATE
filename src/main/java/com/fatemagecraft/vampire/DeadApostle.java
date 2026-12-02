@@ -55,6 +55,7 @@ public class DeadApostle extends TheDead {
 
     private float blood = MAX_BLOOD;
     private int mistCooldown;
+    private boolean lord;
 
     public DeadApostle(EntityType<? extends DeadApostle> type, Level level) {
         super(type, level);
@@ -73,9 +74,12 @@ public class DeadApostle extends TheDead {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(LORD_HEALTH);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(12);
         setHealth(LORD_HEALTH);
+        lord = true;
         setPersistenceRequired();
         setCustomName(net.minecraft.network.chat.Component.translatable("entity.fatemagecraft.dead_apostle_lord"));
     }
+
+    public boolean isLord() { return lord; }
 
     public float blood() { return blood; }
 
@@ -168,11 +172,13 @@ public class DeadApostle extends TheDead {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putFloat("Blood", blood);
+        output.putBoolean("Lord", lord);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         blood = input.getFloatOr("Blood", MAX_BLOOD);
+        lord = input.getBooleanOr("Lord", false);
     }
 }
