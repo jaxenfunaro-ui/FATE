@@ -1536,6 +1536,78 @@ def hrunting_material() -> Canvas:
     return c
 
 
+# The Overedge forms are measured off the TYPE-MOON wiki's "Kanshou bakuya M.png" (left sword, 1050x2450):
+# image pixel (ix, iy) -> model (8 + (ix - OE_CX) * OE_S, (OE_BASE - iy) * OE_S). OE_OUTLINE is its
+# silhouette traced from the art's alpha and simplified (image px): the feathered spikes along the
+# back are flat, so the outline given thickness is their shape. Both blades share it (a matched pair).
+OE_S, OE_CX, OE_BASE = 0.0115, 300, 2440
+OE_OUTLINE = [(418, 22), (426, 50), (430, 170), (434, 174), (430, 378), (426, 382), (426, 434), (422, 438), (422, 506), (374, 742), (374, 850), (370, 854), (370, 898), (390, 926), (390, 970), (398, 1006), (394, 1010), (382, 998), (362, 1006), (382, 1066), (386, 1098), (394, 1106), (410, 1078), (414, 1078), (414, 1110), (398, 1138), (406, 1174), (402, 1190), (386, 1214), (382, 1250), (370, 1274), (374, 1282), (402, 1266), (398, 1274), (402, 1310), (374, 1346), (366, 1366), (370, 1382), (382, 1362), (398, 1358), (390, 1370), (390, 1386), (394, 1390), (414, 1390), (398, 1434), (414, 1450), (414, 1462), (402, 1482), (394, 1534), (382, 1554), (374, 1590), (382, 1594), (410, 1566), (410, 1590), (394, 1638), (398, 1654), (394, 1658), (410, 1670), (410, 1698), (414, 1702), (422, 1702), (434, 1686), (462, 1674), (422, 1750), (422, 1774), (438, 1786), (438, 1822), (442, 1826), (466, 1806), (490, 1794), (466, 1826), (462, 1846), (446, 1874), (446, 1898), (450, 1902), (470, 1902), (462, 1922), (446, 1942), (450, 1946), (470, 1946), (474, 1942), (478, 1946), (498, 1946), (498, 1950), (422, 1998), (430, 2010), (410, 2022), (434, 2038), (402, 2054), (418, 2074), (378, 2074), (366, 2086), (362, 2098), (342, 2118), (334, 2150), (334, 2178), (338, 2262), (354, 2318), (362, 2326), (378, 2374), (366, 2410), (346, 2426), (314, 2434), (290, 2422), (286, 2418), (294, 2402), (298, 2366), (282, 2298), (274, 2282), (274, 2254), (270, 2250), (274, 2122), (266, 2102), (250, 2090), (234, 2090), (214, 2102), (194, 2102), (194, 2014), (186, 1994), (186, 1970), (198, 1918), (166, 1882), (170, 1306), (166, 1302), (166, 934), (162, 930), (162, 894), (166, 890), (170, 742), (174, 738), (186, 598), (190, 594), (202, 502), (210, 486), (230, 402), (258, 314), (286, 258), (286, 250), (298, 234), (314, 190), (366, 94)]
+OE_DECAL_C, OE_DECAL_SIZE, OE_DECAL_PX = (300, 1220), 28.5, 448
+
+
+def overedge_material(kind: str) -> Canvas:
+    """Overedge Kanshou (black, a dark-red tortoise-shell lattice) or Bakuya (white-violet): the
+    blade decal (0,0 448x448) is lit along the outline's edges, sheened down the middle, and its
+    lower back is broken into feather-like streaks, as in the art. Swatches at x 448: the grip's
+    dark wrap (448,0 64x128) and the copper collars (448,128 64x64)."""
+    from PIL import ImageFilter
+    c = Canvas(512, 512)
+    n = OE_DECAL_PX
+    per = OE_DECAL_SIZE / OE_S / n                          # image px per decal px
+    ox, oy = OE_DECAL_C[0] - n / 2 * per, OE_DECAL_C[1] - n / 2 * per
+    mask = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(mask).polygon([((x - ox) / per, (y - oy) / per) for x, y in OE_OUTLINE], fill=255)
+    inner = mask.filter(ImageFilter.MinFilter(5))
+    mk, ik = mask.load(), inner.load()
+    dark = kind == "kanshou"
+    base, sheen, streak, rim = (("#23262C", "#6A7078", "#9098A2", "#8A9098") if dark
+                                else ("#C8C2E2", "#F2F0FA", "#8A84B4", "#FFFFFF"))
+    rnd = random.Random(7 if dark else 11)
+    streaks = set()
+    for _ in range(900):                                    # short slanted strokes, thickest low on the back
+        iy = rnd.uniform(700, 2100)
+        ix = rnd.uniform(180, 470)
+        w = min(1, (iy - 700) / 900) * min(1, max(0, (ix - 220) / 140))
+        if rnd.random() > w:
+            continue
+        L = rnd.uniform(25, 70)
+        for t in range(int(L)):
+            sx, sy = ix + t * 0.35, iy - t
+            streaks.add((int((sx - ox) / per), int((sy - oy) / per)))
+    for py in range(n):
+        for px_ in range(n):
+            if not mk[px_, py]:
+                c.set(px_, py, "#101014")
+                continue
+            ix, iy = ox + (px_ + 0.5) * per, oy + (py + 0.5) * per
+            col = mix(base, sheen, max(0.0, 1 - abs(ix - 290) / 110) * 0.55 * max(0.0, 1 - abs(iy - 900) / 900))
+            if dark and iy < 1900:                          # the hexagonal lattice, dark red, fading low
+                r0 = int(iy / 78)                           # hex cell centres: rows 78 px apart, offset by half
+                ds = sorted(math.hypot(ix - (q + 0.5 * (r % 2)) * 90, iy - r * 78)
+                            for r in range(r0 - 1, r0 + 3) for q in range(int(ix / 90) - 1, int(ix / 90) + 3))
+                if ds[1] - ds[0] < 9:                       # on the edge between the two nearest cells
+                    col = mix(col, "#8A1A1E", 0.7 * min(1.0, (1900 - iy) / 500))
+            if (px_, py) in streaks:
+                col = streak
+            if not ik[px_, py]:
+                col = mix(col, rim, 0.6)
+            c.set(px_, py, col)
+    swatch(c, 448, 0, 64, 128, lambda u, v, x, y: "#2E342E" if (y // 4) % 2 else "#1C201C")
+    swatch(c, 448, 128, 64, 64, lambda u, v, x, y: mix("#D08A40", "#7A4418", v))
+    return c
+
+
+def bow_material() -> Canvas:
+    """Archer's bow: matte black limbs (light, mid and dark by facing, 0,0 / 0,16 / 0,32, 64x16 at
+    16 px per unit), a dark leather grip wrap (0,48) and the pale string (60,48)."""
+    c = Canvas(64, 64)
+    for i, (a, b) in enumerate((("#4A4850", "#3A3840"), ("#2A282F", "#222027"), ("#151418", "#0F0E11"))):
+        swatch(c, 0, 16 * i, 64, 16, lambda u, v, x, y, a=a, b=b: mix(a, b, v))
+    swatch(c, 0, 48, 60, 16, lambda u, v, x, y: "#4A2A22" if (x // 3) % 2 else "#3A201A")
+    swatch(c, 60, 48, 4, 16, lambda u, v, x, y: "#E8E2D0")
+    return c
+
+
 def code_material(kind: str) -> Canvas:
     """Each model's 64x64 atlas: blade (0,0 32x32, gradient across U), metal (32,0 32x16),
     grip (32,16 32x16), jewel (0,32 16x16), accent (16,32 16x16), dark (32,32 16x16),

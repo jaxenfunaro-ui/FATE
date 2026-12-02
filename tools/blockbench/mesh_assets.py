@@ -640,6 +640,66 @@ def hrunting() -> MeshModel:
     return m
 
 
+def overedge(kind: str) -> MeshModel:
+    """Kanshou or Bakuya Overedge, the pair Reinforced into longswords, measured off the TYPE-MOON
+    wiki's "Kanshou bakuya M.png": a long curved blade whose back breaks into feathered spikes, a
+    wrapped grip bending toward the edge and copper collars. The traced outline is given a blade's
+    thickness; the grip is round over it."""
+    s, cx, base = art.OE_S, art.OE_CX, art.OE_BASE
+
+    def P(ix, iy, z=8.0): return (8 + (ix - cx) * s, (base - iy) * s, z)
+
+    dc = P(*art.OE_DECAL_C)
+    sw = {"blade": ("material", (0, 0, art.OE_DECAL_PX, art.OE_DECAL_PX), "decal",
+                    (rot_z(dc, -45), rot_z((1, 0, 0), -45, (0, 0, 0)), rot_z((0, 1, 0), -45, (0, 0, 0)), art.OE_DECAL_SIZE)),
+          "grip": ("material", (448, 0, 512, 128)), "copper": ("material", (448, 128, 512, 192))}
+    m = MeshModel(f"{kind}_overedge_3d", code_tex(f"{kind}_overedge"), sw, density=16.0)
+    poly = [P(ix, iy)[:2] for ix, iy in art.OE_OUTLINE]
+    poly = poly[::-1] if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) < 0 else poly
+    add_part(m.mesh("blade"), slab(poly, 0.22, "blade", origin=(0, 0, 8), axes=((1, 0, 0), (0, 1, 0)), normal=(0, 0, 1)),
+             [P(cx, 2430), P(cx, 40)])
+    hilt = m.mesh("hilt")
+    grip = [P(305, 2135), P(303, 2190), P(309, 2250), P(320, 2310), P(330, 2365)]
+    add_part(hilt, sweep(grip, circle(10), [(0.42, 0.36)] * len(grip), "grip", up=(0, 0, 1)), grip)
+    for a, b, r in (((300, 2095), (305, 2140), 0.5), ((330, 2365), (334, 2435), 0.46)):
+        seg = [P(*a), P(*b)]
+        add_part(hilt, sweep(seg, circle(10), [(r, r * 0.85)] * 2, "copper", up=(0, 0, 1), cap_role="copper"), seg)
+    return on_diagonal(m)
+
+
+def archers_bow(frame=-1) -> MeshModel:
+    """Archer's bow, "a matte black Western-style straight bow" (TYPE-MOON wiki), sized and laid on
+    the sprite diagonal like its flat icon so the vanilla bow's hand transforms fit: two tapering
+    limbs bowed toward the target, a wrapped grip and the string. frame 0..2 draws it back."""
+    pull = 0.0 if frame < 0 else (frame + 1) * 1.3
+    half, bend = 8.5, 1.75 + 0.4 * pull
+    sw = {"dark_l": ("material", (0, 0, 64, 16)), "dark_m": ("material", (0, 16, 64, 32)),
+          "dark_d": ("material", (0, 32, 64, 48)), "grip": ("material", (0, 48, 60, 64)),
+          "string": ("material", (60, 48, 64, 64))}
+    name = "archers_bow_3d" if frame < 0 else f"archers_bow_pulling_{frame}_3d"
+    m = MeshModel(name, code_tex("archers_bow"), sw, density=16.0)
+    limb = m.mesh("limb")
+    n = 22
+    ts = [i / n for i in range(n + 1)]
+    path = [(8 + bend * math.sin(math.pi * t), 8 + half * (2 * t - 1), 8.0) for t in ts]
+    # thickest at the grip, tapering to the tips; deeper (x) than a sprite's 1 px, wider (z) still
+    scales = [(0.4 - 0.22 * abs(2 * t - 1), 0.5 - 0.24 * abs(2 * t - 1)) for t in ts]
+    add_part(limb, sweep(path, circle(8, math.pi / 8), scales, "dark", up=(0, 0, 1), cap_role="dark"), path)
+    grip = m.mesh("grip")
+    gp = [(8 + bend * math.sin(math.pi * t) + 0.02, 8 + half * (2 * t - 1), 8.0) for t in (0.44, 0.47, 0.5, 0.53, 0.56)]
+    add_part(grip, sweep(gp, circle(8, math.pi / 8), [(0.46, 0.56)] * 5, "grip", up=(0, 0, 1), cap_role="grip"), gp)
+    string = m.mesh("string")
+    nock = (8 - pull, 8.0, 8.0)
+    for tip in (path[0], path[-1]):
+        seg = [tip, nock]
+        k = max(1, int(math.dist(tip, nock) / 0.8) + 1)
+        seg = [tuple(tip[j] + (nock[j] - tip[j]) * i / k for j in range(3)) for i in range(k + 1)]
+        add_part(string, sweep(seg, circle(4, math.pi / 4), [0.05] * len(seg), "string", up=(0, 0, 1)), seg)
+    on_diagonal(m)
+    tone_roles(limb, bases=("dark",))
+    return m
+
+
 def run_codes(bb, ba):
     print("codes:")
     for builder in (azoth_dagger, black_key, zelretch):
@@ -659,6 +719,12 @@ def run(names):
             falchion(kind).write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
         caladbolg().write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
         hrunting().write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
+    if not names or "overedge" in names:
+        for kind in ("kanshou", "bakuya"):
+            overedge(kind).write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
+    if not names or "bow" in names:
+        for frame in (-1, 0, 1, 2):
+            archers_bow(frame).write(bb, "item", display=ba.BOW_DISPLAY, extra={"gui_light": "front"})
     if not names or "gems" in names:
         print("gems:")
         for cut in ("oval",):

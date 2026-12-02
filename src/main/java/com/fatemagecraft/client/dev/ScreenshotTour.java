@@ -623,6 +623,24 @@ public final class ScreenshotTour {
         s.add(shot(40, "40_caladbolg_first_person"));
         s.add(new Step(2, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
         s.add(shot(20, "40_caladbolg_held"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.HRUNTING.get()));
+            sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.ARCHERS_BOW.get()));
+        })));
+        s.add(shot(40, "40_hrunting_and_bow_held"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            for (var hand : net.minecraft.world.InteractionHand.values()) {
+                var blade = new net.minecraft.world.item.ItemStack(hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                        ? com.fatemagecraft.projection.ProjectionRegistry.KANSHOU.get() : com.fatemagecraft.projection.ProjectionRegistry.BAKUYA.get());
+                blade.set(com.fatemagecraft.projection.ProjectionRegistry.OVEREDGE.get(), net.minecraft.util.Unit.INSTANCE);
+                sp.setItemInHand(hand, blade);
+            }
+        })));
+        s.add(shot(40, "40_overedge_held"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.FIRST_PERSON)));
+        s.add(shot(40, "40_overedge_first_person"));
 
         // ---- Phase 10: the church and the Dead Apostle's lair ----
         s.add(new Step(2, () -> {
