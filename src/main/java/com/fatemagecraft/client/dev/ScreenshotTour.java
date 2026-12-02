@@ -615,6 +615,14 @@ public final class ScreenshotTour {
         s.add(shot(20, "40_falchions_held"));
         s.add(new Step(2, () -> mc.options.setCameraType(CameraType.FIRST_PERSON)));
         s.add(shot(10, "40_falchions_first_person"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.projection.ProjectionRegistry.CALADBOLG.get()));
+            sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        })));
+        s.add(shot(40, "40_caladbolg_first_person"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        s.add(shot(20, "40_caladbolg_held"));
 
         // ---- Phase 10: the church and the Dead Apostle's lair ----
         s.add(new Step(2, () -> {

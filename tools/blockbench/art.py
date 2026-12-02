@@ -1429,6 +1429,113 @@ def falchion_material(kind: str) -> Canvas:
     return c
 
 
+# Caladbolg II is measured off the TYPE-MOON wiki's "Caladbolg v2.png" (386x2214): image pixel
+# (ix, iy) -> model (8 + (ix - CAL_CX) * CAL_S, (CAL_BASE - iy) * CAL_S). The guard's outline and
+# its two navy lightning-shaped inlays are kept here so the mesh and its decal share them.
+CAL_S, CAL_CX, CAL_BASE = 0.0115, 190, 2195
+CAL_GUARD = [(118, 1600), (104, 1610), (90, 1619), (76, 1627), (62, 1633), (48, 1639), (34, 1645), (20, 1652), (34, 1686),
+             (48, 1704), (62, 1716), (76, 1723), (90, 1727), (104, 1736), (118, 1744), (140, 1742), (160, 1725),
+             (178, 1745), (192, 1790), (206, 1745), (222, 1725), (244, 1738), (272, 1737), (286, 1727), (300, 1719),
+             (314, 1716), (328, 1703), (342, 1685), (356, 1650), (342, 1637), (328, 1633), (314, 1628), (300, 1619),
+             (286, 1610), (272, 1600)]
+CAL_INLAYS = [[(55, 1680), (113, 1660), (87, 1690), (147, 1673)], [(321, 1680), (263, 1660), (289, 1690), (229, 1673)]]
+CAL_DECAL_C, CAL_DECAL_SIZE, CAL_DECAL_PX = (188, 1680), 4.6, 74
+
+
+def _seg_dist(p, a, b):
+    ax, ay = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / max(1e-9, ax * ax + ay * ay)))
+    return math.hypot(p[0] - a[0] - ax * t, p[1] - a[1] - ay * t)
+
+
+def _inside(p, poly):
+    c = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > p[1]) != (y2 > p[1]) and p[0] < x1 + (x2 - x1) * (p[1] - y1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def caladbolg_material() -> Canvas:
+    """Caladbolg II after "Caladbolg v2.png", 256x256 at 16 px per unit.
+    - helix (0,0 64x128): the drill, mapped across by the position within each turn (0 just under a
+      ridge, 1 at the ridge's edge): deep shadow under the ridge, the thin navy line, then polished
+      chrome rising to a white highlight and a bright rim at the edge.
+    - guard decal (64,0 74x74): cream gold shading to ochre at the inked outline, two navy inlays.
+    - step (64,80 32x32): the ridge's underside. Then light/mid/dark tones, picked by which way a face
+      points: steel (144,0), gold (0,128), blue (64,128), dark steel (128,128)."""
+    c = Canvas(256, 256)
+
+    def helix(u, v, x, y):
+        stops = [(0.0, "#4C5260"), (0.04, "#4C5260"), (0.045, "#22309A"), (0.10, "#22309A"), (0.105, "#6E7482"),
+                 (0.16, "#9CA2AE"), (0.42, "#F8FAFC"), (0.68, "#D8DCE4"), (0.92, "#9EA4B0"), (0.94, "#FFFFFF"), (1.0, "#FFFFFF")]
+        for (a, ca), (b, cb) in zip(stops, stops[1:]):
+            if a <= u <= b:
+                return mix(ca, cb, (u - a) / max(1e-6, b - a))
+        return "#FFFFFF"
+    swatch(c, 0, 0, 64, 128, helix)
+
+    def guard_px(px, py):
+        ix = CAL_DECAL_C[0] + ((px + 0.5) / CAL_DECAL_PX - 0.5) * CAL_DECAL_SIZE / CAL_S
+        iy = CAL_DECAL_C[1] + ((py + 0.5) / CAL_DECAL_PX - 0.5) * CAL_DECAL_SIZE / CAL_S
+        p = (ix, iy)
+        if not _inside(p, CAL_GUARD):
+            return "#94783A"
+        if any(_seg_dist(p, a, b) < 8.5 for line in CAL_INLAYS for a, b in zip(line, line[1:])):
+            return "#1E2A7A"
+        d = min(_seg_dist(p, a, b) for a, b in zip(CAL_GUARD, CAL_GUARD[1:] + CAL_GUARD[:1]))
+        if d < 2.5:
+            return "#5E4E28"
+        col = mix("#FFF8DA", "#EADBA2", max(0.0, min(1.0, (iy - 1610) / 140)))
+        return mix("#C2A660", col, min(1.0, d / 16))
+    for py in range(CAL_DECAL_PX):
+        for px in range(CAL_DECAL_PX):
+            c.set(64 + px, py, guard_px(px, py))
+    swatch(c, 64, 80, 32, 32, lambda u, v, x, y: mix("#1E2A80", "#141A50", v))
+    tones = {(144, 0): ("#FBFCFE", "#E4E8EE"), (144, 32): ("#C2C8D2", "#A6ACB8"), (144, 64): ("#7C828E", "#5A5F6B"),
+             (0, 128): ("#FFF9DC", "#F4EAC0"), (0, 160): ("#EADCA4", "#D8C68A"), (0, 192): ("#B89C58", "#94783A"),
+             (64, 128): ("#6E80E0", "#5466CC"), (64, 160): ("#3446B0", "#28389A"), (64, 192): ("#1A2468", "#121A4E"),
+             (128, 128): ("#A4AAB4", "#8A909A"), (160, 128): ("#3E424A", "#30333A"), (192, 128): ("#16171B", "#0E0F12")}
+    for (x0, y0), (a, b) in tones.items():
+        swatch(c, x0, y0, 64 if x0 < 128 or y0 < 128 else 32, 32, lambda u, v, x, y, a=a, b=b: mix(a, b, v))
+    return c
+
+
+# Hrunting is measured off the TYPE-MOON wiki's "Hruntingarrow1.png" (688x2012): image pixel (ix, iy)
+# -> model (8 + (ix - HR_CX) * HR_S, (HR_BASE - iy) * HR_S). HR_OUTLINE is its silhouette, traced
+# from the art's alpha and simplified (image px, clockwise): the swept-back barbs are flat blades,
+# so the outline given thickness is their shape.
+HR_S, HR_CX, HR_BASE = 0.012, 346, 2000
+HR_OUTLINE = [(350, 18), (350, 30), (358, 50), (358, 86), (362, 90), (362, 182), (366, 186), (370, 274), (374, 278), (374, 302), (378, 306), (378, 330), (382, 334), (382, 378), (374, 406), (378, 442), (366, 478), (366, 506), (362, 510), (370, 514), (366, 526), (366, 706), (370, 710), (370, 726), (374, 730), (374, 746), (378, 750), (390, 818), (398, 830), (418, 890), (418, 894), (410, 890), (358, 838), (354, 842), (354, 914), (366, 926), (366, 970), (362, 974), (362, 1002), (354, 1022), (350, 1110), (354, 1114), (354, 1134), (366, 1138), (378, 1126), (386, 1106), (386, 1118), (382, 1122), (382, 1166), (378, 1170), (378, 1242), (374, 1246), (374, 1258), (378, 1262), (382, 1414), (386, 1418), (386, 1454), (390, 1458), (390, 1482), (394, 1486), (398, 1526), (418, 1590), (426, 1602), (394, 1558), (366, 1498), (362, 1502), (362, 1586), (366, 1590), (370, 1690), (374, 1694), (374, 1718), (378, 1722), (382, 1762), (390, 1782), (390, 1790), (382, 1798), (374, 1822), (374, 1866), (382, 1882), (406, 1906), (426, 1918), (426, 1926), (406, 1962), (362, 1990), (330, 1990), (306, 1982), (290, 1970), (270, 1946), (262, 1930), (262, 1918), (278, 1910), (306, 1882), (314, 1866), (314, 1822), (310, 1818), (310, 1806), (298, 1786), (310, 1746), (318, 1666), (322, 1662), (326, 1506), (330, 1502), (330, 1322), (326, 1318), (326, 1306), (322, 1302), (318, 1306), (310, 1334), (274, 1398), (282, 1374), (286, 1334), (294, 1310), (294, 1282), (298, 1278), (302, 1190), (306, 1186), (306, 1126), (310, 1122), (310, 1038), (318, 1026), (314, 970), (310, 966), (310, 930), (306, 926), (306, 902), (302, 898), (302, 874), (298, 870), (294, 842), (306, 862), (326, 878), (334, 870), (334, 806), (318, 786), (314, 790), (286, 830), (266, 870), (266, 878), (266, 842), (270, 838), (270, 822), (274, 818), (274, 802), (282, 778), (282, 750), (294, 710), (294, 686), (306, 646), (306, 622), (310, 618), (310, 594), (314, 590), (310, 442), (306, 438), (306, 418), (302, 414), (294, 370), (302, 386), (314, 398), (318, 394), (318, 326), (322, 322), (322, 298), (326, 294), (326, 270), (330, 266), (334, 178), (338, 174), (338, 102), (342, 98), (342, 54), (346, 50)]
+HR_DECAL_C, HR_DECAL_SIZE, HR_DECAL_PX = (346, 1000), 24.5, 196
+
+
+def hrunting_material() -> Canvas:
+    """Hrunting: glossy black metal. 256x256. The blade decal (0,0 196x196, 8 px per unit) is lit
+    down the spine and along the outline's edges, dark between; the round parts take light, mid
+    and dark gunmetal by which way they face (196,0 60x32 each, 16 px per unit)."""
+    c = Canvas(256, 256)
+    poly = HR_OUTLINE
+    for py in range(HR_DECAL_PX):
+        for px_ in range(HR_DECAL_PX):
+            ix = HR_DECAL_C[0] + ((px_ + 0.5) / HR_DECAL_PX - 0.5) * HR_DECAL_SIZE / HR_S
+            iy = HR_DECAL_C[1] + ((py + 0.5) / HR_DECAL_PX - 0.5) * HR_DECAL_SIZE / HR_S
+            p = (ix, iy)
+            if not _inside(p, poly):
+                c.set(px_, py, "#101014")
+                continue
+            edge = min(_seg_dist(p, a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+            spine = abs(ix - HR_CX)
+            col = mix("#3E4048", "#141418", min(1.0, spine / 26))
+            if edge < 5:
+                col = mix("#6A6E78", col, edge / 5)
+            c.set(px_, py, col)
+    for i, (a, b) in enumerate((("#7A7E88", "#5C6068"), ("#34363E", "#26282E"), ("#141518", "#0C0C0F"))):
+        swatch(c, 196, 32 * i, 60, 32, lambda u, v, x, y, a=a, b=b: mix(a, b, v))
+    swatch(c, 196, 96, 60, 32, lambda u, v, x, y: "#2C2E34" if (y // 3) % 2 else "#1A1B20")   # the carved grip
+    return c
+
+
 def code_material(kind: str) -> Canvas:
     """Each model's 64x64 atlas: blade (0,0 32x32, gradient across U), metal (32,0 32x16),
     grip (32,16 32x16), jewel (0,32 16x16), accent (16,32 16x16), dark (32,32 16x16),

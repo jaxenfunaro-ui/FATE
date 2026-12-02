@@ -16,7 +16,7 @@ import sys
 
 import art
 from bb_client import Blockbench
-from meshes import ASSETS, NS, Mesh, MeshModel, add, cross, dot, face_normal, lathe, mul, norm, orient_outward, rot_y, slab, sweep
+from meshes import ASSETS, NS, Mesh, MeshModel, add, cross, dot, face_normal, lathe, mul, norm, orient_outward, rot_y, slab, sub, sweep
 
 LIGHT = norm((-0.55, 0.65, -0.5))   # upper left, as the painted materials assume
 
@@ -417,6 +417,229 @@ def falchion(kind: str) -> MeshModel:
     return on_diagonal(m)
 
 
+def helix_ribbon(mesh, y0, y1, radius, pitch, inner, outer, half_t, top_role, bottom_role, step_deg=18.0, phase=0.0):
+    """A ridge wound round a vertical axis at x = z = 8 from height y0 up to y1: radius(y) is the
+    surface it stands on, pitch(y) the rise per turn, inner/outer(y) how far inside and outside the
+    surface it reaches, half_t(y) its half thickness along the axis. Its top and outer edge take
+    top_role, its underside bottom_role."""
+    rings, y, theta = [], y0, phase
+    while y < y1:
+        d = (math.cos(theta), 0.0, math.sin(theta))
+        r, t = radius(y), half_t(y)
+        ri, ro = r - inner(y), r + outer(y)
+        rings.append([add((8.0, y + t, 8.0), mul(d, ri)), add((8.0, y + t * 0.35, 8.0), mul(d, ro)),
+                      add((8.0, y - t * 0.35, 8.0), mul(d, ro)), add((8.0, y - t, 8.0), mul(d, ri))])
+        dtheta = math.radians(step_deg)
+        y += pitch(y) * dtheta / (2 * math.pi)
+        theta += dtheta
+    verts, faces, roles, mids = [], [], [], []
+    for ring in rings:
+        verts += ring
+    centre = [tuple(sum(p[k] for p in ring) / 4 for k in range(3)) for ring in rings]
+    for i in range(len(rings) - 1):
+        a, b = 4 * i, 4 * (i + 1)
+        mid = mul(add(centre[i], centre[i + 1]), 0.5)
+        for k, role in ((0, top_role), (1, top_role), (2, bottom_role)):
+            faces.append([a + k, a + k + 1, b + k + 1, b + k])
+            roles.append(role)
+            mids.append(mid)
+    last = len(rings) - 1
+    for i, away in ((0, sub(centre[0], centre[1])), (last, sub(centre[last], centre[last - 1]))):
+        faces.append([4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3])
+        roles.append(bottom_role)
+        mids.append(sub(centre[i], away))   # a point behind the cap, so the cap faces along the ridge
+    for fi, f in enumerate(faces):           # every face points away from its own stretch of ribbon
+        pts = [verts[i] for i in f]
+        c = tuple(sum(p[k] for p in pts) / len(pts) for k in range(3))
+        if dot(face_normal(pts), sub(c, mids[fi])) < 0:
+            faces[fi] = f[::-1]
+    mesh.extend(verts, faces, roles)
+    return mesh
+
+
+def strip(poly_line, width):
+    """A flat band of the given width along a 2D polyline: its outline, counter-clockwise."""
+    left, right = [], []
+    for i, p in enumerate(poly_line):
+        a = poly_line[max(0, i - 1)]
+        b = poly_line[min(len(poly_line) - 1, i + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dy) or 1
+        ox, oy = -dy / n * width / 2, dx / n * width / 2
+        left.append((p[0] + ox, p[1] + oy))
+        right.append((p[0] - ox, p[1] - oy))
+    return left + right[::-1]
+
+
+def auger(mesh, y0, y1, radius, pitch, segs=20, per_turn=8, phase=0.0):
+    """A drill bit rising from y0 to a point at y1 round the axis x = z = 8: each turn of the
+    surface ramps outward round the axis and then drops back in a sharp step, so the silhouette is
+    a sawtooth whose teeth alternate sides. radius(y) is the core's mean radius, pitch(y) the rise
+    per turn. The ramps take the "helix" role, mapped across by their position within the turn
+    (so the painted navy line and the chrome banding follow the spiral); the drops take "step"."""
+    rings, y = [], y0
+    while True:
+        last = y >= y1
+        y = min(y, y1)
+        rings.append((y, phase))
+        if last:
+            break
+        dy = pitch(y) / per_turn
+        phase += dy / pitch(y)
+        y += dy
+    verts, fracs, params = [], [], []
+    for i, (y, ph) in enumerate(rings):
+        r0 = radius(y) * (1 - (i == len(rings) - 1))
+        for k in range(segs):
+            th = 2 * math.pi * k / segs
+            f = (k / segs - ph) % 1.0               # 0 just after a step, rising to 1 before the next
+            r = r0 * (0.8 + 0.7 * f)
+            verts.append((8 + r * math.cos(th), y, 8 + r * math.sin(th)))
+            fracs.append(f)
+            params.append((f, y))
+    faces, roles = [], []
+    for i in range(len(rings) - 1):
+        for k in range(segs):
+            k2 = (k + 1) % segs
+            q = [i * segs + k, i * segs + k2, (i + 1) * segs + k2, (i + 1) * segs + k]
+            fs = [fracs[j] for j in q]
+            step = max(fs) - min(fs) > 0.5           # the sawtooth drops across this face
+            if i == len(rings) - 2:   # the last ring is the point: close it with triangles
+                faces.append([q[0], q[1], q[2]])
+                roles.append("step" if step else "helix")
+            elif step:   # the drop is steep and twisted: two flat triangles unwrap without stretching
+                faces += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+                roles += ["step", "step"]
+            else:
+                faces.append(q)
+                roles.append("helix")
+    c = len(verts)
+    verts.append((8.0, y0, 8.0))
+    params.append((None, y0))
+    for k in range(segs):
+        faces.append([c, k, (k + 1) % segs])
+        roles.append("step")
+    return add_part(mesh, (verts, faces, roles, params), [(8.0, y0, 8.0), (8.0, y1, 8.0)])
+
+
+LIGHT_ITEM = norm((-0.45, 0.7, 0.55))   # the held item's key light: up, to the left, toward the viewer
+
+
+def tone_roles(mesh, bases=("steel", "gold", "blue", "dark")):
+    """Polished parts: each face of a base role takes its light, mid or dark tone by how squarely it
+    faces the key light, so metal reads with crisp reflections rather than one flat colour."""
+    for fi, (f, role) in enumerate(zip(mesh.faces, mesh.roles)):
+        if role in bases:
+            t = dot(face_normal([mesh.vertices[i] for i in f]), LIGHT_ITEM)
+            mesh.roles[fi] = role + ("_l" if t > 0.45 else "_m" if t > -0.05 else "_d")
+
+
+def caladbolg(pitch_k=5.2, phase=0.5) -> MeshModel:
+    """Caladbolg II, measured off the TYPE-MOON wiki's "Caladbolg v2.png": a long polished drill
+    whose turns ramp out round the axis and step back, closing up toward a needle point, a thin navy
+    line running under every ridge; a cream-gold guard of two drooping wings set with navy
+    lightning-shaped inlays, a point hanging between them; a silver collar into a royal-blue grip
+    wound once with a silver band; a pale-gold ring and a glossy gunmetal tip for a pommel."""
+    s, cx, base = art.CAL_S, art.CAL_CX, art.CAL_BASE
+
+    def Y(iy): return (base - iy) * s
+
+    def P(ix, iy, z=8.0): return (8 + (ix - cx) * s, Y(iy), z)
+
+    dc = P(*art.CAL_DECAL_C)
+    sw = {"helix": ("material", (0, 0, 64, 128), "across"), "step": ("material", (64, 80, 96, 112)),
+          "guard_face": ("material", (64, 0, 64 + art.CAL_DECAL_PX, art.CAL_DECAL_PX), "decal",
+                         (rot_z(dc, -45), rot_z((1, 0, 0), -45, (0, 0, 0)), rot_z((0, 1, 0), -45, (0, 0, 0)), art.CAL_DECAL_SIZE))}
+    for base_role, (x0, y0, w) in {"steel": (144, 0, 64), "gold": (0, 128, 64), "blue": (64, 128, 64), "dark": (128, 128, 32)}.items():
+        for i, tone in enumerate(("_l", "_m", "_d")):
+            if base_role == "dark":
+                sw[base_role + tone] = ("material", (x0 + 32 * i, y0, x0 + 32 * i + 32, y0 + 32))
+            else:
+                sw[base_role + tone] = ("material", (x0, y0 + 32 * i, x0 + w, y0 + 32 * i + 32))
+    m = MeshModel("caladbolg_3d", code_tex("caladbolg"), sw, density=16.0)
+
+    # the drill: the core's half width off the art (image y, px), tip to collar
+    core = [(22, 0), (70, 11), (130, 22), (250, 29), (490, 36), (730, 44), (970, 50), (1210, 56), (1450, 62), (1480, 66)]
+
+    def radius(y):   # the core's radius (model units) at model height y
+        iy = base - y / s
+        for (ya, ra), (yb, rb) in zip(core, core[1:]):
+            if ya <= iy <= yb:
+                return (ra + (rb - ra) * (iy - ya) / (yb - ya)) * s
+        return core[-1][1] * s
+    auger(m.mesh("drill"), Y(1480), Y(22), radius, pitch=lambda y: max(0.55, pitch_k * radius(y)), phase=phase)
+
+    hilt = m.mesh("hilt")
+    collar = [(1478, 66), (1540, 70), (1590, 80), (1612, 92), (1680, 78), (1745, 60), (1762, 50)]   # (image y, half width px)
+    lathe_part(hilt, [(r * s, Y(iy)) for iy, r in collar[::-1]], 12, "steel")
+    grip = [(1760, 48), (1790, 40), (1840, 33), (1880, 31), (1920, 32), (1960, 35), (2000, 40), (2040, 45), (2056, 48),
+            (2068, 40)]   # (image y, half width px)
+    lathe_part(hilt, [(r * s, Y(iy)) for iy, r in grip[::-1]], 12, "blue")
+
+    def grip_r(y):
+        iy = base - y / s
+        for (ya, ra), (yb, rb) in zip(grip, grip[1:]):
+            if ya <= iy <= yb:
+                return (ra + (rb - ra) * (iy - ya) / (yb - ya)) * s
+        return grip[-1][1] * s
+    helix_ribbon(hilt, Y(2050), Y(1770), grip_r, pitch=lambda y: 4.0, inner=lambda y: 0.02,
+                 outer=lambda y: 0.04, half_t=lambda y: 0.08, top_role="steel", bottom_role="steel", phase=1.0)
+    lathe_part(hilt, [(r * s, Y(iy)) for r, iy in [(36, 2128), (38, 2118), (38, 2080), (36, 2068)]], 12, "gold")
+    lathe_part(hilt, [(r * s, Y(iy)) for r, iy in [(0, 2190), (8, 2185), (18, 2170), (26, 2150), (30, 2128)]], 12, "dark")
+
+    # the guard: two drooping wings and the point hanging between them, 0.7 thick; its faces carry
+    # the painted decal (cream gold, inked outline, navy inlays), its edges the dark gold
+    poly = [P(ix, iy)[:2] for ix, iy in art.CAL_GUARD]
+    poly = poly[::-1] if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) < 0 else poly
+    add_part(m.mesh("guard"), slab(poly, 0.7, "guard_face", edge_role="gold_d", origin=(0, 0, 8), axes=((1, 0, 0), (0, 1, 0)),
+                                   normal=(0, 0, 1)), [P(40, 1680), P(340, 1680)])
+    on_diagonal(m)
+    for mesh in m.meshes:
+        tone_roles(mesh)
+    return m
+
+
+def hrunting() -> MeshModel:
+    """Hrunting, measured off the TYPE-MOON wiki's "Hruntingarrow1.png": glossy black metal. Its
+    silhouette (the long spearhead, the two clusters of thin barbs swept along the shaft, the fan
+    pommel) is the traced outline given a blade's thickness; over it a lens-section spearhead, a
+    round shaft, a carved grip and a flattened fan pommel give it body."""
+    s, cx, base = art.HR_S, art.HR_CX, art.HR_BASE
+
+    def Y(iy): return (base - iy) * s
+
+    def P(ix, iy, z=8.0): return (8 + (ix - cx) * s, Y(iy), z)
+
+    dc = P(*art.HR_DECAL_C)
+    sw = {"blade": ("material", (0, 0, art.HR_DECAL_PX, art.HR_DECAL_PX), "decal",
+                    (rot_z(dc, -45), rot_z((1, 0, 0), -45, (0, 0, 0)), rot_z((0, 1, 0), -45, (0, 0, 0)), art.HR_DECAL_SIZE)),
+          "dark_l": ("material", (196, 0, 256, 32)), "dark_m": ("material", (196, 32, 256, 64)),
+          "dark_d": ("material", (196, 64, 256, 96)), "grip": ("material", (196, 96, 256, 128))}
+    m = MeshModel("hrunting_3d", code_tex("hrunting"), sw, density=16.0)
+
+    blade = m.mesh("blade")
+    poly = [P(ix, iy)[:2] for ix, iy in art.HR_OUTLINE]
+    poly = poly[::-1] if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) < 0 else poly
+    add_part(blade, slab(poly, 0.16, "blade", origin=(0, 0, 8), axes=((1, 0, 0), (0, 1, 0)), normal=(0, 0, 1)),
+             [P(cx, 1990), P(cx, 20)])
+    # the spearhead: a lens section from where the barbs begin to the point
+    rows = [(420, 34), (380, 33), (340, 33), (300, 27), (260, 22), (220, 19), (180, 15), (140, 13), (100, 12), (60, 10),
+            (30, 4), (20, 1)]
+    stations = [(Y(iy), hw * s, 0.16 - 0.13 * (420 - iy) / 400) for iy, hw in rows]
+    path = [(8.0, y, 8.0) for y, _, _ in stations]
+    add_part(blade, sweep(path, LENS, [(hw, ht) for _, hw, ht in stations], "blade", up=(0, 0, 1), section_u=LENS_U), path)
+
+    hilt = m.mesh("hilt")
+    n = int((Y(430) - Y(1705)) / 1.5) + 1   # stations every 1.5 units so each face fits its swatch
+    lathe_part(hilt, [(0.16 - 0.02 * i / n, Y(1705) + (Y(430) - Y(1705)) * i / n) for i in range(n + 1)], 10, "dark")
+    lathe_part(hilt, [(0.3, Y(1885)), (0.4, Y(1860)), (0.4, Y(1760)), (0.33, Y(1715)), (0.18, Y(1700))], 10, "grip")
+    lathe_part(hilt, [(0.0, Y(1992)), (0.55, Y(1985)), (0.95, Y(1950)), (0.8, Y(1925)), (0.35, Y(1890)), (0.28, Y(1880))], 12,
+               "dark", scale_z=0.35)
+    on_diagonal(m)
+    tone_roles(hilt, bases=("dark",))
+    return m
+
+
 def run_codes(bb, ba):
     print("codes:")
     for builder in (azoth_dagger, black_key, zelretch):
@@ -434,6 +657,8 @@ def run(names):
         print("arsenal:")
         for kind in ("kanshou", "bakuya"):
             falchion(kind).write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
+        caladbolg().write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
+        hrunting().write(bb, "item", display=ba.BLADE_DISPLAY, extra={"gui_light": "front"})
     if not names or "gems" in names:
         print("gems:")
         for cut in ("oval",):
