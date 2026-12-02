@@ -16,18 +16,32 @@ public final class VampireEvents {
 
     @SubscribeEvent
     static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 0) Vampirism.second(p);
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        BodyDouble.tick(p);
+        if (p.tickCount % 20 == 0) Vampirism.second(p);
     }
 
-    /** Sneak-use the living with an empty hand to drink. */
+    /** Sneak-use the living with an empty hand to drink, or one of your own Dead to ride it as a double. */
     @SubscribeEvent
     static void onInteract(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
         if (event.getEntity() instanceof ServerPlayer p && p.isShiftKeyDown() && event.getItemStack().isEmpty()
                 && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
-                && event.getTarget() instanceof net.minecraft.world.entity.LivingEntity prey && Vampirism.drink(p, prey)) {
+                && event.getTarget() instanceof net.minecraft.world.entity.LivingEntity prey
+                && (prey instanceof TheDead dead ? BodyDouble.enter(p, dead) : Vampirism.drink(p, prey))) {
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS_SERVER);
             event.setCanceled(true);
         }
+    }
+
+    /** A body gone to mist while its master rides a double takes no harm. */
+    @SubscribeEvent
+    static void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && BodyDouble.riding(p)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) BodyDouble.release(p);
     }
 
     /**

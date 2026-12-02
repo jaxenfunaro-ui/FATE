@@ -48,7 +48,13 @@ public class DeadApostle extends TheDead {
     public static final double GAZE_RANGE = 8;
     public static final float LORD_HEALTH = 160f;
 
+    /** Below this share of its health it escapes as mist into one of its Dead, at most once a minute. */
+    public static final float MIST_AT = 0.3f;
+    public static final double MIST_RANGE = 32;
+    public static final int MIST_COOLDOWN = 1200;
+
     private float blood = MAX_BLOOD;
+    private int mistCooldown;
 
     public DeadApostle(EntityType<? extends DeadApostle> type, Level level) {
         super(type, level);
@@ -94,6 +100,7 @@ public class DeadApostle extends TheDead {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide() || !isAlive()) return;
+        if (mistCooldown > 0) mistCooldown--;
         if (tickCount % 20 == 0) restore();
         if (tickCount % 10 == 0 && getTarget() instanceof Player p && distanceToSqr(p) <= GAZE_RANGE * GAZE_RANGE) enchant(p);
     }
@@ -110,6 +117,32 @@ public class DeadApostle extends TheDead {
         boolean hit = super.doHurtTarget(level, target);
         if (hit && target instanceof LivingEntity living && !living.is(EntityTypeTags.UNDEAD)) setBlood(blood + BITE_BLOOD);
         return hit;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isAlive() && mistCooldown == 0 && getHealth() < getMaxHealth() * MIST_AT) mist(level);
+        return hurt;
+    }
+
+    /**
+     * "Turning into mist" (TYPE-MOON wiki, "Dead Apostle"): it moves into a body double made from
+     * one of its Dead, which goes to dust, and so is gone from where it was hurt. Using it to
+     * escape a fight is a gap-fill. Returns false with none of its Dead in reach.
+     */
+    public boolean mist(ServerLevel level) {
+        var doubles = level.getEntitiesOfClass(TheDead.class, getBoundingBox().inflate(MIST_RANGE),
+                d -> !(d instanceof Ghoul) && getUUID().equals(d.sire()) && d.isAlive());
+        if (doubles.isEmpty()) return false;
+        TheDead body = java.util.Collections.min(doubles, java.util.Comparator.comparingDouble(this::distanceToSqr));
+        com.fatemagecraft.vfx.MagicFx.motes(level, position().add(0, 1, 0), 40, 0.6, 0.04, BodyDouble.MIST);
+        com.fatemagecraft.vfx.MagicFx.motes(level, body.position().add(0, 1, 0), 30, 0.4, 0.02, BodyDouble.DUST);
+        snapTo(body.getX(), body.getY(), body.getZ(), body.getYRot(), 0);
+        getNavigation().stop();
+        body.discard();
+        mistCooldown = MIST_COOLDOWN;
+        return true;
     }
 
     @Override

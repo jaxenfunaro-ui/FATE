@@ -15,6 +15,7 @@ import com.fatemagecraft.mysticcode.BurialRite;
 import com.fatemagecraft.registry.ModDataComponents;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.vampire.BodyDouble;
 import com.fatemagecraft.vampire.DeadApostle;
 import com.fatemagecraft.vampire.Ghoul;
 import com.fatemagecraft.vampire.Vampirism;
@@ -56,6 +57,7 @@ public final class VampireGameTests {
         TESTS.register("church_structure", () -> TestArena.arena(VampireGameTests::churchStructure));
         TESTS.register("player_vampirism", () -> TestArena.arena(VampireGameTests::playerVampirism));
         TESTS.register("dead_apostle_lair", () -> TestArena.arena(VampireGameTests::deadApostleLair));
+        TESTS.register("body_double", () -> TestArena.arena(VampireGameTests::bodyDouble));
     }
 
     public static void register(IEventBus modBus) {
@@ -304,6 +306,34 @@ public final class VampireGameTests {
         d.setAwakened(magus);   // a new player may awaken by chance: pin it either way
         if (magus) d.setCircuitQuantity(30);
         return p;
+    }
+
+    /** A Dead Apostle's mist: a wounded one slips into one of its Dead; a player one rides a double and comes home. */
+    private static void bodyDouble(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        DeadApostle apostle = h.spawnWithNoFreeWill(ModEntities.DEAD_APOSTLE.get(), new BlockPos(0, 1, 0));
+        TheDead far = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(8, 1, 6));
+        far.setSire(apostle.getUUID());
+        Vec3 refuge = far.position();
+        apostle.hurtServer(level, level.damageSources().magic(), apostle.getMaxHealth() * 0.8f);
+        h.assertTrue(apostle.isAlive() && apostle.position().distanceTo(refuge) < 0.5, "the wounded Dead Apostle turns to mist and is gone into its Dead");
+        h.assertTrue(!far.isAlive() || far.isRemoved(), "which goes to dust");
+
+        ServerPlayer p = mortal(h, -4.5, 0.5, true);
+        Vampirism.turn(p, Vampirism.DEAD_APOSTLE, null);
+        TheDead own = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(-4, 1, 6));
+        own.setSire(p.getUUID());
+        TheDead stranger = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(-2, 1, 6));
+        Vec3 home = p.position();
+        float blood = Vampirism.state(p).blood();
+        h.assertTrue(!BodyDouble.enter(p, stranger), "only your own Dead will carry you");
+        h.assertTrue(BodyDouble.enter(p, own) && p.getCamera() == own && Vampirism.state(p).blood() == blood - BodyDouble.BLOOD_COST,
+                "a player Dead Apostle looks out through one of its Dead, for blood");
+        h.assertTrue(!p.hurtServer(level, level.damageSources().magic(), 5f), "the body gone to mist takes no harm");
+        BodyDouble.release(p);
+        h.assertTrue(own.isRemoved() && p.getCamera() == p && p.position().distanceTo(home) < 0.5,
+                "cutting the flow turns the double to dust and the body reforms where it stood");
+        h.succeed();
     }
 
     private static void playerVampirism(GameTestHelper h) {

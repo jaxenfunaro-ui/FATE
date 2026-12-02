@@ -46,6 +46,32 @@ public class TheDead extends Zombie implements com.geckolib.animatable.GeoEntity
 
     public void setSire(@Nullable UUID sire) { this.sire = sire; }
 
+    /** The Dead Apostle player looking out through this body, if it is serving as a double. */
+    private net.minecraft.server.level.@Nullable ServerPlayer rider;
+
+    public net.minecraft.server.level.@Nullable ServerPlayer rider() { return rider; }
+
+    /** Hands this body to its master as a double (its own will is set aside), or gives it back. */
+    public void possess(net.minecraft.server.level.@Nullable ServerPlayer master) {
+        rider = master;
+        for (var flag : java.util.EnumSet.of(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE,
+                net.minecraft.world.entity.ai.goal.Goal.Flag.LOOK, net.minecraft.world.entity.ai.goal.Goal.Flag.JUMP)) {
+            if (master != null) goalSelector.disableControlFlag(flag);
+            else goalSelector.enableControlFlag(flag);
+        }
+        if (master != null) {
+            targetSelector.disableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.TARGET);
+            setTarget(null);
+            getNavigation().stop();
+        } else targetSelector.enableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.TARGET);
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (rider != null) BodyDouble.steer(this, rider);
+    }
+
     /** Never turns on its sire or on the sire's other dead. */
     @Override
     public boolean canAttack(LivingEntity target) {
