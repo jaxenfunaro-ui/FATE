@@ -511,5 +511,11 @@
   "message.fatemagecraft.enroll_too_junior": "You must reach %s before leaving General Fundamentals",
   "message.fatemagecraft.enroll_no_clerk": "Enrollment is done in person, at a clerk's desk",
   "message.fatemagecraft.enroll_already": "You already study %2$s",
-  "message.fatemagecraft.enrolled": "You enroll in %s, under the Lord of the %s family (%s)"
+  "message.fatemagecraft.enrolled": "You enroll in %s, under the Lord of the %s family (%s)",
+  "message.fatemagecraft.patent_not_formula": "Only a formula engraved in your Magic Crest can be patented",
+  "message.fatemagecraft.patent_taken": "That formula is already patented, by %s",
+  "message.fatemagecraft.patent_fee": "Filing a patent costs %2$s emeralds",
+  "message.fatemagecraft.patent_filed": "The Department of Policies licenses %s to you; royalties will follow",
+  "message.fatemagecraft.royalties": "Royalties on your %2$s patent(s): %1$s emeralds",
+  "message.fatemagecraft.patent_offer": "[File a patent on %s for %s emeralds]"
 }

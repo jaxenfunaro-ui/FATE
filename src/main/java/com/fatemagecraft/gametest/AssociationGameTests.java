@@ -38,6 +38,7 @@ public final class AssociationGameTests {
         TESTS.register("branch_chapter_structure", () -> TestArena.arena(AssociationGameTests::branchChapter));
         TESTS.register("association_promotion", () -> TestArena.arena(AssociationGameTests::promotion));
         TESTS.register("association_departments", () -> TestArena.arena(AssociationGameTests::departments));
+        TESTS.register("association_patents", () -> TestArena.arena(AssociationGameTests::patents));
     }
 
     public static void register(IEventBus modBus) {
@@ -149,6 +150,39 @@ public final class AssociationGameTests {
                 com.fatemagecraft.registry.ModMagecraft.ORIGIN_BULLET.get()) < 1f, "faculties can be switched; Individual Fundamentals favours Origin crafts");
         com.fatemagecraft.association.Enrollment.enroll(p, com.fatemagecraft.association.Department.MODERN_MAGECRAFT_THEORY);
         h.assertTrue(com.fatemagecraft.association.Department.engraveDiscount(p) == 1, "Modern Magecraft Theory engraves for a level less");
+        h.succeed();
+    }
+
+    private static void patents(GameTestHelper h) {
+        Identifier jewel = com.fatemagecraft.registry.ModMagecraft.JEWEL_BARRIER.get().id();
+        ServerPlayer a = magus(h, true), b = magus(h, true);
+        for (ServerPlayer p : new ServerPlayer[]{a, b}) {
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            learn(ModAttachments.get(p), Admission.EXAM_CRAFTS);
+            Admission.invite(p);
+            ModAttachments.get(p).setCrest(new MagicCrest(1, "Test", List.of(jewel), 0));
+            p.getInventory().clearContent();
+        }
+        h.assertTrue(!com.fatemagecraft.association.Patents.file(a, jewel), "filing is done at a clerk's desk");
+        h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ASSOCIATION_CLERK.get(), new BlockPos(2, 1, 0));
+        h.assertTrue(!com.fatemagecraft.association.Patents.file(a, jewel), "and costs a fee");
+        a.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, com.fatemagecraft.association.Patents.FEE));
+        h.assertTrue(com.fatemagecraft.association.Patents.file(a, jewel) && a.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) == 0,
+                "the fee paid, the formula is licensed");
+        b.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, com.fatemagecraft.association.Patents.FEE));
+        h.assertTrue(!com.fatemagecraft.association.Patents.file(b, jewel), "one holder per formula");
+
+        com.fatemagecraft.association.Patents.onUse(a, jewel);
+        com.fatemagecraft.association.Patents.onUse(b, jewel);
+        com.fatemagecraft.association.Patents.onUse(b, jewel);
+        h.assertTrue(com.fatemagecraft.association.Patents.collect(a) == 2, "others' chants pay royalties, the holder's own do not");
+        h.assertTrue(com.fatemagecraft.association.Patents.collect(a) == 0, "paid once");
+        a.setData(ModAttachments.ASSOCIATION, Admission.state(a).withRoyaltyDay(Admission.state(a).royaltyDay() - 30));
+        h.assertTrue(com.fatemagecraft.association.Patents.collect(a) == com.fatemagecraft.association.Patents.MAX_DAYS,
+                "a day's royalty for each day, a week at most");
+        ModAttachments.get(a).setCrest(null);
+        h.assertTrue(Promotion.missing(a, MagusRank.CAUSE).stream().noneMatch(c -> c.getString().contains("formula")),
+                "a patent stands for a Magecraft of one's own");
         h.succeed();
     }
 

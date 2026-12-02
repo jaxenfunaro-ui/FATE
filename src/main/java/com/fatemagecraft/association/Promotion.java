@@ -23,7 +23,7 @@ import java.util.List;
  * Advancing through the Clock Tower's ranks (TYPE-MOON wiki, "Clock Tower magus rankings"): "Magi
  * can advance ranks through growth, accompanied by an official ceremony". Canon cues used here:
  * Cause requires having "created some sort of Magecraft and stabilized it" (a formula engraved
- * into a crest, until patents exist); Pride's ceremony "is themed around death and rebirth"; Brand
+ * into a crest, or a patent); Pride's ceremony "is themed around death and rebirth"; Brand
  * is where "most of the Lords of the Clock Tower peak"; Grand is "the peak of what a magus can
  * reach". Fes is "an honorary title for ... awe inspiring unusual abilities outside of the purview
  * of ordinary magi". Color Ranks: "Red, Blue and Yellow ... are the highest rank. Combined colors of
@@ -70,7 +70,7 @@ public final class Promotion {
             out.add(Component.translatable("promotion.fatemagecraft.crafts", r.crafts(), d.knownCrafts().size()));
         int tier = d.crest().map(MagicCrest::tier).orElse(0);
         if (tier < r.crestTier()) out.add(Component.translatable("promotion.fatemagecraft.crest", r.crestTier(), tier));
-        if (r.formula() && d.crest().map(c -> c.storedCrafts().isEmpty()).orElse(true))
+        if (r.formula() && d.crest().map(c -> c.storedCrafts().isEmpty()).orElse(true) && Patents.held(p).isEmpty())
             out.add(Component.translatable("promotion.fatemagecraft.formula"));
         if (d.circuitQuality() < r.quality())
             out.add(Component.translatable("promotion.fatemagecraft.quality", String.format("%.1f", r.quality()), String.format("%.1f", d.circuitQuality())));
@@ -90,6 +90,8 @@ public final class Promotion {
             p.setData(ModAttachments.ASSOCIATION, s);
             p.sendSystemMessage(Component.translatable("message.fatemagecraft.fes_granted").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
+        Patents.collect(p);
+        Patents.offer(p);
         MagusRank current = s.magusRank();
         p.sendSystemMessage(Component.translatable(s.fes() ? "message.fatemagecraft.standing_fes" : "message.fatemagecraft.standing",
                 Component.translatable(current.translationKey())).withStyle(ChatFormatting.GOLD));

@@ -63,6 +63,12 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Every patented Magic Formula (Phase 11), held on the overworld and saved with it. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.association.PatentRegistry>> PATENTS = ATTACHMENTS.register("patents",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.association.PatentRegistry.EMPTY)
+                    .serialize(com.fatemagecraft.association.PatentRegistry.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

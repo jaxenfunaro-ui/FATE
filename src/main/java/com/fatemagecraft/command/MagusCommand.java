@@ -71,6 +71,8 @@ public final class MagusCommand {
                                     .orElseThrow(() -> UNKNOWN.create(raw));
                             return com.fatemagecraft.association.Enrollment.enroll(ctx.getSource().getPlayerOrException(), dept) ? 1 : 0;
                         })))
+                .then(Commands.literal("patent").then(craftArg().executes(ctx -> com.fatemagecraft.association.Patents.file(
+                        ctx.getSource().getPlayerOrException(), craft(ctx)) ? 1 : 0)))
                 .then(Commands.literal("reroll").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player().executes(ctx -> edit(ctx, (p, d) -> MagusAwakening.awaken(d, p.getRandom())))))
                 .then(Commands.literal("circuits").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
