@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fatemagecraft:item/chaos_wyrm_spawn_egg"
+  }
+}

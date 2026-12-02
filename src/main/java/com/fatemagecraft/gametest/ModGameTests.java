@@ -138,6 +138,7 @@ public final class ModGameTests {
         TESTS.register("eye_lehrman_and_rejection", () -> arena(ModGameTests::eyeLehrmanAndRejection));
         TESTS.register("eye_merchant", () -> arena(ModGameTests::eyeMerchant));
         TESTS.register("eye_inborn", () -> arena(ModGameTests::eyeInborn));
+        TESTS.register("spawn_eggs", () -> arena(ModGameTests::spawnEggs));
     }
 
     /** Every test runs in a ticking arena (see {@link TestArena}). */
@@ -1526,6 +1527,23 @@ public final class ModGameTests {
         p.experienceLevel = 30;
         d.setCrest(null);
         h.assertTrue(!com.fatemagecraft.lineage.LineageService.found(p, d) && d.crest().isEmpty(), "a projected dagger cannot found a lineage");
+        h.succeed();
+    }
+
+    /** Every mob has a spawn egg, and each egg brings out its own mob. */
+    private static void spawnEggs(net.minecraft.gametest.framework.GameTestHelper h) {
+        var level = h.getLevel();
+        h.assertTrue(com.fatemagecraft.registry.ModItems.SPAWN_EGGS.size() == 21, "21 spawn eggs");
+        int x = 0;
+        for (var e : com.fatemagecraft.registry.ModItems.SPAWN_EGGS.entrySet()) {
+            var stack = new net.minecraft.world.item.ItemStack(e.getValue().get());
+            var type = net.minecraft.world.item.SpawnEggItem.getType(stack);
+            h.assertTrue(type != null && type.builtInRegistryHolder().key().identifier().getPath().equals(e.getKey()),
+                    "the " + e.getKey() + " egg holds its own mob");
+            var mob = type.spawn(level, stack, null, h.absolutePos(new net.minecraft.core.BlockPos(x++ % 8 - 4, 1, x / 8 * 3 - 3)),
+                    net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE, true, false);
+            h.assertTrue(mob instanceof net.minecraft.world.entity.Mob, "and spawns it: " + e.getKey());
+        }
         h.succeed();
     }
 }

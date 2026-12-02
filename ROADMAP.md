@@ -55,6 +55,48 @@ Left out on purpose: the sexual parts of the canon (the Lust Worms' sexual feedi
 - Phase 11: Albion's Magical Beasts (canon does not describe them; any design is a gap-fill); the fairy domain 80 to 400 km down; Albion's link to Avalon.
 - A large asset audit (for now assets are "fairly close").
 
+## Magical Workshops
+
+From the wiki's "Magical Workshop" page: territories "seen as alternative worlds created for the purpose of the practice of magecraft", made over "years, decades, generations of labour"; "if a Magic Crest is an artificial organ, then a Magical Workshop is like an artificial world". No matter how powerful a magus is, inside another magus's Workshop the Mysteries and magecraft they can use are "severely limited; the very land and air would be against them". Magical communication is cut off inside a historical Workshop. A Workshop can be stolen. Magi build them underground (the power of the Earth, strong in England, so the Clock Tower is full of underground Workshops) or at the highest point (the power of the Heavens). Using a large area of wilderness as a Workshop is an old European tradition.
+
+**In the mod (Phase 5):** one Workshop Core per magus claims a 16-block box; inside it the owner gets more Mana (more on a Spiritual Ground), Od regenerating x1.5, magecraft x0.85, and stronger field anchors. Composite Workshop Criegula stands in Albion (Phase 11).
+
+**Missing:**
+- **Intruders weakened:** other magi's magecraft severely limited inside your Workshop.
+- **Communication cut off** inside an old Workshop (familiar senses, Alarm reports, messages).
+- **Age:** a Workshop that grows stronger the longer it stands, toward a family's "historical" Workshop handed down with the crest.
+- **Theft:** taking over another magus's Workshop.
+- **Earth or Heavens:** a bonus for building underground or at a height, by which power the Workshop channels.
+- **Wilderness Workshops:** a large outdoor area claimed as one.
+- **Canon Workshops as places:** Adra Castle, the Twin Towers of Iselma, Einzbern Castle (the Black Forest and its Fuyuki copy), the Tohsaka residence, the Emiya residence, the Matou residence (Phase 12), Ryuudou Temple, Touko's Garan no Dou, Kayneth's floor of the Fuyuki Hyatt Hotel, the Marburry Workshop, Vortak's Dragonbones and the rest of the wiki's list (the Snowfield and Chaldea ones belong with the Grail War and FGO).
+- **Territory Creation** (the Caster class's Workshop skill) waits for the Grail War.
+
+## Reality Marbles
+
+From the wiki's "Reality Marble" page. A Reality Marble turns the user's Inner World inside out over reality and makes everything in it obey its rules; the user cannot change its form. The World constantly tries to crush any not made by Spirits or Devils, so it costs great magical energy and lasts a few minutes at most ("even the strongest Dead Apostle cannot maintain a Reality Marble for more than a single night"), except one deployed inside a living body, which escapes the correction. Research into them is banned by the Mage's Association. They can be inherited. Aspects can be used without deploying it (UBW gives its owner Projection and Reinforcement). When two are deployed at once, the higher output renders the lower unusable, and equal ones manifest and resist each other; a Reality Marble does not move with its user.
+
+**In the mod:** Unlimited Blade Works only (Phase 9), with the few-minutes limit and rising drain. Not yet in: overlapping marbles (output contest), inheritance, use inside the body, the Association's ban beyond Sealing Designation.
+
+**Canon Reality Marbles of magi and Dead Apostles** (buildable without the Grail War):
+
+| Reality Marble | User | Effect (canon) | Fit |
+|---|---|---|---|
+| Lair of the Beast King | Nrvnqsr Chaos (later Maiko Yamase) | absorbs and merges other creatures' lives and wields them as chaos; deployed only inside his own body, so the World never corrects it | being built now with Nrvnqsr in the other session |
+| Overload | Michael Roa Valdamjong (Remake) | applies the Square spell to all his spells while active | Roa is in the mod; add it to him |
+| Depletion Garden | Satsuki Yumizuka (Remake) | removes mana from the surrounding area, most effective against spiritual beings and magi | a Dead Apostle's marble; Satsuki is a character to add later |
+| Nevermore | Gransurg Blackmore | a canopy of "death wings" covers the sky; a world of death where absolute darkness swallows the moon and stars | with the Ancestors |
+| TATARI | Night of Wallachia (Zepia Eldi Ortenrosse) | materializes the rumours and fears of a region as physical beings | with the Ancestors |
+| Principles | the Twenty-seven Dead Apostle Ancestors (Remake) | abilities shaped by their holder, many manifesting as Reality Marbles | per Ancestor |
+| (unnamed) | Einnashe | manipulation of memories | with the Ancestors |
+| (unnamed) | the Crimson Moon | holds Millennium Castle Brunestud | with the True Ancestors |
+| Time manipulation | the Emiya family | their inherited Time Alteration is "a type of Reality Marble" deployed in the body | with Time Alteration |
+| Astral Infant | Ziz | his body made of light, astral swordsmen of light; he uses the marble as his body | lore (Lord El-Melloi II); later |
+| Parade | Fina-Vlargay Svelten | unknown | lore only |
+
+**Servants' Reality Marbles** wait for the Holy Grail War: Ionioi Hetairoi (Iskandar's army), Alf Layla wa-Layla (Scheherazade), Ars Paulina (Solomon), Metabole Piglets (Circe), Golem Keter Malkuth (Avicebron), Shimabara Hell (Amakusa), World's End Flower Garden (Flora), Unlimited Lost Works (EMIYA Alter), Chariot My Love (Medb), De Sterrennacht (Van Gogh), La Pucelle (Jeanne), Papiyas (Oda Nobunaga), Paradis Château d'If (Edmond Dantès), Originless Creation of Swords (Muramasa), and the rest of the wiki's list. The Moon Cell's, the singularities' and the gag entries (Kinoko Nasu, Gen Urobuchi, Taiga) stay lore.
+
+**Near-Reality Marbles** worth knowing: Medea's Imaginary Earth (an otherworld of the same scale, by time and expense), Souren Araya's Hounouden Rokujyuyonshou (his internal world as a Bounded Field), ORT's Crystal Valley.
+
 ## The True Magics
 
 From the wiki's "Magic", "First Magic", "Second Magic", "Third Magic" and "Fifth Magic" pages. Magic "represents the actualization of events that are impossible to reproduce in a certain era ... even if given an infinite amount of time and resources". It is gained by reaching the Swirl of the Root by a path no one has taken before; using it is a crime against humanity and the planet, so the **Counter Force** strikes back (it hurled lightning at Aoko the first time). A Magic does not die with its Magician: it passes to an heir, and dies only when ordinary means can do the same thing. Avalon is said to block all five.
