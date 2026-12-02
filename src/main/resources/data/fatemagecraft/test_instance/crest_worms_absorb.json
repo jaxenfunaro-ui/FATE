@@ -3,6 +3,6 @@
   "function": "fatemagecraft:crest_worms_absorb",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 400,
+  "max_ticks": 800,
   "padding": 16
 }

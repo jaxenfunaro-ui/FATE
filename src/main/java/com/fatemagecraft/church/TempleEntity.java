@@ -50,6 +50,7 @@ public class TempleEntity extends Entity {
             Vec3 back = (dist < 1e-3 ? new Vec3(1, 0, 0) : d.normalize()).scale(dist < RADIUS ? -0.8 : 0.8);
             e.setDeltaMovement(back.x, 0.2, back.z);
             e.needsSync = true;
+            e.syncVelocity = true;   // needsSync reaches only other clients; a player moves itself
             MagicFx.sparks(sl, e.position().add(0, e.getBbHeight() * 0.5, 0), 10, 0.3, 0.5, 0.3, PURPLE);
         }
     }

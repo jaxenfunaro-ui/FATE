@@ -60,13 +60,15 @@ public class BlackKeyEntity extends ThrowableItemProjectile {
         if (!(level() instanceof ServerLevel sl) || !(hit.getEntity() instanceof LivingEntity target)) return;
         boolean unholy = target.is(EntityTypeTags.UNDEAD) || com.fatemagecraft.vampire.Vampirism.isVampiric(target);
         float damage = BASE_DAMAGE * (unholy ? UNDEAD_MULTIPLIER : 1f) * (ironPlate ? IRON_PLATE_MULTIPLIER : 1f);
-        target.hurtServer(sl, damageSources().thrown(this, getOwner()), damage);
+        // The pin, the rite and the shove ride on the wound: a blow that is refused (PvP off, an Ash
+        // Lock, invulnerability frames, creative) lays none of them.
+        if (!target.hurtServer(sl, damageSources().thrown(this, getOwner()), damage)) return;
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PIN_TICKS, 3, false, false, true));
         target.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, PIN_TICKS, 0, false, false, true));
         if (com.fatemagecraft.vampire.Vampirism.isVampiric(target)) target.addEffect(new MobEffectInstance(ModEffects.PURIFIED, PURIFY_TICKS, 0, false, false, true));
         if (ironPlate) {
             target.push(getDeltaMovement().normalize().scale(1.6).add(0, 0.35, 0));
-            target.needsSync = true;
+            target.syncVelocity = true;   // needsSync alone never reaches a struck player's own client
             MagicFx.shockwave(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 1.5f, HOLY);
         }
         BurialRite rite = getItem().get(com.fatemagecraft.registry.ModDataComponents.BLACK_KEY_RITE.get());

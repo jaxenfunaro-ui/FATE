@@ -110,7 +110,7 @@ public final class LineageService {
 
     public static boolean found(ServerPlayer player, MagusData data) {
         if (data.crest().isPresent()) return fail(player, "message.fatemagecraft.crest_occupied");
-        int core = findSlot(player, s -> s.is(ModTags.CREST_CORES));
+        int core = findSlot(player, s -> s.is(ModTags.CREST_CORES) && !s.has(com.fatemagecraft.registry.ModDataComponents.PROJECTED.get()));
         if (core < 0) return fail(player, "message.fatemagecraft.found_needs_core");
         if (!player.hasInfiniteMaterials() && player.experienceLevel < FOUND_LEVELS) return fail(player, "message.fatemagecraft.not_enough_levels", FOUND_LEVELS);
         String lineage = player.getName().getString();

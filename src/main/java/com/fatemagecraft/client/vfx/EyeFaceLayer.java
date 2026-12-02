@@ -136,8 +136,12 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
         float from, since;
 
         float at(float now) {
-            float dt = now - since;
-            return open ? Math.min(1, from + dt / OPEN_TICKS) : Math.max(0, from - dt / CLOSE_TICKS);
+            // Clamped both ways: a player re-added with the same entity id (respawn, tracking again)
+            // can match this entry with a younger age, so dt can be negative, and an openness
+            // outside 0..1 indexed past the lid-frame array and crashed the render thread.
+            float dt = Math.max(0, now - since);
+            float v = open ? from + dt / OPEN_TICKS : from - dt / CLOSE_TICKS;
+            return v < 0 ? 0 : Math.min(1, v);
         }
     }
 
@@ -160,6 +164,7 @@ public final class EyeFaceLayer extends RenderLayer<AvatarRenderState, PlayerMod
             if (worn == null) { state.setRenderData(OPEN_EYE, null); return; }
             LIDS.put(p, l = new Lids());   // first seen shut, so first sight of open eyes animates too
         }
+        if (t < l.since) l.since = t;   // a re-added entity starts its age again
         if (active != l.open) {
             l.from = l.at(t);
             l.since = t;

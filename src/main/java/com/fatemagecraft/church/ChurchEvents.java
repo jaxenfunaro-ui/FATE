@@ -40,7 +40,7 @@ public final class ChurchEvents {
             }
             if (victim.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.EXECUTOR_VESTMENTS.get()))
                 event.setAmount(event.getAmount() * Executor.VESTMENT_PROJECTILE_FACTOR);
-        } else if (event.getSource().getDirectEntity() instanceof LivingEntity attacker
+        } else if (event.getSource().getDirectEntity() instanceof LivingEntity attacker && com.fatemagecraft.util.Damage.isMelee(event.getSource())
                 && attacker.getMainHandItem().is(ModItems.ASH_LOCK.get())) {
             event.setAmount(event.getAmount() + ASH_LOCK_BONUS);
         }

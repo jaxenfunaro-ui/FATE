@@ -3,6 +3,6 @@
   "function": "fatemagecraft:origin_ritual",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 40,
+  "max_ticks": 440,
   "padding": 6
 }

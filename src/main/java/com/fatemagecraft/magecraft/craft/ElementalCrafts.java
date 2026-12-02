@@ -100,6 +100,7 @@ public final class ElementalCrafts {
                 e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 2, false, false, true));
                 e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
                 e.needsSync = true;
+                e.syncVelocity = true;   // needsSync reaches only other clients; a player moves itself
                 MagicFx.shards(level, e.position().add(0, 0.2, 0), 6, 0.15, Element.EARTH.color());
             }
             caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, (int) (100 + 60 * mystery), 0, false, false, true));

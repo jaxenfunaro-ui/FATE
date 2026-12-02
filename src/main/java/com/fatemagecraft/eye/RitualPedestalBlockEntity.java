@@ -53,4 +53,11 @@ public class RitualPedestalBlockEntity extends BlockEntity {
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
+
+    /** Drops the held item whenever the block is removed: explosions, commands and mobs too, not only players. */
+    @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (level != null && !level.isClientSide() && !item().isEmpty())
+            net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, item());
+    }
 }

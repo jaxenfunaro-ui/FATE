@@ -3,7 +3,6 @@ package com.fatemagecraft.eye;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -67,10 +66,5 @@ public class RitualPedestalBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof RitualPedestalBlockEntity be && !be.item().isEmpty())
-            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, be.item());
-        return super.playerWillDestroy(level, pos, state, player);
-    }
+    // The held item is dropped by RitualPedestalBlockEntity.preRemoveSideEffects, which runs however the block goes.
 }

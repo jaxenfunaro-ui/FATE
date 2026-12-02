@@ -118,6 +118,10 @@ public class BoundedFieldBlock extends BaseEntityBlock {
         if (!(player instanceof ServerPlayer sp) || !(level.getBlockEntity(pos) instanceof BoundedFieldBlockEntity be))
             return InteractionResult.SUCCESS;
         if (!be.isOwner(sp)) return status(sp, be);
+        if (stack.getCount() > 1) {   // a stack shares one charge: pouring it would empty every gem for the Od of one
+            sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.one_vessel").withStyle(ChatFormatting.GRAY));
+            return InteractionResult.FAIL;
+        }
         float mult = be.anchor().gemPour;   // a Jewel Barrier holds a jewel's Od better
         float poured = be.addPrana(gem.storedOd(stack) * mult);
         if (poured <= 0) return status(sp, be);

@@ -59,7 +59,8 @@ public class BoundedFieldBlockEntity extends BlockEntity {
     private boolean starved;
     private boolean consecrated;
     private int ritualSeconds;
-    private long lastAlarm = Long.MIN_VALUE;
+    /** Game time of the last alarm; far enough back that the first intruder rings at once (Long.MIN_VALUE overflowed). */
+    private long lastAlarm = -ALARM_COOLDOWN;
     private final Set<UUID> inside = new HashSet<>();
 
     public BoundedFieldBlockEntity(BlockPos pos, BlockState state) {

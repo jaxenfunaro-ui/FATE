@@ -3,6 +3,6 @@
   "function": "fatemagecraft:traced_copy_dismissed",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 80,
+  "max_ticks": 480,
   "padding": 6
 }

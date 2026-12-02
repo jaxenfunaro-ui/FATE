@@ -25,7 +25,11 @@ public final class FieldRegistry {
     }
 
     static void remove(WorkshopBlockEntity be) {
-        if (be.getLevel() != null) WORKSHOPS.getOrDefault(be.getLevel().dimension(), Set.of()).remove(be);
+        // Never remove from the immutable Set.of() default: clients never add, and the exception
+        // disconnected them whenever a chunk with a core unloaded or a core was broken.
+        if (be.getLevel() == null) return;
+        Set<WorkshopBlockEntity> s = WORKSHOPS.get(be.getLevel().dimension());
+        if (s != null) s.remove(be);
     }
 
     static void add(BoundedFieldBlockEntity be) {
@@ -33,7 +37,9 @@ public final class FieldRegistry {
     }
 
     static void remove(BoundedFieldBlockEntity be) {
-        if (be.getLevel() != null) FIELDS.getOrDefault(be.getLevel().dimension(), Set.of()).remove(be);
+        if (be.getLevel() == null) return;
+        Set<BoundedFieldBlockEntity> s = FIELDS.get(be.getLevel().dimension());
+        if (s != null) s.remove(be);
     }
 
     public static Set<BoundedFieldBlockEntity> fields(Level level) {
