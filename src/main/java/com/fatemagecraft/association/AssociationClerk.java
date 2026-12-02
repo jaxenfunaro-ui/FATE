@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 /**
  * A clerk of the Mage's Association keeping an External Branch Chapter (the wiki names a clerk,
  * Cryer, at the Clock Tower; branches such as Singapore's have a manager). Use him to sit the Color
- * Card Invitation, or, once registered, to hear your standing.
+ * Card Invitation, or, once registered, to have your standing reviewed for promotion.
  */
 public class AssociationClerk extends PathfinderMob implements com.geckolib.animatable.GeoEntity {
     private final com.geckolib.animatable.instance.AnimatableInstanceCache geoCache = com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
@@ -42,8 +42,7 @@ public class AssociationClerk extends PathfinderMob implements com.geckolib.anim
         if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND) {
             var state = Admission.state(sp);
             if (!state.member()) Admission.invite(sp);
-            else sp.sendSystemMessage(Component.translatable("message.fatemagecraft.standing",
-                    Component.translatable(state.magusRank().translationKey())).withStyle(ChatFormatting.GOLD));
+            else Promotion.review(sp);
         }
         return InteractionResult.SUCCESS_SERVER;
     }

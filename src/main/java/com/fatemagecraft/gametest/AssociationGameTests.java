@@ -5,6 +5,7 @@ import com.fatemagecraft.association.Admission;
 import com.fatemagecraft.association.AssociationClerk;
 import com.fatemagecraft.association.BranchChapterPiece;
 import com.fatemagecraft.association.MagusRank;
+import com.fatemagecraft.association.Promotion;
 import com.fatemagecraft.magus.MagicCrest;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModAttachments;
@@ -35,6 +36,7 @@ public final class AssociationGameTests {
     static {
         TESTS.register("association_admission", () -> TestArena.arena(AssociationGameTests::admission));
         TESTS.register("branch_chapter_structure", () -> TestArena.arena(AssociationGameTests::branchChapter));
+        TESTS.register("association_promotion", () -> TestArena.arena(AssociationGameTests::promotion));
     }
 
     public static void register(IEventBus modBus) {
@@ -71,6 +73,56 @@ public final class AssociationGameTests {
         h.assertTrue(Admission.route(d).equals(Optional.of(Admission.Route.TALENT)), "outstanding circuits bypass the exam");
         d.setCrest(new MagicCrest(1, "Test", List.of(), 0));
         h.assertTrue(Admission.route(d).equals(Optional.of(Admission.Route.LINEAGE)), "a lineage's successor bypasses it first");
+        h.succeed();
+    }
+
+    private static void learn(MagusData d, int n) {
+        for (int i = 0; i < n; i++) d.learn(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "study_" + i));
+    }
+
+    private static void promotion(GameTestHelper h) {
+        ServerPlayer p = magus(h, true);
+        MagusData d = ModAttachments.get(p);
+        d.setElements(java.util.Set.of(com.fatemagecraft.magus.Element.FIRE));
+        learn(d, 4);
+        h.assertTrue(Admission.invite(p), "admitted by exam");
+        Promotion.review(p);
+        h.assertTrue(Admission.state(p).magusRank() == MagusRank.COUNT, "four crafts make a Count");
+
+        learn(d, 12);
+        h.assertTrue(!Promotion.missing(p, MagusRank.CAUSE).isEmpty(), "Cause needs a Magecraft of one's own");
+        Promotion.review(p);
+        h.assertTrue(Admission.state(p).magusRank() == MagusRank.COUNT, "so no Cause without it");
+        d.setCrest(new MagicCrest(3, "Test", List.of(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "study_0")), 0));
+        Promotion.review(p);
+        h.assertTrue(Admission.state(p).magusRank() == MagusRank.CAUSE, "a stabilized formula makes a Cause");
+
+        Promotion.review(p);
+        h.assertTrue(Admission.state(p).rebirth() > 0 && p.getHealth() == 1f && Admission.state(p).magusRank() == MagusRank.CAUSE,
+                "Pride begins with the ceremony's death, not the rank");
+        Promotion.review(p);
+        h.assertTrue(Admission.state(p).magusRank() == MagusRank.CAUSE, "no promotion while it is under way");
+        p.setData(ModAttachments.ASSOCIATION, Admission.state(p).withRebirth(h.getLevel().getGameTime()));
+        Promotion.tick(p);
+        h.assertTrue(Admission.state(p).magusRank() == MagusRank.PRIDE && Admission.state(p).rebirth() == 0
+                && p.getHealth() == p.getMaxHealth(), "and ends in rebirth as a Pride");
+
+        d.setCrest(new MagicCrest(6, "Test", List.of(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "study_0")), 0));
+        d.setCircuitQuality(2.0f);
+        Promotion.review(p);
+        String lesser = Admission.state(p).color();
+        h.assertTrue(Admission.state(p).magusRank() == MagusRank.BRAND && List.of("orange", "purple", "green", "black").contains(lesser),
+                "a Brand, with a lesser Color: " + lesser);
+
+        d.setCrest(new MagicCrest(MagicCrest.MAX_TIER, "Test", List.of(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "study_0")), 0));
+        d.setCircuitQuality(2.5f);
+        h.assertTrue(!Promotion.missing(p, MagusRank.GRAND).isEmpty(), "Grand needs a feat beyond ordinary magi");
+        d.learn(com.fatemagecraft.projection.ProjectionRegistry.UBW_CRAFT.get().id());
+        Promotion.review(p);
+        h.assertTrue(Admission.state(p).fes(), "a Reality Marble earns Fes");
+        Promotion.review(p);
+        h.assertTrue(Admission.state(p).magusRank() == MagusRank.GRAND && Admission.state(p).color().equals("red"),
+                "a fire magus at Grand takes Red: " + Admission.state(p).color());
         h.succeed();
     }
 
