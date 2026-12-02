@@ -195,6 +195,7 @@ public final class FateMagecraftClient {
                 s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.STONE_CHIP));
         event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.FLAME_WISP.get(),
                 s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.FLAME_WISP));
+        event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.CROW.get(), com.fatemagecraft.client.vfx.CrowParticle.Provider::new);
         event.registerSpriteSet(com.fatemagecraft.registry.ModParticles.WATER_DROP.get(),
                 s -> new com.fatemagecraft.client.vfx.MagicParticle.Plain(s, com.fatemagecraft.client.vfx.MagicParticle.Style.WATER_DROP));
     }

@@ -60,7 +60,10 @@ public enum BurialRite implements StringRepresentable {
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, TICKS * 2, 1, false, false, true));
                 MagicFx.motes(level, mid, 20, 0.4, 0.03, color);
             }
-            case EXCARNATION -> target.addEffect(new MobEffectInstance(ModEffects.EXCARNATION, TICKS, 0, false, false, true));
+            case EXCARNATION -> {
+                target.addEffect(new MobEffectInstance(ModEffects.EXCARNATION, TICKS, 0, false, false, true));
+                MagicFx.crows(level, target, 6);   // the first of them descend at once
+            }
         }
     }
 }

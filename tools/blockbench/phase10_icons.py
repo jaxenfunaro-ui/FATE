@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Phase 10 icons (the Holy Church and Dead Apostles), painted in Blockbench and exported into the mod.
+"""Phase 10 textures (the Holy Church and Dead Apostles): icons, the vestments as worn, and the
+Excarnation Rite's crows. Painted in Blockbench and exported into the mod.
 
 Needs Blockbench running with its MCP plugin, like build_assets.py, whose painter this reuses.
 
@@ -8,9 +9,12 @@ Needs Blockbench running with its MCP plugin, like build_assets.py, whose painte
 
 Items (32x32): the Ash Lock, the Executor's Vestments, the Vial of Black Blood.
 Effects (18x18): Purified, Excarnation.
+Worn (64x32 armour layout): the Executor's Vestments on a body.
+Particle (64x64, 4 frames): a crow, wings beating, for the Excarnation Rite.
 """
 from __future__ import annotations
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -168,12 +172,100 @@ def effect_excarnation(size=18) -> Canvas:
     return c
 
 
+def vestments_worn(w=64, h=32) -> Canvas:
+    """The vestments on a body, in the armour layout (body at 16,16; arm at 40,16): the long dark coat
+    with its white collar notch and silver cross, the purple sash at the waist, sleeves to the wrist
+    with a cuff, the hands left bare. The chest slot dresses the torso and arms only."""
+    c = Canvas(w, h)
+    cloth = "#1F2130"
+
+    def coat(x0, y0, x1, y1, lit=1.0, seam=None):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                t = (y - y0) / max(1, y1 - y0 - 1)
+                fold = 0.82 if (x - x0) % 3 == 2 else 1.0
+                c.set(x, y, shade(cloth, (1.22 - 0.3 * t) * lit * fold))
+        if seam is not None:
+            for y in range(y0, y1):
+                c.set(seam, y, "#0E0F16")
+
+    def sash(x0, x1, y=29):
+        for x in range(x0, x1):
+            c.set(x, y, mix("#5A3F78", "#3A2852", (x - x0) / max(1, x1 - x0)))
+            c.set(x, y + 1, "#2A1C3C")
+
+    # body: top, bottom, then right side, front, left side, back
+    coat(20, 16, 28, 20, 1.15)
+    coat(28, 16, 36, 20, 0.6)
+    coat(16, 20, 20, 32, 0.85)
+    coat(20, 20, 28, 32, 1.0, seam=24)
+    coat(28, 20, 32, 32, 0.85)
+    coat(32, 20, 40, 32, 0.9, seam=36)
+    sash(16, 40)
+    for x in range(22, 26):                         # the standing collar, white at the notch
+        c.set(x, 20, shade(cloth, 1.5))
+    c.set(23, 20, "#F0EDE4"); c.set(24, 20, "#D8D4CA")
+    for y in range(22, 27):                         # the silver cross
+        c.set(23, y, "#DDE2EA"); c.set(24, y, "#9AA2AE")
+    for x in range(22, 26):
+        c.set(x, 23, "#DDE2EA")
+    for x in range(34, 38):                         # the collar behind
+        c.set(x, 20, shade(cloth, 1.5))
+    # arm: top, then outer side, front, inner side, back; the last two rows bare for the hand
+    coat(44, 16, 48, 20, 1.15)
+    for x0, lit in ((40, 0.85), (44, 1.0), (48, 0.75), (52, 0.9)):
+        coat(x0, 20, x0 + 4, 29, lit)
+        for x in range(x0, x0 + 4):
+            c.set(x, 29, shade("#2C2E40", 1.3 * lit))
+    return c
+
+
+def crow(frame: int, size=64) -> Canvas:
+    """One of the Excarnation Rite's crows, seen from below as it circles: wings up, level, down,
+    level. Symmetric, so it reads the same whichever way it turns on screen."""
+    c = Canvas(size, size)
+    black, under, sheen = "#15131C", "#0C0B10", "#463F5E"
+    tip_y = (10, 24, 38, 24)[frame]
+    cx = 32
+    for side in (-1, 1):
+        # the arm of the wing, then the long fingered primaries splayed at the tip
+        root, elbow, tip = (cx + side * 5, 31), (cx + side * 17, (31 + tip_y) / 2 + 1), (cx + side * 29, tip_y)
+        # the trailing edge follows the leading one a few pixels behind, so the wing keeps its breadth
+        wing = c.poly([root, elbow, tip, (cx + side * 27, tip_y + 6), (cx + side * 16, elbow[1] + 7), (cx + side * 5, 38)])
+        for (x, y) in wing:
+            c.set(x, y, mix(black, under, min(1.0, abs(x - cx) / 30)))
+        for k in range(4):                           # the fingers
+            fx = cx + side * (29 - k * 2.6)
+            fy = tip_y + k * 1.5
+            for (x, y) in c.line((fx, fy), (fx + side * 4, fy + 2 - k * 0.3), width=2):
+                c.set(x, y, under)
+            for (x, y) in c.line((fx - side * 1.5, fy + 3), (fx - side * 1.5, fy + 5)):
+                c.px.pop((x, y), None)               # the notches between them
+        for (x, y) in c.line(root, elbow) | c.line(elbow, tip):
+            c.set(x, y, sheen)                       # light along the leading edge
+    for (x, y) in c.mask(lambda d: d.ellipse([cx - 5, 26, cx + 5, 44], fill=1)):
+        c.set(x, y, shade(black, 1.15 - 0.4 * (y - 26) / 18))
+    for (x, y) in c.mask(lambda d: d.ellipse([cx - 4, 18, cx + 4, 28], fill=1)):
+        c.set(x, y, black)
+    for (x, y) in c.poly([(cx - 1, 17), (cx + 1, 17), (cx, 13)]):
+        c.set(x, y, "#4A4650")                       # the beak
+    c.set(cx - 2, 21, "#8A8090"); c.set(cx + 2, 21, "#8A8090")
+    for (x, y) in c.poly([(cx - 3, 42), (cx + 3, 42), (cx + 6, 52), (cx, 50), (cx - 6, 52)]):
+        c.set(x, y, mix(black, under, (y - 42) / 10))   # the tail fanned
+    for x in (cx - 2, cx + 2):                       # the feet, drawn up
+        c.set(x, 44, "#3A3640"); c.set(x, 45, "#3A3640")
+    c.outline("#050408", alpha=200)
+    return c
+
+
 ICONS = {
     "item/ash_lock": ash_lock,
     "item/executor_vestments": executor_vestments,
     "item/black_blood": black_blood,
     "mob_effect/purified": effect_purified,
     "mob_effect/excarnation": effect_excarnation,
+    "entity/equipment/humanoid/executor_vestments": vestments_worn,
+    **{f"particle/crow_{i}": (lambda i=i: crow(i)) for i in range(4)},
 }
 
 
@@ -185,10 +277,10 @@ def to_image(c: Canvas, scale=1) -> Image.Image:
 
 
 def preview(path: Path):
-    sheet = Image.new("RGBA", (5 * 200, 200), (70, 74, 84, 255))
+    sheet = Image.new("RGBA", (len(ICONS) * 200, 200), (70, 74, 84, 255))
     for i, fn in enumerate(ICONS.values()):
         c = fn()
-        im = to_image(c, 192 // c.w)
+        im = to_image(c, max(1, 192 // max(c.w, c.h)))
         sheet.alpha_composite(im, (i * 200 + (200 - im.width) // 2, (200 - im.height) // 2))
     sheet.save(path)
     print("wrote", path)
@@ -208,10 +300,13 @@ def build() -> int:
         png = export_png(bb, name)
         bad = ba.verify(png, c)
         out = ba.ASSETS / "textures" / f"{path}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(png)
         failures += bad > 0
         print(f"  {path:28s} {c.w}x{c.h} {'ok' if not bad else f'{bad} px differ'}")
     (HERE / "textures_phase10_icons.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
+    (ba.ASSETS / "particles" / "crow.json").write_text(
+        json.dumps({"textures": [f"fatemagecraft:crow_{i}" for i in range(4)]}, indent=2) + "\n", encoding="utf-8")
     return failures
 
 

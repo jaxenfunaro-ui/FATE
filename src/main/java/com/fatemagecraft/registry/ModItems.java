@@ -81,8 +81,11 @@ public final class ModItems {
     /** Phase 10: an Executor's enchanted vestments, worn on the chest (behaviour in church.ChurchEvents). */
     public static final DeferredItem<Item> EXECUTOR_VESTMENTS = ITEMS.registerSimpleItem("executor_vestments",
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                    // shortcut: no equipment asset yet, so nothing is drawn on the body (Phase 10 step 8).
-                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST).build()));
+                    // drawn on the body from equipment/executor_vestments (torso and arms: the chest slot)
+                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                            .setAsset(net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
+                                    net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fatemagecraft.FateMagecraft.MOD_ID, "executor_vestments")))
+                            .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER).build()));
     /** Yvette L. Lehrman's Seeing Emotions eye is cut from malachite; a rare find in copper ore. */
     public static final DeferredItem<Item> MALACHITE = ITEMS.registerSimpleItem("malachite");
 

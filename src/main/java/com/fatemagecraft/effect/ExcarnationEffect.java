@@ -25,8 +25,7 @@ public class ExcarnationEffect extends MobEffect {
     @Override
     public boolean applyEffectTick(ServerLevel level, LivingEntity mob, int amplification) {
         mob.hurtServer(level, level.damageSources().magic(), PECK);
-        // shortcut: black feathers stand in for the crows until they are modelled (Phase 10 step 8).
-        MagicFx.shards(level, mob.getEyePosition(), 6, 0.15, 0x2A2430);
+        MagicFx.crows(level, mob, 2);
         return true;
     }
 }

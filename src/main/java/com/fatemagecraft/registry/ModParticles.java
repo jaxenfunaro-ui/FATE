@@ -46,6 +46,9 @@ public final class ModParticles {
     /** A drop of water breaking into spray (Torrent's stream). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WATER_DROP = TYPES.register("water_drop", () -> new SimpleParticleType(false));
 
+    /** A crow of the Excarnation Rite, circling and stooping on its target (CrowParticle). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CROW = TYPES.register("crow", () -> new SimpleParticleType(false));
+
     private static DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> colored(String name) {
         return TYPES.register(name, () -> new ParticleType<ColorParticleOption>(false) {
             @Override

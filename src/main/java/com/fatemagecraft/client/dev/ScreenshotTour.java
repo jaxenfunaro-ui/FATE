@@ -692,6 +692,22 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "45_phase10_icons"));
         s.add(new Step(2, () -> cmd("effect clear @p")));
+        // the vestments as worn, and the Excarnation Rite's crows on a villager
+        s.add(new Step(2, () -> {
+            cmd("item replace entity @p armor.chest with fatemagecraft:executor_vestments");
+            cmd("tp @p 526.5 -60 4.5 180 8");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(20, "46_vestments_worn"));
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("item replace entity @p armor.chest with minecraft:air");
+            cmd("summon minecraft:villager 526.5 -60 4.5 {NoAI:1b,Invulnerable:1b,Tags:[\"crowbait\"]}");
+            cmd("tp @p 526.5 -59 0 0 12");
+            onServer(sp -> sp.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, sp.getBoundingBox().inflate(8),
+                    v -> v.entityTags().contains("crowbait")).forEach(v -> com.fatemagecraft.mysticcode.BurialRite.EXCARNATION.apply(sp.level(), v)));
+        }));
+        s.add(shot(14, "46_excarnation_crows"));
         s.add(new Step(2, () -> {
             onServer(sp -> sp.setData(com.fatemagecraft.registry.ModAttachments.VAMPIRE, com.fatemagecraft.vampire.VampireState.HUMAN));
             cmd("difficulty peaceful");

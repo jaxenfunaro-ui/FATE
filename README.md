@@ -376,7 +376,9 @@ The five mobs have their own GeckoLib rigs (about 100 cubes each on one shared s
 
 The item and effect icons are painted by `tools/blockbench/phase10_icons.py` (the Purified icon is the Baptism Rite's sign from the wiki).
 
-Not yet done: the vestments' worn look, crows for the Excarnation Rite, and grimoires beyond the two Sacraments. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
+The vestments show on the body as a black cassock, and the Excarnation Rite brings down a flock of crows (the mod's own `crow` particle) that circle the target and stoop onto it.
+
+Not yet done: grimoires beyond the two Sacraments. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
 
 Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
 

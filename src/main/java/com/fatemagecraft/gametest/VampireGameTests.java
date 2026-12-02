@@ -160,13 +160,15 @@ public final class VampireGameTests {
         engraved.set(ModDataComponents.BLACK_KEY_RITE.get(), BurialRite.INTERNMENT);
         BlackKeyEntity key = new BlackKeyEntity(level, p, engraved);
         key.ironPlate = true;
-        key.shootFromRotation(p, p.getXRot(), p.getYRot(), 0f, 2.4f, 0f);
-        level.addFreshEntity(key);
-        h.runAfterDelay(10, () -> {
+        // aimed straight at the target's middle: a mock player's look angles are not reliable here
+        Vec3 aim = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(key.position());
+        key.shoot(aim.x, aim.y, aim.z, 2.4f, 0f);
+        h.assertTrue(level.addFreshEntity(key), "the Key is thrown");
+        // poll rather than wait a fixed delay: the Key's flight and the first peck land on uneven ticks
+        h.succeedWhen(() -> {
             h.assertTrue(target.hasEffect(ModEffects.PETRIFYING), "the thrown Key lays its rite");
             h.assertTrue(target.getHealth() <= full - BlackKeyEntity.BASE_DAMAGE * BlackKeyEntity.IRON_PLATE_MULTIPLIER + 0.01f, "the Iron Plate Effect hits harder");
             h.assertTrue(pecked.getHealth() < pecked.getMaxHealth(), "and the crows have been at their work");
-            h.succeed();
         });
     }
 
@@ -257,8 +259,6 @@ public final class VampireGameTests {
     private static void churchStructure(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
-        for (int cx = (o.getX() - 32) >> 4; cx <= (o.getX() + 32) >> 4; cx++)
-            for (int cz = (o.getZ() - 32) >> 4; cz <= (o.getZ() + 32) >> 4; cz++) level.setChunkForced(cx, cz, true);
         var piece = new com.fatemagecraft.church.ChurchPiece(level.getRandom(), o.getX(), o.getZ());
         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
                 piece.getBoundingBox(), net.minecraft.world.level.ChunkPos.containing(o), o);
@@ -339,8 +339,6 @@ public final class VampireGameTests {
     private static void deadApostleLair(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
-        for (int cx = (o.getX() - 32) >> 4; cx <= (o.getX() + 32) >> 4; cx++)
-            for (int cz = (o.getZ() - 32) >> 4; cz <= (o.getZ() + 32) >> 4; cz++) level.setChunkForced(cx, cz, true);
         var piece = new com.fatemagecraft.vampire.LairPiece(level.getRandom(), o.getX(), o.getZ());
         var fp = piece.getBoundingBox();   // worldgen builds in full-height chunk boxes: the cellar lies below the piece's own
         var column = new net.minecraft.world.level.levelgen.structure.BoundingBox(fp.minX(), level.getMinY(), fp.minZ(), fp.maxX(), level.getMaxY(), fp.maxZ());
