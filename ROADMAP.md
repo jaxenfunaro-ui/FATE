@@ -19,6 +19,9 @@ Left out on purpose: the sexual parts of the canon (the Lust Worms' sexual feedi
 ## Waiting for the Holy Grail War (on hold until the user asks)
 
 - **The War itself**: the Greater Grail of Fuyuki, Lesser Grails, Masters, Servants and their classes, summoning and catalysts, Noble Phantasms as Servant powers, the Overseer.
+- **Catalysts** for specific heroes, as canon names them: the first shed skin of a snake (Tokiomi, for Gilgamesh), a piece of Iskandar's mantle (Waver), **Avalon** (Kiritsugu, for Artoria); Avalon also heals its holder and, with the right Servant, blocks all five Magics.
+- **Places**: the Kotomine Church as the Overseer's base (Phase 10's church is the ground for it); the cave under Ryuudou Temple on Mount Enzou, where the Greater Grail lies; Fuyuki's ley lines.
+- **The extra classes** beyond the seven: Ruler, Avenger, Shielder, Alter Ego, Moon Cancer, Foreigner, Pretender and Beast.
 - **Command Spells** (the Matou created them) and **Shinji's Book of False Attendant**, a stand-in Command Spell made of Crest Worms.
 - **Sakura as the Black Grail**: Grail shards turned into worms, her Shadow, Imaginary Number space, Angra Mainyu.
 - **Opening closed circuits** with a Grail core (Shinji's case).
