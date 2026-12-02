@@ -30,6 +30,9 @@ public class ChurchPiece extends ScatteredFeaturePiece {
     public static final int WIDTH = 11, HEIGHT = 22, LENGTH = 19;
     /** Local z where the tower ends and the nave begins. */
     private static final int NAVE = 4, MID = WIDTH / 2;
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> VESTRY =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(com.fatemagecraft.FateMagecraft.MOD_ID, "chests/church_vestry"));
 
     public ChurchPiece(RandomSource random, int west, int north) {
         super(ModStructures.CHURCH_PIECE.get(), west, 64, north, WIDTH, HEIGHT, LENGTH, getRandomHorizontalDirection(random));
@@ -115,6 +118,8 @@ public class ChurchPiece extends ScatteredFeaturePiece {
         placeBlock(l, Blocks.LANTERN.defaultBlockState(), MID + 1, 2, LENGTH - 3, bb);
         placeBlock(l, Blocks.LANTERN.defaultBlockState(), 1, 1, NAVE + 1, bb);
         placeBlock(l, Blocks.LANTERN.defaultBlockState(), WIDTH - 2, 1, NAVE + 1, bb);
+        // the vestry chest behind the altar: spare Keys, candles, and sometimes a Sacrament's scripture
+        createChest(l, bb, random, MID, 1, LENGTH - 2, VESTRY);
 
         station(l, bb, ModEntities.PRIEST.get(), MID, LENGTH - 5);
         station(l, bb, ModEntities.EXECUTOR.get(), MID - 1, NAVE + 1);

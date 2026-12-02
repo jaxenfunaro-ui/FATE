@@ -258,7 +258,39 @@ def crow(frame: int, size=64) -> Canvas:
     return c
 
 
+def grimoire_scripture(size=32) -> Canvas:
+    """A grimoire of the Sacraments, which the Church keeps as scripture ("the Sacraments ... chanted
+    from the Holy Scripture"): the same clasped tome as every grimoire, bound in black with silver
+    fittings, a silver cross on the cover and a red ribbon marker hanging from the pages. The
+    binding is a gap-fill: canon shows no such book."""
+    base = art.grimoire(False, size)
+    brass = {"#C8A048": "#C8CED8", "#7A5A22": "#6A707C", "#F2D98A": "#F4F7FC"}
+    c = Canvas(size, size)
+    for (x, y), (col, a) in base.px.items():
+        col = col.upper()
+        r, g, b = art.rgb(col)
+        if col in brass:
+            col = brass[col]
+        elif (0.3 * r + 0.59 * g + 0.11 * b) / 255 < 0.45:   # leather and strap; the pages are lighter
+            lum = (r + g + b) / (3 * 110)
+            col = shade("#1C1C26", 0.6 + 0.9 * lum)
+        c.set(x, y, col, a)
+    # the silver cross, centred on the cover with its foot long
+    s = size / 32
+    X0, X1, Y0, Y1 = round(5 * s), round(24 * s), round(3 * s), round(26 * s)
+    mx = (X0 + X1) // 2
+    for y in range(Y0 + round(5 * s), Y1 - round(4 * s)):
+        c.set(mx, y, "#E4E8F0"); c.set(mx + 1, y, "#9AA2AE")
+    for x in range(mx - round(4 * s), mx + round(5 * s) + 1):
+        c.set(x, Y0 + round(9 * s), "#E4E8F0"); c.set(x, Y0 + round(10 * s), "#9AA2AE")
+    # the ribbon marker out of the tail of the page block
+    for y in range(Y1 + round(4 * s), min(size, Y1 + round(7 * s))):
+        c.set(X0 + round(8 * s), y, "#A0202E"); c.set(X0 + round(9 * s), y, "#6A1018")
+    return c
+
+
 ICONS = {
+    "item/grimoire_scripture": grimoire_scripture,
     "item/ash_lock": ash_lock,
     "item/executor_vestments": executor_vestments,
     "item/black_blood": black_blood,

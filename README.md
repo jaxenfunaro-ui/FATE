@@ -354,7 +354,8 @@ After the TYPE-MOON wiki's "Holy Church", "Sacraments", "Black Key", "Dead Apost
 - **Baptism Rite** (chant, no prana): "overwhelming against Spiritual Bodies" (vexes, phantoms, ghasts), barely touches the walking dead, and cannot reach a Dead Apostle or a Servant. A priest teaches it freely (sneak-use him).
 - **Temple** (chant, four Black Keys): a 6-block Bounded Field for 30 s whose wall burns and throws back any vampire that touches it, in or out.
 - **Ash Lock**: held in either hand it stops a projectile outright; in the main hand its blows land 5 harder. **Executor's Vestments** (chest) take 80% off projectiles, nothing off blades.
-- **Executors** hunt vampires (mob or player) and magi under the Taboo effect with thrown Black Keys. **Priests** sell Keys, Ash Locks and vestments.
+- **Executors** hunt vampires (mob or player) and magi under the Taboo effect with thrown Black Keys. **Priests** sell Keys, Ash Locks, vestments and one copy of the Temple's scripture (40 emeralds).
+- **Sacrament grimoires** (Baptism Rite, Temple) are bound as scripture: black leather, silver fittings and a silver cross. Besides the rare ancient copies in dungeon chests, the church's vestry chest behind the altar holds Black Keys and candles, and about half the time one of the two Sacraments. Selling and stocking them is a gap-fill.
 - **Churches** generate in plains, meadows and forests, after the Kotomine Church: a priest at the altar, an Executor inside the door.
 
 ### Vampires
@@ -378,7 +379,7 @@ The item and effect icons are painted by `tools/blockbench/phase10_icons.py` (th
 
 The vestments show on the body as a black cassock, and the Excarnation Rite brings down a flock of crows (the mod's own `crow` particle) that circle the target and stoop onto it.
 
-Not yet done: grimoires beyond the two Sacraments. Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
+Left out: mist and body doubles, beast familiars, Idea Blood, the Burial Agency, the Seventh Holy Scripture.
 
 Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
 

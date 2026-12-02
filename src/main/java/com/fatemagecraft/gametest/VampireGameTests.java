@@ -232,7 +232,10 @@ public final class VampireGameTests {
         Priest priest = h.spawnWithNoFreeWill(ModEntities.PRIEST.get(), new BlockPos(-3, 1, 3));
         priest.teach(p);
         h.assertTrue(ModAttachments.get(p).knows(ModMagecraft.BAPTISM_RITE.get().id()), "the priest teaches the Baptism Rite freely");
-        h.assertTrue(priest.getOffers().size() == 3, "and supplies the Church's arms");
+        h.assertTrue(priest.getOffers().size() == 4, "and supplies the Church's arms");
+        var tome = priest.getOffers().get(3).getResult().get(com.fatemagecraft.registry.ModDataComponents.GRIMOIRE.get());
+        h.assertTrue(tome != null && tome.craft().equals(ModMagecraft.TEMPLE.getId()) && tome.author().equals(Priest.CHURCH),
+                "and sells the Temple's scripture");
 
         var arrow = level.damageSources().thrown(new BlackKeyEntity(level, executor, new ItemStack(ModItems.BLACK_KEY.get())), executor);
         // A fresh player is protected for its first seconds, and each hit leaves a short grace: space the blows out.
@@ -274,6 +277,21 @@ public final class VampireGameTests {
             if (b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS)) pews++;
         }
         h.assertTrue(quartz == 3 && iron == 6 && pews > 10, "altar, cross and pews stand: " + quartz + "/" + iron + "/" + pews);
+        var vestry = BlockPos.betweenClosedStream(piece.getBoundingBox())
+                .map(level::getBlockEntity).filter(e -> e instanceof net.minecraft.world.level.block.entity.ChestBlockEntity).findFirst();
+        h.assertTrue(vestry.isPresent(), "a vestry chest stands behind the altar");
+        // roll the vestry's table until it gives up a scripture: Keys always, a Sacrament in half the chests
+        var table = level.getServer().reloadableRegistries().getLootTable(com.fatemagecraft.church.ChurchPiece.VESTRY);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(o))
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        boolean scripture = false;
+        for (int i = 0; i < 40 && !scripture; i++)
+            for (ItemStack s : table.getRandomItems(params)) {
+                var c = s.get(com.fatemagecraft.registry.ModDataComponents.GRIMOIRE.get());
+                scripture |= c != null && (c.craft().equals(ModMagecraft.BAPTISM_RITE.getId()) || c.craft().equals(ModMagecraft.TEMPLE.getId()));
+            }
+        h.assertTrue(scripture, "the vestry holds the Sacraments' scripture");
         h.succeed();
     }
 

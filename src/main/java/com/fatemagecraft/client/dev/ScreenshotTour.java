@@ -687,6 +687,9 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> {
             cmd("clear @p");
             give("fatemagecraft:ash_lock", "fatemagecraft:executor_vestments", "fatemagecraft:black_blood 4", "fatemagecraft:black_key 8");
+            // a Sacrament's scripture beside an ordinary written grimoire
+            give("fatemagecraft:grimoire[fatemagecraft:grimoire={craft:\"fatemagecraft:temple\",author:\"The Holy Church\"}]",
+                    "fatemagecraft:grimoire[fatemagecraft:grimoire={craft:\"fatemagecraft:gandr\",author:\"Dev\"}]");
             cmd("effect give @p fatemagecraft:purified 60");
             cmd("effect give @p fatemagecraft:excarnation 60");
         }));

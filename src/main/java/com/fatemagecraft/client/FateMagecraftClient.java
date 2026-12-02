@@ -104,6 +104,8 @@ public final class FateMagecraftClient {
                             state.setRenderData(com.fatemagecraft.client.vfx.StoneLayer.STAGE, stage > 0 ? stage : null);
                         }));
         modBus.addListener(FateMagecraftClient::registerParticles);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent e) ->
+                e.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "sacrament"), SacramentTome.MAP_CODEC));
         ProjectionClient.register(modBus);   // Phase 9: armory key, thrown and planted blades
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
                 e.register(com.fatemagecraft.registry.ModMenus.EYES.get(), com.fatemagecraft.client.screen.EyeScreen::new));

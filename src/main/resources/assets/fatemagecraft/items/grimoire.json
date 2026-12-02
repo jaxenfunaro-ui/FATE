@@ -4,8 +4,16 @@
     "property": "minecraft:has_component",
     "component": "fatemagecraft:grimoire",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "fatemagecraft:item/grimoire_written"
+      "type": "minecraft:condition",
+      "property": "fatemagecraft:sacrament",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "fatemagecraft:item/grimoire_scripture"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "fatemagecraft:item/grimoire_written"
+      }
     },
     "on_false": {
       "type": "minecraft:model",

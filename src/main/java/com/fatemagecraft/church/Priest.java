@@ -31,9 +31,12 @@ import org.jspecify.annotations.Nullable;
 /**
  * A priest of the Holy Church keeping a chapel. He teaches the Baptism Rite, "the sole Mystery that
  * is freely taught to all members of the Church" (sneak-use him, no charge), and supplies the
- * Church's arms: Black Keys, the Ash Lock and Executor's vestments. Prices are a gap-fill.
+ * Church's arms: Black Keys, the Ash Lock and Executor's vestments, and one copy of the Temple's
+ * scripture. Prices, and selling the Temple at all, are a gap-fill.
  */
 public class Priest extends AbstractVillager implements com.geckolib.animatable.GeoEntity {
+    /** The author written into the Church's own grimoires. */
+    public static final String CHURCH = "The Holy Church";
     private final com.geckolib.animatable.instance.AnimatableInstanceCache geoCache = com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
     private static final com.geckolib.animation.RawAnimation IDLE = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.idle");
     private static final com.geckolib.animation.RawAnimation WALK = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.walk");
@@ -85,6 +88,9 @@ public class Priest extends AbstractVillager implements com.geckolib.animatable.
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), new ItemStack(ModItems.BLACK_KEY.get(), 4), 16, 0, 0f));
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 24), new ItemStack(ModItems.ASH_LOCK.get()), 2, 0, 0f));
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 32), new ItemStack(ModItems.EXECUTOR_VESTMENTS.get()), 2, 0, 0f));
+        // the Temple is not taught for nothing like the Baptism Rite: its scripture is sold, once
+        offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 40),
+                com.fatemagecraft.lineage.GrimoireItem.written(com.fatemagecraft.registry.ModMagecraft.TEMPLE.getId(), CHURCH, false), 1, 0, 0f));
     }
 
     @Override public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) { return null; }
