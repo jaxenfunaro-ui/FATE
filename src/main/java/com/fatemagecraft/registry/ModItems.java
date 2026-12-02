@@ -125,6 +125,33 @@ public final class ModItems {
         return ITEMS.registerSimpleBlockItem(block);
     }
 
+    /**
+     * A spawn egg for every mob of the mod, by entity id. Familiars are left out (one without a
+     * master comes apart), and so is the chaos puddle (it only exists as part of Nrvnqsr's fight).
+     */
+    public static final java.util.Map<String, DeferredItem<net.minecraft.world.item.SpawnEggItem>> SPAWN_EGGS = spawnEggs();
+
+    private static java.util.Map<String, DeferredItem<net.minecraft.world.item.SpawnEggItem>> spawnEggs() {
+        var map = new java.util.LinkedHashMap<String, DeferredItem<net.minecraft.world.item.SpawnEggItem>>();
+        java.util.function.BiConsumer<String, java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<?>>> egg = (name, type) ->
+                map.put(name, ITEMS.registerItem(name + "_spawn_egg", net.minecraft.world.item.SpawnEggItem::new, p -> p.spawnEgg(type.get())));
+        egg.accept("eye_merchant", ModEntities.EYE_MERCHANT);
+        egg.accept("the_dead", ModEntities.THE_DEAD);
+        egg.accept("ghoul", ModEntities.GHOUL);
+        egg.accept("dead_apostle", ModEntities.DEAD_APOSTLE);
+        egg.accept("michael_roa", ModEntities.MICHAEL_ROA);
+        egg.accept("nrvnqsr_chaos", ModEntities.NRVNQSR_CHAOS);
+        ModEntities.CHAOS_BEASTS.forEach((kind, type) -> egg.accept("chaos_" + kind.id, type));
+        egg.accept("executor", ModEntities.EXECUTOR);
+        egg.accept("priest", ModEntities.PRIEST);
+        egg.accept("narbareck", ModEntities.NARBARECK);
+        egg.accept("ciel", ModEntities.CIEL);
+        egg.accept("association_clerk", ModEntities.ASSOCIATION_CLERK);
+        egg.accept("enforcer", ModEntities.ENFORCER);
+        egg.accept("heretic_magus", ModEntities.HERETIC_MAGUS);
+        return map;
+    }
+
     public static List<DeferredItem<?>> all() {
         var list = new java.util.ArrayList<DeferredItem<?>>(List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
                 AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
@@ -138,6 +165,7 @@ public final class ModItems {
         list.add(EXECUTOR_VESTMENTS);
         list.add(SEVENTH_SCRIPTURE);
         list.addAll(MYSTIC_EYES.values());
+        list.addAll(SPAWN_EGGS.values());
         return list;
     }
 

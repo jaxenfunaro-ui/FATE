@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fatemagecraft:item/association_clerk_spawn_egg"
+  }
+}

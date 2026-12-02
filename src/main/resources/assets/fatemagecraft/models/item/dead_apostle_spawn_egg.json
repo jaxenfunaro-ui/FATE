@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fatemagecraft:item/dead_apostle_spawn_egg"
+  }
+}

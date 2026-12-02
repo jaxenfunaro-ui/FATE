@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fatemagecraft:item/nrvnqsr_chaos_spawn_egg"
+  }
+}
