@@ -62,6 +62,15 @@ public final class MagusCommand {
                         .executes(ctx -> info(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> info(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+                .then(Commands.literal("enroll").then(Commands.argument("department", StringArgumentType.word())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                Arrays.stream(com.fatemagecraft.association.Department.values()).map(com.fatemagecraft.association.Department::id), builder))
+                        .executes(ctx -> {
+                            String raw = StringArgumentType.getString(ctx, "department");
+                            var dept = Arrays.stream(com.fatemagecraft.association.Department.values()).filter(d -> d.id().equals(raw)).findFirst()
+                                    .orElseThrow(() -> UNKNOWN.create(raw));
+                            return com.fatemagecraft.association.Enrollment.enroll(ctx.getSource().getPlayerOrException(), dept) ? 1 : 0;
+                        })))
                 .then(Commands.literal("reroll").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(player().executes(ctx -> edit(ctx, (p, d) -> MagusAwakening.awaken(d, p.getRandom())))))
                 .then(Commands.literal("circuits").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -179,6 +188,10 @@ public final class MagusCommand {
         lines.add("§7Crest: §f%s".formatted(d.crest().map(c -> "%s, tier %d, %d stored".formatted(c.lineage(), c.tier(), c.storedCrafts().size())).orElse("none")));
         lines.add("§7Known crafts: §f%s".formatted(d.knownCrafts().isEmpty() ? "none"
                 : String.join(", ", d.knownCrafts().stream().map(Identifier::getPath).toList())));
+        var assoc = com.fatemagecraft.association.Admission.state(target);
+        lines.add("§7Association: §f%s".formatted(!assoc.member() ? "outsider" : "%s%s, %s%s".formatted(
+                assoc.magusRank().name().toLowerCase(java.util.Locale.ROOT), assoc.fes() ? " + fes" : "",
+                com.fatemagecraft.association.Department.of(assoc.department()).id(), assoc.color().isEmpty() ? "" : ", color " + assoc.color())));
         lines.add("§7Ambient Mana: §f%.0f%% §7(leyline %+.0f%%)".formatted(d.ambientMana() * 100, leyline * 100));
         for (String line : lines) source.sendSuccess(() -> Component.literal(line), false);
         return 1;

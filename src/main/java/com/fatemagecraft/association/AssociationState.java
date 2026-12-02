@@ -12,24 +12,27 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * @param fes        holds Fes: Festival, the honorary rank, beside the ladder
  * @param color      the Color Rank title ("red", "black"...), empty if none
  * @param rebirth    game time the Pride ceremony's rebirth completes; 0 when none is under way
+ * @param department the {@link Department} id; empty reads as General Fundamentals
  */
-public record AssociationState(int rank, long registered, boolean fes, String color, long rebirth) {
-    public static final AssociationState OUTSIDER = new AssociationState(0, 0, false, "", 0);
+public record AssociationState(int rank, long registered, boolean fes, String color, long rebirth, String department) {
+    public static final AssociationState OUTSIDER = new AssociationState(0, 0, false, "", 0, "");
 
     public static final MapCodec<AssociationState> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.optionalFieldOf("rank", 0).forGetter(AssociationState::rank),
             Codec.LONG.optionalFieldOf("registered", 0L).forGetter(AssociationState::registered),
             Codec.BOOL.optionalFieldOf("fes", false).forGetter(AssociationState::fes),
             Codec.STRING.optionalFieldOf("color", "").forGetter(AssociationState::color),
-            Codec.LONG.optionalFieldOf("rebirth", 0L).forGetter(AssociationState::rebirth)
+            Codec.LONG.optionalFieldOf("rebirth", 0L).forGetter(AssociationState::rebirth),
+            Codec.STRING.optionalFieldOf("department", "").forGetter(AssociationState::department)
     ).apply(i, AssociationState::new));
 
-    public AssociationState(int rank, long registered) { this(rank, registered, false, "", 0); }
+    public AssociationState(int rank, long registered) { this(rank, registered, false, "", 0, ""); }
 
     public MagusRank magusRank() { return MagusRank.of(rank); }
     public boolean member() { return rank > 0; }
-    public AssociationState withRank(MagusRank r) { return new AssociationState(r.ordinal(), registered, fes, color, rebirth); }
-    public AssociationState withFes() { return new AssociationState(rank, registered, true, color, rebirth); }
-    public AssociationState withColor(String c) { return new AssociationState(rank, registered, fes, c, rebirth); }
-    public AssociationState withRebirth(long t) { return new AssociationState(rank, registered, fes, color, t); }
+    public AssociationState withRank(MagusRank r) { return new AssociationState(r.ordinal(), registered, fes, color, rebirth, department); }
+    public AssociationState withFes() { return new AssociationState(rank, registered, true, color, rebirth, department); }
+    public AssociationState withColor(String c) { return new AssociationState(rank, registered, fes, c, rebirth, department); }
+    public AssociationState withDepartment(Department d) { return new AssociationState(rank, registered, fes, color, rebirth, d.id()); }
+    public AssociationState withRebirth(long t) { return new AssociationState(rank, registered, fes, color, t, department); }
 }

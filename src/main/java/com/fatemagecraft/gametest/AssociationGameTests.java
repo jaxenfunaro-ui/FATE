@@ -37,6 +37,7 @@ public final class AssociationGameTests {
         TESTS.register("association_admission", () -> TestArena.arena(AssociationGameTests::admission));
         TESTS.register("branch_chapter_structure", () -> TestArena.arena(AssociationGameTests::branchChapter));
         TESTS.register("association_promotion", () -> TestArena.arena(AssociationGameTests::promotion));
+        TESTS.register("association_departments", () -> TestArena.arena(AssociationGameTests::departments));
     }
 
     public static void register(IEventBus modBus) {
@@ -123,6 +124,31 @@ public final class AssociationGameTests {
         Promotion.review(p);
         h.assertTrue(Admission.state(p).magusRank() == MagusRank.GRAND && Admission.state(p).color().equals("red"),
                 "a fire magus at Grand takes Red: " + Admission.state(p).color());
+        h.succeed();
+    }
+
+    private static void departments(GameTestHelper h) {
+        ServerPlayer p = magus(h, true);
+        learn(ModAttachments.get(p), Admission.EXAM_CRAFTS);
+        Admission.invite(p);
+        var jewel = com.fatemagecraft.registry.ModMagecraft.JEWEL_BURST.get();
+        var gandr = com.fatemagecraft.registry.ModMagecraft.GANDR.get();
+        h.assertTrue(com.fatemagecraft.association.Department.of(p) == com.fatemagecraft.association.Department.GENERAL_FUNDAMENTALS
+                && com.fatemagecraft.association.Department.studyFactor(p, false) > 1f, "everyone begins in General Fundamentals, which speeds study");
+        var mineralogy = com.fatemagecraft.association.Department.MINERALOGY;
+        h.assertTrue(!com.fatemagecraft.association.Enrollment.enroll(p, mineralogy), "a Frame cannot leave it yet");
+        p.setData(ModAttachments.ASSOCIATION, Admission.state(p).withRank(MagusRank.COUNT));
+        h.assertTrue(!com.fatemagecraft.association.Enrollment.enroll(p, mineralogy), "enrollment is at a clerk's desk");
+        h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ASSOCIATION_CLERK.get(), new BlockPos(2, 1, 0));
+        h.assertTrue(com.fatemagecraft.association.Enrollment.enroll(p, mineralogy)
+                && com.fatemagecraft.association.Department.of(p) == mineralogy, "a Count enrolls in Mineralogy at the desk");
+        h.assertTrue(com.fatemagecraft.association.Department.costFactor(p, jewel) < 1f
+                && com.fatemagecraft.association.Department.costFactor(p, gandr) == 1f, "jewels come cheaper to a mineralogist, Gandr does not");
+        h.assertTrue(com.fatemagecraft.association.Enrollment.enroll(p, com.fatemagecraft.association.Department.INDIVIDUAL_FUNDAMENTALS)
+                && com.fatemagecraft.association.Department.costFactor(p,
+                com.fatemagecraft.registry.ModMagecraft.ORIGIN_BULLET.get()) < 1f, "faculties can be switched; Individual Fundamentals favours Origin crafts");
+        com.fatemagecraft.association.Enrollment.enroll(p, com.fatemagecraft.association.Department.MODERN_MAGECRAFT_THEORY);
+        h.assertTrue(com.fatemagecraft.association.Department.engraveDiscount(p) == 1, "Modern Magecraft Theory engraves for a level less");
         h.succeed();
     }
 

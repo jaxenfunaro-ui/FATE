@@ -131,7 +131,7 @@ public final class LineageService {
         if (!data.knows(craft.id())) return fail(player, "message.fatemagecraft.engrave_unknown", craft.displayName());
         if (crest.stores(craft.id())) return fail(player, "message.fatemagecraft.engrave_already", craft.displayName());
         if (crest.storedCrafts().size() >= crest.capacity()) return fail(player, "message.fatemagecraft.crest_full", crest.capacity());
-        int levels = engraveLevels(crest);
+        int levels = engraveLevels(crest) - com.fatemagecraft.association.Department.engraveDiscount(player);
         if (!player.hasInfiniteMaterials() && player.experienceLevel < levels) return fail(player, "message.fatemagecraft.not_enough_levels", levels);
         if (!PranaService.channel(player, data, craft.inscriptionCost() * 3, craft.element()).success())
             return fail(player, "message.fatemagecraft.insufficient_prana");
