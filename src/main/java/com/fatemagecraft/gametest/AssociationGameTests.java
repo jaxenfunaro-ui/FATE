@@ -41,6 +41,7 @@ public final class AssociationGameTests {
         TESTS.register("association_patents", () -> TestArena.arena(AssociationGameTests::patents));
         TESTS.register("sealing_designation", () -> TestArena.arena(AssociationGameTests::sealingDesignation));
         TESTS.register("heretic_bounties", () -> TestArena.arena(AssociationGameTests::hereticBounties));
+        TESTS.register("clock_tower_campus", () -> TestArena.arena(AssociationGameTests::campus));
     }
 
     public static void register(IEventBus modBus) {
@@ -229,6 +230,36 @@ public final class AssociationGameTests {
                 "a heretic's crest is bought back by its tier");
         h.assertTrue(p.getInventory().countItem(com.fatemagecraft.registry.ModItems.MAGIC_CREST.get()) == 1, "an honest family's crest is not taken");
 
+        h.succeed();
+    }
+
+    private static void campus(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var piece = new com.fatemagecraft.association.CampusPiece(level.getRandom(), o.getX(), o.getZ());
+        var bb = piece.getBoundingBox();
+        // a piece this size spans several chunks: build it chunk by chunk, as world generation does
+        for (int cx = bb.minX() >> 4; cx <= bb.maxX() >> 4; cx++)
+            for (int cz = bb.minZ() >> 4; cz <= bb.maxZ() >> 4; cz++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(cx, cz);
+                var box = new net.minecraft.world.level.levelgen.structure.BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(),
+                        chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box, chunk, o);
+            }
+        bb = piece.getBoundingBox();
+        h.assertTrue(level.getEntitiesOfClass(AssociationClerk.class, AABB.of(bb)).size() == 2, "clerks keep the registry desk and the records hall");
+        int gold = 0, faces = 0, shelves = 0, bars = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY() - 8, bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(Blocks.GOLD_BLOCK)) gold++;
+            if (b.is(Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.WHITE))) faces++;
+            if (b.is(Blocks.BOOKSHELF)) shelves++;
+            if (b.is(Blocks.IRON_BARS)) bars++;
+        }
+        h.assertTrue(faces == 80 && gold == 98, "four clock faces with gilded rims, and the finial: " + faces + "/" + gold);
+        h.assertTrue(shelves > 100 && bars == 25, "the records, and the sealed shaft: " + shelves + "/" + bars);
+        h.assertTrue(com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, false)))
+                && !com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, true))), "the Bounded Field turns away ordinary people, not magi");
         h.succeed();
     }
 

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:clock_tower_campus",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 480,
+  "padding": 48
+}

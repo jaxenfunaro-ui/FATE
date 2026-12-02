@@ -527,5 +527,6 @@
   "message.fatemagecraft.revoke_not_designated": "You are under no Sealing Designation",
   "message.fatemagecraft.revoke_fee": "Lifting a seal takes a contribution of %s emeralds",
   "message.fatemagecraft.revoked": "The Carillon Observatory lifts your Sealing Designation",
-  "message.fatemagecraft.bounty_paid": "The Association buys back %s heretic's crest(s): %s emeralds"
+  "message.fatemagecraft.bounty_paid": "The Association buys back %s heretic's crest(s): %s emeralds",
+  "message.fatemagecraft.campus_repels": "Something about this old university makes you want to be anywhere else"
 }
