@@ -377,6 +377,34 @@ const mobs = {
     drop('shirt_cuff_right', 'shirt_cuff_left');   // inside the coat's cuffs
     pose({ head: [4, 0, -4], arm_upper_right: [8, 0, 10], arm_lower_right: [20, 0, 0], arm_upper_left: [0, 0, -6], arm_lower_left: [10, 0, 0] });
   },
+
+  // Nrvnqsr Chaos: a tall man in a black trench coat that "fully covers his body"; "only his head and
+  // hands still retain their original form. Under his trench coat is a pure darkness". Short dark
+  // hair; the eyes of his beasts glint in the dark of the coat's opening.
+  nrvnqsr_chaos() {
+    body(0);
+    robe('coat', 0.8, true);
+    hair([[-3.6, 2.2, 1.0, 0], [-1.4, 2.4, 1.2, 0], [1.0, 2.4, 1.0, 0]], 24.6);
+    cube('head', 'hair_swept', [-3.3, 31.5, -2.8], [3.3, 32.1, 3.6], { r: [-5, 0, 0] });
+    pair('head', 'brow', [0.7, 28.7, -3.75], [2.8, 29.25, -3.45], { r: [0, 0, -10] }, false);
+    pair('head', 'eye_line', [0.9, 27.9, -3.6], [2.4, 28.2, -3.42], {}, false);
+    cube('head', 'mouth_line', [-1.2, 24.9, -3.6], [1.2, 25.15, -3.42]);
+    pair('head', 'cheek_shadow', [2.2, 25.6, -3.6], [3.0, 27.2, -3.42], {}, false);
+    // the coat: high turned-up collar, wide lapels, long skirts, and the void where a body should be
+    cube('chest', 'coat_collar_back', [-3.4, 22.6, 1.4], [3.4, 26.2, 2.4], { r: [-6, 0, 0], o: [0, 22.6, 2] });
+    pair('chest', 'coat_collar', [2.2, 22.4, -2.2], [3.8, 25.8, 2.2], { r: [0, 0, 10] }, false);
+    pair('chest', 'coat_lapel', [0.6, 17.5, -2.65], [3.2, 22.6, -2.15], { r: [0, 0, -10], o: [1.9, 20, -2.4] }, false);
+    cube('chest', 'void_chest', [-1.2, 17.2, -2.35], [1.2, 22.4, -2.05]);
+    cube('spine', 'void_waist', [-1.0, 12.6, -1.95], [1.0, 17.6, -1.65]);
+    [[-0.5, 20.6], [0.4, 19.1], [-0.3, 17.6], [0.5, 15.3], [-0.4, 13.6]].forEach(([x, y], i) =>
+      cube(y > 17.2 ? 'chest' : 'spine', 'beast_eye_core' + i, [x, y, y > 17.2 ? -2.45 : -2.05], [x + 0.4, y + 0.3, y > 17.2 ? -2.3 : -1.9]));
+    pair('arm_upper', 'coat_shoulder_pad', [4.0, 22.4, -1.9], [7.3, 23.0, 1.9]);
+    cube('spine', 'coat_belt', [-3.3, 13.4, -1.85], [3.3, 14.2, 1.85], { i: 0.1 });
+    // the skirts swing a little open: tar drips off the hem
+    [[-3.4, 1.2], [-1.1, 0.8], [1.6, 1.4], [3.0, 0.9]].forEach(([x, l], i) =>
+      cube('hips', 'chaos_drip' + i, [x, 0.8 - l, 1.9], [x + 0.5, 0.9, 2.4]));
+    pose({ head: [-4, 0, 0], arm_upper_right: [0, 0, 6], arm_upper_left: [0, 0, -6], arm_lower_right: [6, 0, 0], arm_lower_left: [6, 0, 0] });
+  },
 };
 
 if (!mobs[params.mob]) return 'unknown mob ' + params.mob;

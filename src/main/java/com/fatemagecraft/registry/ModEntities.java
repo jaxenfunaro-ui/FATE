@@ -75,6 +75,27 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Nrvnqsr Chaos, tenth Ancestor, and the chaos he is made of. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.NrvnqsrChaos>> NRVNQSR_CHAOS = ENTITIES.register("nrvnqsr_chaos",
+            id -> EntityType.Builder.<com.fatemagecraft.vampire.NrvnqsrChaos>of(com.fatemagecraft.vampire.NrvnqsrChaos::new, MobCategory.MONSTER)
+                    .sized(0.65f, 2.05f).eyeHeight(1.85f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final java.util.Map<com.fatemagecraft.vampire.ChaosBeast.Kind, DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.ChaosBeast>>> CHAOS_BEASTS = chaosBeasts();
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.ChaosPuddle>> CHAOS_PUDDLE = ENTITIES.register("chaos_puddle",
+            id -> EntityType.Builder.<com.fatemagecraft.vampire.ChaosPuddle>of(com.fatemagecraft.vampire.ChaosPuddle::new, MobCategory.MISC)
+                    .sized(0.9f, 0.25f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    private static java.util.Map<com.fatemagecraft.vampire.ChaosBeast.Kind, DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.ChaosBeast>>> chaosBeasts() {
+        var map = new java.util.EnumMap<com.fatemagecraft.vampire.ChaosBeast.Kind, DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.ChaosBeast>>>(com.fatemagecraft.vampire.ChaosBeast.Kind.class);
+        for (var kind : com.fatemagecraft.vampire.ChaosBeast.Kind.values())
+            map.put(kind, ENTITIES.register("chaos_" + kind.id,
+                    id -> EntityType.Builder.<com.fatemagecraft.vampire.ChaosBeast>of(com.fatemagecraft.vampire.ChaosBeast::new, MobCategory.MONSTER)
+                            .sized(kind.width, kind.height).clientTrackingRange(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, id))));
+        return map;
+    }
+
     /** Phase 11: a clerk of the Mage's Association, keeping a branch chapter. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.AssociationClerk>> ASSOCIATION_CLERK = ENTITIES.register("association_clerk",
             id -> EntityType.Builder.<com.fatemagecraft.association.AssociationClerk>of(com.fatemagecraft.association.AssociationClerk::new, MobCategory.MISC)
@@ -109,6 +130,9 @@ public final class ModEntities {
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
             e.put(MICHAEL_ROA.get(), com.fatemagecraft.vampire.MichaelRoa.attributes().build());
+            e.put(NRVNQSR_CHAOS.get(), com.fatemagecraft.vampire.NrvnqsrChaos.attributes().build());
+            e.put(CHAOS_PUDDLE.get(), com.fatemagecraft.vampire.ChaosPuddle.attributes().build());
+            CHAOS_BEASTS.forEach((kind, type) -> e.put(type.get(), kind.attributes().build()));
             e.put(THE_DEAD.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
             e.put(GHOUL.get(), com.fatemagecraft.vampire.Ghoul.attributes().build());
         });

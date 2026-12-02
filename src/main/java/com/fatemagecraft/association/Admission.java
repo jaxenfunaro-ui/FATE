@@ -60,6 +60,8 @@ public final class Admission {
         }
         p.setData(ModAttachments.ASSOCIATION, new AssociationState(MagusRank.FRAME.ordinal(), p.level().getGameTime()));
         p.level().playSound(null, p.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 0.8f, 1.2f);
+        int soul = d.elements().stream().sorted().findFirst().map(com.fatemagecraft.magus.Element::color).orElse(0xE7C15C);
+        com.fatemagecraft.vfx.MagicFx.glyphs(p.level(), p.position().add(0, 1.2, 0), 18, 0.7, soul);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.admitted." + route.get().name().toLowerCase(java.util.Locale.ROOT))
                 .withStyle(ChatFormatting.GOLD));
         p.sendSystemMessage(soulColor(d));

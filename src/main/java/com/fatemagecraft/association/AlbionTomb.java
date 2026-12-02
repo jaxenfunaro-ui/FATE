@@ -94,6 +94,7 @@ public final class AlbionTomb {
         p.setData(ModAttachments.ALBION_RETURN, Optional.of(GlobalPos.of(p.level().dimension(), p.blockPosition())));
         p.teleport(new TeleportTransition(tomb, Vec3.atBottomCenterOf(MAGISFAIR.offset(0, 1, -6)), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
         tomb.playSound(null, MAGISFAIR, SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1.5f, 0.6f);
+        com.fatemagecraft.vfx.MagicFx.shockwave(tomb, p.position().add(0, 0.1, 0), 3f, 0xE8DCC0);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.descended").withStyle(ChatFormatting.GOLD));
         return true;
     }

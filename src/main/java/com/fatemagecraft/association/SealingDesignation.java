@@ -68,6 +68,7 @@ public final class SealingDesignation {
     public static void designate(ServerPlayer p) {
         p.setData(ModAttachments.ASSOCIATION, Admission.state(p).withDesignated(true));
         p.level().playSound(null, p.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.AMBIENT, 2f, 0.4f);
+        com.fatemagecraft.vfx.MagicFx.shockwave(p.level(), p.position().add(0, 0.1, 0), 6f, 0x8A1A1E);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.designated").withStyle(ChatFormatting.DARK_RED));
     }
 

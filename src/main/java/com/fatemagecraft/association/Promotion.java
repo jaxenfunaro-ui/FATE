@@ -129,6 +129,7 @@ public final class Promotion {
         p.setData(ModAttachments.ASSOCIATION, s.withRebirth(0));
         p.setHealth(p.getMaxHealth());
         p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+        com.fatemagecraft.vfx.MagicFx.shockwave(p.level(), p.position().add(0, 0.1, 0), 4f, 0xF2F0FA);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.ceremony_rebirth").withStyle(ChatFormatting.AQUA));
         promote(p, MagusRank.PRIDE);
     }
@@ -139,6 +140,7 @@ public final class Promotion {
         if (title != null) s = s.withColor(title);
         p.setData(ModAttachments.ASSOCIATION, s);
         p.level().playSound(null, p.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1f, 1f);
+        com.fatemagecraft.vfx.MagicFx.glyphs(p.level(), p.position().add(0, 1.2, 0), 24, 0.9, 0xE7C15C);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.promoted", Component.translatable(rank.translationKey()))
                 .withStyle(ChatFormatting.GOLD));
         if (title != null) p.sendSystemMessage(Component.translatable("message.fatemagecraft.color_granted",

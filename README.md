@@ -287,7 +287,7 @@ The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk regi
 
 `/magus eyes <player> give <eye> | clear` puts an attuned eye in the slot; `/magus info` shows it.
 
-## Phase 9: Projection & Unlimited Blade Works (done; 3D models in progress)
+## Phase 9: Projection & Unlimited Blade Works (done)
 
 After the TYPE-MOON wiki's "Projection Magecraft", "Unlimited Blade Works", "Reality Marble", "Kanshou and Bakuya", "Rho Aias", "Caladbolg", "Hrunting" and "EMIYA" pages. Code in `.projection`; gap-fills are marked.
 
@@ -389,9 +389,62 @@ The vestments show on the body as a black cassock, and the Excarnation Rite brin
 
 Gap-fills, all mine: the blood cost and mist body of a double, the escape threshold, Narbareck coming in person, the seat ladder, the duel for Ciel's seat (the user's design), the Scripture's numbers, Roa waking in villagers, and the looks of Narbareck (manga only) and Roa beyond "originally had blonde hair". Ciel, Narbareck and Roa have GeckoLib rigs from the same `phase10_mobs.js`. The other Dead Apostle Ancestors are planned for later.
 
+### Nrvnqsr Chaos, tenth of the Twenty-seven
+
+Once the alchemist Fabro Rowan, now "a living mass of chaotic matter" holding 666 beasts in the Reality Marble inside his body, the Lair of the Beast King. He is "one and 666", and a boss bar counts his lives.
+
+- **Lives:** a blow to his body costs one life, because the chaos just reforms. A bane (fire, a holy rite, a Black Key) costs four, and the Seventh Holy Scripture costs sixty. Falls and suffocation cost nothing.
+- **His beasts** each carry lives: hounds and wolves (1 and 2), leopards (5), blue crows (1, flying), and the Phantasmal Species, a unicorn (30) and a winged lizard (40, flying). The Phantasmal Species shrug off half of any blow that isn't holy. When he gets serious, three crab-spiders (60 each) come out of his chest.
+- **Returning chaos:** a slain beast becomes a puddle of chaos that crawls back to give him its lives. Blades only splash it; a bane destroys it, and the lives in it with it. Idle beasts rejoin him.
+- **Moves:**
+  - Up close, a crocodile's jaws burst from his coat.
+  - At range, the **Soil of Genesis** (taught him by Roa) pins its prey and swallows it a little more each second, with a hundred of his lives away from him until it ends.
+  - He **devours** what he kills: animals give 1 life, villagers 6, players 10 plus a share of a magus's circuits.
+  - Pressed down to 250 lives, he condenses into the **999th Beast**. The lives it uses are spent, and when it falls he reforms with what's left.
+- **Daylight:** he is weakened by day but not burned. His Mystic Eyes of Enchantment are weak.
+- **Spawning: not decided yet.** For now he only appears through `/summon fatemagecraft:nrvnqsr_chaos`.
+
+Gap-fills, all mine: the life costs, which banes end chaos, beast stats, every threshold and cooldown, and the looks of the beasts beyond "black, the crows blue". Models come from `phase10_mobs.js` (Nrvnqsr) and `tools/blockbench/chaos_beasts.js` (the beasts, on the quadruped rig; the crow and the winged lizard get wings from `add_wing`).
+
 Left out: beast familiars, Idea Blood.
 
 Game tests are in `VampireGameTests`; `./gradlew runGameTestServer -Pfate_tests=fatemagecraft:<selector>` runs only the tests matching a selector.
+
+## Phase 11: the Clock Tower (done)
+
+After the TYPE-MOON wiki's "Clock Tower", "Mage's Association", "Clock Tower magus rankings" and "Spiritual Tomb of Albion" pages. Code in `.association`; every number is a gap-fill, and so is anything the wiki does not describe (marked below).
+
+### Joining and rising
+
+- **Admission.** The Clock Tower does not count self-taught magi as magi, so everyone starts as an **Outsider**. A clerk at an **External Branch Chapter** (small stone halls near plains, forests and taigas) runs the **Color Card Invitation**: a lineage's successor (a Magic Crest) or an outstanding talent (circuit quality 2.0+) skips the entrance exam, which asks for 3 known crafts. The ceremony reads the colour of your soul (your Elements and Origin) and registers you as a **Frame**.
+- **Ranks** (use the clerk to be reviewed; each review raises you at most one rank):
+
+| Rank | Needs |
+|------|-------|
+| Count | 4 crafts |
+| Cause | 6 crafts and a Magecraft of your own: a formula engraved in your crest, or a patent |
+| Pride | 8 crafts, crest tier 3, then the ceremony of death and rebirth (struck to 1 health, 5 s of darkness, reborn whole) |
+| Brand | 10 crafts, crest tier 6, circuit quality 2.0; brings a lesser Color Rank |
+| Grand | 12 crafts, crest tier 10, circuit quality 2.5 and Fes; brings a primary Color Rank |
+
+- **Fes**, the honorary rank, comes for a Reality Marble or Mystic Eyes of Gold rank or above. **Color Ranks**: red, blue and yellow above orange, purple, green and black; you get the one nearest the colour of your first Element.
+- **Departments.** Everyone starts in General Fundamentals (Mystile); from Count, sneak-use a clerk for the prospectus (or `/magus enroll <department>`). Each of the twelve keeps its canon second name, Lord and Faction. Teaching (gap-fill): Mineralogy, Zoology, Creation, Curses, Spiritual Evocation and Botany make their field's crafts 20% cheaper to chant; General Fundamentals studies 25% faster; Lore reads ancient tomes at full speed; Astromancy chants 20% cheaper at night; Individual Fundamentals favours your Origin's crafts; Modern Magecraft Theory engraves for a level less; Archaeology finds Albion's bubbles twice as often.
+- **Patents.** File a crest formula at a clerk for 5 emeralds (one holder per formula on the server; `/magus patent <craft>`). Royalties: an emerald a day per patent (a week banked at most) plus one each time another magus chants it, paid when you visit a clerk.
+
+### Sealing Designation
+
+- Two gifts that cannot be studied (a Reality Marble, Gold-rank Mystic Eyes or better, a crest at tier 10) bring a **Sealing Designation**, announced by the Carillon Observatory's bell. In your own Workshop you are a **Hermit** and left alone; anywhere else you are a **Philosopher**, and now and then a squad of two **Enforcers** comes for you. A contribution of 48 emeralds at a clerk lifts the seal (24 at the Observatory itself; `/magus revoke`).
+- **Heretic magi** roam the overworld at night. Slain, they leave their crests, which clerks buy back as bounties (6 emeralds a tier), as freelance Enforcers do.
+
+### The Clock Tower and the Spiritual Tomb of Albion
+
+- **The campus** is rare: Mystile's clock tower (four clock faces, a tiled spire) over a walled quad with a lecture hall and the records hall of the Department of Policies, two clerks, and a sealed shaft toward Albion. Its Bounded Field turns ordinary people dizzy and slow.
+- **Bubbles of Albion**: deep underground (below y 0), now and then a pocket of the Tomb surfaces beside a magus: a cavern walled in the dragon's bone, with crystals and a cache (gems, echo shards, dragon's breath, rarely a nether star). It rumbles 30 s before it sinks back and fills in.
+- **The Tomb itself** (dimension `fatemagecraft:albion`): campus clerks let magi of Count and above down. Od Vena is a cave world thick with Mana (80%), fossils and gems. At its centre stand **Magisfair**, the mining city, with the Composite Workshop **Criegula** and the Management clerk; the **Ancient Heart**, a hearth in walls nothing can break; and the **Carillon Observatory** in the dragon's head, its eyes alight under the great bell, joined by a ladder shaft. Coming back up costs 16 emeralds, or nothing for a Pride or higher (the permit); `/magus albion descend|ascend`. Canon does not describe Albion's Magical Beasts, so there are none yet.
+
+The clerk, the Enforcer and the heretic magus have GeckoLib rigs on the Phase 10 skeleton, built by `tools/blockbench/phase11_mobs.js` (gap-fill designs: canon shows none of them; the Enforcer dresses after Bazett). Promotions, the rebirth, a designation and the descent use the mod's own glyph and shockwave effects.
+
+Game tests are in `AssociationGameTests`. The test server loads no datapack dimensions, so Albion's places are tested by building them in the test world; the screenshot tour visits the real dimension.
 
 ## Mechanics
 
