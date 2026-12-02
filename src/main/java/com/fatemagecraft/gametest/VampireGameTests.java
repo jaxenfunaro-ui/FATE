@@ -61,6 +61,7 @@ public final class VampireGameTests {
         TESTS.register("burial_agency", () -> TestArena.arena(VampireGameTests::burialAgency));
         TESTS.register("seventh_seat", () -> TestArena.arena(VampireGameTests::seventhSeat));
         TESTS.register("michael_roa", () -> TestArena.arena(VampireGameTests::michaelRoa));
+        TESTS.register("nrvnqsr_chaos", () -> TestArena.arena(VampireGameTests::nrvnqsrChaos));
     }
 
     public static void register(IEventBus modBus) {
@@ -434,6 +435,52 @@ public final class VampireGameTests {
                 "the Seventh Holy Scripture disperses his soul: he never wakes again");
         level.setData(com.fatemagecraft.registry.ModAttachments.ROA, com.fatemagecraft.vampire.RoaCycle.UNBORN);
         h.succeed();
+    }
+
+    /** One and 666: lives for blows, beasts that carry lives home as chaos, the Soil, the maw, devouring and the 999th Beast. */
+    private static void nrvnqsrChaos(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = mortal(h, -3.5, 0.5, false);
+        var n = h.spawnWithNoFreeWill(ModEntities.NRVNQSR_CHAOS.get(), new BlockPos(0, 1, 0));
+        var V = com.fatemagecraft.vampire.NrvnqsrChaos.class;
+        h.assertTrue(n.lives() == 666, "he holds 666 lives");
+        n.hurtServer(level, level.damageSources().playerAttack(p), 50f);
+        h.assertTrue(n.lives() == 665 && n.getHealth() == n.getMaxHealth(), "a blow to the chaos costs one life and the body reforms");
+        n.setLives(600);
+        var hound = n.loose(com.fatemagecraft.vampire.ChaosBeast.Kind.HOUND, null);
+        h.assertTrue(hound != null && n.lives() == 599 && n.getUUID().equals(hound.owner()), "a loosed hound carries a life");
+        hound.hurtServer(level, level.damageSources().playerAttack(p), 1000f);
+        var puddles = level.getEntitiesOfClass(com.fatemagecraft.vampire.ChaosPuddle.class, n.getBoundingBox().inflate(8));
+        h.assertTrue(puddles.size() == 1 && puddles.get(0).lives() == 1, "slain, it falls back into chaos");
+        var puddle = puddles.get(0);
+        h.assertTrue(!puddle.hurtServer(level, level.damageSources().playerAttack(p), 50f), "which a blade only splashes");
+        puddle.hurtServer(level, level.damageSources().magic(), 50f);
+        h.assertTrue(!puddle.isAlive(), "but a holy rite ends, lives and all");
+
+        var home = h.spawnWithNoFreeWill(ModEntities.CHAOS_PUDDLE.get(), new BlockPos(0, 1, 0));
+        home.carry(n, 7);
+        var pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 1, 3));
+        n.soil(level, pig);
+        h.assertTrue(pig.hasEffect(ModEffects.SOIL_OF_GENESIS) && n.lives() == 499, "the Soil of Genesis pins its prey with a hundred lives");
+        var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(-2, 1, 3));
+        float before = villager.getHealth();
+        n.maw(level, villager);
+        h.assertTrue(villager.getHealth() < before, "a beast's jaws burst from his coat");
+        n.killedEntity(level, villager, level.damageSources().mobAttack(n));
+        h.assertTrue(n.lives() == 505, "and what he kills he devours");
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(home.isRemoved() && n.lives() == 512, "chaos that reaches him gives its lives back, lives " + n.lives());
+            n.setLives(200);
+            n.condense(level, p);
+            var beasts = level.getEntitiesOfClass(com.fatemagecraft.vampire.ChaosBeast.class, n.getBoundingBox().inflate(4),
+                    b -> b.kind() == com.fatemagecraft.vampire.ChaosBeast.Kind.BEAST_999);
+            h.assertTrue(beasts.size() == 1 && n.isInvisible() && n.lives() == 1, "hard pressed, he condenses into the 999th Beast");
+            beasts.get(0).hurtServer(level, level.damageSources().playerAttack(p), 10000f);
+            h.assertTrue(!n.isInvisible() && n.isAlive() && n.lives() == 1, "it falls, and he reforms with what is left");
+            n.hurtServer(level, level.damageSources().playerAttack(p), 1f);
+            h.assertTrue(!n.isAlive(), "and when the last life ends, so does he");
+            h.succeed();
+        });
     }
 
     private static void playerVampirism(GameTestHelper h) {

@@ -59,6 +59,10 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> PURIFIED = EFFECTS.register("purified",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xCFE8FF));
 
+    /** Soil of Genesis: Nrvnqsr Chaos's cage of chaos mud. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SoilOfGenesisEffect> SOIL_OF_GENESIS =
+            EFFECTS.register("soil_of_genesis", com.fatemagecraft.effect.SoilOfGenesisEffect::new);
+
     /** Excarnation Rite: crows picking the Key's target apart. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.ExcarnationEffect> EXCARNATION =
             EFFECTS.register("excarnation", com.fatemagecraft.effect.ExcarnationEffect::new);

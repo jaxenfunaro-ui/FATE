@@ -151,9 +151,12 @@ public class DeadApostle extends TheDead {
 
     @Override
     public boolean killedEntity(ServerLevel level, LivingEntity entity, DamageSource source) {
-        if (entity instanceof Villager) raiseDead(level, entity);
+        if (entity instanceof Villager && raisesDead()) raiseDead(level, entity);
         return super.killedEntity(level, entity, source);
     }
+
+    /** Whether what it kills rises as its Dead. */
+    protected boolean raisesDead() { return true; }
 
     /** The victim's body and soul die and it rises as the Dead, bound to this vampire. */
     public @Nullable TheDead raiseDead(ServerLevel level, LivingEntity victim) {

@@ -179,6 +179,10 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.NARBARECK.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "narbareck") ? "narbareck" : "eye_merchant"));
         // The Temple is drawn by its VFX rings; the entity itself has no body.
         event.registerEntityRenderer(ModEntities.TEMPLE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.NRVNQSR_CHAOS.get(), c -> vampire(c, hasRig(c, "nrvnqsr_chaos") ? "nrvnqsr_chaos" : "dead_apostle"));
+        event.registerEntityRenderer(ModEntities.CHAOS_PUDDLE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);   // its chaos smoke is all there is to see
+        ModEntities.CHAOS_BEASTS.forEach((kind, type) -> event.registerEntityRenderer(type.get(),
+                c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "chaos_" + kind.id) ? "chaos_" + kind.id : "eye_merchant")));
         event.registerEntityRenderer(ModEntities.ALBION_BUBBLE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerBlockEntityRenderer(com.fatemagecraft.registry.ModBlockEntities.RITUAL_PEDESTAL.get(), com.fatemagecraft.client.vfx.PedestalRenderer::new);
         com.fatemagecraft.familiar.FamiliarTypes.all().values().forEach(h ->
