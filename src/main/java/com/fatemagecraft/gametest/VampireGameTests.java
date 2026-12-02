@@ -60,6 +60,7 @@ public final class VampireGameTests {
         TESTS.register("body_double", () -> TestArena.arena(VampireGameTests::bodyDouble));
         TESTS.register("burial_agency", () -> TestArena.arena(VampireGameTests::burialAgency));
         TESTS.register("seventh_seat", () -> TestArena.arena(VampireGameTests::seventhSeat));
+        TESTS.register("michael_roa", () -> TestArena.arena(VampireGameTests::michaelRoa));
     }
 
     public static void register(IEventBus modBus) {
@@ -397,6 +398,42 @@ public final class VampireGameTests {
             h.assertTrue(hunter != null && hunter.isQuarry(vampire) && !hunter.isQuarry(p), "on the hunt, Ciel goes for vampires only");
             h.succeed();
         });
+    }
+
+    /** Roa wakes in a host, breeds the Dead, reincarnates when killed, and is ended only by the Scripture. */
+    private static void michaelRoa(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        level.setData(com.fatemagecraft.registry.ModAttachments.ROA, com.fatemagecraft.vampire.RoaCycle.UNBORN);
+        var host = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(0, 1, 0));
+        var roa = com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(host));
+        h.assertTrue(roa != null && host.isRemoved() && roa.isLord(), "the Serpent wakes in a villager host");
+        var other = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(4, 1, 0));
+        h.assertTrue(com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(other)) == null, "and there is only ever one of him");
+
+        TheDead worker = h.spawnWithNoFreeWill(ModEntities.THE_DEAD.get(), new BlockPos(2, 1, 3));
+        worker.setSire(roa.getUUID());
+        roa.setBlood(50);
+        worker.killedEntity(level, other, level.damageSources().mobAttack(worker));
+        h.assertTrue(level.getEntities(EntityTypeTest.forClass(TheDead.class), d -> roa.getUUID().equals(d.sire())).size() == 2
+                && roa.blood() > 50, "what his Dead kill rises as his, and feeds him");
+
+        roa.hurtServer(level, level.damageSources().magic(), 10000f);
+        h.assertTrue(!roa.isAlive() && com.fatemagecraft.vampire.RoaCycle.of(level).phase() == com.fatemagecraft.vampire.RoaCycle.Phase.WAITING,
+                "killed by anything else, he waits to wake again");
+        var next = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(-4, 1, 0));
+        var reborn = com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(next));
+        h.assertTrue(reborn != null, "and does, in a new host");
+
+        ServerPlayer p = mortal(h, 0.5, -3.5, false);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 600));
+        reborn.setHealth(5);
+        com.fatemagecraft.church.SeventhScriptureItem.drive(p, reborn, reborn.position());
+        var last = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(-4, 1, 4));
+        h.assertTrue(!reborn.isAlive() && com.fatemagecraft.vampire.RoaCycle.of(level).phase() == com.fatemagecraft.vampire.RoaCycle.Phase.ENDED
+                && com.fatemagecraft.vampire.RoaCycle.awaken(level, java.util.List.of(last)) == null,
+                "the Seventh Holy Scripture disperses his soul: he never wakes again");
+        level.setData(com.fatemagecraft.registry.ModAttachments.ROA, com.fatemagecraft.vampire.RoaCycle.UNBORN);
+        h.succeed();
     }
 
     private static void playerVampirism(GameTestHelper h) {

@@ -69,6 +69,12 @@ public final class ModEntities {
                     .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
+    /** Phase 10 extras: Michael Roa Valdamjong, the reincarnating "Extra" Ancestor. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.vampire.MichaelRoa>> MICHAEL_ROA = ENTITIES.register("michael_roa",
+            id -> EntityType.Builder.<com.fatemagecraft.vampire.MichaelRoa>of(com.fatemagecraft.vampire.MichaelRoa::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).eyeHeight(1.74f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
     /** Phase 11: a clerk of the Mage's Association, keeping a branch chapter. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.AssociationClerk>> ASSOCIATION_CLERK = ENTITIES.register("association_clerk",
             id -> EntityType.Builder.<com.fatemagecraft.association.AssociationClerk>of(com.fatemagecraft.association.AssociationClerk::new, MobCategory.MISC)
@@ -102,6 +108,7 @@ public final class ModEntities {
         modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) ->
                 e.register(HERETIC_MAGUS.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                         net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            e.put(MICHAEL_ROA.get(), com.fatemagecraft.vampire.MichaelRoa.attributes().build());
                         net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
                         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->

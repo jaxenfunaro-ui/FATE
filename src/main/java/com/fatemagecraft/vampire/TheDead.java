@@ -66,6 +66,13 @@ public class TheDead extends Zombie implements com.geckolib.animatable.GeoEntity
         } else targetSelector.enableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.TARGET);
     }
 
+    /** The Dead of Michael Roa make more of his kind from what they kill, and feed him. */
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+        if (entity instanceof Villager && sire != null && level.getEntity(sire) instanceof MichaelRoa roa) roa.tribute(level, entity);
+        return super.killedEntity(level, entity, source);
+    }
+
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);

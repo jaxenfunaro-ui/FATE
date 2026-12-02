@@ -169,6 +169,7 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.THE_DEAD.get(), c -> vampire(c, "the_dead"));
         event.registerEntityRenderer(ModEntities.GHOUL.get(), c -> vampire(c, "ghoul"));
         event.registerEntityRenderer(ModEntities.DEAD_APOSTLE.get(), c -> vampire(c, "dead_apostle"));
+        event.registerEntityRenderer(ModEntities.MICHAEL_ROA.get(), c -> vampire(c, hasRig(c, "michael_roa") ? "michael_roa" : "dead_apostle"));
         event.registerEntityRenderer(ModEntities.EXECUTOR.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "executor") ? "executor" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.ENFORCER.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "enforcer") ? "enforcer" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.HERETIC_MAGUS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "heretic_magus") ? "heretic_magus" : "eye_merchant"));

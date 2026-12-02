@@ -55,6 +55,12 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Michael Roa's reincarnation, kept on the overworld. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.vampire.RoaCycle>> ROA = ATTACHMENTS.register("roa",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.RoaCycle.UNBORN)
+                    .serialize(com.fatemagecraft.vampire.RoaCycle.MAP_CODEC)
+                    .build());
+
     public static final Supplier<AttachmentType<com.fatemagecraft.vampire.VampireState>> VAMPIRE = ATTACHMENTS.register("vampire",
             () -> AttachmentType.builder(() -> com.fatemagecraft.vampire.VampireState.HUMAN)
                     .serialize(com.fatemagecraft.vampire.VampireState.MAP_CODEC)

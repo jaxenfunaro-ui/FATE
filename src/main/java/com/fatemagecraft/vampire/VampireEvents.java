@@ -36,6 +36,12 @@ public final class VampireEvents {
         }
     }
 
+    @SubscribeEvent
+    static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel sl && sl.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                && sl.getGameTime() % 20 == 0) RoaCycle.second(sl);
+    }
+
     /** A body gone to mist while its master rides a double takes no harm. */
     @SubscribeEvent
     static void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
@@ -64,6 +70,7 @@ public final class VampireEvents {
                 if (Vampirism.state(p).sire().filter(dead::equals).isPresent()) Vampirism.free(p);
             if (event.getSource().getEntity() instanceof ServerPlayer slayer)
                 com.fatemagecraft.church.BurialAgency.slew(slayer, apostle);
+            if (apostle instanceof MichaelRoa roa) RoaCycle.died(sl, roa);
         }
         if (event.getEntity() instanceof ServerPlayer victim && event.getSource().getEntity() instanceof DeadApostle killer)
             Vampirism.killedBy(victim, killer);
