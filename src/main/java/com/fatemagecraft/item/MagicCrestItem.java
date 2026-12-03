@@ -46,7 +46,7 @@ public class MagicCrestItem extends Item {
             sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.not_awakened").withStyle(ChatFormatting.GRAY));
             return InteractionResult.FAIL;
         }
-        if (data.crest().isPresent()) {
+        if (data.crest().isPresent() || com.fatemagecraft.matou.Matou.state(sp).carrier()) {   // Crest Worms take the crest's place
             sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.crest_occupied").withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }

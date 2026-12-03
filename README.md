@@ -465,6 +465,14 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 - **Illusions do not work** on the worms: Mystic Eyes of Illusion cannot reach them.
 - The Blade Wing and Giant Worms borrow the Crest Worm's rig until their own models are made.
 
+### Crest Worm implantation
+
+- The Crest Worms are the Matou Magic Crest, carved into the body. Two ways in: crouch on a **Worm Pit** that holds 16 or more worms for 5 s (the Matou way; it puts in 16), or crouch on a **Ritual Circle** and use a stack of Crest Worms you bred (the self-made way; the whole stack goes in). A quarter of the worms merge into the nerves. A body holds 64 at most. Doses, times and shares are gap-fills.
+- **What they give:** forced magic: one circuit per two worms, and a non-magus is awakened. Shadow Tendril and the Crest Worms craft are carved into the body. The element turns to Water, and Gandr is barred.
+- **What they cost:** a weaker body that slowly decays: one heart-half of max health per 8 worms and one more per day carried, at most 14. The worms eat 0.05 prana per worm each second; starved, they eat your flesh (1 damage every 5 s). The first 5 minutes are painful acclimatization (damage, Nausea, Slowness every 3 s). All numbers are gap-fills.
+- **They take the Magic Crest's place:** a crest bearer cannot be implanted, and a carrier cannot graft a crest (gap-fill).
+- **The Baptism Rite** burns out every worm but the ones in the nerves, for every carrier within its reach, the singer too. The circuits those worms forced go with them. Canon cut Kariya's worms off with Command Spells, which wait for the Grail War; using the Rite is the gap-fill.
+
 Game tests are in `MatouGameTests`.
 
 ## Mechanics

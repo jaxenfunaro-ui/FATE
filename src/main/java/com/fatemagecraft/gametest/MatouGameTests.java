@@ -23,6 +23,9 @@ import com.fatemagecraft.eye.MysticEyeType;
 import com.fatemagecraft.familiar.FamiliarEntity;
 import com.fatemagecraft.familiar.FamiliarKind;
 import com.fatemagecraft.familiar.FamiliarTypes;
+import com.fatemagecraft.magus.MagicCrest;
+import com.fatemagecraft.matou.MatouEvents;
+import com.fatemagecraft.matou.MatouState;
 import com.fatemagecraft.matou.WormCocoonBlockEntity;
 import com.fatemagecraft.matou.WormItems;
 import com.fatemagecraft.matou.WormNestBlockEntity;
@@ -30,6 +33,7 @@ import com.fatemagecraft.registry.ModBlocks;
 import com.fatemagecraft.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,6 +54,8 @@ public final class MatouGameTests {
         TESTS.register("matou_absorption", () -> TestArena.arena(MatouGameTests::absorption));
         TESTS.register("matou_worm_breeding", () -> TestArena.arena(MatouGameTests::wormBreeding));
         TESTS.register("matou_worm_breeds", () -> TestArena.arena(MatouGameTests::wormBreeds));
+        TESTS.register("matou_implantation", () -> TestArena.arena(MatouGameTests::implantation));
+        TESTS.register("matou_carrier", () -> TestArena.arena(MatouGameTests::carrier));
     }
 
     public static void register(IEventBus modBus) {
@@ -191,6 +197,86 @@ public final class MatouGameTests {
         h.assertTrue(EyeService.reaches(p, worm, MysticEyeType.BINDING), "other eyes still reach them");
         h.assertTrue(EyeService.reaches(p, cow, MysticEyeType.ILLUSION), "illusions still work on other creatures");
         worm.discard();
+        h.succeed();
+    }
+
+    /** The pit and the self-made ritual both implant; a crest bearer is refused, and a carrier cannot graft one. */
+    private static void implantation(GameTestHelper h) {
+        BlockPos pitPos = new BlockPos(0, 1, 0);
+        h.setBlock(pitPos, ModBlocks.WORM_PIT.get());
+        WormNestBlockEntity pit = (WormNestBlockEntity) h.getBlockEntity(pitPos, WormNestBlockEntity.class);
+        for (int i = 0; i < MatouEvents.PIT_DOSE; i++) pit.addWorm();
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        Vec3 top = h.absoluteVec(new Vec3(0.5, 2, 0.5));
+        p.snapTo(top.x, top.y, top.z, 0, 0);
+        MagusData d = ModAttachments.get(p);
+        d.setAwakened(false);
+        int circuits = d.circuitQuantity();
+        MatouEvents.pit(p);
+        h.assertTrue(!Matou.state(p).carrier(), "standing in the pit is not enough");
+        p.setShiftKeyDown(true);
+        for (int i = 0; i < MatouEvents.PIT_SECONDS; i++) MatouEvents.pit(p);
+        MatouState s = Matou.state(p);
+        h.assertTrue(s.crestWorms() == MatouEvents.PIT_DOSE && s.nerveWorms() == MatouEvents.PIT_DOSE / Matou.NERVE_SHARE, "the pit implants a dose");
+        h.assertTrue(pit.worms() == 0, "the worms leave the pit");
+        h.assertTrue(d.isAwakened() && d.circuitQuantity() == circuits + MatouEvents.PIT_DOSE / Matou.WORMS_PER_CIRCUIT, "they force circuits open");
+        h.assertTrue(d.knows(ModMagecraft.SHADOW_TENDRIL.get().id()) && d.knows(ModMagecraft.CREST_WORMS.get().id()), "and carve the Matou crafts in");
+        h.assertTrue(s.pain() > 0, "acclimatization hurts");
+        p.setItemInHand(InteractionHand.MAIN_HAND, com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(1, "Test", java.util.List.of(), 0)));
+        h.assertTrue(ModItems.MAGIC_CREST.get().use(h.getLevel(), p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL && d.crest().isEmpty(),
+                "the worms hold the crest's place");
+
+        BlockPos circle = new BlockPos(3, 1, 0);
+        h.setBlock(circle, ModBlocks.RITUAL_CIRCLE.get());
+        ServerPlayer q = magus(h, 3.5, 0.5);
+        q.setShiftKeyDown(true);
+        q.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);   // creative keeps the stack
+        q.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CREST_WORM.get(), 8));
+        ModItems.CREST_WORM.get().use(h.getLevel(), q, InteractionHand.MAIN_HAND);
+        h.assertTrue(Matou.state(q).crestWorms() == 8 && Matou.state(q).nerveWorms() == 2 && q.getMainHandItem().isEmpty(),
+                "the self-made ritual implants the worms you bred");
+
+        ServerPlayer bearer = magus(h, -3.5, 0.5);
+        ModAttachments.get(bearer).setCrest(new MagicCrest(1, "Test", java.util.List.of(), 0));
+        h.assertTrue(Matou.implant(bearer, 8, 2) == 0 && !Matou.state(bearer).carrier(), "a crest bearer is refused");
+        h.succeed();
+    }
+
+    /** A frail, decaying, hungry body; the Baptism Rite burns out all but the nerve worms. */
+    private static void carrier(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.connection.markClientLoaded();
+        MagusData d = ModAttachments.get(p);
+        float fullHealth = p.getMaxHealth();
+        int circuits = d.circuitQuantity();
+        Matou.implant(p, 32, 8);
+        p.setData(ModAttachments.MATOU, Matou.state(p).withPain(0).withCarried(48000));
+        d.setMana(d.manaCapacity());
+        float mana = d.mana() + d.od();
+        Matou.tick(p);
+        h.assertTrue(p.getMaxHealth() == fullHealth - (32 / 8 + 2), "the worms and two days of decay weaken the body");
+        h.assertTrue(d.mana() + d.od() < mana, "the worms eat prana");
+
+        d.setMana(0);
+        d.setOd(0);
+        p.setHealth(10f);
+        p.tickCount = 100;
+        p.damageCooldownTime = 0;   // the implantation's hurt still guards this tick
+        Matou.tick(p);
+        h.assertTrue(p.getHealth() < 10f, "starved, they eat flesh");
+
+        ServerPlayer priest = magus(h, 3.5, 0.5);
+        ModMagecraft.BAPTISM_RITE.get().perform(priest, level, ModAttachments.get(priest), 1f);
+        MatouState s = Matou.state(p);
+        h.assertTrue(s.crestWorms() == 8 && s.nerveWorms() == 8, "the Baptism Rite burns out all but the nerve worms");
+        h.assertTrue(d.circuitQuantity() == circuits + 16 / 4, "the circuits they forced go with them");
+        h.assertTrue(Matou.barsCurses(p), "the nerve worms stay, and so does the bar on Curses");
+        h.assertTrue(Matou.burnOut(p) == 0, "a second rite finds nothing more to burn");
+        p.setData(ModAttachments.MATOU, MatouState.NONE);
+        Matou.tick(p);
+        h.assertTrue(p.getMaxHealth() == fullHealth, "with no worms the body is whole");
         h.succeed();
     }
 }

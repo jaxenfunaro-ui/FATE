@@ -23,13 +23,24 @@ import net.minecraft.world.phys.Vec3;
 public final class WormItems {
     private WormItems() {}
 
-    /** A Crest Worm: used, it is let loose as a familiar (30 s, as the Crest Worms craft); bred in jars; implanted in step 3. */
+    /**
+     * A Crest Worm: used, it is let loose as a familiar (30 s, as the Crest Worms craft); bred in jars.
+     * Used crouching on a Ritual Circle, the whole stack is implanted into the user, the self-made way
+     * (a quarter of them into the nerves) [gap-fill: canon shows only the Matou pit].
+     */
     public static final class CrestWorm extends Item {
         public CrestWorm(Properties p) { super(p); }
 
         @Override
         public InteractionResult use(Level level, Player player, InteractionHand hand) {
             if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
+            ItemStack stack = player.getItemInHand(hand);
+            if (player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer sp
+                    && com.fatemagecraft.eye.EyeRitual.circleUnder(sp) != null) {
+                int took = Matou.implant(sp, stack.getCount(), stack.getCount() / Matou.NERVE_SHARE);
+                stack.consume(took, sp);
+                return took > 0 ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
+            }
             Vec3 look = player.getViewVector(1f);
             FamiliarEntity.spawn(sl, FamiliarTypes.of(FamiliarKind.CREST_WORM), player, player.position().add(look.x * 1.2, 0.1, look.z * 1.2));
             player.getItemInHand(hand).consume(1, player);
