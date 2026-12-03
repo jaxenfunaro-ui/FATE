@@ -93,6 +93,13 @@ public final class ModAttachments {
                     .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("built"))
                     .build());
 
+    /** The Crest Worms a player carries (Phase 12), saved and kept through death: the worms live on in the body. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.matou.MatouState>> MATOU = ATTACHMENTS.register("matou",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.matou.MatouState.NONE)
+                    .serialize(com.fatemagecraft.matou.MatouState.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

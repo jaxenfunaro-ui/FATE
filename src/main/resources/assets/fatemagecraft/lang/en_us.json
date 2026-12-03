@@ -212,6 +212,8 @@
   "magecraft.fatemagecraft.stillness": "Stillness",
   "magecraft.fatemagecraft.baptism_rite": "Baptism Rite",
   "magecraft.fatemagecraft.temple": "Temple",
+  "magecraft.fatemagecraft.shadow_tendril": "Shadow Tendril",
+  "message.fatemagecraft.worms_bar_curses": "The Crest Worms' Absorption will not let you chant a Curse.",
   "message.fatemagecraft.temple_keys": "A Temple is staked out with %s Black Keys",
   "entity.fatemagecraft.temple": "Temple",
   "entity.fatemagecraft.executor": "Executor",

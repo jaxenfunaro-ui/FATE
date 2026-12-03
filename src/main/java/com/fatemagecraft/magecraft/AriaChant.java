@@ -138,6 +138,10 @@ public final class AriaChant {
                     Component.translatable(craft.origin().translationKey())).withStyle(ChatFormatting.GRAY));
             return false;
         }
+        if (craft == com.fatemagecraft.registry.ModMagecraft.GANDR.get() && com.fatemagecraft.matou.Matou.barsCurses(player)) {
+            overlay(player, Component.translatable("message.fatemagecraft.worms_bar_curses").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
         if (player.hasEffect(com.fatemagecraft.registry.ModEffects.TABOO)) {
             overlay(player, Component.translatable("message.fatemagecraft.taboo_forbids").withStyle(ChatFormatting.DARK_PURPLE));
             return false;

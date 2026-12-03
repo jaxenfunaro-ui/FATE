@@ -79,6 +79,10 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.church.Sacraments.Temple> TEMPLE =
             CRAFTS.register("temple", com.fatemagecraft.church.Sacraments.Temple::new);
 
+    // ---- The Matou family (Phase 12) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.matou.MatouCrafts.ShadowTendril> SHADOW_TENDRIL =
+            CRAFTS.register("shadow_tendril", com.fatemagecraft.matou.MatouCrafts.ShadowTendril::new);
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

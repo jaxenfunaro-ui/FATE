@@ -446,6 +446,18 @@ The clerk, the Enforcer and the heretic magus have GeckoLib rigs on the Phase 10
 
 Game tests are in `AssociationGameTests`. The test server loads no datapack dimensions, so Albion's places are tested by building them in the test world; the screenshot tour visits the real dimension.
 
+## Phase 12: the Matou (in progress)
+
+After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Matou", "Shinji Matou" and "Byakuya Matou" pages. Code in `.matou`. Everything tied to the Holy Grail War and the five Matou characters waits for later (see ROADMAP.md).
+
+### Absorption
+
+- The Matou attribute is Absorption, "to bind something to one's self". **Shadow Tendril** (Sakura's spell): a shadow spear that stabs what you look at (14 blocks), holds it fast (heavy Slowness and Weakness, 4 s) and drains its prana into you: a magus loses mana, then Od; any other creature gives up life force as prana (gap-fill). Range, damage, hold and drain are gap-fills, and so is the craft's Water element.
+- **Crest Worms** in the body (kept through death) bar Curses: a carrier cannot chant Gandr, as Zouken cannot.
+- Implantation turns the element to **Water**, as it did Sakura's (gap-fill: canon has only her case, so every carrier becomes Water alone).
+
+Game tests are in `MatouGameTests`.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
