@@ -106,6 +106,13 @@ public final class ModAttachments {
                     .serialize(com.fatemagecraft.matou.Puppet.MAP_CODEC)
                     .build());
 
+    /** A body become worms (Phase 12), saved and kept through death: the soul outlives the body. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.matou.WormBodyState>> WORM_BODY = ATTACHMENTS.register("worm_body",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.matou.WormBodyState.NONE)
+                    .serialize(com.fatemagecraft.matou.WormBodyState.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

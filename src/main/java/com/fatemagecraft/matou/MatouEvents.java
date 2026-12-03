@@ -29,6 +29,13 @@ public final class MatouEvents {
         Matou.tick(p);
         pit(p);
         Puppets.tick(p);
+        WormBody.tick(p);
+    }
+
+    /** A worm body struck down scatters into Blood Worms instead of dying. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    public static void onFatal(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && WormBody.onFatal(p, event.getSource())) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -67,7 +74,9 @@ public final class MatouEvents {
         int secs = IN_PIT.merge(p.getUUID(), 1, Integer::sum);
         if (secs < PIT_SECONDS) return;
         IN_PIT.remove(p.getUUID());
-        int took = Matou.implant(p, PIT_DOSE, PIT_DOSE / Matou.NERVE_SHARE);
+        // already full of worms: the pit makes the whole body worms (see WormBody)
+        int took = Matou.state(p).crestWorms() >= Matou.MAX_WORMS ? (WormBody.become(p) ? PIT_DOSE : 0)
+                : Matou.implant(p, PIT_DOSE, PIT_DOSE / Matou.NERVE_SHARE);
         for (int i = 0; i < took; i++) pit.takeWorm();
     }
 }

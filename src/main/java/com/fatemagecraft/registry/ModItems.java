@@ -128,6 +128,7 @@ public final class ModItems {
             com.fatemagecraft.matou.WormItems.SpineWorm::new, p -> p.stacksTo(16));
     public static final DeferredItem<com.fatemagecraft.matou.AlchemyNotesItem> ALCHEMY_NOTES = ITEMS.registerItem("alchemy_notes",
             com.fatemagecraft.matou.AlchemyNotesItem::new, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<?> SOUL_WORM = ITEMS.registerSimpleBlockItem(ModBlocks.SOUL_WORM, p -> p.stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<?> WORM_JAR = block(ModBlocks.WORM_JAR);
     public static final DeferredItem<?> WORM_PIT = block(ModBlocks.WORM_PIT);
     public static final DeferredItem<?> WORM_COCOON = block(ModBlocks.WORM_COCOON);
@@ -180,7 +181,7 @@ public final class ModItems {
         list.add(BLACK_BLOOD);
         list.add(EXECUTOR_VESTMENTS);
         list.add(SEVENTH_SCRIPTURE);
-        list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, SPINE_WORM, ALCHEMY_NOTES, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON));
+        list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, SPINE_WORM, ALCHEMY_NOTES, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON, SOUL_WORM));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

@@ -29,6 +29,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.matou.WormCocoonBlockEntity>> WORM_COCOON =
             TYPES.register("worm_cocoon", () -> new BlockEntityType<>(com.fatemagecraft.matou.WormCocoonBlockEntity::new, ModBlocks.WORM_COCOON.get(), ModBlocks.GIANT_WORM_COCOON.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.matou.SoulWormBlockEntity>> SOUL_WORM =
+            TYPES.register("soul_worm", () -> new BlockEntityType<>(com.fatemagecraft.matou.SoulWormBlockEntity::new, ModBlocks.SOUL_WORM.get()));
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
     }

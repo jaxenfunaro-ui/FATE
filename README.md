@@ -486,6 +486,15 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 - **Living puppets**: put a Crest Worm on a living creature and it burrows in and binds it as your puppet for good.
 - Only a magus carrying Crest Worms can make puppets. Puppets defend their master like thralls, follow them, and never turn on them or on each other. Players and bosses cannot be made puppets, and a puppet has one master. Binding Servants waits for the Grail War. Windows, lengths and the item mechanics are gap-fills.
 
+### The body of worms
+
+- Zouken replaced his body with worms. Here (gap-fill), a carrier already full of Crest Worms (64) who goes into the pit again, or works the self-made ritual again, **becomes worms** and is handed the **Main-Body Worm** that holds their soul.
+- **Hide it**: set it down anywhere. Until then a fatal blow kills as usual. Crouch and use it empty-handed to take it up again; only its owner can.
+- **Struck down**, the body scatters into **Blood Worms** instead of dying: unseen, powerless (heavy Weakness) and hard to hurt. Come within 2.5 blocks of a living creature (not a boss, not your own puppet) and you **devour** it and take shape again at full health.
+- **Destroy the Main-Body Worm** (any way, by anyone) and its owner dies, and is a worm body no more. A worm missing from where it was hidden is noticed as soon as its chunk is loaded.
+- **The soul decays** a stage each day; from the third day on it brings fits of Nausea and Weakness. **Sunlight burns** the worms (2 damage every 2 s, as the vampires' sunlight test). The Church does not count a worm body a vampire: Executors and the Burial Agency leave them be.
+- Reach, decay pace and damage are gap-fills.
+
 Game tests are in `MatouGameTests`.
 
 ## Mechanics

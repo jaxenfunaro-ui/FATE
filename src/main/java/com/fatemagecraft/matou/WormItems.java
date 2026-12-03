@@ -37,7 +37,8 @@ public final class WormItems {
             ItemStack stack = player.getItemInHand(hand);
             if (player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer sp
                     && com.fatemagecraft.eye.EyeRitual.circleUnder(sp) != null) {
-                int took = Matou.implant(sp, stack.getCount(), stack.getCount() / Matou.NERVE_SHARE);
+                int took = Matou.state(sp).crestWorms() >= Matou.MAX_WORMS ? (WormBody.become(sp) ? 1 : 0)
+                        : Matou.implant(sp, stack.getCount(), stack.getCount() / Matou.NERVE_SHARE);
                 stack.consume(took, sp);
                 return took > 0 ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
             }

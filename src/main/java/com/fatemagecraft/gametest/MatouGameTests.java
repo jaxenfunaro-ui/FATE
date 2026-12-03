@@ -28,6 +28,9 @@ import com.fatemagecraft.matou.MatouEvents;
 import com.fatemagecraft.matou.MatouHousePiece;
 import com.fatemagecraft.matou.Puppet;
 import com.fatemagecraft.matou.Puppets;
+import com.fatemagecraft.matou.WormBody;
+import com.fatemagecraft.matou.WormBodyState;
+import com.fatemagecraft.vampire.Vampirism;
 import net.minecraft.world.entity.Mob;
 import com.fatemagecraft.matou.MatouState;
 import com.fatemagecraft.matou.WormCocoonBlockEntity;
@@ -64,6 +67,8 @@ public final class MatouGameTests {
         TESTS.register("matou_alchemy", () -> TestArena.arena(MatouGameTests::alchemy));
         TESTS.register("matou_corpse_puppet", () -> TestArena.arena(MatouGameTests::corpsePuppet));
         TESTS.register("matou_living_puppet", () -> TestArena.arena(MatouGameTests::livingPuppet));
+        TESTS.register("matou_worm_body", () -> TestArena.arena(MatouGameTests::wormBody));
+        TESTS.register("matou_soul_worm", () -> TestArena.arena(MatouGameTests::soulWorm));
     }
 
     public static void register(IEventBus modBus) {
@@ -399,6 +404,85 @@ public final class MatouGameTests {
         h.assertTrue(!Puppets.bind(other, wolf), "one master to a puppet");
         ((Mob) wolf).setTarget(p);
         h.assertTrue(((Mob) wolf).getTarget() != p, "it never turns on its master");
+        h.succeed();
+    }
+
+    private static ServerPlayer mortal(GameTestHelper h, double x, double z) {
+        ServerPlayer p = magus(h, x, z);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.connection.markClientLoaded();
+        return p;
+    }
+
+    /** Hides the main-body worm of {@code p} at {@code rel}, as setting it down would. */
+    private static BlockPos hideSoul(GameTestHelper h, ServerPlayer p, BlockPos rel) {
+        h.setBlock(rel, ModBlocks.SOUL_WORM.get());
+        BlockPos at = h.absolutePos(rel);
+        ModBlocks.SOUL_WORM.get().setPlacedBy(h.getLevel(), at, h.getLevel().getBlockState(at), p, new ItemStack(ModItems.SOUL_WORM.get()));
+        return at;
+    }
+
+    /** A full carrier becomes worms; struck down they scatter instead of dying, and reform by devouring. */
+    private static void wormBody(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos pitPos = new BlockPos(0, 1, 0);
+        h.setBlock(pitPos, ModBlocks.WORM_PIT.get());
+        WormNestBlockEntity pit = (WormNestBlockEntity) h.getBlockEntity(pitPos, WormNestBlockEntity.class);
+        for (int i = 0; i < MatouEvents.PIT_DOSE; i++) pit.addWorm();
+        ServerPlayer p = mortal(h, 0.5, 0.5);
+        Vec3 top = h.absoluteVec(new Vec3(0.5, 2, 0.5));
+        p.snapTo(top.x, top.y, top.z, 0, 0);
+        h.assertTrue(!WormBody.become(p), "only a body full of worms becomes worms");
+        Matou.implant(p, Matou.MAX_WORMS, 16);
+        p.setShiftKeyDown(true);
+        for (int i = 0; i < MatouEvents.PIT_SECONDS; i++) MatouEvents.pit(p);
+        h.assertTrue(WormBody.state(p).active() && p.getInventory().countItem(ModItems.SOUL_WORM.get()) == 1,
+                "a full carrier in the pit becomes worms and holds the main-body worm");
+        p.setShiftKeyDown(false);
+        h.assertTrue(!WormBody.onFatal(p, level.damageSources().generic()), "with the soul not yet hidden, death is death");
+
+        hideSoul(h, p, new BlockPos(4, 1, 4));
+        h.assertTrue(WormBody.state(p).soul().isPresent(), "the soul lives in the hidden worm");
+        p.hurtServer(level, level.damageSources().generic(), 1000f);
+        h.assertTrue(p.isAlive() && WormBody.state(p).scattered() && p.hasEffect(MobEffects.INVISIBILITY), "a fatal blow scatters them into Blood Worms");
+        h.assertTrue(!Vampirism.isVampire(p) && !com.fatemagecraft.church.Executor.isHeretic(p, level), "the Church does not count them a vampire");
+
+        LivingEntity pig = h.spawn(EntityTypes.PIG, new Vec3(1.5, 2, 0.5));
+        WormBody.tick(p);
+        h.assertTrue(!pig.isAlive() && !WormBody.state(p).scattered() && p.getHealth() == p.getMaxHealth(), "they devour a living creature and reform");
+
+        p.setData(ModAttachments.WORM_BODY, WormBody.state(p).withSoulTicks(WormBody.ROT_DAYS * 24000));
+        p.tickCount = 600;
+        WormBody.tick(p);
+        h.assertTrue(p.hasEffect(MobEffects.NAUSEA) && WormBody.state(p).decay() >= WormBody.ROT_DAYS, "the soul decays");
+        h.succeed();
+    }
+
+    /** Destroy the main-body worm and its owner dies; the owner alone can take it up safely. */
+    private static void soulWorm(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer p = mortal(h, 0.5, 0.5);
+        p.setData(ModAttachments.WORM_BODY, new WormBodyState(true, java.util.Optional.empty(), false, 0));
+        BlockPos at = hideSoul(h, p, new BlockPos(3, 1, 0));
+        ServerPlayer thief = mortal(h, -2.5, 0.5);
+        thief.setShiftKeyDown(true);
+        var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false);
+        level.getBlockState(at).useWithoutItem(level, thief, hit);
+        h.assertTrue(level.getBlockState(at).is(ModBlocks.SOUL_WORM.get()), "no one else can take it up");
+        p.setShiftKeyDown(true);
+        level.getBlockState(at).useWithoutItem(level, p, hit);
+        h.assertTrue(level.getBlockState(at).isAir() && p.isAlive() && WormBody.state(p).soul().isEmpty()
+                && p.getInventory().countItem(ModItems.SOUL_WORM.get()) == 1, "its owner takes it up unharmed");
+
+        at = hideSoul(h, p, new BlockPos(3, 1, 0));
+        level.destroyBlock(at, false);
+        h.assertTrue(!p.isAlive() && !WormBody.state(p).active(), "destroy it, and its owner dies");
+
+        ServerPlayer q = mortal(h, 0.5, 3.5);
+        q.setData(ModAttachments.WORM_BODY, new WormBodyState(true,
+                java.util.Optional.of(net.minecraft.core.GlobalPos.of(level.dimension(), h.absolutePos(new BlockPos(-3, 1, 3)))), false, 0));
+        WormBody.tick(q);
+        h.assertTrue(!q.isAlive(), "a soul whose worm is gone dies with it");
         h.succeed();
     }
 }

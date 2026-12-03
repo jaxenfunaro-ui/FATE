@@ -63,6 +63,10 @@ public final class ModBlocks {
             "giant_worm_cocoon", p -> new com.fatemagecraft.matou.WormCocoonBlock(true, p),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().strength(1.5f));
 
+    public static final DeferredBlock<com.fatemagecraft.matou.SoulWormBlock> SOUL_WORM = BLOCKS.registerBlock(
+            "soul_worm", com.fatemagecraft.matou.SoulWormBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().noLootTable().strength(0.3f));
+
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),
                 () -> BlockBehaviour.Properties.ofFullCopy(copy).noOcclusion()
