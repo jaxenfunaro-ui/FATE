@@ -100,6 +100,12 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** A creature moved by a Matou worm (Phase 12), saved with it. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.matou.Puppet>> PUPPET = ATTACHMENTS.register("puppet",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.matou.Puppet.NONE)
+                    .serialize(com.fatemagecraft.matou.Puppet.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

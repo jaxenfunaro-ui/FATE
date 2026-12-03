@@ -28,6 +28,29 @@ public final class MatouEvents {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
         Matou.tick(p);
         pit(p);
+        Puppets.tick(p);
+    }
+
+    @SubscribeEvent
+    public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity().level() instanceof net.minecraft.server.level.ServerLevel sl) Puppets.died(sl, event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onChangeTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
+        if (!event.getEntity().level().isClientSide() && Puppets.refusesTarget(event.getEntity(), event.getNewAboutToBeSetTarget()))
+            event.setCanceled(true);
+    }
+
+    /** A corpse that falls again leaves nothing: it died once already. */
+    @SubscribeEvent
+    public static void onDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
+        if (Puppets.of(event.getEntity()).corpse()) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onExperience(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
+        if (Puppets.of(event.getEntity()).corpse()) event.setCanceled(true);
     }
 
     /**

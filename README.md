@@ -458,7 +458,7 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 
 ### Worms
 
-- The Matou's worms "can evolve into several other types". **Crest Worms** come from the Crest Worms craft: pick up one of your own empty-handed to keep it (gap-fill); use one to let it loose for 30 s. Breed them in a **Worm Jar** (16 worms) or a **Worm Pit** (64, three times faster). Put two or more in, then feed them. **Meat** breeds a Crest Worm, **glistering melon** a **healing worm**, a **fermented spider eye** a **Lust Worm**, **string** a **cocoon**. A pit of 32 or more worms cocoons a Giant Worm instead. Use the jar empty-handed to take the brood, or a worm. Feeds, rates and capacities are gap-fills.
+- The Matou's worms "can evolve into several other types". **Crest Worms** come from the Crest Worms craft: pick up one of your own empty-handed to keep it (gap-fill); use one to let it loose for 30 s. Breed them in a **Worm Jar** (16 worms) or a **Worm Pit** (64, three times faster). Put two or more in, then feed them. **Meat** breeds a Crest Worm, **glistering melon** a **healing worm**, a **fermented spider eye** a **Lust Worm**, **bone** a **Spine Worm**, **string** a **cocoon**. A pit of 32 or more worms cocoons a Giant Worm instead. Use the jar empty-handed to take the brood, or a worm. Feeds, rates and capacities are gap-fills.
 - **Cocoons** hatch for whoever set them down: a Crest Worm cocoon into a **Blade Wing Worm** (Kariya's flying worms, wings like blades), a pit cocoon into a car-sized **Giant Worm** that crushes and throws. Both are familiars that feed on your prana. Hatching takes 1 and 2 minutes (gap-fills).
 - A **healing worm** closes the wounds of whoever it is put on (8 health and Regeneration; gap-fill).
 - A **Lust Worm** does only its non-sexual canon behaviour: put on a creature, it feeds on it and cripples it (Slowness, Weakness, Hunger on players). On a grown animal that can breed it also starts love mode, like breeding food. On villagers it only feeds and cripples.
@@ -479,6 +479,12 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 - **The library** on the ground floor: bookshelves, a lectern and a chest of the family's books. It always holds the Shadow Tendril and Crest Worms grimoires and the **Matou Alchemy Notes**, plus Crest Worms, healing worms and paper.
 - **The worm pit** beneath, down a ladder in the back corner: a stone cellar floored with Worm Pits of 20 worms each, enough to be implanted the Matou way, and Giant Worm cocoons in three corners.
 - **Matou Alchemy Notes** (Shinji's alchemy, which needs no magical energy): hold them with a material in the other hand and use them to work one item of it the way a furnace would (raw iron to iron, sand to glass). No prana and no circuits needed, so anyone can use them. What the alchemy does is a gap-fill.
+
+### Worm puppets
+
+- **Spine Worms** (bred on **bone**): Zouken moved a corpse with a worm in place of its spinal cord. Use one where a creature died in the last 30 s (within 4 blocks of where you look): its body rises as your puppet for 5 minutes, then falls apart. A corpse that falls again drops nothing.
+- **Living puppets**: put a Crest Worm on a living creature and it burrows in and binds it as your puppet for good.
+- Only a magus carrying Crest Worms can make puppets. Puppets defend their master like thralls, follow them, and never turn on them or on each other. Players and bosses cannot be made puppets, and a puppet has one master. Binding Servants waits for the Grail War. Windows, lengths and the item mechanics are gap-fills.
 
 Game tests are in `MatouGameTests`.
 

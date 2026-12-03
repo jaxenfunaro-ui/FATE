@@ -46,6 +46,28 @@ public final class WormItems {
             player.getItemInHand(hand).consume(1, player);
             return InteractionResult.SUCCESS_SERVER;
         }
+
+        /** Put on a living creature by a carrier, the worm burrows in and binds it as their puppet (see {@link Puppets}). */
+        @Override
+        public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+            if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return InteractionResult.SUCCESS;
+            if (!Puppets.bind(sp, target)) return InteractionResult.PASS;
+            stack.consume(1, player);
+            return InteractionResult.SUCCESS_SERVER;
+        }
+    }
+
+    /** A Spine Worm, bred on bone: used where a creature just died, it takes the spine's place and moves the body (see {@link Puppets}). */
+    public static final class SpineWorm extends Item {
+        public SpineWorm(Properties p) { super(p); }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return InteractionResult.SUCCESS;
+            if (Puppets.raiseCorpse(sp, com.fatemagecraft.magecraft.craft.SignatureCraft.aimEnd(sp, 6)) == null) return InteractionResult.FAIL;
+            player.getItemInHand(hand).consume(1, player);
+            return InteractionResult.SUCCESS_SERVER;
+        }
     }
 
     /**

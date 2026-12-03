@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * Crest Worms bred in a Worm Jar or the Matou pit. Canon: the worms "can evolve into several other
  * types" and Giant Worms are "cocooned in the pit"; how they breed is a gap-fill. Two or more worms
  * and one feed make one offspring every {@link #breedTicks}; the feed decides the breed:
- * meat a Crest Worm, glistering melon a healing worm, fermented spider eye a Lust Worm, string a
+ * meat a Crest Worm, glistering melon a healing worm, fermented spider eye a Lust Worm, bone a Spine Worm, string a
  * cocoon (a Giant Worm's in the pit, once it holds {@value #GIANT_WORMS} worms).
  */
 public class WormNestBlockEntity extends BlockEntity {
@@ -51,6 +51,7 @@ public class WormNestBlockEntity extends BlockEntity {
         if (food.is(ItemTags.MEAT)) return ModItems.CREST_WORM.get();
         if (food.is(Items.GLISTERING_MELON_SLICE)) return ModItems.HEALING_WORM.get();
         if (food.is(Items.FERMENTED_SPIDER_EYE)) return ModItems.LUST_WORM.get();
+        if (food.is(Items.BONE)) return ModItems.SPINE_WORM.get();
         if (food.is(Items.STRING)) return pit() && worms >= GIANT_WORMS ? ModItems.GIANT_WORM_COCOON.get() : ModItems.WORM_COCOON.get();
         return null;
     }

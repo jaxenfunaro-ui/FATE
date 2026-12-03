@@ -26,6 +26,9 @@ import com.fatemagecraft.familiar.FamiliarTypes;
 import com.fatemagecraft.magus.MagicCrest;
 import com.fatemagecraft.matou.MatouEvents;
 import com.fatemagecraft.matou.MatouHousePiece;
+import com.fatemagecraft.matou.Puppet;
+import com.fatemagecraft.matou.Puppets;
+import net.minecraft.world.entity.Mob;
 import com.fatemagecraft.matou.MatouState;
 import com.fatemagecraft.matou.WormCocoonBlockEntity;
 import com.fatemagecraft.matou.WormItems;
@@ -59,6 +62,8 @@ public final class MatouGameTests {
         TESTS.register("matou_carrier", () -> TestArena.arena(MatouGameTests::carrier));
         TESTS.register("matou_house", () -> TestArena.arena(MatouGameTests::house));
         TESTS.register("matou_alchemy", () -> TestArena.arena(MatouGameTests::alchemy));
+        TESTS.register("matou_corpse_puppet", () -> TestArena.arena(MatouGameTests::corpsePuppet));
+        TESTS.register("matou_living_puppet", () -> TestArena.arena(MatouGameTests::livingPuppet));
     }
 
     public static void register(IEventBus modBus) {
@@ -144,6 +149,9 @@ public final class MatouGameTests {
         jar.setFeed(new ItemStack(Items.FERMENTED_SPIDER_EYE));
         breed.run();
         h.assertTrue(jar.takeOutput().is(ModItems.LUST_WORM.get()), "a fermented spider eye breeds a Lust Worm");
+        jar.setFeed(new ItemStack(Items.BONE));
+        breed.run();
+        h.assertTrue(jar.takeOutput().is(ModItems.SPINE_WORM.get()), "bone breeds a Spine Worm");
         jar.setFeed(new ItemStack(Items.STRING));
         breed.run();
         h.assertTrue(jar.takeOutput().is(ModItems.WORM_COCOON.get()), "string: the worms spin a cocoon");
@@ -339,6 +347,58 @@ public final class MatouGameTests {
         p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
         h.assertTrue(ModItems.ALCHEMY_NOTES.get().use(h.getLevel(), p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL
                 && p.getOffhandItem().getCount() == 1, "nothing to make of dirt");
+        h.succeed();
+    }
+
+    /** A Spine Worm moves a fresh corpse: it fights for its master, never turns on them, falls apart in time and drops nothing. */
+    private static void corpsePuppet(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        Vec3 spot = h.absoluteVec(new Vec3(0.5, 1, 3.5));
+        h.assertTrue(Puppets.raiseCorpse(p, spot) == null, "no body, nothing to raise");
+        LivingEntity dead = h.spawn(EntityTypes.ZOMBIE, new Vec3(0.5, 1, 3.5));
+        dead.kill(level);
+        h.assertTrue(Puppets.raiseCorpse(p, spot) == null, "only a magus carrying Crest Worms can do it");
+        Matou.implant(p, 8, 2);
+        Mob corpse = Puppets.raiseCorpse(p, spot);
+        h.assertTrue(corpse != null && corpse.getType() == EntityTypes.ZOMBIE && Puppets.isPuppetOf(corpse, p) && Puppets.of(corpse).corpse(),
+                "the worm takes the spine's place and the body rises");
+        h.assertTrue(Puppets.raiseCorpse(p, spot) == null, "a body rises once");
+        corpse.setTarget(p);
+        h.assertTrue(corpse.getTarget() != p, "it never turns on its master");
+        LivingEntity foe = h.spawn(EntityTypes.SKELETON, new Vec3(-3.5, 1, 0.5));
+        Puppets.tick(p);
+        h.assertTrue(corpse.getTarget() == foe, "it fights what threatens its master");
+        corpse.setData(ModAttachments.PUPPET, new Puppet(p.getUUID().toString(), true, level.getGameTime()));
+        Puppets.tick(p);
+        h.assertTrue(corpse.isRemoved(), "in time the corpse falls apart");
+
+        LivingEntity boss = h.spawn(EntityTypes.WITHER, new Vec3(-6.5, 3, 6.5));
+        boss.kill(level);
+        h.assertTrue(Puppets.raiseCorpse(p, h.absoluteVec(new Vec3(-6.5, 3, 6.5))) == null, "no boss is a puppet");
+        foe.discard();
+        h.succeed();
+    }
+
+    /** A Crest Worm put on a living creature by a carrier binds it as their puppet; not players, not twice. */
+    private static void livingPuppet(GameTestHelper h) {
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        LivingEntity wolf = h.spawn(EntityTypes.WOLF, new Vec3(2.5, 1, 0.5));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CREST_WORM.get(), 3));
+        var worm = ModItems.CREST_WORM.get();
+        h.assertTrue(worm.interactLivingEntity(p.getMainHandItem(), p, wolf, InteractionHand.MAIN_HAND) == InteractionResult.PASS,
+                "a magus without worms of their own cannot bind");
+        Matou.implant(p, 8, 2);
+        h.assertTrue(worm.interactLivingEntity(p.getMainHandItem(), p, wolf, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS_SERVER
+                && Puppets.isPuppetOf(wolf, p) && !Puppets.of(wolf).corpse() && Puppets.of(wolf).expires() == 0, "the implanted worm binds the living for good");
+        h.assertTrue(p.getMainHandItem().getCount() == 2, "the worm is spent");
+        ServerPlayer other = magus(h, -2.5, 0.5);
+        h.assertTrue(!Puppets.bind(p, other), "a player is never made a puppet");
+        Matou.implant(other, 8, 2);
+        h.assertTrue(!Puppets.bind(other, wolf), "one master to a puppet");
+        ((Mob) wolf).setTarget(p);
+        h.assertTrue(((Mob) wolf).getTarget() != p, "it never turns on its master");
         h.succeed();
     }
 }
