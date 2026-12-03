@@ -765,6 +765,70 @@ public final class ScreenshotTour {
         s.add(shot(80, "49_albion_observatory"));
         s.add(new Step(2, () -> cmd("execute in minecraft:overworld run tp @p 0 -59 0")));
 
+        // ---- Phase 12: the Matou house, its worm pit, the worms and the Shadow Tendril ----
+        s.add(new Step(2, () -> {
+            cmd("forceload add 776 -20 890 40");   // the commands below need the chunks loaded, the player just back from Albion
+            cmd("tp @p 826 -43 -16");
+        }));
+        s.add(new Step(60, () -> {
+            cmd("time set noon");
+            // the flat world is too shallow for the pit beneath the house: raise the ground first
+            cmd("fill 780 -60 -16 834 -52 34 minecraft:stone");
+            cmd("fill 780 -51 -16 834 -51 34 minecraft:grass_block");
+            cmd("place structure fatemagecraft:matou_house 800 -50 0");
+            cmd("tp @p 826 -43 -16 facing 807 -46 6");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }));
+        s.add(shot(60, "50_matou_house"));
+        s.add(new Step(2, () -> {
+            cmd("effect give @p minecraft:night_vision 60 0 true");
+            cmd("tp @p 803.5 -57 2.5 facing 809 -58.5 8");
+        }));
+        s.add(shot(40, "50_matou_worm_pit"));
+        // the worm familiars, held still, beside the Phase 12 blocks
+        s.add(new Step(2, () -> {
+            cmd("effect clear @p");
+            cmd("tp @p 868.5 -60 -2.5 0 10");
+            onServer(sp -> {
+                var kinds = new com.fatemagecraft.familiar.FamiliarKind[]{com.fatemagecraft.familiar.FamiliarKind.CREST_WORM,
+                        com.fatemagecraft.familiar.FamiliarKind.BLADE_WING_WORM, com.fatemagecraft.familiar.FamiliarKind.GIANT_WORM};
+                double[][] at = {{864.5, -60, 4.5}, {867.5, -58.5, 4.5}, {872.5, -60, 6.5}};
+                for (int i = 0; i < kinds.length; i++) {
+                    var pos = new net.minecraft.world.phys.Vec3(at[i][0], at[i][1], at[i][2]);
+                    var f = com.fatemagecraft.familiar.FamiliarEntity.spawn(sp.level(), com.fatemagecraft.familiar.FamiliarTypes.of(kinds[i]), sp, pos);
+                    f.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.STAY, pos);
+                    f.setYRot(180f);
+                    f.setYBodyRot(180f);
+                    f.setYHeadRot(180f);
+                }
+            });
+            cmd("setblock 862 -60 2 fatemagecraft:worm_jar");
+            cmd("setblock 862 -61 4 fatemagecraft:worm_pit");
+            cmd("setblock 862 -60 6 fatemagecraft:worm_cocoon");
+            cmd("setblock 877 -60 3 fatemagecraft:giant_worm_cocoon");
+            cmd("setblock 866 -60 1 fatemagecraft:soul_worm");
+        }));
+        s.add(shot(40, "51_matou_worms"));
+        // the Shadow Tendril reaching for a pig
+        s.add(new Step(2, () -> {
+            cmd("kill @e[type=!minecraft:player,distance=..30]");
+            cmd("summon minecraft:pig 885.5 -60 8.5 {NoAI:1b,Invulnerable:1b}");   // off to the side: the camera behind the player would hide it
+            cmd("tp @p 880.5 -60 0.5 0 0");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            onServer(sp -> com.fatemagecraft.vfx.MagicFx.tendril(sp, new net.minecraft.world.phys.Vec3(885.5, -59.5, 8.5), 90));
+        }));
+        s.add(shot(30, "52_shadow_tendril"));
+        // the Phase 12 icons in the hotbar
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("clear @p");
+            give("fatemagecraft:crest_worm 8", "fatemagecraft:healing_worm 2", "fatemagecraft:lust_worm 2", "fatemagecraft:spine_worm 2",
+                    "fatemagecraft:soul_worm", "fatemagecraft:alchemy_notes", "fatemagecraft:worm_jar", "fatemagecraft:worm_cocoon",
+                    "fatemagecraft:giant_worm_cocoon");
+            cmd("tp @p 880.5 -60 -6 180 20");
+        }));
+        s.add(shot(30, "53_phase12_icons"));
+
         // ---- done ----
         s.add(new Step(20, () -> {
             try {

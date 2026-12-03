@@ -38,7 +38,7 @@ public final class MatouCrafts {
         public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
             LivingEntity target = aimed(caster, RANGE);
             Vec3 end = target != null ? target.position().add(0, target.getBbHeight() * 0.5, 0) : aimEnd(caster, RANGE);
-            MagicFx.beam(caster, end, 12, SHADOW, 0.35f);
+            MagicFx.tendril(caster, end, 18);
             MagicFx.curse(level, end, 20, 0.4, 0.02);
             level.playSound(null, caster, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.6f, 1.8f);
             if (target == null) return;

@@ -43,7 +43,9 @@ public record VfxPayload(Kind kind, int entity, Vec3 a, Vec3 b, int color, float
         /** Binding (gap-fill): chain rings closing around the target. */
         CHAINS,
         /** Enchantment (gap-fill): a slow golden ring over a thrall. */
-        HALO
+        HALO,
+        /** Shadow Tendril (Phase 12): a writhing shadow spear from the caster to {@code b}. */
+        TENDRIL
     }
 
     public static final Type<VfxPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "vfx"));

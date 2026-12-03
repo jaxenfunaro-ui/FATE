@@ -122,6 +122,12 @@ public final class MagicFx {
                 end, 0xFF000000 | rgb, width, ticks));
     }
 
+    /** Sakura's Shadow Tendril: a dark spear that writhes out from {@code caster} to {@code end}, then withdraws. */
+    public static void tendril(ServerPlayer caster, Vec3 end, int ticks) {
+        send(caster.level(), caster.position(), new VfxPayload(VfxPayload.Kind.TENDRIL, caster.getId(), caster.position(),
+                end, 0xFF000000 | com.fatemagecraft.matou.MatouCrafts.SHADOW, 1f, ticks));
+    }
+
     /** An expanding ring and flash at {@code at} reaching {@code radius} blocks. */
     public static void shockwave(ServerLevel level, Vec3 at, float radius, int rgb) {
         send(level, at, new VfxPayload(VfxPayload.Kind.SHOCKWAVE, -1, at, Vec3.ZERO, 0xFF000000 | rgb, radius, 14));

@@ -1,20 +1,18 @@
 # Fate: Magecraft roadmap
 
-Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 11 are done; see the README for what they contain.
+Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
-## Next: Phase 12, the Matou (Makiri / Zolgen) family
+## Done: Phase 12, the Matou (Makiri / Zolgen) family (2026-12-02)
 
-Design drafted, waiting for approval. Canon from the wiki's Matou, Zouken, Sakura, Kariya, Shinji and Byakuya pages. Gap-fills are marked [gap-fill].
+Built as approved; see the README's Phase 12 section. Absorption and the Shadow Tendril, the Gandr bar, the Water shift; worm jars and the pit, Crest, Blade Wing, healing, Lust, Spine and Giant Worms; implantation by the pit or a self ritual, with its gains and costs, the Baptism Rite burn-out; the Matou house with its library and worm pit; worm puppets; the body of worms.
 
-1. **Absorption**, the Matou attribute ("to bind something to one's self"): Sakura's **Shadow Tendril** (a shadow spear that stabs, entangles and drains magical energy); a magus carrying Crest Worms cannot chant Curses (Gandr), as Zouken cannot; implantation turns the element to Water, as it did Sakura's.
-2. **Worm breeds** ("they can evolve into several other types"): breedable Crest Worms (worm jars, the pit) [gap-fill]; **Blade Wing Worms** hatched from Crest Worm cocoons (Kariya's specialty); **healing worms**; **Lust Worms** (their non-sexual canon behaviour only: they feed on a victim and cripple him; used on animals they also put them into love mode, by the user's request); **Giant Worms**, car-sized, cocooned in the pit; worms are immune to illusions.
-3. **Crest Worms**, the Matou Magic Crest, carved into the body: implanted by the Matou house's worm pit or by a self-made ritual with worms you breed. Forced magical energy and the Matou crafts learned into the body, at the price of a weaker, slowly decaying body (Kariya's "glass cannon"), worms that eat your prana and, starved, your flesh, and a painful acclimatization. They take the Magic Crest's place [gap-fill]. A priest's Baptism Rite burns out most of them; the ones merged into the nerves stay [gap-fill: canon used Command Spells].
-4. **The Matou house** [gap-fill look]: a gloomy Western mansion, the worm storage pit beneath it, Giant Worm cocoons, and a library of Matou books (their crafts, and Shinji's alchemy that needs no magical power).
-5. **Worm puppets**: a worm in place of a corpse's spine moves the body (Zouken and the dead Caster); a worm implanted in the living binds them as your puppet.
-6. **The body of worms** (Zouken's immortality): a fatal blow scatters you into Blood Worms and you reform by devouring a living creature; your soul lives in a small main-body worm you hide (destroy it and you die); the soul decays; sunlight hurts; the Church still does not count you a vampire.
-7. Models, HD VFX, icons, tour, README.
+Left out on purpose: the sexual parts of the canon (the Lust Worms' sexual feeding, Crest Worms as an aphrodisiac, Shinji's potion), and Lust Worms putting villagers into love mode.
 
-Left out on purpose: the sexual parts of the canon (the Lust Worms' sexual feeding, Crest Worms as an aphrodisiac, Shinji's potion), and Lust Worms on villagers.
+Still to come back to from Phase 12:
+- Implanted worms binding Servants, cutting worms off with Command Spells, Sakura's Shadow and Imaginary Numbers: wait for the Grail War (below).
+- The five Matou characters (below).
+- Shinji's alchemy only works materials as a furnace would; canon says no more than that he knows alchemy needing no magical energy. Revisit with the Alchemy phase.
+- No canon look for the healing, Lust and Spine Worms, the cocoons or the house; all are gap-fills for the asset audit.
 
 ## Waiting for the Holy Grail War (on hold until the user asks)
 
@@ -55,6 +53,7 @@ Left out on purpose: the sexual parts of the canon (the Lust Worms' sexual feedi
 
 - Phase 8: Zeppelin guards; the Mystic Eyes of Clairvoyance and Usurpation.
 - Phase 10: beast-absorbing familiars, Idea Blood and Principles.
+- Phase 12: a game test for the worm body's sunlight burn (setting the world time in a test disturbs the others).
 - Phase 11: Albion's Magical Beasts (canon does not describe them; any design is a gap-fill); the fairy domain 80 to 400 km down; Albion's link to Avalon.
 - A large asset audit (for now assets are "fairly close").
 
@@ -94,7 +93,7 @@ From the wiki's "Magical Workshop" page: territories "seen as alternative worlds
 - **Theft:** taking over another magus's Workshop.
 - **Earth or Heavens:** a bonus for building underground or at a height, by which power the Workshop channels.
 - **Wilderness Workshops:** a large outdoor area claimed as one.
-- **Canon Workshops as places:** Adra Castle, the Twin Towers of Iselma, Einzbern Castle (the Black Forest and its Fuyuki copy), the Tohsaka residence, the Emiya residence, the Matou residence (Phase 12), Ryuudou Temple, Touko's Garan no Dou, Kayneth's floor of the Fuyuki Hyatt Hotel, the Marburry Workshop, Vortak's Dragonbones and the rest of the wiki's list (the Snowfield and Chaldea ones belong with the Grail War and FGO).
+- **Canon Workshops as places:** Adra Castle, the Twin Towers of Iselma, Einzbern Castle (the Black Forest and its Fuyuki copy), the Tohsaka residence, the Emiya residence, the Matou residence (built in Phase 12), Ryuudou Temple, Touko's Garan no Dou, Kayneth's floor of the Fuyuki Hyatt Hotel, the Marburry Workshop, Vortak's Dragonbones and the rest of the wiki's list (the Snowfield and Chaldea ones belong with the Grail War and FGO).
 - **Territory Creation** (the Caster class's Workshop skill) waits for the Grail War.
 
 ## Reality Marbles
@@ -139,8 +138,7 @@ Ways a Magic could fit the game without breaking canon (all gap-fill, for discus
 
 ## A suggested order
 
-1. Phase 12, the Matou (approved design pending).
-2. Alchemy and puppetry (Einzbern homunculi, Atlas, Touko), which also lays the ground for the Third Magic.
+1. Alchemy and puppetry (Einzbern homunculi, Atlas, Touko), which also lays the ground for the Third Magic.
 3. Runes and Time Alteration.
 4. The Kaleidoscope (Second Magic) as endgame, with the real Jeweled Sword.
 5. The Holy Grail War, when the user takes it off hold, bringing the Third Magic, Command Spells and every Grail-tied piece above.

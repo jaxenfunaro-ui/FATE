@@ -67,7 +67,6 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
     public void scaleModelForRender(RenderPassInfo<State> info, float width, float height) {
         float f = switch (info.renderState().kind) {
             case TRIMMAU -> 0.9f;
-            case GIANT_WORM -> 6f;   // shortcut: the Crest Worm rig stands in until the Phase 12 models (step 7)
             default -> 1f;
         };
         super.scaleModelForRender(info, width * f, height * f);

@@ -81,7 +81,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<FamiliarEntity>("main", 4, test -> {
             boolean moving = test.isMoving();
             return test.setAndContinue(switch (kind) {
-                case CREST_WORM, GIANT_WORM, BLADE_WING_WORM -> moving ? MOVE : IDLE;
+                case CREST_WORM, GIANT_WORM -> moving ? MOVE : IDLE;
                 case TRIMMAU -> moving ? WALK : IDLE;
                 default -> moving || !onGround() ? FLY : IDLE;
             });

@@ -446,7 +446,7 @@ The clerk, the Enforcer and the heretic magus have GeckoLib rigs on the Phase 10
 
 Game tests are in `AssociationGameTests`. The test server loads no datapack dimensions, so Albion's places are tested by building them in the test world; the screenshot tour visits the real dimension.
 
-## Phase 12: the Matou (in progress)
+## Phase 12: the Matou (done)
 
 After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Matou", "Shinji Matou" and "Byakuya Matou" pages. Code in `.matou`. Everything tied to the Holy Grail War and the five Matou characters waits for later (see ROADMAP.md).
 
@@ -494,6 +494,13 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 - **Destroy the Main-Body Worm** (any way, by anyone) and its owner dies, and is a worm body no more. A worm missing from where it was hidden is noticed as soon as its chunk is loaded.
 - **The soul decays** a stage each day; from the third day on it brings fits of Nausea and Weakness. **Sunlight burns** the worms (2 damage every 2 s, as the vampires' sunlight test). The Church does not count a worm body a vampire: Executors and the Burial Agency leave them be.
 - Reach, decay pace and damage are gap-fills.
+
+### Models and effects
+
+- **Blade Wing Worm** and **Giant Worm**: GeckoLib rigs built in Blockbench (`tools/blockbench/blade_wing_worm_rig.bbmodel`, `giant_worm_rig.bbmodel`). The Blade Wing Worm follows the wiki's Blade Wing Insect art (an armoured, black-and-white banded flier with blade wings and a bladed tail); it hovers and flies. The Giant Worm follows the wiki's "giant, chitinous, spider-like and the size of a car", with a toothed round mouth; it idles and walks.
+- **Shadow Tendril** has its own effect: a dark ribbon that shoots out from the caster, writhing and tapering to a spear point, then draws back (look is a gap-fill).
+- Icons and block textures are drawn by `tools/blockbench/phase12_icons.py` and passed through Blockbench. Crest Worms follow the Heaven's Feel look (pale segmented grubs, round toothed mouths); the other worms, the cocoons, the jar and the alchemy notes are gap-fills.
+- The screenshot tour visits the house, the worm pit, the worms, the Shadow Tendril and the icons (`50_` to `53_`).
 
 Game tests are in `MatouGameTests`.
 
