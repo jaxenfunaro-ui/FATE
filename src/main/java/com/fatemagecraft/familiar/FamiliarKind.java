@@ -20,6 +20,7 @@ package com.fatemagecraft.familiar;
  *       to immobilize her target".</li>
  *   <li>{@link #CREST_WORM}: the Matou's worm familiars (Zouken Matou: Specialties Crest Worms,
  *       Magecraft Familiar, Attribute Absorption).</li>
+ *   <li>{@link #BLADE_WING_WORM} and {@link #GIANT_WORM}: Matou breeds (Phase 12, see the matou package).</li>
  *   <li>{@link #TRIMMAU}: Kayneth's Volumen Hydrargyrum, reprogrammed by Lord El-Melloi II and
  *       Reines into "a multi-purpose maid golem": bodyguard, tracker ("identifying and tracking
  *       footprints"), worn as armour by Gray, and a figurine-sized part "sharing their senses".</li>
@@ -38,7 +39,11 @@ public enum FamiliarKind {
     ZAHRE("zahre", 0.6f, 10f, true, false, -1, 0xE8E8F0),
     WIRE_EAGLE("wire_eagle", 0f, 20f, true, false, 30 * 20, 0xD8D8E0),
     CREST_WORM("crest_worm", 0f, 4f, false, false, 30 * 20, 0x1E2A4A),
-    TRIMMAU("trimmau", 0.8f, 40f, false, true, -1, 0xC8CCD4);
+    TRIMMAU("trimmau", 0.8f, 40f, false, true, -1, 0xC8CCD4),
+    /** Kariya's specialty, hatched from Crest Worm cocoons (Phase 12). Upkeep, health and damage are gap-fills. */
+    BLADE_WING_WORM("blade_wing_worm", 0.2f, 8f, true, false, -1, 0x3A2A3A),
+    /** "Car-sized", cocooned in the Matou pit (Phase 12). Upkeep, health and damage are gap-fills. */
+    GIANT_WORM("giant_worm", 0.5f, 60f, false, false, -1, 0x4A3438);
 
     private final String id;
     public final float upkeep;
@@ -64,7 +69,12 @@ public enum FamiliarKind {
 
     /** Guards and fighters seek out what threatens the master. */
     public boolean fights() {
-        return this == STORCH_RITTER || this == ZAHRE || this == WIRE_EAGLE || this == CREST_WORM || this == TRIMMAU;
+        return this == STORCH_RITTER || this == ZAHRE || this == WIRE_EAGLE || this == TRIMMAU || worm();
+    }
+
+    /** The Matou's worms, on which "illusions do not work" (TYPE-MOON wiki, Zouken Matou). */
+    public boolean worm() {
+        return this == CREST_WORM || this == BLADE_WING_WORM || this == GIANT_WORM;
     }
 
     /** Scouts fly to where their master looks when ordered out. */

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "G G",
+    "GGG"
+  ],
+  "key": {
+    "S": "minecraft:spruce_slab",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "fatemagecraft:worm_jar",
+    "count": 1
+  }
+}

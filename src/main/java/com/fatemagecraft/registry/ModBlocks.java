@@ -49,6 +49,20 @@ public final class ModBlocks {
             "ritual_pedestal", com.fatemagecraft.eye.RitualPedestalBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).noOcclusion());
 
+    // ---- The Matou (Phase 12): worm breeding ----
+    public static final DeferredBlock<com.fatemagecraft.matou.WormNestBlock> WORM_JAR = BLOCKS.registerBlock(
+            "worm_jar", p -> new com.fatemagecraft.matou.WormNestBlock(false, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATED_POT).noOcclusion());
+    public static final DeferredBlock<com.fatemagecraft.matou.WormNestBlock> WORM_PIT = BLOCKS.registerBlock(
+            "worm_pit", p -> new com.fatemagecraft.matou.WormNestBlock(true, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MUD));
+    public static final DeferredBlock<com.fatemagecraft.matou.WormCocoonBlock> WORM_COCOON = BLOCKS.registerBlock(
+            "worm_cocoon", p -> new com.fatemagecraft.matou.WormCocoonBlock(false, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().strength(0.5f));
+    public static final DeferredBlock<com.fatemagecraft.matou.WormCocoonBlock> GIANT_WORM_COCOON = BLOCKS.registerBlock(
+            "giant_worm_cocoon", p -> new com.fatemagecraft.matou.WormCocoonBlock(true, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().strength(1.5f));
+
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),
                 () -> BlockBehaviour.Properties.ofFullCopy(copy).noOcclusion()

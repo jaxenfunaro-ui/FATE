@@ -456,6 +456,15 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 - **Crest Worms** in the body (kept through death) bar Curses: a carrier cannot chant Gandr, as Zouken cannot.
 - Implantation turns the element to **Water**, as it did Sakura's (gap-fill: canon has only her case, so every carrier becomes Water alone).
 
+### Worms
+
+- The Matou's worms "can evolve into several other types". **Crest Worms** come from the Crest Worms craft: pick up one of your own empty-handed to keep it (gap-fill); use one to let it loose for 30 s. Breed them in a **Worm Jar** (16 worms) or a **Worm Pit** (64, three times faster). Put two or more in, then feed them. **Meat** breeds a Crest Worm, **glistering melon** a **healing worm**, a **fermented spider eye** a **Lust Worm**, **string** a **cocoon**. A pit of 32 or more worms cocoons a Giant Worm instead. Use the jar empty-handed to take the brood, or a worm. Feeds, rates and capacities are gap-fills.
+- **Cocoons** hatch for whoever set them down: a Crest Worm cocoon into a **Blade Wing Worm** (Kariya's flying worms, wings like blades), a pit cocoon into a car-sized **Giant Worm** that crushes and throws. Both are familiars that feed on your prana. Hatching takes 1 and 2 minutes (gap-fills).
+- A **healing worm** closes the wounds of whoever it is put on (8 health and Regeneration; gap-fill).
+- A **Lust Worm** does only its non-sexual canon behaviour: put on a creature, it feeds on it and cripples it (Slowness, Weakness, Hunger on players). On a grown animal that can breed it also starts love mode, like breeding food. On villagers it only feeds and cripples.
+- **Illusions do not work** on the worms: Mystic Eyes of Illusion cannot reach them.
+- The Blade Wing and Giant Worms borrow the Crest Worm's rig until their own models are made.
+
 Game tests are in `MatouGameTests`.
 
 ## Mechanics

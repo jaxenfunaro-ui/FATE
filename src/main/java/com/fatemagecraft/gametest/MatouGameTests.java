@@ -18,6 +18,22 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.fatemagecraft.eye.EyeService;
+import com.fatemagecraft.eye.MysticEyeType;
+import com.fatemagecraft.familiar.FamiliarEntity;
+import com.fatemagecraft.familiar.FamiliarKind;
+import com.fatemagecraft.familiar.FamiliarTypes;
+import com.fatemagecraft.matou.WormCocoonBlockEntity;
+import com.fatemagecraft.matou.WormItems;
+import com.fatemagecraft.matou.WormNestBlockEntity;
+import com.fatemagecraft.registry.ModBlocks;
+import com.fatemagecraft.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
 import java.util.EnumSet;
 import java.util.function.Consumer;
 
@@ -32,6 +48,8 @@ public final class MatouGameTests {
     static {
         TESTS.register("matou_shadow_tendril", () -> TestArena.arena(MatouGameTests::shadowTendril));
         TESTS.register("matou_absorption", () -> TestArena.arena(MatouGameTests::absorption));
+        TESTS.register("matou_worm_breeding", () -> TestArena.arena(MatouGameTests::wormBreeding));
+        TESTS.register("matou_worm_breeds", () -> TestArena.arena(MatouGameTests::wormBreeds));
     }
 
     public static void register(IEventBus modBus) {
@@ -93,6 +111,86 @@ public final class MatouGameTests {
         h.assertTrue(!AriaChant.start(p, ModMagecraft.GANDR.get(), AriaTier.SINGLE_ACTION) && !d.isChanting(), "a worm carrier cannot chant a Curse");
         d.learn(ModMagecraft.SHADOW_TENDRIL.get().id());
         h.assertTrue(AriaChant.start(p, ModMagecraft.SHADOW_TENDRIL.get(), AriaTier.SINGLE_ACTION), "but the Matou crafts still come");
+        h.succeed();
+    }
+
+    /** Jar and pit: worms go in, feed decides the breed, string spins cocoons; a cocoon hatches for its master. */
+    private static void wormBreeding(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        BlockPos jarPos = new BlockPos(2, 1, 2);
+        h.setBlock(jarPos, ModBlocks.WORM_JAR.get());
+        WormNestBlockEntity jar = (WormNestBlockEntity) h.getBlockEntity(jarPos, WormNestBlockEntity.class);
+        h.assertTrue(jar.setFeed(new ItemStack(Items.BEEF)), "meat is a feed");
+        jar.addWorm();
+        Runnable breed = () -> { for (int i = 0; i < jar.breedTicks(); i++) jar.tick(level); };
+        breed.run();
+        h.assertTrue(jar.worms() == 1, "a lone worm does not breed");
+        jar.addWorm();
+        breed.run();
+        h.assertTrue(jar.worms() == 3 && jar.feed().isEmpty(), "meat breeds a Crest Worm");
+        h.assertTrue(jar.setFeed(new ItemStack(Items.GLISTERING_MELON_SLICE)), "glistering melon is a feed");
+        breed.run();
+        h.assertTrue(jar.takeOutput().is(ModItems.HEALING_WORM.get()), "it breeds a healing worm");
+        jar.setFeed(new ItemStack(Items.FERMENTED_SPIDER_EYE));
+        breed.run();
+        h.assertTrue(jar.takeOutput().is(ModItems.LUST_WORM.get()), "a fermented spider eye breeds a Lust Worm");
+        jar.setFeed(new ItemStack(Items.STRING));
+        breed.run();
+        h.assertTrue(jar.takeOutput().is(ModItems.WORM_COCOON.get()), "string: the worms spin a cocoon");
+        h.assertTrue(!jar.setFeed(new ItemStack(Items.DIRT)), "worms will not eat dirt");
+
+        BlockPos pitPos = new BlockPos(-2, 1, 2);
+        h.setBlock(pitPos, ModBlocks.WORM_PIT.get());
+        WormNestBlockEntity pit = (WormNestBlockEntity) h.getBlockEntity(pitPos, WormNestBlockEntity.class);
+        h.assertTrue(pit.capacity() > jar.capacity() && pit.breedTicks() < jar.breedTicks(), "the pit holds more and breeds faster");
+        for (int i = 0; i < WormNestBlockEntity.GIANT_WORMS; i++) pit.addWorm();
+        pit.setFeed(new ItemStack(Items.STRING));
+        for (int i = 0; i < pit.breedTicks(); i++) pit.tick(level);
+        h.assertTrue(pit.takeOutput().is(ModItems.GIANT_WORM_COCOON.get()), "a full pit cocoons a Giant Worm");
+
+        for (var block : java.util.List.of(ModBlocks.WORM_COCOON.get(), ModBlocks.GIANT_WORM_COCOON.get())) {
+            BlockPos c = new BlockPos(0, 1, 4);
+            h.setBlock(c, block);
+            WormCocoonBlockEntity cocoon = (WormCocoonBlockEntity) h.getBlockEntity(c, WormCocoonBlockEntity.class);
+            h.assertTrue(cocoon.hatch(level) == null, "a cocoon with no master waits");
+            cocoon.setOwner(p);
+            FamiliarEntity worm = cocoon.hatch(level);
+            h.assertTrue(worm != null && worm.isOwnedBy(p) && worm.kind() == cocoon.hatches(), "it hatches for its master");
+            h.assertTrue(level.getBlockState(h.absolutePos(c)).isAir(), "the cocoon is spent");
+            h.assertTrue(worm.kind() == (block == ModBlocks.WORM_COCOON.get() ? FamiliarKind.BLADE_WING_WORM : FamiliarKind.GIANT_WORM), "the right breed");
+            worm.discard();
+        }
+        h.succeed();
+    }
+
+    /** Healing and Lust Worms; worms shrug off illusions. */
+    private static void wormBreeds(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.connection.markClientLoaded();
+
+        p.setHealth(6f);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HEALING_WORM.get(), 2));
+        ModItems.HEALING_WORM.get().use(level, p, InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getHealth() >= 13f && p.getMainHandItem().getCount() == 1, "a healing worm closes wounds and is spent");
+
+        Animal cow = h.spawn(EntityTypes.COW, new Vec3(2.5, 1, 0.5));
+        float cowHealth = cow.getHealth();
+        WormItems.LustWorm.infest(level, p, cow);
+        h.assertTrue(cow.isInLove() && cow.getHealth() < cowHealth && cow.hasEffect(MobEffects.SLOWNESS), "on an animal: fed on, crippled, and in love");
+        LivingEntity villager = h.spawn(EntityTypes.VILLAGER, new Vec3(-2.5, 1, 0.5));
+        float vHealth = villager.getHealth();
+        WormItems.LustWorm.infest(level, p, villager);
+        h.assertTrue(villager.getHealth() < vHealth && villager.hasEffect(MobEffects.WEAKNESS), "on a villager: only fed on and crippled");
+        h.assertTrue(!(villager instanceof Animal), "villagers never go into love mode");
+
+        FamiliarEntity worm = FamiliarEntity.spawn(level, FamiliarTypes.of(FamiliarKind.BLADE_WING_WORM), p, h.absoluteVec(new Vec3(0.5, 2, 3.5)));
+        h.assertTrue(!EyeService.reaches(p, worm, MysticEyeType.ILLUSION), "illusions do not work on the worms");
+        h.assertTrue(EyeService.reaches(p, worm, MysticEyeType.BINDING), "other eyes still reach them");
+        h.assertTrue(EyeService.reaches(p, cow, MysticEyeType.ILLUSION), "illusions still work on other creatures");
+        worm.discard();
         h.succeed();
     }
 }

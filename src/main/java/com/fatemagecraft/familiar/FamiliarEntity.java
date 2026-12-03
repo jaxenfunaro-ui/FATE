@@ -81,7 +81,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<FamiliarEntity>("main", 4, test -> {
             boolean moving = test.isMoving();
             return test.setAndContinue(switch (kind) {
-                case CREST_WORM -> moving ? MOVE : IDLE;
+                case CREST_WORM, GIANT_WORM, BLADE_WING_WORM -> moving ? MOVE : IDLE;
                 case TRIMMAU -> moving ? WALK : IDLE;
                 default -> moving || !onGround() ? FLY : IDLE;
             });
@@ -96,10 +96,13 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     public static AttributeSupplier.Builder attributes(FamiliarKind kind) {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, kind.health)
-                .add(Attributes.MOVEMENT_SPEED, kind == FamiliarKind.CREST_WORM ? 0.28 : 0.3)
+                .add(Attributes.MOVEMENT_SPEED, kind == FamiliarKind.CREST_WORM ? 0.28 : kind == FamiliarKind.GIANT_WORM ? 0.25 : 0.3)
+                .add(Attributes.KNOCKBACK_RESISTANCE, kind == FamiliarKind.GIANT_WORM ? 0.8 : 0)
                 .add(Attributes.FLYING_SPEED, 0.6)
                 .add(Attributes.ATTACK_DAMAGE, switch (kind) {
                     case TRIMMAU -> 6.0;
+                    case GIANT_WORM -> 8.0;
+                    case BLADE_WING_WORM -> 4.0;
                     case WIRE_EAGLE -> 5.0;
                     case STORCH_RITTER -> 2.0;
                     case CREST_WORM -> 1.5;
@@ -292,6 +295,19 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
                 doHurtTarget(sl, target);
                 if (owner() instanceof ServerPlayer sp) FamiliarService.absorb(sp, target, Math.max(0, before - target.getHealth()));
             }
+            case BLADE_WING_WORM -> {
+                // wings like blades, cutting as it passes
+                attackCooldown = 15;
+                doHurtTarget(sl, target);
+                MagicFx.sparks(sl, target.getBoundingBox().getCenter(), 6, 0.3, 0.3, 0.3, kind.color);
+            }
+            case GIANT_WORM -> {
+                // a car-sized body: it crushes and throws [gap-fill]
+                attackCooldown = 30;
+                doHurtTarget(sl, target);
+                com.fatemagecraft.magecraft.craft.SignatureCraft.shove(target, position(), 1.0, 0.4);
+                MagicFx.curse(sl, target.position(), 10, 0.5, 0.02);
+            }
             case TRIMMAU -> {
                 // quicksilver blades, as the Volumen's whip
                 attackCooldown = 18;
@@ -385,6 +401,12 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
         if (!isOwnedBy(player) || !player.getItemInHand(hand).isEmpty()) return super.mobInteract(player, hand);
         if (!(level() instanceof ServerLevel sl)) return net.minecraft.world.InteractionResult.SUCCESS;
+        if (kind == FamiliarKind.CREST_WORM) {
+            // the master picks the worm up, to breed or implant it (Phase 12) [gap-fill]
+            player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.CREST_WORM.get()));
+            discard();
+            return net.minecraft.world.InteractionResult.SUCCESS_SERVER;
+        }
         if (kind == FamiliarKind.ZAHRE) {
             player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.DEGEN.get()));
             MagicFx.sparks(sl, position(), 10, 0.2, 0.2, 0.2, 0xE8E8F0);

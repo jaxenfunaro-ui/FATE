@@ -24,6 +24,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.eye.RitualPedestalBlockEntity>> RITUAL_PEDESTAL =
             TYPES.register("ritual_pedestal", () -> new BlockEntityType<>(com.fatemagecraft.eye.RitualPedestalBlockEntity::new, ModBlocks.RITUAL_PEDESTAL.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.matou.WormNestBlockEntity>> WORM_NEST =
+            TYPES.register("worm_nest", () -> new BlockEntityType<>(com.fatemagecraft.matou.WormNestBlockEntity::new, ModBlocks.WORM_JAR.get(), ModBlocks.WORM_PIT.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.matou.WormCocoonBlockEntity>> WORM_COCOON =
+            TYPES.register("worm_cocoon", () -> new BlockEntityType<>(com.fatemagecraft.matou.WormCocoonBlockEntity::new, ModBlocks.WORM_COCOON.get(), ModBlocks.GIANT_WORM_COCOON.get()));
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
     }

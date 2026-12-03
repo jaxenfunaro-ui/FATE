@@ -117,6 +117,18 @@ public final class ModItems {
     public static final DeferredItem<?> TOPAZ_ORE = block(ModBlocks.TOPAZ_ORE);
     public static final DeferredItem<?> DEEPSLATE_TOPAZ_ORE = block(ModBlocks.DEEPSLATE_TOPAZ_ORE);
 
+    // ---- The Matou (Phase 12) ----
+    public static final DeferredItem<com.fatemagecraft.matou.WormItems.CrestWorm> CREST_WORM = ITEMS.registerItem("crest_worm",
+            com.fatemagecraft.matou.WormItems.CrestWorm::new, p -> p.stacksTo(64));
+    public static final DeferredItem<com.fatemagecraft.matou.WormItems.HealingWorm> HEALING_WORM = ITEMS.registerItem("healing_worm",
+            com.fatemagecraft.matou.WormItems.HealingWorm::new, p -> p.stacksTo(16));
+    public static final DeferredItem<com.fatemagecraft.matou.WormItems.LustWorm> LUST_WORM = ITEMS.registerItem("lust_worm",
+            com.fatemagecraft.matou.WormItems.LustWorm::new, p -> p.stacksTo(16));
+    public static final DeferredItem<?> WORM_JAR = block(ModBlocks.WORM_JAR);
+    public static final DeferredItem<?> WORM_PIT = block(ModBlocks.WORM_PIT);
+    public static final DeferredItem<?> WORM_COCOON = block(ModBlocks.WORM_COCOON);
+    public static final DeferredItem<?> GIANT_WORM_COCOON = block(ModBlocks.GIANT_WORM_COCOON);
+
     private static DeferredItem<GemItem> gem(String name, GemGrade grade, Rarity rarity) {
         return ITEMS.registerItem(name, p -> new GemItem(grade, p), p -> p.stacksTo(16).rarity(rarity));
     }
@@ -164,6 +176,7 @@ public final class ModItems {
         list.add(BLACK_BLOOD);
         list.add(EXECUTOR_VESTMENTS);
         list.add(SEVENTH_SCRIPTURE);
+        list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;
