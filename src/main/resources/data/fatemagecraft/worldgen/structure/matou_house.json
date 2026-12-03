@@ -1,0 +1,14 @@
+{
+  "type": "fatemagecraft:matou_house",
+  "biomes": [
+    "minecraft:dark_forest",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:plains",
+    "minecraft:taiga",
+    "minecraft:old_growth_spruce_taiga"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

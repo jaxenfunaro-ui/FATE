@@ -473,6 +473,13 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 - **They take the Magic Crest's place:** a crest bearer cannot be implanted, and a carrier cannot graft a crest (gap-fill).
 - **The Baptism Rite** burns out every worm but the ones in the nerves, for every carrier within its reach, the singer too. The circuits those worms forced go with them. Canon cut Kariya's worms off with Command Spells, which wait for the Grail War; using the Rite is the gap-fill.
 
+### The Matou house
+
+- **The Matou residence** (rare, in forests, dark forests, plains and taigas; look is a gap-fill): a gloomy two-storey Western mansion of deepslate brick and dark oak under a stepped slate roof, with grey windows, soul lanterns and cobwebs.
+- **The library** on the ground floor: bookshelves, a lectern and a chest of the family's books. It always holds the Shadow Tendril and Crest Worms grimoires and the **Matou Alchemy Notes**, plus Crest Worms, healing worms and paper.
+- **The worm pit** beneath, down a ladder in the back corner: a stone cellar floored with Worm Pits of 20 worms each, enough to be implanted the Matou way, and Giant Worm cocoons in three corners.
+- **Matou Alchemy Notes** (Shinji's alchemy, which needs no magical energy): hold them with a material in the other hand and use them to work one item of it the way a furnace would (raw iron to iron, sand to glass). No prana and no circuits needed, so anyone can use them. What the alchemy does is a gap-fill.
+
 Game tests are in `MatouGameTests`.
 
 ## Mechanics

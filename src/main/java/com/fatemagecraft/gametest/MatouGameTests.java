@@ -25,6 +25,7 @@ import com.fatemagecraft.familiar.FamiliarKind;
 import com.fatemagecraft.familiar.FamiliarTypes;
 import com.fatemagecraft.magus.MagicCrest;
 import com.fatemagecraft.matou.MatouEvents;
+import com.fatemagecraft.matou.MatouHousePiece;
 import com.fatemagecraft.matou.MatouState;
 import com.fatemagecraft.matou.WormCocoonBlockEntity;
 import com.fatemagecraft.matou.WormItems;
@@ -56,6 +57,8 @@ public final class MatouGameTests {
         TESTS.register("matou_worm_breeds", () -> TestArena.arena(MatouGameTests::wormBreeds));
         TESTS.register("matou_implantation", () -> TestArena.arena(MatouGameTests::implantation));
         TESTS.register("matou_carrier", () -> TestArena.arena(MatouGameTests::carrier));
+        TESTS.register("matou_house", () -> TestArena.arena(MatouGameTests::house));
+        TESTS.register("matou_alchemy", () -> TestArena.arena(MatouGameTests::alchemy));
     }
 
     public static void register(IEventBus modBus) {
@@ -277,6 +280,65 @@ public final class MatouGameTests {
         p.setData(ModAttachments.MATOU, MatouState.NONE);
         Matou.tick(p);
         h.assertTrue(p.getMaxHealth() == fullHealth, "with no worms the body is whole");
+        h.succeed();
+    }
+
+    /** The mansion: a library chest of Matou books, and the worm pit beneath with Giant Worm cocoons. */
+    private static void house(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var piece = new MatouHousePiece(level.getRandom(), o.getX(), o.getZ());
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 32, level.getMinY(), o.getZ() - 32,
+                        o.getX() + 48, level.getMaxY(), o.getZ() + 48),
+                net.minecraft.world.level.ChunkPos.containing(o), o);
+        var bb = piece.getBoundingBox();
+        int pits = 0, fullPits = 0, cocoons = 0, shelves = 0, ladders = 0, chests = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY() - MatouHousePiece.DEPTH, bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(ModBlocks.WORM_PIT.get())) {
+                pits++;
+                if (level.getBlockEntity(pos) instanceof WormNestBlockEntity n && n.worms() >= MatouEvents.PIT_DOSE) fullPits++;
+            }
+            if (b.is(ModBlocks.GIANT_WORM_COCOON.get())) cocoons++;
+            if (b.is(net.minecraft.world.level.block.Blocks.BOOKSHELF)) shelves++;
+            if (b.is(net.minecraft.world.level.block.Blocks.LADDER)) ladders++;
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+                    && MatouHousePiece.LIBRARY.equals(c.getLootTable())) chests++;
+        }
+        h.assertTrue(pits > 20 && fullPits == pits, "the pit beneath is floored with worm pits full enough to implant");
+        h.assertTrue(cocoons >= 3, "Giant Worms are cocooned in the pit");
+        h.assertTrue(shelves > 20 && chests == 1, "a library, with a chest of the family's books");
+        h.assertTrue(ladders >= MatouHousePiece.DEPTH, "a ladder leads down to the pit");
+
+        var loot = level.getServer().reloadableRegistries().getLootTable(MatouHousePiece.LIBRARY);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(o))
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        var items = loot.getRandomItems(params);
+        var crafts = items.stream().map(i -> i.get(com.fatemagecraft.registry.ModDataComponents.GRIMOIRE.get()))
+                .filter(java.util.Objects::nonNull).map(c -> c.craft()).toList();
+        h.assertTrue(crafts.contains(ModMagecraft.SHADOW_TENDRIL.getId()) && crafts.contains(ModMagecraft.CREST_WORMS.getId()), "the Matou crafts are written there");
+        h.assertTrue(items.stream().anyMatch(i -> i.is(ModItems.ALCHEMY_NOTES.get())), "and the alchemy notes");
+        h.succeed();
+    }
+
+    /** The alchemy notes work a material with no prana and no circuits at all. */
+    private static void alchemy(GameTestHelper h) {
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        MagusData d = ModAttachments.get(p);
+        d.setAwakened(false);
+        d.setCircuitsActive(false);
+        d.setMana(0);
+        d.setOd(0);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ALCHEMY_NOTES.get()));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.RAW_IRON, 2));
+        h.assertTrue(ModItems.ALCHEMY_NOTES.get().use(h.getLevel(), p, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS_SERVER, "it works");
+        h.assertTrue(p.getOffhandItem().getCount() == 1 && p.getInventory().countItem(Items.IRON_INGOT) == 1, "raw iron becomes iron");
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT));
+        h.assertTrue(ModItems.ALCHEMY_NOTES.get().use(h.getLevel(), p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL
+                && p.getOffhandItem().getCount() == 1, "nothing to make of dirt");
         h.succeed();
     }
 }
