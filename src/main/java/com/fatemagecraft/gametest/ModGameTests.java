@@ -138,6 +138,7 @@ public final class ModGameTests {
         TESTS.register("eye_lehrman_and_rejection", () -> arena(ModGameTests::eyeLehrmanAndRejection));
         TESTS.register("eye_merchant", () -> arena(ModGameTests::eyeMerchant));
         TESTS.register("eye_inborn", () -> arena(ModGameTests::eyeInborn));
+        TESTS.register("rail_zeppelin_structure", () -> arena(ModGameTests::railZeppelin));
         TESTS.register("spawn_eggs", () -> arena(ModGameTests::spawnEggs));
     }
 
@@ -1460,6 +1461,37 @@ public final class ModGameTests {
         rodin.transplant(p, flame);
         h.assertTrue(com.fatemagecraft.eye.MysticEyeItem.bond(flame).isAttunedTo(p.getUUID()) && !p.hasEffect(ModEffects.EYE_REJECTION),
                 "transplanted, and not rejected");
+        h.succeed();
+    }
+
+    /** The Rail Zeppelin, built chunk by chunk: Rodin aboard, the freight chest, the Pandemonium Room's eyes. */
+    private static void railZeppelin(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var piece = new com.fatemagecraft.eye.zeppelin.RailZeppelinPiece(level.getRandom(), o.getX(), o.getZ());
+        var bb = piece.getBoundingBox();
+        for (int cx = bb.minX() >> 4; cx <= bb.maxX() >> 4; cx++)
+            for (int cz = bb.minZ() >> 4; cz <= bb.maxZ() >> 4; cz++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(cx, cz);
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                        new net.minecraft.world.level.levelgen.structure.BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(),
+                                chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ()), chunk, o);
+            }
+        bb = piece.getBoundingBox();
+        var box = net.minecraft.world.phys.AABB.of(bb);
+        h.assertTrue(level.getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.EyeMerchant.class, box).size() == 1, "Rodin keeps the lobby car");
+        int frames = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.GlowItemFrame.class, box).size();
+        h.assertTrue(frames == 36, "the Pandemonium Room's cylinders are full of eyes: " + frames);
+        int chests = 0, panes = 0, lanterns = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(net.minecraft.world.level.block.Blocks.GLASS_PANE)) panes++;
+            if (b.is(net.minecraft.world.level.block.Blocks.LANTERN)) lanterns++;
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+                    && com.fatemagecraft.eye.zeppelin.RailZeppelinPiece.FREIGHT.equals(c.getLootTable())) chests++;
+        }
+        h.assertTrue(chests == 1, "the freight car's chest keeps its loot table");
+        h.assertTrue(panes > 60 && lanterns > 30, "windowed, lit carriages: " + panes + "/" + lanterns);
         h.succeed();
     }
 

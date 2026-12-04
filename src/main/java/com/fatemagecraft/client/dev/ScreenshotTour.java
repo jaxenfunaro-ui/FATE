@@ -528,10 +528,14 @@ public final class ScreenshotTour {
         s.add(shot(20, "31_rail_zeppelin_auction"));
         s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.6, 41.2, 4.5, 3.5, 53))));
         s.add(shot(20, "31_rail_zeppelin_dining"));
-        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 2.6, 5.6, 57.2, 5.5, 3.5, 66))));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.4, 57.5, 4.5, 3.5, 66))));
         s.add(shot(20, "31_rail_zeppelin_lobby"));
         s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.2, 6.4, 76.9, 6.2, 3, 75.2))));
         s.add(shot(20, "31_rail_zeppelin_sleeper"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.5, -7, 4.5, 5, 3))));
+        s.add(shot(20, "31_rail_zeppelin_face"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, -9, 6.5, 52, 4, 4, 62))));
+        s.add(shot(20, "31_rail_zeppelin_side"));
 
         // ---- Phase 9: Rho Aias, then Unlimited Blade Works (the fire, both landscapes, a volley) ----
         s.add(new Step(2, () -> {

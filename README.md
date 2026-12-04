@@ -279,7 +279,16 @@ After the TYPE-MOON wiki's "Mystic Eyes" page: "a form of supernatural power con
 
 ### The Rail Zeppelin
 
-The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk region at most). A black streamlined locomotive with a Y-shaped ridge between two blue light strips, and three dark carriages: the **Pandemonium Room** lined with glass cylinders, the lobby car, and a freight car whose chest may hold an eye. **Rodin**, its conductor:
+The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk region at most). Canon's twelve cars are cut to seven, in the Volume 4 schema's order:
+
+- the **locomotive**, after the anime's front: a tall centre panel under one headlight, a Y-shaped ridge, two blue strips hooking inward at the foot, shoulders stepping back either side;
+- the **Pandemonium Room**, walled floor to ceiling with glass cylinders full of eyes, seats facing Leandra's lectern;
+- the **dining car**, booths either side of the aisle and a galley behind a partition;
+- the **lobby car**, after the anime still: green wallpaper over dark wood wainscot, bookcases, cream armchairs round low tables under ceiling fans, green carpet;
+- two **sleeper cars** of panelled compartments off a side corridor;
+- a **freight car** whose chest may hold an eye, ending in the rear deck.
+
+The carriages have recessed windows between pilasters, a belt line, cornice and a stepped roof, lamps over the doors and bellows between the cars. Gap-fills (no reference found): the carriages' sides and roofs, the dining and sleeper interiors, the Pandemonium Room's stage and red curtain, and the freight car. The Pandemonium Room's space-distorted width (canon: "twice as wide as it was long") does not fit a carriage and is left out. **Rodin**, its conductor:
 
 - sells five eyes from the auction, sometimes Petrification (25%) or Death Perception (10%), for emeralds and gems;
 - buys three kinds of eye;

@@ -2,6 +2,12 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## In progress: the structure pass (2026-12-03)
+
+Every structure reworked toward its canon location, one per step: Rail Zeppelin, Hill of Swords and UBW, the Church, the Dead Apostle lair, the Clock Tower campus, the branch chapter, Albion, the Matou house.
+
+- **Rail Zeppelin: done.** The locomotive's face and the lobby car follow the anime; carriages have depth, a stepped roof and finished interiors; a `rail_zeppelin_structure` game test. Left out: five of the twelve canon cars (7 here), the main car Rircapello and its Mystic Eye Projector, the Pandemonium Room's space-distorted width. Gap-fills for the asset audit: carriage sides and roofs, dining, sleeper and freight interiors, the auction stage.
+
 ## Done: Phase 12, the Matou (Makiri / Zolgen) family (2026-12-02)
 
 Built as approved; see the README's Phase 12 section. Absorption and the Shadow Tendril, the Gandr bar, the Water shift; worm jars and the pit, Crest, Blade Wing, healing, Lust, Spine and Giant Worms; implantation by the pit or a self ritual, with its gains and costs, the Baptism Rite burn-out; the Matou house with its library and worm pit; worm puppets; the body of worms.
