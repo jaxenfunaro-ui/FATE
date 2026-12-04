@@ -7,6 +7,7 @@ Everything planned, deferred or not yet in the mod, gathered in one place (2026-
 Every structure reworked toward its canon location, one per step: Rail Zeppelin, Hill of Swords and UBW, the Church, the Dead Apostle lair, the Clock Tower campus, the branch chapter, Albion, the Matou house.
 
 - **Rail Zeppelin: done.** The locomotive's face and the lobby car follow the anime; carriages have depth, a stepped roof and finished interiors; a `rail_zeppelin_structure` game test. Left out: five of the twelve canon cars (7 here), the main car Rircapello and its Mystic Eye Projector, the Pandemonium Room's space-distorted width. Gap-fills for the asset audit: carriage sides and roofs, dining, sleeper and freight interiors, the auction stage.
+- **Hill of Swords and UBW: done.** The hill is a taller, smoother ochre mound with rubble and 72 upright blades, plus a `hill_of_swords_structure` game test. The marble's gears are black and far off, as canon says, and low hills with swords roll away to its edge. Gap-fills: the hill's size and palette, the marble's hills, the gears' sizes. Left out: the infinite extent (the marble stays 24 blocks).
 
 ## Done: Phase 12, the Matou (Makiri / Zolgen) family (2026-12-02)
 

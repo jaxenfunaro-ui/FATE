@@ -542,7 +542,7 @@ public final class ScreenshotTour {
             cmd("gamemode creative @p");
             cmd("clear @p");
             cmd("magus origin @p sword");
-            cmd("tp @p 200.5 -60 0.5 0 -8");
+            cmd("tp @p 200.5 -60 200.5 0 -8");   // clear of the Rail Zeppelin, which runs out to x 222
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             onServer(sp -> {
                 for (var item : java.util.List.of(net.minecraft.world.item.Items.IRON_SWORD, net.minecraft.world.item.Items.DIAMOND_SWORD,
@@ -569,7 +569,7 @@ public final class ScreenshotTour {
         s.add(shot(30, "36_ubw_embers"));
         s.add(new Step(2, () -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
-            cmd("tp @p 200.5 -60 0.5 -30 -20");
+            cmd("tp @p 200.5 -60 200.5 -30 -20");
         }));
         s.add(shot(20, "37_ubw_sky_first_person"));
 

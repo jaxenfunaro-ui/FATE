@@ -53,6 +53,7 @@ public class EmbeddedBlade extends Entity {
     public ItemStack blade() { return entityData.get(BLADE); }
     public void setBlade(ItemStack s) { entityData.set(BLADE, s.copyWithCount(1)); }
     public float tilt() { return entityData.get(TILT); }
+    public boolean pullable() { return pullable; }
 
     @Override public boolean isPickable() { return true; }
     @Override public boolean isPushable() { return false; }

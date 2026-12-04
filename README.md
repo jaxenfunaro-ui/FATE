@@ -321,7 +321,7 @@ Chanted with an open hand: a shield of light petals in front of you that stops p
 
 - Only a magus of the **Sword Origin** with at least **10 recorded blades** can open it (150 prana).
 - **The aria**: eight lines, one every 1.25 s, shown from the lang file. Archer's wording is `ubw.fatemagecraft.verse_<n>`; Shirou's twilight uses `ubw.fatemagecraft.shirou_verse_<n>`, falling back to Archer's line where his is not given.
-- **The marble**: a heatless fire runs out across the ground, then a 24-block sphere is drawn over the world (no blocks change), fixed where it opened. Inside is a wasteland of cracked earth, swords standing like grave markers and great gears turning in the sky. The landscape is random each time:
+- **The marble**: a heatless fire runs out across the ground, then a 24-block sphere is drawn over the world (no blocks change), fixed where it opened. Inside is the wiki's "open, barren desert with monolithic black gears gyrating in the distance": cracked earth, swords standing nearly upright like grave markers round a small clearing, low hills rolling away at the edge with more swords on them, and great black gears turning far off in the sky (the hills and the gears' sizes are gap-fills). The landscape is random each time:
   - Shirou's burning sunset over warm earth;
   - Archer's cold ash-grey smog, with ash falling and embers drifting.
 - **Inside**: Tracing is free, `B` launches a volley of five recorded swords at what you look at, and Rho Aias opens all seven petals.
@@ -346,7 +346,7 @@ A gap-fill you chose: canon has no way to change an Origin or Element. Stand in 
 ### Grimoires and the hill of swords
 
 - **Grimoires**: ancient grimoires of **Rho Aias** and **Unlimited Blade Works** turn up rarely in the chests that hold other grimoires. So do **blade records** of Kanshou and Bakuya, Caladbolg II, Hrunting and Archer's bow. Only a Tracer can read a blade record, and deciphering one records the blade in the armory (a gap-fill: canon's Structural Grasp needs the blade itself).
-- **The hill of swords** (a gap-fill): a rare mound of coarse dirt and gravel in plains, savanna, badlands and windswept hills, with 34 blades planted in it like graves. Two are Archer's Noble Phantasms, recorded on sight; three ordinary blades can be pulled free.
+- **The hill of swords** (a gap-fill): a rare barren mound of ochre earth (coarse dirt, terracotta, packed mud, mud brick slabs on the half-steps) with rubble lying about, in plains, savanna, badlands and windswept hills. 72 blades stand in it like grave markers, thickest toward the summit. Two are Archer's Noble Phantasms, recorded on sight; three ordinary blades can be pulled free.
 
 ### 3D models
 

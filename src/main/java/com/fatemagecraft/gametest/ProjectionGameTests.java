@@ -66,6 +66,7 @@ public final class ProjectionGameTests {
         TESTS.register("origin_ritual", () -> TestArena.arena(ProjectionGameTests::originRitual));
         TESTS.register("element_ritual", () -> TestArena.arena(ProjectionGameTests::elementRitual));
         TESTS.register("archer_grimoires", () -> TestArena.arena(ProjectionGameTests::archerGrimoires));
+        TESTS.register("hill_of_swords_structure", () -> TestArena.arena(ProjectionGameTests::hillOfSwords));
     }
 
     public static void register(IEventBus modBus) {
@@ -421,6 +422,31 @@ public final class ProjectionGameTests {
                 .thenExecuteAfter(3, () -> h.assertTrue(m.phase() == RealityMarbleEntity.CLOSING && !UnlimitedBladeWorks.inside(p),
                         "stepping out closes the marble"))
                 .thenSucceed();
+    }
+
+    /** The hill: a mound of dry earth, every blade planted, three free to pull, two of them Archer's. */
+    private static void hillOfSwords(GameTestHelper h) {
+        var level = h.getLevel();
+        var o = h.absolutePos(new net.minecraft.core.BlockPos(2, 0, 2));
+        var piece = new com.fatemagecraft.projection.HillOfSwordsPiece(level.getRandom(), o.getX(), o.getZ());
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 8, level.getMinY(), o.getZ() - 8,
+                        o.getX() + 40, level.getMaxY(), o.getZ() + 40),
+                net.minecraft.world.level.ChunkPos.containing(o), o);
+        var bb = piece.getBoundingBox();
+        var blades = level.getEntitiesOfClass(EmbeddedBlade.class, net.minecraft.world.phys.AABB.of(bb).inflate(1, 4, 1));
+        var named = List.of(ProjectionRegistry.KANSHOU.get(), ProjectionRegistry.BAKUYA.get(), ProjectionRegistry.CALADBOLG.get(), ProjectionRegistry.HRUNTING.get());
+        h.assertTrue(blades.size() == com.fatemagecraft.projection.HillOfSwordsPiece.BLADES, "every blade is planted: " + blades.size());
+        h.assertTrue(blades.stream().filter(EmbeddedBlade::pullable).count() == com.fatemagecraft.projection.HillOfSwordsPiece.PULLABLE, "only a few come free");
+        h.assertTrue(blades.stream().filter(b -> named.contains(b.blade().getItem())).count() == 2, "two of Archer's Noble Phantasms stand among them");
+        int earth = 0, plants = 0;
+        for (var pos : net.minecraft.core.BlockPos.betweenClosed(bb.minX(), bb.minY() - 2, bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT)) earth++;
+            if (b.is(net.minecraft.world.level.block.Blocks.DEAD_BUSH)) plants++;
+        }
+        h.assertTrue(earth > 150 && plants == 0, "a barren mound of dry earth: " + earth + "/" + plants);
+        h.succeed();
     }
 
     private static double attack(ItemStack s) {
