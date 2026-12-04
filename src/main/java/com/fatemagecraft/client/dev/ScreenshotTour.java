@@ -651,10 +651,13 @@ public final class ScreenshotTour {
             cmd("difficulty easy");   // the tour world is peaceful, where vampires cannot stand
             cmd("gamerule spawn_mobs false");
             cmd("place structure fatemagecraft:church 400 -60 0");
-            cmd("tp @p 386.5 -55 -13 -43 2");
+            cmd("tp @p 380.5 -52 -18 -42 8");
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         }));
         s.add(shot(60, "41_church"));
+        // the west front, from the forecourt: behind the Executor (inside the door), facing the altar
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:executor,limit=1,sort=nearest] facing entity @e[type=fatemagecraft:priest,limit=1,sort=nearest] feet run tp @p ^ ^3 ^-22 ~ -14")));
+        s.add(shot(30, "41_church_facade"));
         // from just inside the door down the aisle to the altar, then from the altar back
         s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest] feet run tp @p ^ ^1.2 ^9 facing entity @e[type=fatemagecraft:priest,limit=1,sort=nearest]")));
         s.add(shot(30, "41_church_nave"));

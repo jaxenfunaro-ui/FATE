@@ -365,7 +365,7 @@ After the TYPE-MOON wiki's "Holy Church", "Sacraments", "Black Key", "Dead Apost
 - **Ash Lock**: held in either hand it stops a projectile outright; in the main hand its blows land 5 harder. **Executor's Vestments** (chest) take 80% off projectiles, nothing off blades.
 - **Executors** hunt vampires (mob or player) and magi under the Taboo effect with thrown Black Keys. **Priests** sell Keys, Ash Locks, vestments and one copy of the Temple's scripture (40 emeralds).
 - **Sacrament grimoires** (Baptism Rite, Temple) are bound as scripture: black leather, silver fittings and a silver cross. Besides the rare ancient copies in dungeon chests, the church's vestry chest behind the altar holds Black Keys and candles, and about half the time one of the two Sacraments. Selling and stocking them is a gap-fill.
-- **Churches** generate in plains, meadows and forests, after the Kotomine Church: a priest at the altar, an Executor inside the door.
+- **Churches** generate in plains, meadows and forests, after the wiki's stills of the Fuyuki (Kotomine) Church: a white Gothic-revival church with grey-trimmed buttresses and pointed windows, a taller nave between lean-to aisles, three pointed doorways with a statue before the middle one, and a slender tower rising from the front gable to a green copper spire, a bell and the cross. Inside, a white vault over wooden columns and beams, dark pews, and a carpeted chancel up a step before a panelled wall and a tall window, with white-clothed side tables and a pulpit. A priest keeps the altar, an Executor stands inside the door. Gap-fills: the proportions, the blocks, the statue (a block stand-in) and the bell.
 
 ### Vampires
 
