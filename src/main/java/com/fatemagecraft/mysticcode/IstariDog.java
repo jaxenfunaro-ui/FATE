@@ -36,11 +36,24 @@ import org.jspecify.annotations.Nullable;
  * <p>A tame dog that follows and sits as a wolf does. Its owner sneak-uses it with an empty hand to set
  * it sniffing: it finds the nearest trace of magic within {@value #NOSE} blocks (another magus's Bounded
  * Field anchor, a magus with open circuits, a heretic magus), runs toward it and marks it, and tells its
- * owner how far and which way. [gap-fill: what it smells, the range, its build; a wolf in steel for
- * now, its own model comes with the asset pass]
+ * owner how far and which way. Its GeckoLib rig (tools/blockbench/istari_dog_rig.bbmodel) is a steel dog
+ * of armour panels and rivets with glowing eyes and a green Istari stone at the collar. [gap-fill: what
+ * it smells, the range, its whole look]
  */
-public class IstariDog extends Wolf {
+public class IstariDog extends Wolf implements com.geckolib.animatable.GeoEntity {
     public static final double NOSE = 64;
+    private static final com.geckolib.animation.RawAnimation IDLE = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.idle");
+    private static final com.geckolib.animation.RawAnimation WALK = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.walk");
+    private final com.geckolib.animatable.instance.AnimatableInstanceCache geoCache = com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public void registerControllers(com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new com.geckolib.animation.AnimationController<IstariDog>("main", 4,
+                test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
+    }
+
+    @Override
+    public com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }
 
     public IstariDog(EntityType<? extends IstariDog> type, net.minecraft.world.level.Level level) { super(type, level); }
 

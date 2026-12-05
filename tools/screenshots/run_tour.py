@@ -5,7 +5,8 @@
     python tools/screenshots/run_tour.py church lair     # only these sections (plus setup)
 
 Section names are the section("...") calls in ScreenshotTour.script(): the structures are
-zeppelin, ubw, hill, church, lair, clock_tower, albion, branch and matou.
+zeppelin, ubw, hill, church, lair, clock_tower, albion, branch and matou; mystic_codes shows the
+Mystic Codes section.
 Launches the `screenshotTour` Gradle run (game directory run-screenshots/, separate from run/),
 which creates a fresh flat world, plays client/dev/ScreenshotTour.java and quits by itself. A game
 window appears for about a minute; it needs no input. Shots are written to
@@ -38,6 +39,7 @@ EXPECTED = [
     "41_church", "41_church_facade", "41_church_nave", "41_church_altar", "42_lair", "42_lair_hall", "42_lair_cellar", "44_church_and_vampire_mobs", "44_vampires_close", "44_clergy_close", "43_vampire_hud", "45_phase10_icons", "46_vestments_worn", "46_excarnation_crows", "47_agency_and_roa", "48_nrvnqsr_chaos",
     "48_clock_tower_campus", "48_clock_tower_mystile", "48_clock_tower_high_street", "48_clock_tower_stair", "48_association_magi", "49_albion_magisfair", "49_albion_magisfair_city", "49_albion_od_vena", "49_albion_ancient_heart", "49_albion_observatory",
     "48_branch_chapter", "48_branch_chapter_reception", "50_matou_house", "50_matou_worm_pit", "51_matou_worms", "52_shadow_tendril", "53_phase12_icons",
+    "54_mystic_codes_blocks", "55_mystic_codes_held", "56_mystic_codes_held_2", "57_primeval_battery_bolt", "58_mystic_codes_icons",
 ]
 
 

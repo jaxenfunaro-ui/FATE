@@ -926,6 +926,80 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "53_phase12_icons"));
 
+        // ---- the Mystic Codes, materials and blocks ----
+        section("mystic_codes");
+        s.add(new Step(2, () -> {   // go there first: blocks only set where chunks are loaded
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1200.5 -58.4 0.5 0 30");
+        }));
+        s.add(new Step(40, () -> {
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("clear @p");
+            cmd("setblock 1200 -60 6 fatemagecraft:bone_chalk_circle[mode=alarm]");
+            cmd("setblock 1198 -60 6 fatemagecraft:ritual_circle[mode=repel]");
+            cmd("setblock 1202 -60 6 fatemagecraft:jewel_pendulum");
+            cmd("setblock 1204 -60 6 fatemagecraft:energy_reactor");
+            cmd("setblock 1196 -60 7 fatemagecraft:dragon_bone");
+            cmd("setblock 1196 -59 7 fatemagecraft:dragon_bone_bricks");
+            cmd("setblock 1197 -60 8 fatemagecraft:dragon_bone_brick_stairs[facing=west]");
+            cmd("setblock 1195 -60 8 fatemagecraft:dragon_bone_brick_slab");
+            cmd("setblock 1206 -60 8 fatemagecraft:cinnabar_ore");
+            cmd("setblock 1206 -59 8 fatemagecraft:deepslate_cinnabar_ore");
+            cmd("summon fatemagecraft:istari_dog 1201 -60 3.5 {NoAI:1b,Rotation:[200f,0f]}");
+        }));
+        s.add(shot(40, "54_mystic_codes_blocks"));
+        // the 3D codes in hand: Tokiomi's staff and the Contender, then Add and Sisigou's shotgun
+        s.add(new Step(2, () -> {
+            cmd("tp @p 1200.5 -60 -6 0 0");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:tokiomi_staff");
+            cmd("item replace entity @p weapon.offhand with fatemagecraft:thompson_contender");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(30, "55_mystic_codes_held"));
+        s.add(new Step(2, () -> {
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:sisigou_shotgun");
+            cmd("item replace entity @p weapon.offhand with fatemagecraft:add");
+        }));
+        s.add(shot(20, "56_mystic_codes_held_2"));
+        // the Primeval Battery's bolt at a zombie
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            cmd("item replace entity @p weapon.offhand with air");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:primeval_battery");
+            cmd("summon minecraft:zombie 1200.5 -60 -1.5 {NoAI:1b,Invulnerable:1b}");
+            cmd("tp @p 1200.5 -60 -9.5 0 5");
+        }));
+        s.add(new Step(10, () -> onServer(sp -> {
+            var battery = sp.getMainHandItem();
+            com.fatemagecraft.registry.ModItems.PRIMEVAL_BATTERY.get().setStoredOd(battery, 300);
+            com.fatemagecraft.registry.ModItems.PRIMEVAL_BATTERY.get().strike(sp, battery);
+        })));
+        s.add(shot(2, "57_primeval_battery_bolt"));
+        // the section's icons in the hotbar
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("kill @e[type=minecraft:zombie,distance=..40]");
+            cmd("clear @p");
+            give("fatemagecraft:mercury", "fatemagecraft:blood_vial", "fatemagecraft:rins_pendant", "fatemagecraft:fragarach 3",
+                    "fatemagecraft:shroud_of_magdalene", "fatemagecraft:gemini", "fatemagecraft:cigar_field 4",
+                    "fatemagecraft:heart_grenade 2", "fatemagecraft:istari_dog");
+            cmd("tp @p 1200.5 -60 -6 180 20");
+        }));
+        s.add(shot(30, "58_mystic_codes_icons"));
+
+        // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
+        section("terrain");
+        if (NORMAL_WORLD) {
+            s.add(new Step(2, () -> cmd("gamemode spectator @p")));
+            for (String name : new String[]{"rail_zeppelin", "hill_of_swords", "church", "dead_apostle_lair", "branch_chapter", "matou_house", "clock_tower"}) {
+                s.add(new Step(2, () -> onServer(sp -> locate(sp, name))));
+                s.add(new Step(260, () -> onServer(sp -> viewStructure(sp, false))));
+                s.add(shot(40, "60_terrain_" + name + "_a"));
+                s.add(new Step(2, () -> onServer(sp -> viewStructure(sp, true))));
+                s.add(shot(40, "60_terrain_" + name + "_b"));
+            }
+        }
+
         // ---- done ----
         section("done");
         s.add(new Step(20, () -> {

@@ -16,15 +16,16 @@ Every structure reworked toward its canon location, one per step: Rail Zeppelin,
 - **Matou house: done.** The mansion follows the wiki's stills: a round tower under a cone, a glass conservatory, dormers, chimneys and ivy. Inside are a hall, a library, a drawing room, bedrooms and Zouken's study. The pit follows the concept art (`DEPTH` 14): niche-gridded walls, a skylight and the stone stair down the wall to the Worm Pits. The `matou_house` test counts the stair instead of a ladder. Gap-fills: the rooms, the niche contents.
 - **Shared with the whole pass:** the screenshot tour plays chosen sections (`run_tour.py <section>`). Every structure has tests and tour stops. The asset audit still owes canon checks on every gap-fill listed above.
 
-## In progress: Mystic Codes, materials and blocks (2026-12-04)
+## Done: Mystic Codes, materials and blocks (2026-12-05)
 
-The design was approved on 2026-12-04 and is being built in seven steps (the plan is below, under "Mystic Codes, materials and blocks").
+The design was approved on 2026-12-04 and built in seven steps; see the README's section of the same name.
 - **Step 1, materials: done.** Cinnabar ore and mercury (Volumen now needs it), the Vial of Blood (drawn, dripped on gems, drunk), Bone Chalk, Dragon Bone in Albion, Ether Clump fragments, animal eyeballs. Left out: dragon fossils and monkey hands.
 - **Step 2, blocks: done.** The Bone-Chalk Circle (Sisigou's circle; a Ritual Circle worked in 3 s), the Tohsaka Jewel Pendulum (letters written out at a linked pendulum), Dragon Bone Bricks, stairs and slab.
 - **Step 3, Tohsaka Mystic Codes: done.** Tokiomi's Jewel Staff (pays crafts from its jewel, half the verses), Kirei's Azoth Sword (läßt release, draws circles; now the base of the Jeweled Sword), Rin's Pendant (saves one dying life, then spent). Left for the Grail War: the pendant as Archer's catalyst.
 - **Step 4, the Thompson Contender: done.** A break-open single-shot that loads .30-06 rounds or Origin Bullets; the rib rite (Severing and Binding only, once, 4 max health) makes the 66 bullets. Double Accel still waits for Time Alteration.
 - **Step 5, Church and Association codes: done.** The Shrouds of Magdalene (binds men) and Martin (seals harmful effects), sold by priests to Agency members; Fragarach (answers the strongest blow; Enforcers carry it, players make it in a month); the El-Melloi Magical Energy Reactors and Gemini, both for the Grand rank.
-- **Step 6, Case Files and Apocrypha codes: done.** Add (seven forms, bonds to its first wielder), the Primeval Battery, Waver's four cigars, Melvin's Tuning Set, the Bronze-Link Manipulators (bound from four wolves' spirits), Sisigou's shotgun and grenades (heretic magi leave the parts), Heine's dog robot (a steel-tinted wolf until its own model).
+- **Step 6, Case Files and Apocrypha codes: done.** Add (seven forms, bonds to its first wielder), the Primeval Battery, Waver's four cigars, Melvin's Tuning Set, the Bronze-Link Manipulators (bound from four wolves' spirits), Sisigou's shotgun and grenades (heretic magi leave the parts), Heine's dog robot.
+- **Step 7, assets: done.** 3D held models for Tokiomi's staff, the Contender, Sisigou's shotgun and Add's cage; the Istari dog's GeckoLib rig; icons; the tour's `mystic_codes` section. For the asset audit: Add's weapon forms have no models of their own (it shows the cage), the Jewel Pendulum and the reactor are simple block models, the Bronze-Link arms do not show on the body.
 - Skipped from the plan, with reasons: Mystic Locks (the wiki has only the name), Salamander Skin Gloves (no canon effect), Erosion (Morgan and Gray's plot, an FGO design), mercury magic circles (no canon), Holy Shroud banners (not a canon form), the Shroud of Valentinus (FGO), Tohsaka and Einzbern furniture beyond the Jewel Pendulum (canon lists none).
 
 ## Done: Phase 12, the Matou (Makiri / Zolgen) family (2026-12-02)
@@ -82,7 +83,7 @@ Still to come back to from Phase 12:
 - Phase 11: Albion's Magical Beasts (canon does not describe them; any design is a gap-fill); the fairy domain 80 to 400 km down; Albion's link to Avalon.
 - A large asset audit (for now assets are "fairly close").
 
-## Mystic Codes, materials and blocks
+## Mystic Codes, materials and blocks (built 2026-12-05; kept as the plan of record)
 
 The mod has the jewels (ruby, sapphire, topaz, jade, the cut gems, malachite), the Azoth Dagger, Gandr orbs, Volumen Hydrargyrum, Trimmau, Degen, the Jeweled Sword Zelretch, Black Keys, Executor vestments, the Seventh Scripture, the Mystic Eye items and Killers, grimoires, the Magic Crest item, ash locks and black blood; blocks for the Magecraft Table, Workshop Core, Bounded Field stone, Jewel Barrier, Ritual Circle, Ritual Pedestal and gem ores. From the wiki's "Mystic Code" list and the pages behind it, what could come next:
 

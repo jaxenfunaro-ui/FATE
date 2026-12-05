@@ -524,7 +524,7 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 
 Game tests are in `MatouGameTests`.
 
-## Mystic Codes, materials and blocks (in progress)
+## Mystic Codes, materials and blocks (done)
 
 After the TYPE-MOON wiki's "Mystic Code" list and the pages behind it. Code in `.material` (and later `.mysticcode`); game tests in `MysticCodeGameTests`. Every recipe and number is a gap-fill.
 
@@ -585,9 +585,19 @@ Gap-fills: every number, the Grand rank as a Lord's standing, the recipes (the r
 - **Melvin's Tuning Set** (wiki: in the novel a tuning fork and medicine painted on Yvette's neck raise her Magic Crest output by 20% for a while; the violin playing itself is the anime's). Used on another magus who carries a crest, their chanted crafts gain 20% Mystery for 3 minutes.
 - **Bronze-Link Manipulators** (wiki: Fiore's four spider-like arms of a mana-conducting alloy, possessed by four dog spirits, moving on their own or at her called command: Jupiter deflects projectiles, Mars fires mana bullets like a machine gun, Saturn crushes). Held in either hand, Jupiter turns projectiles away for 2 prana a point from its store (400). Sneak-use switches between Mars (five bullets of 2 at the aimed target) and Saturn (14 to everything within 4 blocks); use gives the command (12). Made by sneak-using Unbound Manipulators in a Ritual Circle with four of your tamed wolves near: their spirits go into the arms [gap-fill: the rite].
 - **Kairi Sisigou's arms** (wiki: a sawed-off side-by-side whose parts are ritually treated so he need not aim, firing human fingers that join Gandr's curse to force, homing on body heat to the heart, two shots then reload; grenades of a magus's heart packed with its teeth and nails, a dark-red shrivelled mass whose shrapnel kills as if by poison, and grenades of animal eyeballs). Heretic magi now leave a **Magus's Finger** or three, a **Magus's Heart** and **Teeth and Nails** [gap-fill]. A finger and gunpowder make a **Finger Shell**. The **shotgun** loads two; each shot finds the nearest living thing ahead within 24 blocks without aiming, for 8, then a burst of curse (4 more, Weakness and Wither). **Heart Grenades** (heart, teeth and nails, gunpowder) burst for 10 and poison within 3 blocks; **Eyeball Grenades** (two animal eyeballs and gunpowder) for 5, and blind. Neither breaks blocks.
-- **Istari Dog Robot** (wiki: Heine Istari's metallic dog, made by Istari alchemy, that sniffs out scents, wavelengths and traces of magic; the wiki says no more). Set it down from its item, tame to you; it follows and sits as a wolf does. Sneak-use it with an empty hand to set it sniffing: it finds the nearest trace of magic within 64 blocks (another magus's Bounded Field anchor, a magus with open circuits, a heretic magus), runs toward it, marks it, and tells you how far and which way. For now it is a steel-tinted wolf; its own model comes with the asset pass.
+- **Istari Dog Robot** (wiki: Heine Istari's metallic dog, made by Istari alchemy, that sniffs out scents, wavelengths and traces of magic; the wiki says no more). Set it down from its item, tame to you; it follows and sits as a wolf does. Sneak-use it with an empty hand to set it sniffing: it finds the nearest trace of magic within 64 blocks (another magus's Bounded Field anchor, a magus with open circuits, a heretic magus), runs toward it, marks it, and tells you how far and which way. It has its own GeckoLib rig with idle and walk cycles.
 
 Skipped, with reasons: Mystic Locks (the wiki has only the name), Salamander Skin Gloves (no canon look or effect), Erosion (Morgan and Gray's plot, an FGO design). Gap-fills: every number and recipe, the forms of the cigars' effects, Mystery as a crest's output, what the dog smells.
+
+### Models, icons and effects
+
+- **3D held models** (OBJ meshes, flat icons in inventories): Tokiomi's staff, the Thompson Contender, Sisigou's shotgun and Add's cage, built by `tools/blockbench/mystic_code_meshes.py` through `copilot_bridge.py` (the Phase 9 mesh pipeline driven over the blockbench-copilot bridge). Kirei's Azoth Sword shows the Azoth Dagger's 3D model, after the same canon art. Each was approved on a Blockbench review card; `audit_obj.py` finds no distorted, off-scale or collapsed faces.
+- **The Istari dog** is a 105-cube GeckoLib rig on a three-segment quadruped skeleton (`tools/blockbench/istari_dog_rig.bbmodel`), steel panels, rivets and joint discs, glowing eyes and nose sensor, a green stone at the collar; idle and walk cycles.
+- **Icons and block textures** come from `tools/blockbench/materials_icons.py` (its `direct` mode writes them when Blockbench's port-3000 plugin is not running); the bone-chalk circle from `ritual_circle.py`.
+- Every effect uses the mod's own particles and rendered effects (motes, sparks, shards, glyphs, curse smoke, ink drops, beams and shockwaves).
+- The screenshot tour's `mystic_codes` section shows the blocks and the dog, the codes in hand, the Primeval Battery's bolt and the icons.
+
+Left for the asset audit: Add shows its cage in every form (the weapon forms have no models of their own), the Jewel Pendulum and Magical Energy Reactor are simple hand-written block models, and the Bronze-Link arms do not show on the body.
 
 ## Mechanics
 
