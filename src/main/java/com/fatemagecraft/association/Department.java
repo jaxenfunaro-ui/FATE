@@ -26,7 +26,7 @@ public enum Department {
     GENERAL_FUNDAMENTALS("Mystile", "Trambelio", Faction.DEMOCRATIC),
     INDIVIDUAL_FUNDAMENTALS("Solonea", "Solonea", Faction.NEUTRAL),
     SPIRITUAL_EVOCATION("Eulyphis", "Eulyphis", Faction.ARISTOCRATIC, "spirit_lantern", "imaginary_shadow"),
-    MINERALOGY("Kischur", "Meluastea", Faction.NEUTRAL, "jewel_burst", "jewel_barrier", "jewel_healing", "jewel_familiar"),
+    MINERALOGY("Kischur", "Meluastea", Faction.NEUTRAL, "jewel_burst", "jewel_barrier", "jewel_healing", "jewel_familiar", "transmutation"),
     ZOOLOGY("Chimera", "Gaiuslink", Faction.ARISTOCRATIC, "familiar_binding", "shape_ist_leben", "crest_worms", "engel_lied"),
     LORE("Brishisan", "Brishisan", Faction.NEUTRAL),
     BOTANY("Yumina", "Archelot", Faction.ARISTOCRATIC, "earthen_bind", "torrent"),

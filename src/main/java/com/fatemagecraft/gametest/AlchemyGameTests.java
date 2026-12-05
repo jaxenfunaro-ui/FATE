@@ -1,0 +1,115 @@
+package com.fatemagecraft.gametest;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.jewel.GemItem;
+import com.fatemagecraft.magecraft.CastContext;
+import com.fatemagecraft.magecraft.craft.Transmutation;
+import com.fatemagecraft.magus.AriaTier;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.registry.ModMagecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Consumer;
+
+/** In-game tests for alchemy and puppetry, each bound to a test_instance JSON. */
+@SuppressWarnings("removal")
+public final class AlchemyGameTests {
+    private AlchemyGameTests() {}
+
+    private static final DeferredRegister<Consumer<GameTestHelper>> TESTS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, FateMagecraft.MOD_ID);
+
+    static {
+        TESTS.register("alchemy_transmutation", () -> TestArena.arena(AlchemyGameTests::transmutation));
+        TESTS.register("alchemy_transmute_states", () -> TestArena.arena(AlchemyGameTests::states));
+    }
+
+    public static void register(IEventBus modBus) {
+        TESTS.register(modBus);
+    }
+
+    private static int count(ServerPlayer p, Item item) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(item)) n += s.getCount();
+        }
+        return n;
+    }
+
+    private static void transmutation(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        Transmutation t = ModMagecraft.TRANSMUTATION.get();
+        var level = h.getLevel();
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT, 9));
+        float gold = t.castCost(new CastContext.Preview(p, d, AriaTier.SINGLE_ACTION));
+        h.assertTrue(gold > Transmutation.BASE_COST, "base to noble is priced by the batch");
+        t.perform(p, level, d, 1f);
+        h.assertTrue(count(p, Items.GOLD_INGOT) == 2 && p.getMainHandItem().getCount() == 1, "eight iron become two gold; one is left over");
+
+        t.perform(p, level, d, 1f);
+        h.assertTrue(p.getMainHandItem().getCount() == 1 && count(p, Items.GOLD_INGOT) == 2, "one ingot is too little to exchange");
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CINNABAR.get(), 3));
+        t.perform(p, level, d, 1f);
+        h.assertTrue(count(p, ModItems.MERCURY.get()) == 3, "cinnabar gives up its mercury");
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 4));
+        t.perform(p, level, d, 1f);
+        h.assertTrue(p.getMainHandItem().getCount() == 4, "alchemy knows no transmutation for dirt");
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 1));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.RUBY.get()));
+        p.setShiftKeyDown(true);
+        t.perform(p, level, d, 1f);
+        float od = GemItem.charge(p.getOffhandItem()).storedOd();
+        h.assertTrue(p.getMainHandItem().isEmpty() && Math.abs(od - 40f * Transmutation.EXCHANGE_LOSS) < 0.01f,
+                "a diamond becomes half its worth in prana (" + od + ")");
+        h.succeed();
+    }
+
+    private static void states(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        Transmutation t = ModMagecraft.TRANSMUTATION.get();
+        BlockPos rel = new BlockPos(1, 1, 4);
+        BlockPos abs = h.absolutePos(rel);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        look(p, Vec3.atCenterOf(abs));
+
+        h.getLevel().setBlockAndUpdate(abs, Blocks.ICE.defaultBlockState());
+        t.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(h.getLevel().getBlockState(abs).is(Blocks.WATER), "ice melts");
+        t.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(h.getLevel().getBlockState(abs).isAir(), "water boils away");
+
+        h.getLevel().setBlockAndUpdate(abs, Blocks.STONE.defaultBlockState());
+        t.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(h.getLevel().getBlockState(abs).is(Blocks.LAVA), "stone melts");
+        t.perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(h.getLevel().getBlockState(abs).is(Blocks.OBSIDIAN), "molten rock sets");
+        h.getLevel().setBlockAndUpdate(abs, Blocks.AIR.defaultBlockState());
+        h.succeed();
+    }
+
+    private static void look(ServerPlayer p, Vec3 at) {
+        Vec3 d = at.subtract(p.getEyePosition());
+        p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+        p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+    }
+}

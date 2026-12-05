@@ -157,6 +157,22 @@
               "type": "minecraft:set_components",
               "components": {
                 "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:transmutation",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
                   "craft": "fatemagecraft:gale_step",
                   "ancient": true
                 }
