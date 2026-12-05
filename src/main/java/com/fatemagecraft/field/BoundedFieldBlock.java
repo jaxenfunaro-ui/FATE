@@ -39,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * An anchor of a {@link BoundedFieldBlockEntity}: a runestone, a Jewel Barrier or a ritual circle
  * ({@link FieldAnchor}). Its owner is whoever placed it.
  * <ul>
- *   <li>Sneak-use (empty hand): cycle the mode (off, alarm, repel, conceal).</li>
+ *   <li>Sneak-use (empty hand): cycle the mode (off, alarm, repel, conceal, and on a circle whose
+ *       owner knows Time Alteration, time accel and time stagnate).</li>
  *   <li>Use with circuits open: channel {@value #CHANNEL} prana into the stone.</li>
  *   <li>Use with a charged gem: pour the gem's stored Od into the stone.</li>
  *   <li>Otherwise use shows the field's status.</li>
@@ -94,7 +95,11 @@ public class BoundedFieldBlock extends BaseEntityBlock {
         if (!(player instanceof ServerPlayer sp) || !(level.getBlockEntity(pos) instanceof BoundedFieldBlockEntity be))
             return InteractionResult.SUCCESS;
         if (!be.isOwner(sp)) return status(sp, be);
-        if (sp.isShiftKeyDown()) return setMode(sp, (ServerLevel) level, pos, state, be, state.getValue(MODE).next());
+        if (sp.isShiftKeyDown()) {
+            BoundedFieldMode next = state.getValue(MODE).next();
+            while (next.time() && !com.fatemagecraft.emiya.TimeField.canRaise(be, sp)) next = next.next();
+            return setMode(sp, (ServerLevel) level, pos, state, be, next);
+        }
         MagusData data = ModAttachments.get(sp);
         if (data.isAwakened() && data.circuitsActive()) {
             float want = Math.min(CHANNEL, be.capacity() - be.prana());

@@ -189,6 +189,8 @@
   "field.fatemagecraft.mode.alarm": "Alarm",
   "field.fatemagecraft.mode.repel": "Repelling",
   "field.fatemagecraft.mode.conceal": "People-Clearing",
+  "field.fatemagecraft.mode.time_accel": "Time Accel",
+  "field.fatemagecraft.mode.time_stagnate": "Time Stagnate",
   "field.fatemagecraft.spiritual_ground": "on a Spiritual Ground",
   "field.fatemagecraft.ordinary_ground": "on ordinary ground",
   "message.fatemagecraft.field_placed": "Bounded Field anchor set. Sneak-use to raise its field.",

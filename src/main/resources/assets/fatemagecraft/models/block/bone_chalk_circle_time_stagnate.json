@@ -1,0 +1,6 @@
+{
+  "parent": "fatemagecraft:block/ritual_circle",
+  "textures": {
+    "circle": "fatemagecraft:block/bone_chalk_circle_time_stagnate"
+  }
+}

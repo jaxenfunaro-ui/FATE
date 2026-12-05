@@ -675,11 +675,18 @@ Gap-fills: canon Avalon runs on King Arthur's magical energy through a Servant's
 - **Doctor Heartless**, the former Dean of Modern Magecraft Theory: tall, fiery red hair, pale skin, a suit "as blue as the sea", a congenial smile. He is found at most once a world, digging in one of Albion's bubbles (1 in 12), smuggling out what he finds. When the bubble closes he withdraws through it. His Fairy-given eyes steal a foe's sight for 3 s, every 12 s. Through the jar he Double-Accels when a foe closes in, and the World corrects him for it. Below half health he drinks a mana potion. He fires Gandr. Slain, he leaves the jar.
 - Gap-fills: where and how often he is found, every number, the Gandr (canon names no attack craft for him), the potion's healing. Left out (a Servant, with the Holy Grail War): Faker, the Shadow Ascension, and accelerating a Heroic Spirit into a Divine Spirit with the jar. Also left out: his life as Kurou Adashino and his apprentices.
 
+### Norikata's field
+
+Time Alteration at full size, as Norikata worked it before Kiritsugu shrank it into his body: two more modes of a consecrated **Ritual Circle** (or Sisigou's bone-chalk circle). Sneak-use cycles to them only when the circle's owner knows Time Alteration. Code in `.emiya.TimeField`; game test `time_alter_field`.
+- **Time Accel** (gold circle, 2 prana a second × the circle's upkeep): the ground within reach (16 blocks, 4 up and down) lives twice as fast. Each second it gets one more second of random ticks, so crops, saplings and grass grow at double speed, and the young of animals grow up twice as fast.
+- **Time Stagnate** (pale blue circle, 1.5 prana a second): nothing inside ages, like Norikata's hundred flowers that "never age or wither". Crops do not grow and the young do not grow up. Intruders (hostile mobs, other players) crawl under heavy Slowness and Mining Fatigue; the owner moves freely.
+- Gap-fills: canon gives the field no mechanics, only that it is large and needs a ritual. Everything here, the numbers and the slowing of intruders, is a gap-fill. A field never alters players' own time (that is Innate Time Control) and brings no World's correction, because the field itself, not a body, holds the wrong time.
+
 ### Models and icons
 
 - **3D held models** (OBJ meshes, flat icons in inventories) for Avalon (the Fate/stay night scabbard: pale gold, blue bands interlaced down it, a gold throat) and Norikata's jar (glass, preserving fluid, a brass lid), from `tools/blockbench/emiya_meshes.py`. Icons and the two effect icons come from `tools/blockbench/emiya_icons.py`.
 - **Heartless's GeckoLib rig** (82 cubes) is the Association clerk's suit rig with his hair, colours and smile (`tools/blockbench/phase11_mobs.js`, `heartless_rig.bbmodel`).
-- The screenshot tour's `time_alter` section shows Double Accel's afterimages with Avalon and the jar in hand, Heartless, and the icons.
+- The screenshot tour's `time_alter` section shows Double Accel's afterimages with Avalon and the jar in hand, Heartless, the icons, and the two time circles (textures from `tools/blockbench/ritual_circle.py`).
 
 Left for the asset audit: the jar's contents are only half seen through the glass in Blockbench's viewport, and the held models are small in third person.
 

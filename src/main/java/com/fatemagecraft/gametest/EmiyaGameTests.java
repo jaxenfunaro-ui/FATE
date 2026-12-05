@@ -4,6 +4,7 @@ import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.emiya.Avalon;
 import com.fatemagecraft.emiya.Heartless;
 import com.fatemagecraft.emiya.TimeAlter;
+import com.fatemagecraft.emiya.TimeField;
 import com.fatemagecraft.magecraft.CastContext;
 import com.fatemagecraft.magecraft.Magecraft;
 import com.fatemagecraft.magus.AriaTier;
@@ -39,6 +40,7 @@ public final class EmiyaGameTests {
         TESTS.register("time_alter_contender", () -> TestArena.arena(EmiyaGameTests::contender));
         TESTS.register("time_alter_norikata", () -> TestArena.arena(EmiyaGameTests::norikata));
         TESTS.register("time_alter_heartless", () -> TestArena.arena(EmiyaGameTests::heartless));
+        TESTS.register("time_alter_field", () -> TestArena.arena(EmiyaGameTests::field));
     }
 
     public static void register(IEventBus modBus) {
@@ -156,6 +158,47 @@ public final class EmiyaGameTests {
         d.setOd(0); d.setMana(0);
         h.assertFalse(com.fatemagecraft.emiya.NorikataRemainsItem.work(p, jar), "no prana, no field");
         h.succeed();
+    }
+
+    /** Norikata's field: only one who knows the craft raises it on a circle; Stagnate stops growth and age, Accel hastens the young. */
+    private static void field(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(1, 1, 1);   // where the magus stands, for the ritual
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get().defaultBlockState()
+                .setValue(com.fatemagecraft.field.BoundedFieldBlock.MODE, com.fatemagecraft.field.BoundedFieldMode.TIME_STAGNATE));
+        var be = (com.fatemagecraft.field.BoundedFieldBlockEntity) level.getBlockEntity(h.absolutePos(at));
+        be.claim(p);
+        be.setPrana(400);
+        h.assertFalse(TimeField.canRaise(be, p), "only one who knows Time Alteration raises it");
+        ModAttachments.get(p).learn(ModMagecraft.DOUBLE_ACCEL.getId());
+        h.assertTrue(TimeField.canRaise(be, p), "the family's craft, on a circle");
+        for (int i = 0; i < com.fatemagecraft.field.FieldAnchor.RITUAL_SECONDS; i++) be.second(level);
+        h.assertTrue(be.isPowered(), "worked into the land by ritual");
+
+        BlockPos crop = h.absolutePos(new BlockPos(4, 1, 2));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(TimeField.stagnated(level, crop), "the circle joins the field registry on its first tick"))
+                .thenExecute(() -> {
+                    var grow = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre(
+                            level, crop, net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState()));
+                    h.assertTrue(grow.getResult() == net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result.DO_NOT_GROW, "the hundred flowers: nothing grows");
+                    var calf = h.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(3, 1, 3));
+                    calf.setAge(-2400);
+                    var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(5, 1, 1));
+                    be.second(level);
+                    h.assertTrue(calf.getAge() <= -2400, "the young do not grow up: " + calf.getAge());
+                    h.assertTrue(zombie.hasEffect(MobEffects.SLOWNESS) && !p.hasEffect(MobEffects.SLOWNESS), "intruders crawl, the owner does not");
+
+                    level.setBlock(be.getBlockPos(), be.getBlockState().setValue(com.fatemagecraft.field.BoundedFieldBlock.MODE,
+                            com.fatemagecraft.field.BoundedFieldMode.TIME_ACCEL), 3);
+                    h.assertFalse(TimeField.stagnated(level, crop), "Accel lets things grow");
+                    int age = calf.getAge();
+                    be.second(level);
+                    h.assertTrue(calf.getAge() >= age + 20, "the young grow twice as fast: " + age + " -> " + calf.getAge());
+                    h.assertTrue(TimeField.ticksPerSecond(level, 16) > 90, "a second of random ticks over the circle: " + TimeField.ticksPerSecond(level, 16));
+                })
+                .thenSucceed();
     }
 
     /** Heartless: his eyes steal sight; he Double-Accels with the jar; slain, he leaves it, once a world. */

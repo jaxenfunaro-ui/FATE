@@ -11,6 +11,12 @@
     },
     "mode=conceal": {
       "model": "fatemagecraft:block/bounded_field_stone_conceal"
+    },
+    "mode=time_accel": {
+      "model": "fatemagecraft:block/bounded_field_stone_off"
+    },
+    "mode=time_stagnate": {
+      "model": "fatemagecraft:block/bounded_field_stone_off"
     }
   }
 }

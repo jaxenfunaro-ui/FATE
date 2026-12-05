@@ -11,6 +11,12 @@
     },
     "mode=conceal": {
       "model": "fatemagecraft:block/jewel_barrier_conceal"
+    },
+    "mode=time_accel": {
+      "model": "fatemagecraft:block/jewel_barrier_off"
+    },
+    "mode=time_stagnate": {
+      "model": "fatemagecraft:block/jewel_barrier_off"
     }
   }
 }

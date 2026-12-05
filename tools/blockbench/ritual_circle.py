@@ -19,7 +19,8 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/fatemagecraft/textures/block"
 SIZE = 128   # 8 px per model unit over a 16-unit block
 WORKSHOP = 0xE8506E   # the sealing circle's own red-pink glow
-MODES = {"off": 0x8A8070, "alarm": 0xE7C15C, "repel": 0xE2364C, "conceal": 0x9A6CFF}   # BoundedFieldMode colours
+MODES = {"off": 0x8A8070, "alarm": 0xE7C15C, "repel": 0xE2364C, "conceal": 0x9A6CFF,
+         "time_accel": 0xF2C45A, "time_stagnate": 0x8CC8E8}   # BoundedFieldMode colours (time: TimeField)
 
 
 def rgb(c, a=255):

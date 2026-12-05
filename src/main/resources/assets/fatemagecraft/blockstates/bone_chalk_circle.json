@@ -11,6 +11,12 @@
     },
     "mode=conceal": {
       "model": "fatemagecraft:block/bone_chalk_circle_conceal"
+    },
+    "mode=time_accel": {
+      "model": "fatemagecraft:block/bone_chalk_circle_time_accel"
+    },
+    "mode=time_stagnate": {
+      "model": "fatemagecraft:block/bone_chalk_circle_time_stagnate"
     }
   }
 }

@@ -8,7 +8,7 @@ The design was approved on 2026-12-05, with Triple and Square Accel, Avalon and 
 - **Step 1, Innate Time Control: done.** Double, Triple and Square Accel and Triple Stagnate, Release alter by chanting again, the World's correction as its own damage type. Avalon sealed in the body keeps the correction from killing and revives once, burning Od. The Contender reloads at the body's speed. The Emiya grimoire drops in chests.
 - **Step 2, Norikata's remains and Heartless: done.** The jar works Innate Time Control for whoever holds it. Heartless is found once a world in an Albion bubble (stolen sight, Double Accel, mana potions) and leaves the jar.
 - **Step 3, assets: done.** 3D held models for Avalon and the jar, icons, effect icons, Heartless's rig, the tour's `time_alter` section.
-- Still to come: Norikata's large-scale field (a ritual Bounded Field that accelerates or stagnates an area; the hundred flowers that never wither), the optional fourth step of the design.
+- **Step 4, Norikata's field: done.** Two more modes of a consecrated ritual circle, for an owner who knows Time Alteration: Time Accel (the ground lives twice as fast, the young grow up twice as fast) and Time Stagnate (nothing ages, like the hundred flowers; intruders crawl).
 - Waiting for the Grail War: Avalon as a catalyst and Noble Phantasm, Faker and the Shadow Ascension.
 
 ## Done: improving the structures (2026-12-05)
@@ -176,7 +176,7 @@ From the wiki's "Reality Marble" page. A Reality Marble turns the user's Inner W
 | Principles | the Twenty-seven Dead Apostle Ancestors (Remake) | abilities shaped by their holder, many manifesting as Reality Marbles | per Ancestor |
 | (unnamed) | Einnashe | manipulation of memories | with the Ancestors |
 | (unnamed) | the Crimson Moon | holds Millennium Castle Brunestud | with the True Ancestors |
-| Time manipulation | the Emiya family | their inherited Time Alteration is "a type of Reality Marble" deployed in the body | in the mod: Innate Time Control (Time Alteration); Norikata's large-scale field is still to come |
+| Time manipulation | the Emiya family | their inherited Time Alteration is "a type of Reality Marble" deployed in the body | in the mod: Innate Time Control (Time Alteration) and Norikata's large-scale field (Time Accel and Time Stagnate on a ritual circle) |
 | Astral Infant | Ziz | his body made of light, astral swordsmen of light; he uses the marble as his body | lore (Lord El-Melloi II); later |
 | Parade | Fina-Vlargay Svelten | unknown | lore only |
 

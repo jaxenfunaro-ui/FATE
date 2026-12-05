@@ -11,6 +11,12 @@
     },
     "mode=conceal": {
       "model": "fatemagecraft:block/ritual_circle_conceal"
+    },
+    "mode=time_accel": {
+      "model": "fatemagecraft:block/ritual_circle_time_accel"
+    },
+    "mode=time_stagnate": {
+      "model": "fatemagecraft:block/ritual_circle_time_stagnate"
     }
   }
 }

@@ -1089,12 +1089,20 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             onServer(com.fatemagecraft.emiya.TimeAlter::release);
+            cmd("kill @e[type=fatemagecraft:heartless]");
             cmd("clear @p");
             give("fatemagecraft:avalon", "fatemagecraft:norikata_remains", "fatemagecraft:heartless_spawn_egg",
                     "fatemagecraft:thompson_contender", "fatemagecraft:origin_bullet 6");
             cmd("tp @p 1400.5 -60 -6 180 20");
         }));
         s.add(shot(30, "60_time_alter_icons"));
+        s.add(new Step(30, () -> {   // Norikata's field on two ritual circles: Accel (gold), Stagnate (pale blue)
+            cmd("clear @p");
+            cmd("setblock 1398 -60 -10 fatemagecraft:ritual_circle[mode=time_accel]");
+            cmd("setblock 1402 -60 -10 fatemagecraft:ritual_circle[mode=time_stagnate]");
+            cmd("tp @p 1400.5 -57.5 -6 180 42");
+        }));
+        s.add(shot(20, "60_time_field"));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
