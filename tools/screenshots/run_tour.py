@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Runs the scripted client screenshot tour and reports what it produced.
 
-    python tools/screenshots/run_tour.py
+    python tools/screenshots/run_tour.py                 # the whole tour
+    python tools/screenshots/run_tour.py church lair     # only these sections (plus setup)
 
+Section names are the section("...") calls in ScreenshotTour.script(): the structures are
+zeppelin, ubw, hill, church, lair, clock_tower and matou.
 Launches the `screenshotTour` Gradle run (game directory run-screenshots/, separate from run/),
 which creates a fresh flat world, plays client/dev/ScreenshotTour.java and quits by itself. A game
 window appears for about a minute; it needs no input. Shots are written to
@@ -39,6 +42,7 @@ EXPECTED = [
 
 
 def main() -> int:
+    sections = sys.argv[1:]
     for old in SHOTS.glob("tour_*"):
         old.unlink()
     if OUT == ROOT:  # building inside OneDrive: clear outputs it may have turned into placeholders
@@ -48,11 +52,20 @@ def main() -> int:
     log = OUT / "run-screenshots" / "tour.log"
     log.parent.mkdir(exist_ok=True)
     with open(log, "w", encoding="utf-8", errors="replace") as out:
-        code = subprocess.run([str(gradlew), "runScreenshotTour", "--console=plain"], cwd=ROOT,
+        args = [str(gradlew), "runScreenshotTour", "--console=plain"]
+        if sections:
+            args.append("-Pfate_tour=" + ",".join(sections))
+        code = subprocess.run(args, cwd=ROOT,
                               stdout=out, stderr=subprocess.STDOUT, timeout=1200).returncode
 
-    missing = [n for n in EXPECTED if not (SHOTS / f"tour_{n}.png").exists()]
     done = (SHOTS / "tour_done.txt").exists()
+    if sections:  # a partial run: report what it made instead of checking the full list
+        made = sorted(SHOTS.glob("tour_*.png"))
+        for p in made:
+            print(f"ok      {p}")
+        print(f"\ngradle exit {code}; tour {'finished' if done else 'did NOT finish'} ({len(made)} shots); log: {log}")
+        return 0 if done and made else 1
+    missing = [n for n in EXPECTED if not (SHOTS / f"tour_{n}.png").exists()]
     for n in EXPECTED:
         p = SHOTS / f"tour_{n}.png"
         print(f"{'ok     ' if p.exists() else 'MISSING'} {p}")

@@ -35,6 +35,8 @@ neoForge {
             client()
             gameDirectory = new File(outDir, 'run-screenshots')
             systemProperty 'fatemagecraft.screenshotTour', 'true'
+            // -Pfate_tour=church,lair plays only those sections of the tour (see ScreenshotTour.ONLY)
+            if (project.hasProperty('fate_tour')) systemProperty 'fatemagecraft.tourOnly', project.property('fate_tour')
             programArguments.addAll('--width', '1280', '--height', '720')
         }
         gameTestServer {

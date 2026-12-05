@@ -51,7 +51,19 @@ public final class ScreenshotTour {
     public static final String PROPERTY = "fatemagecraft.screenshotTour";
     private static final Logger LOG = LogUtils.getLogger();
 
-    private record Step(int delay, Runnable action) {}
+    /** One step of the tour, tagged with the section the script was in when it was added. */
+    private record Step(int delay, Runnable action, String section) {
+        Step(int delay, Runnable action) { this(delay, action, current); }
+    }
+
+    /**
+     * The sections to play, from {@code -Dfatemagecraft.tourOnly=church,lair} (the Gradle property
+     * {@code fate_tour}); empty plays the whole tour. Setup and the finish always run.
+     */
+    public static final String ONLY = "fatemagecraft.tourOnly";
+    private static String current = "setup";
+
+    private static void section(String name) { current = name; }
 
     private static boolean worldRequested;
     private static List<Step> steps;
@@ -81,6 +93,12 @@ public final class ScreenshotTour {
             // Let chunks load and the first sync arrive before touching anything.
             if (++settleTicks < 60) return;
             steps = script();
+            String only = System.getProperty(ONLY, "");
+            if (!only.isBlank()) {
+                var keep = java.util.Set.of(only.split(","));
+                steps = steps.stream().filter(st -> st.section().equals("setup") || st.section().equals("done") || keep.contains(st.section())).toList();
+                LOG.info("[{}] tour limited to {}", FateMagecraft.MOD_ID, keep);
+            }
             index = 0;
             wait = 0;
         }
@@ -120,6 +138,7 @@ public final class ScreenshotTour {
         Minecraft mc = Minecraft.getInstance();
 
         // ---- setup: a quiet stage at noon, a known magus, items in the hotbar ----
+        section("setup");
         s.add(new Step(0, () -> {
             cmd("gamerule send_command_feedback false");
             cmd("time set 6000");
@@ -139,6 +158,7 @@ public final class ScreenshotTour {
         s.add(shot(40, "01_hud_idle_hotbar"));
 
         // ---- circuits open, seen from behind ----
+        section("circuits");
         s.add(new Step(2, () -> {
             send(ToggleCircuitsPayload.INSTANCE);
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -146,6 +166,7 @@ public final class ScreenshotTour {
         s.add(shot(60, "02_circuits_open"));
 
         // ---- Full Aria of Reinforcement: mid-chant, then the result ----
+        section("aria");
         s.add(new Step(2, () -> {
             send(new ChantPayload(ChantPayload.Action.NEXT_ARIA)); // Single-Line → Full Aria
             send(new ChantPayload(ChantPayload.Action.TOGGLE));
@@ -154,6 +175,7 @@ public final class ScreenshotTour {
         s.add(shot(70, "04_reinforced_body"));
 
         // ---- every item: survival inventory, then the creative tab ----
+        section("items");
         s.add(new Step(2, () -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             cmd("gamemode survival @p");
@@ -175,6 +197,7 @@ public final class ScreenshotTour {
         s.add(shot(10, "06_creative_tab"));
 
         // ---- Gandr machine gun at a pig ----
+        section("gandr");
         s.add(new Step(2, () -> {
             mc.gui.setScreen(null);
             cmd("clear @p");
@@ -190,6 +213,7 @@ public final class ScreenshotTour {
         s.add(shot(14, "07_gandr_machine_gun"));
 
         // ---- Tracing an enchanted blade from the off-hand ----
+        section("tracing");
         s.add(new Step(30, () -> {
             cmd("kill @e[type=pig]");
             cmd("magus element @p add sword");
@@ -202,6 +226,7 @@ public final class ScreenshotTour {
         s.add(shot(20, "08_traced_sword"));
 
         // ---- Jeweled Sword Zelretch beam (hold use) ----
+        section("zelretch");
         s.add(new Step(2, () -> {
             cmd("item replace entity @p weapon.offhand with air");
             cmd("item replace entity @p weapon.mainhand with fatemagecraft:jeweled_sword_zelretch");
@@ -212,6 +237,7 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> mc.options.keyUse.setDown(false)));
 
         // ---- Volumen Hydrargyrum on Auto-Guard, orbiting ----
+        section("volumen");
         s.add(new Step(10, () -> {
             cmd("item replace entity @p weapon.mainhand with fatemagecraft:volumen_hydrargyrum[fatemagecraft:mystic_code={stored_od:800,active:1b,mode:1}]");
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -219,6 +245,7 @@ public final class ScreenshotTour {
         s.add(shot(30, "10_volumen_guard"));
 
         // ---- Jewel discharge: a charged Ruby thrown at a zombie ----
+        section("jewel");
         s.add(new Step(2, () -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             cmd("summon zombie 0.5 -60 6.5 {NoAI:1b}");
@@ -229,6 +256,7 @@ public final class ScreenshotTour {
         s.add(shot(3, "11_jewel_burst"));
 
         // ---- blocks in the world: the Magecraft Table and all six ores ----
+        section("blocks");
         s.add(new Step(40, () -> {
             cmd("kill @e[type=!player]");
             cmd("item replace entity @p weapon.mainhand with air");
@@ -244,6 +272,7 @@ public final class ScreenshotTour {
         s.add(shot(30, "12_blocks"));
 
         // ---- 3D Mystic Codes in hand (first person, then third person) ----
+        section("codes");
         s.add(new Step(2, () -> {
             cmd("tp @p 0.5 -60 0.5 0 10");
             cmd("item replace entity @p weapon.mainhand with fatemagecraft:jeweled_sword_zelretch");
@@ -258,6 +287,7 @@ public final class ScreenshotTour {
         s.add(shot(20, "14_held_codes_third_person"));
 
         // ---- dropped gems and codes as 3D items on the ground ----
+        section("dropped");
         s.add(new Step(2, () -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             cmd("item replace entity @p weapon.offhand with air");
@@ -272,6 +302,7 @@ public final class ScreenshotTour {
         s.add(shot(30, "15_dropped_3d_items"));
 
         // ---- a Black Key in flight, point first ----
+        section("black_key");
         s.add(new Step(2, () -> {
             cmd("kill @e[type=item]");
             cmd("tp @p 0.5 -60 0.5 90 5");
@@ -280,6 +311,7 @@ public final class ScreenshotTour {
         s.add(shot(6, "16_black_key_flight"));
 
         // ---- Phase 4: grimoires in hand, then the Magecraft Table's lineage screen ----
+        section("grimoires");
         s.add(new Step(10, () -> {
             cmd("tp @p 0.5 -60 0.5 0 10");
             cmd("item replace entity @p weapon.mainhand with fatemagecraft:grimoire[fatemagecraft:grimoire={craft:\"fatemagecraft:gandr\",ancient:true}]");
@@ -306,6 +338,7 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> mc.gui.setScreen(null)));
 
         // ---- Phase 5: a Workshop core and the three field anchors (runestones in each mode) ----
+        section("workshop");
         s.add(new Step(10, () -> {
             cmd("item replace entity @p weapon.mainhand with air");
             cmd("item replace entity @p weapon.offhand with air");
@@ -321,6 +354,7 @@ public final class ScreenshotTour {
         s.add(shot(30, "19_workshop_and_fields"));
 
         // ---- Phase 6: a Flame Lance, then the Origin effects in the inventory ----
+        section("flame");
         s.add(new Step(10, () -> {
             cmd("fill -4 -60 3 4 -58 8 air");
             cmd("summon pig 0.5 -60 6.5 {NoAI:1b,Tags:[\"lance\"]}");
@@ -350,6 +384,7 @@ public final class ScreenshotTour {
         s.add(shot(10, "21_origin_effects"));
 
         // ---- Phase 7: the familiars, held still in a line; then Trimmau; then the owl's eyes ----
+        section("familiars");
         s.add(new Step(4, () -> {
             mc.gui.setScreen(null);
             cmd("effect clear @p");
@@ -401,6 +436,7 @@ public final class ScreenshotTour {
         }));
 
         // ---- your own circuits on the bare arm, first person: idle, mid-chant, overheating ----
+        section("arm");
         s.add(new Step(2, () -> {
             cmd("clear @p");
             cmd("tp @p 0.5 -60 0.5 0 10");
@@ -435,6 +471,7 @@ public final class ScreenshotTour {
         s.add(shot(10, "27_circuits_body_back"));
 
         // ---- Phase 8: Mystic Eyes: the attunement ritual and Rodin; open eyes; the Killers; the Rail Zeppelin ----
+        section("eyes");
         s.add(new Step(2, () -> {
             cmd("clear @p");
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -515,7 +552,9 @@ public final class ScreenshotTour {
             s.add(new Step(2, () -> cmd("item replace entity @p armor.head with fatemagecraft:mystic_eye_killers_" + style)));
             s.add(shot(10, "30_mystic_eye_killers_" + style));
         }
-        s.add(new Step(2, () -> {
+        section("zeppelin");
+        s.add(stage("96 0 224 128", "92.5 -44 -22.5"));
+        s.add(new Step(40, () -> {
             cmd("item replace entity @p armor.head with air");
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             cmd("place structure fatemagecraft:rail_zeppelin 100 -60 0");
@@ -538,6 +577,7 @@ public final class ScreenshotTour {
         s.add(shot(20, "31_rail_zeppelin_side"));
 
         // ---- Phase 9: Rho Aias, then Unlimited Blade Works (the fire, both landscapes, a volley) ----
+        section("ubw");
         s.add(new Step(2, () -> {
             cmd("gamemode creative @p");
             cmd("clear @p");
@@ -574,6 +614,7 @@ public final class ScreenshotTour {
         s.add(shot(20, "37_ubw_sky_first_person"));
 
         // ---- Phase 9: the Origin/Element ritual (four feathers: Wind) ----
+        section("origin_ritual");
         s.add(new Step(2, () -> {
             onServer(sp -> {
                 var m = com.fatemagecraft.projection.RealityMarbleEntity.of(sp);
@@ -598,7 +639,9 @@ public final class ScreenshotTour {
         s.add(shot(60, "38_origin_ritual"));
 
         // ---- Phase 9: the hill of swords ----
-        s.add(new Step(2, () -> {
+        section("hill");
+        s.add(stage("288 0 312 24", "299.5 -57 -7"));
+        s.add(new Step(40, () -> {
             cmd("place structure fatemagecraft:hill_of_swords 288 -60 0");
             cmd("tp @p 299.5 -57 -7 0 22");
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -606,6 +649,7 @@ public final class ScreenshotTour {
         s.add(shot(60, "39_hill_of_swords"));
 
         // ---- Phase 9: Archer's 3D arsenal in hand ----
+        section("arsenal");
         s.add(new Step(2, () -> {
             cmd("tp @p 330.5 -60 0.5 180 10");
             onServer(sp -> {
@@ -647,7 +691,9 @@ public final class ScreenshotTour {
         s.add(shot(40, "40_overedge_first_person"));
 
         // ---- Phase 10: the church and the Dead Apostle's lair ----
-        s.add(new Step(2, () -> {
+        section("church");
+        s.add(stage("400 0 424 24", "380.5 -52 -18"));
+        s.add(new Step(40, () -> {
             cmd("difficulty easy");   // the tour world is peaceful, where vampires cannot stand
             cmd("gamerule spawn_mobs false");
             cmd("place structure fatemagecraft:church 400 -60 0");
@@ -663,8 +709,11 @@ public final class ScreenshotTour {
         s.add(shot(30, "41_church_nave"));
         s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] run tp @p ~ ~3 ~ facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest]")));
         s.add(shot(30, "41_church_altar"));
-        s.add(new Step(2, () -> {
+        section("lair");
+        s.add(stage("470 -10 500 20", "466.5 -46 -13"));
+        s.add(new Step(40, () -> {
             // the flat world is too shallow for the cellar: raise the ground under the lair first
+            cmd("difficulty easy");   // as the church sets it, for a run of this section alone
             cmd("fill 470 -60 -10 500 -52 20 minecraft:stone");
             cmd("place structure fatemagecraft:dead_apostle_lair 480 -51 0");
             cmd("tp @p 466.5 -46 -13 -43 2");
@@ -674,6 +723,7 @@ public final class ScreenshotTour {
         s.add(shot(30, "42_lair_hall"));
         s.add(new Step(2, () -> onServer(sp -> viewLair(sp, true))));
         s.add(shot(30, "42_lair_cellar"));
+        section("phase10_mobs");
         // the Phase 10 mobs in a row, under a roof so the sun leaves the vampires be
         s.add(new Step(2, () -> {
             cmd("fill 519 -61 2 533 -61 9 minecraft:glowstone");
@@ -754,7 +804,9 @@ public final class ScreenshotTour {
         }));
 
         // ---- Phase 11: the Clock Tower campus, and down into the Spiritual Tomb of Albion ----
-        s.add(new Step(2, () -> {
+        section("clock_tower");
+        s.add(stage("600 0 642 42", "652 -22 -28"));
+        s.add(new Step(40, () -> {
             cmd("place structure fatemagecraft:clock_tower 600 -60 0");
             cmd("tp @p 652 -22 -28 facing 612 -42 20");
         }));
@@ -775,6 +827,7 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> cmd("execute in minecraft:overworld run tp @p 0 -59 0")));
 
         // ---- Phase 12: the Matou house, its worm pit, the worms and the Shadow Tendril ----
+        section("matou");
         s.add(new Step(2, () -> {
             cmd("forceload add 776 -20 890 40");   // the commands below need the chunks loaded, the player just back from Albion
             cmd("tp @p 826 -43 -16");
@@ -794,6 +847,7 @@ public final class ScreenshotTour {
             cmd("tp @p 803.5 -57 2.5 facing 809 -58.5 8");
         }));
         s.add(shot(40, "50_matou_worm_pit"));
+        section("worms");
         // the worm familiars, held still, beside the Phase 12 blocks
         s.add(new Step(2, () -> {
             cmd("effect clear @p");
@@ -839,6 +893,7 @@ public final class ScreenshotTour {
         s.add(shot(30, "53_phase12_icons"));
 
         // ---- done ----
+        section("done");
         s.add(new Step(20, () -> {
             try {
                 Files.writeString(new File(mc.gameDirectory, "screenshots/tour_done.txt").toPath(), "ok\n");
@@ -938,6 +993,21 @@ public final class ScreenshotTour {
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+    }
+
+    /**
+     * Loads a structure's ground and brings the player to it before the next step builds there, so
+     * a section also works played alone (-Pfate_tour), when the player has not come that way.
+     */
+    private static Step stage(String area, String at) {
+        return new Step(2, () -> {
+            cmd("forceload add " + area);
+            cmd("tp @p " + at);
+            onServer(sp -> {   // hold the camera where each step puts it, as in the full tour
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+            });
+        });
     }
 
     private static void cmd(String command) {
