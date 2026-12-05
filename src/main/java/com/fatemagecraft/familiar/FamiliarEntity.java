@@ -82,7 +82,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
             boolean moving = test.isMoving();
             return test.setAndContinue(switch (kind) {
                 case CREST_WORM, GIANT_WORM -> moving ? MOVE : IDLE;
-                case TRIMMAU, COMBAT_PUPPET, EYE_AUTOMATON -> moving ? WALK : IDLE;
+                case TRIMMAU, COMBAT_PUPPET, EYE_AUTOMATON, ETHER_CAT -> moving ? WALK : IDLE;
                 default -> moving || !onGround() ? FLY : IDLE;
             });
         }));
@@ -96,12 +96,14 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     public static AttributeSupplier.Builder attributes(FamiliarKind kind) {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, kind.health)
-                .add(Attributes.MOVEMENT_SPEED, kind == FamiliarKind.CREST_WORM ? 0.28 : kind == FamiliarKind.GIANT_WORM ? 0.25 : 0.3)
+                .add(Attributes.MOVEMENT_SPEED, kind == FamiliarKind.CREST_WORM ? 0.28 : kind == FamiliarKind.GIANT_WORM ? 0.25
+                        : kind == FamiliarKind.ETHER_CAT ? 0.42 : 0.3)
                 .add(Attributes.KNOCKBACK_RESISTANCE, kind == FamiliarKind.GIANT_WORM ? 0.8 : 0)
                 .add(Attributes.FLYING_SPEED, 0.6)
                 .add(Attributes.ATTACK_DAMAGE, switch (kind) {
                     case TRIMMAU -> 6.0;
                     case COMBAT_PUPPET -> 5.0;
+                    case ETHER_CAT -> 6.0;
                     case GIANT_WORM -> 8.0;
                     case BLADE_WING_WORM -> 4.0;
                     case WIRE_EAGLE -> 5.0;
@@ -160,6 +162,11 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
 
     public int age() { return age; }
 
+    /** The Ether Clump cat's mode (see {@link com.fatemagecraft.alchemy.ProjectionMachineItem}). */
+    private com.fatemagecraft.alchemy.ProjectionMachineItem.Mode catMode = com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.RUN;
+    public com.fatemagecraft.alchemy.ProjectionMachineItem.Mode catMode() { return catMode; }
+    public void setCatMode(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode mode) { catMode = mode; prey = null; }
+
     // ---- life ---------------------------------------------------------------------------------
 
     @Override
@@ -182,6 +189,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
             return;
         }
         starve = 0;
+        if (kind == FamiliarKind.ETHER_CAT && age % 20 == 0 && !com.fatemagecraft.alchemy.ProjectionMachineItem.tickCat(sl, this, owner)) return;
         if (isWorn()) {
             setPos(owner.position());
             setDeltaMovement(Vec3.ZERO);
@@ -202,6 +210,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     /** The master's attacker, then the master's target, then the nearest monster near the master. */
     private @Nullable LivingEntity pickPrey(ServerLevel sl, Player owner) {
         if (order() == Order.SCOUT && kind != FamiliarKind.STORCH_RITTER) return null;
+        if (kind == FamiliarKind.ETHER_CAT && catMode == com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.SPOIL) return null;
         LivingEntity t = owner.getLastHurtByMob();
         if (valid(t, owner)) return t;
         t = owner.getLastHurtMob();
@@ -318,6 +327,17 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
                 doHurtTarget(sl, target);
                 MagicFx.mercury(sl, target.getBoundingBox().getCenter(), 10, 0.25, 0.1);
             }
+            case ETHER_CAT -> {
+                // Run: quick claws; Devour: it closes over its prey [gap-fill]
+                boolean devour = catMode == com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.DEVOUR;
+                attackCooldown = devour ? 30 : 12;
+                doHurtTarget(sl, target);
+                if (devour) {
+                    target.hurtServer(sl, sl.damageSources().indirectMagic(this, owner()), 6f);
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2, false, false, true));
+                    MagicFx.curse(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 10, 0.4, 0.02);
+                }
+            }
             case COMBAT_PUPPET -> {
                 attackCooldown = 20;
                 doHurtTarget(sl, target);
@@ -344,6 +364,14 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         if (starved && owner() instanceof ServerPlayer sp) FamiliarService.lost(sp, this);
         if (kind == FamiliarKind.TRIMMAU) dropVolumenOnce(sl);
         discard();
+    }
+
+    /** The Ether Clump cat cannot be destroyed while its case is whole: the case takes the blow. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (kind == FamiliarKind.ETHER_CAT && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
+            return com.fatemagecraft.alchemy.ProjectionMachineItem.struck(level, this, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -382,6 +410,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         output.putDouble("post_z", post.z);
         output.putInt("familiar_age", age);
         output.putBoolean("worn", isWorn());
+        output.putString("cat_mode", catMode.name());
     }
 
     @Override
@@ -391,6 +420,8 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         entityData.set(ORDER, input.getIntOr("order", 0));
         post = new Vec3(input.getDoubleOr("post_x", 0), input.getDoubleOr("post_y", 0), input.getDoubleOr("post_z", 0));
         age = input.getIntOr("familiar_age", 0);
+        catMode = input.getString("cat_mode").map(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode::valueOf)
+                .orElse(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.RUN);
         if (input.getBooleanOr("worn", false)) { setWorn(true); noPhysics = true; setPermanentlyInvulnerable(true); }
     }
 

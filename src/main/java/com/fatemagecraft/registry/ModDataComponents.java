@@ -75,6 +75,12 @@ public final class ModDataComponents {
                     .persistent(com.fatemagecraft.eye.MysticEyeType.CODEC)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(com.fatemagecraft.eye.MysticEyeType.CODEC)));
 
+    /** Whose puppet body this is (Puppetry): it wakes only for its maker. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.UUID>> PUPPET_OWNER =
+            COMPONENTS.registerComponentType("puppet_owner", b -> b
+                    .persistent(net.minecraft.core.UUIDUtil.CODEC)
+                    .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

@@ -79,15 +79,16 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         }
 
         private static Identifier rig(FamiliarKind k) {
-            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/familiar/" + id(k));
+            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/" + id(k));
         }
 
-        // shortcut: the puppets borrow Trimmau's and the jade bird's rigs until their own are built (Alchemy step 6)
+        // shortcut: the puppets borrow Trimmau's and the jade bird's rigs, the cat the Istari dog's, until their own are built (Alchemy step 6)
         private static String id(FamiliarKind k) {
             return switch (k) {
-                case COMBAT_PUPPET, EYE_AUTOMATON -> "trimmau";
-                case BRASS_BIRD -> "jade_bird";
-                default -> k.id();
+                case COMBAT_PUPPET, EYE_AUTOMATON -> "familiar/trimmau";
+                case BRASS_BIRD -> "familiar/jade_bird";
+                case ETHER_CAT -> "istari_dog";
+                default -> "familiar/" + k.id();
             };
         }
 
@@ -98,7 +99,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
 
         @Override
         public Identifier getTextureResource(GeoRenderState s) {
-            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/familiar/" + id(kind(s)) + ".png");
+            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/" + id(kind(s)) + ".png");
         }
 
         @Override

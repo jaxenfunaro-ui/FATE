@@ -45,7 +45,7 @@ import java.util.function.Predicate;
  * studied under Inorai Valualeta, Lord of the Creation department.
  *
  * <p>The Doll-maker's Bench builds what the magus holds out to it: an empty hand a combat puppet, a
- * ruby a brass bird, a Mystic Eye an eye automaton. Each takes its parts from the inventory and some
+ * ruby a brass bird, a Mystic Eye an eye automaton, a Blood Vial a {@link PuppetBody}. Each takes its parts from the inventory and some
  * Od. The puppet is an item until used; then it is a familiar ({@link FamiliarKind#puppet()}), at most
  * {@value #MAX_PUPPETS} at once. Picked up or dismissed, it is an item again.
  *
@@ -87,25 +87,47 @@ public final class Puppetry {
         return null;
     }
 
-    /** The Doll-maker's Bench: builds what {@code held} chooses. True if a puppet was made. */
+    /** Whether the bench builds anything from what is held out to it. */
+    public static boolean buildsFrom(ItemStack held) {
+        return design(held) != null || held.is(ModItems.BLOOD_VIAL.get());
+    }
+
+    private static final Part[] BODY = {new Part(s -> s.is(Items.CLAY_BALL), 8), new Part(s -> s.is(Items.GOLD_INGOT), 2),
+            new Part(s -> s.is(Items.DIAMOND), 1)};
+    public static final float BODY_OD = 50f;
+
+    /** Takes the parts and Od, or says what is missing. */
+    private static boolean take(ServerPlayer p, Part[] parts, float od, String needs) {
+        MagusData d = ModAttachments.get(p);
+        if (!d.isAwakened()) { say(p, "message.fatemagecraft.puppet_not_magus"); return false; }
+        if (p.hasInfiniteMaterials()) return true;
+        for (Part part : parts) if (count(p, part.test()) < part.count()) { say(p, needs); return false; }
+        if (d.od() < od) { say(p, "message.fatemagecraft.puppet_needs_od", (int) od); return false; }
+        for (Part part : parts) FamiliarCrafts.consume(p, part.test(), part.count());
+        d.setOd(d.od() - od);
+        MagusSync.sendNow(p);
+        return true;
+    }
+
+    /** The Doll-maker's Bench: builds what {@code held} chooses. True if something was made. */
     public static boolean build(ServerPlayer p, ItemStack held, BlockPos bench) {
+        if (held.is(ModItems.BLOOD_VIAL.get())) {
+            if (!take(p, BODY, BODY_OD, "message.fatemagecraft.puppet_needs_body")) return false;
+            held.consume(1, p);
+            ItemStack body = new ItemStack(ModItems.PUPPET_BODY.get());
+            body.set(ModDataComponents.PUPPET_OWNER.get(), p.getUUID());
+            return finish(p, body, bench);
+        }
         FamiliarKind kind = design(held);
         if (kind == null) return false;
         MysticEyeType eye = held.getItem() instanceof MysticEyeItem e ? e.type() : null;
         if (eye != null && !fits(eye)) { say(p, "message.fatemagecraft.puppet_eye_unfit"); return false; }
-        MagusData d = ModAttachments.get(p);
-        if (!d.isAwakened()) { say(p, "message.fatemagecraft.puppet_not_magus"); return false; }
-        if (!p.hasInfiniteMaterials()) {
-            for (Part part : parts(kind)) {
-                if (count(p, part.test()) < part.count()) { say(p, "message.fatemagecraft.puppet_needs_" + kind.id()); return false; }
-            }
-            if (d.od() < od(kind)) { say(p, "message.fatemagecraft.puppet_needs_od", (int) od(kind)); return false; }
-            for (Part part : parts(kind)) FamiliarCrafts.consume(p, part.test(), part.count());
-            d.setOd(d.od() - od(kind));
-            MagusSync.sendNow(p);
-        }
+        if (!take(p, parts(kind), od(kind), "message.fatemagecraft.puppet_needs_" + kind.id())) return false;
         if (eye != null) held.consume(1, p);
-        ItemStack out = item(kind, eye);
+        return finish(p, item(kind, eye), bench);
+    }
+
+    private static boolean finish(ServerPlayer p, ItemStack out, BlockPos bench) {
         if (!p.getInventory().add(out)) p.spawnAtLocation(p.level(), out);
         Vec3 top = Vec3.atCenterOf(bench).add(0, 0.6, 0);
         MagicFx.motes(p.level(), top, 14, 0.3, 0.04, COLOR);

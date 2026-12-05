@@ -3,6 +3,8 @@ package com.fatemagecraft.gametest;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.alchemy.Homunculus;
 import com.fatemagecraft.alchemy.HomunculusTankBlockEntity;
+import com.fatemagecraft.alchemy.ProjectionMachineItem;
+import com.fatemagecraft.alchemy.PuppetBody;
 import com.fatemagecraft.alchemy.Puppetry;
 import com.fatemagecraft.eye.EyeBond;
 import com.fatemagecraft.eye.EyeService;
@@ -54,6 +56,8 @@ public final class AlchemyGameTests {
         TESTS.register("puppetry_bench", () -> TestArena.arena(AlchemyGameTests::puppetBench));
         TESTS.register("puppetry_release", () -> TestArena.arena(AlchemyGameTests::puppetRelease));
         TESTS.register("puppetry_eye_automaton", () -> TestArena.arena(AlchemyGameTests::eyeAutomaton));
+        TESTS.register("puppetry_body", () -> TestArena.arena(AlchemyGameTests::puppetBody));
+        TESTS.register("puppetry_projection_machine", () -> TestArena.arena(AlchemyGameTests::projectionMachine));
     }
 
     public static void register(IEventBus modBus) {
@@ -293,6 +297,66 @@ public final class AlchemyGameTests {
         a.hurtServer(level, level.damageSources().generic(), 1000f);
         h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, a.getBoundingBox().inflate(3),
                 e -> e.getItem().getItem() instanceof com.fatemagecraft.eye.MysticEyeItem).isEmpty(), "broken, it leaves its eye behind");
+        h.succeed();
+    }
+
+    private static void puppetBody(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+        p.getInventory().clearContent();
+        d.setOd(100);
+        p.setItemInHand(InteractionHand.MAIN_HAND, com.fatemagecraft.material.BloodVialItem.of(5));
+        p.getInventory().add(new ItemStack(Items.CLAY_BALL, 8));
+        p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 2));
+        p.getInventory().add(new ItemStack(Items.DIAMOND, 1));
+        h.assertTrue(Puppetry.build(p, p.getMainHandItem(), h.absolutePos(new BlockPos(1, 1, 3))), "a Blood Vial held out builds a puppet body");
+        ItemStack body = ItemStack.EMPTY;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++)
+            if (p.getInventory().getItem(i).is(ModItems.PUPPET_BODY.get())) body = p.getInventory().getItem(i);
+        h.assertTrue(p.getUUID().equals(body.get(ModDataComponents.PUPPET_OWNER.get())), "made in its maker's image");
+
+        BlockPos at = h.absolutePos(new BlockPos(1, 1, 5));
+        level.setBlockAndUpdate(at, ModBlocks.PUPPET_BODY.get().defaultBlockState());
+        PuppetBody.register(p, level, at);
+        p.setExperienceLevels(100);
+        d.setOd(100);
+        p.hurtServer(level, level.damageSources().generic(), 1000f);
+        h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth(), "the magus wakes instead of dying");
+        h.assertTrue(p.blockPosition().equals(at) && level.getBlockState(at).isAir(), "in the body, which is used up");
+        h.assertTrue(p.experienceLevel == 100, "close by, almost nothing is forgotten");
+
+        level.setBlockAndUpdate(at, ModBlocks.PUPPET_BODY.get().defaultBlockState());
+        PuppetBody.register(p, level, at);
+        Vec3 far = Vec3.atBottomCenterOf(at).add(PuppetBody.BLANK_DISTANCE / 2, 0, 0);
+        p.snapTo(far.x, far.y, far.z, 0, 0);
+        p.damageCooldownTime = 0;   // the first blow's immunity window
+        p.hurtServer(level, level.damageSources().generic(), 1000f);
+        h.assertTrue(p.isAlive() && p.experienceLevel == 50 && Math.abs(d.od() - 50) < 1, "far away, half is a blank");
+        h.assertFalse(PuppetBody.hasBody(p), "one body, used once");
+        h.succeed();
+    }
+
+    private static void projectionMachine(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var level = h.getLevel();
+        p.getInventory().clearContent();
+        ItemStack bag = new ItemStack(ModItems.PROJECTION_MACHINE.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, bag);
+        FamiliarEntity cat = ProjectionMachineItem.project(p);
+        h.assertTrue(cat.kind() == FamiliarKind.ETHER_CAT, "the case projects the cat");
+
+        cat.hurtServer(level, level.damageSources().generic(), 10f);
+        h.assertTrue(cat.isAlive() && cat.getHealth() == cat.getMaxHealth() && bag.getDamageValue() == 10, "the blow wears the case, not the cat");
+
+        cat.setCatMode(ProjectionMachineItem.Mode.SPOIL);
+        p.setHealth(10);
+        ProjectionMachineItem.tickCat(level, cat, p);
+        h.assertTrue(p.getHealth() == 10 + ProjectionMachineItem.HEAL, "in Spoil it envelops and heals its master");
+
+        bag.setDamageValue(bag.getMaxDamage() - 1);
+        cat.hurtServer(level, level.damageSources().generic(), 5f);
+        h.assertTrue(cat.isRemoved() && p.getMainHandItem().isEmpty(), "when the case breaks, the cat is gone");
         h.succeed();
     }
 }

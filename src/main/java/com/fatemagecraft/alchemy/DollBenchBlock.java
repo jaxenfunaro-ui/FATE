@@ -11,14 +11,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** The Doll-maker's Bench: an empty hand builds a combat puppet, a ruby a brass bird, a Mystic Eye an eye automaton. See {@link Puppetry}. */
+/** The Doll-maker's Bench: an empty hand builds a combat puppet, a ruby a brass bird, a Mystic Eye an eye automaton, a Blood Vial a puppet body. See {@link Puppetry}. */
 public class DollBenchBlock extends Block {
     public DollBenchBlock(Properties p) { super(p); }
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (stack.isEmpty() || Puppetry.design(stack) == null) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (stack.isEmpty() || !Puppetry.buildsFrom(stack)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (player instanceof ServerPlayer sp) Puppetry.build(sp, stack, pos);
         return InteractionResult.SUCCESS;
     }

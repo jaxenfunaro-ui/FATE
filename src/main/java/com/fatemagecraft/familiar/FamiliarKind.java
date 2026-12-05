@@ -51,7 +51,9 @@ public enum FamiliarKind {
     /** Touko's "automata equipped with Mystic Eyes": the eye set into it gazes at its prey. */
     EYE_AUTOMATON("eye_automaton", 0.5f, 20f, false, false, -1, 0xB89070),
     /** Touko's "mechanical bird puppet Familiar made of brass and with eyes of rubies", sent "some distance away from her". */
-    BRASS_BIRD("brass_bird", 0.2f, 6f, true, true, -1, 0xC8A040);
+    BRASS_BIRD("brass_bird", 0.2f, 6f, true, true, -1, 0xC8A040),
+    /** The Projection Machine's "Ether Clump in the form of a monstrous cat that cannot be destroyed unless the suitcase is destroyed". */
+    ETHER_CAT("ether_cat", 0.5f, 20f, false, false, -1, 0x2A2438);
 
     private final String id;
     public final float upkeep;
@@ -78,7 +80,7 @@ public enum FamiliarKind {
     /** Guards and fighters seek out what threatens the master. */
     public boolean fights() {
         return this == STORCH_RITTER || this == ZAHRE || this == WIRE_EAGLE || this == TRIMMAU || worm()
-                || this == COMBAT_PUPPET || this == EYE_AUTOMATON;
+                || this == COMBAT_PUPPET || this == EYE_AUTOMATON || this == ETHER_CAT;
     }
 
     /** The Matou's worms, on which "illusions do not work" (TYPE-MOON wiki, Zouken Matou). */

@@ -108,6 +108,9 @@ public final class ModBlocks {
     public static final DeferredBlock<com.fatemagecraft.alchemy.DollBenchBlock> DOLL_BENCH = BLOCKS.registerBlock(
             "doll_bench", com.fatemagecraft.alchemy.DollBenchBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE));
+    public static final DeferredBlock<com.fatemagecraft.alchemy.PuppetBodyBlock> PUPPET_BODY = BLOCKS.registerBlock(
+            "puppet_body", com.fatemagecraft.alchemy.PuppetBodyBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion());
 
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),

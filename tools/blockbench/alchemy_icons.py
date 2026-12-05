@@ -151,6 +151,47 @@ def doll_bench_side(size=32) -> Canvas:
     return c
 
 
+def projection_machine(size=32) -> Canvas:
+    """Touko's Orange Bag: an orange suitcase with a projector's lens in its side."""
+    c = Canvas(size, size)
+    for y in range(9, 28):
+        for x in range(3, 29):
+            col = shade("#E8782A", 1.1 - 0.35 * (y - 9) / 19)
+            if x in (3, 28) or y in (9, 27): col = "#8A3E12"
+            if y == 17: col = "#B85A1E"
+            c.set(x, y, col)
+    for x in range(12, 20):                     # handle
+        c.set(x, 5, "#5A3A20"); c.set(x, 6, "#7A5030")
+    for y in (6, 7, 8): c.set(12, y, "#5A3A20"); c.set(19, y, "#5A3A20")
+    for x, y in ((6, 9), (25, 9), (6, 27), (25, 27)): c.set(x, y, "#D8B04A")   # brass corners
+    for dy in range(-3, 4):                     # the projector's lens
+        for dx in range(-3, 4):
+            r = math.hypot(dx, dy)
+            if r <= 3.2: c.set(21 + dx, 22 + dy, "#2A2A34" if r > 2.2 else mix("#9CE8FF", "#FFFFFF", 0.4 if (dx, dy) == (-1, -1) else 0))
+    c.set(16, 13, "#D8B04A"); c.set(16, 14, "#D8B04A")   # clasp
+    return c
+
+
+def puppet_body(size=32) -> Canvas:
+    """A puppet body's pale skin, faint seams at the joints."""
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            col = shade("#F0DCCC", 1.0 - 0.06 * math.sin(x * 0.5) - 0.05 * (y / size))
+            if y in (10, 22) or x in (8, 24): col = mix(col, "#B89880", 0.5)
+            c.set(x, y, col)
+    return c
+
+
+def puppet_body_hair(size=32) -> Canvas:
+    """Dark red-brown hair, as Touko's."""
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            c.set(x, y, shade("#5A2A1E", 1.0 + 0.15 * math.sin(x * 1.3 + y * 0.2)))
+    return c
+
+
 ICONS = {
     "item/spirits": spirits,
     "block/homunculus_tank_glass": homunculus_tank_glass,
@@ -160,6 +201,9 @@ ICONS = {
     "item/brass_bird": brass_bird,
     "block/doll_bench_top": doll_bench_top,
     "block/doll_bench_side": doll_bench_side,
+    "item/projection_machine": projection_machine,
+    "block/puppet_body": puppet_body,
+    "block/puppet_body_hair": puppet_body_hair,
 }
 
 

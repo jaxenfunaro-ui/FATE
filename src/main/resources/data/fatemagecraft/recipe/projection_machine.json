@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LIL",
+    "GNG",
+    "LLL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass_pane",
+    "N": "minecraft:lantern"
+  },
+  "result": {
+    "id": "fatemagecraft:projection_machine"
+  }
+}
