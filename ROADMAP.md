@@ -42,6 +42,19 @@ The design was approved on 2026-12-04 and built in seven steps; see the README's
 - **Step 7, assets: done.** 3D held models for Tokiomi's staff, the Contender, Sisigou's shotgun and Add's cage; the Istari dog's GeckoLib rig; icons; the tour's `mystic_codes` section. For the asset audit: Add's weapon forms have no models of their own (it shows the cage), the Jewel Pendulum and the reactor are simple block models, the Bronze-Link arms do not show on the body.
 - Skipped from the plan, with reasons: Mystic Locks (the wiki has only the name), Salamander Skin Gloves (no canon effect), Erosion (Morgan and Gray's plot, an FGO design), mercury magic circles (no canon), Holy Shroud banners (not a canon form), the Shroud of Valentinus (FGO), Tohsaka and Einzbern furniture beyond the Jewel Pendulum (canon lists none).
 
+## Done: Alchemy and puppetry (2026-12-05)
+
+The design was approved on 2026-12-05 and built in six steps; see the README's section of the same name.
+- **Step 1, Transmutation: done.** A Mineralogy craft: shapes and states of matter, base metal to noble at a yield loss (copper to iron, iron to gold), cinnabar to mercury, matter to prana into a held Od vessel.
+- **Step 2, Einzbern homunculi: done.** The Homunculus Cultivation Tank (gold, the maker's Blood Vial, Spirits; a day to grow). Maid or battery design, one canon defect each; Einzbern grade in the maker's Workshop lives on, Yggdmillennia grade lasts three days.
+- **Step 3, Atlas thought magecraft: done.** Thought Acceleration (foresees projectiles, sidesteps melee blows) and Memory Partition (2 to 7 rooms with practice; a blow no longer breaks a chant, finished chants kept and released without an aria). Texts drop from heretic magi.
+- **Step 4, puppetry: done.** The Doll-maker's Bench builds Touko's disposable combat puppets, eye automata (a Mystic Eye set in a doll, gazing at foes) and the brass bird with ruby eyes (a scout whose senses are shared).
+- **Step 5, Puppet Body and Projection Machine: done.** A body built from the magus's blood wakes them on death, losing experience and Od with distance; the Projection Machine's Ether Clump cat (Run, Devour, Spoil) is wounded only through its case.
+- **Step 6, assets: done.** GeckoLib rigs for the homunculus (after Leysritt), the combat puppet and eye automaton (after Touko's scythe puppet), the brass bird and the Ether Clump cat (after the wiki's stills); a 3D held model for the Projection Machine's orange case; the tour's `alchemy` section.
+- For the asset audit: the cultivation tank and the puppet body are simple block models (canon shows neither); the eye automaton's eyes read dark at a distance; the homunculus holds no halberd (its iron axe is not drawn).
+- Left out, as approved: the Grail-tied pieces, the Seven Superweapons and Etherlite, Atlas as a place, the Galliasta sacrifice, the Six Sources bloodline traits, the Sealed Box and the Aoko Puppet.
+- Still open: Shinji's alchemy (Phase 12) was not revisited; canon still gives no more than his knowing alchemy.
+
 ## Done: Phase 12, the Matou (Makiri / Zolgen) family (2026-12-02)
 
 Built as approved; see the README's Phase 12 section. Absorption and the Shadow Tendril, the Gandr bar, the Water shift; worm jars and the pit, Crest, Blade Wing, healing, Lust, Spine and Giant Worms; implantation by the pit or a self ritual, with its gains and costs, the Baptism Rite burn-out; the Matou house with its library and worm pit; worm puppets; the body of worms.
@@ -76,15 +89,15 @@ Still to come back to from Phase 12:
 ## Magecraft the mod does not have yet
 
 - **Runes**: Bazett's and Cú Chulainn's Ansuz and Algiz, the Thule Society. Runestones exist only as Bounded Field anchors.
-- **Alchemy**: Einzbern homunculi, transmutation, Atlas (thought splitting, Etherite, the Seven Superweapons), the Prague Association.
-- **Puppetry**: Touko Aozaki's puppets and puppet bodies.
+- **Alchemy** beyond the Alchemy section: the Prague Association, Atlas's Seven Superweapons and Etherlite (left out on purpose).
+- **Puppetry** beyond Touko's dolls: the Sealed Box and the Aoko Puppet (left out on purpose).
 - **Time Alteration**: the Emiya family's Time Alter, Kiritsugu's Double Accel (pairs with Origin Bullet).
 - **Hypnosis, suggestion, memory alteration**: Rin's suggestion, the Association's cover-ups (only the Mystic Eyes of Enchantment now).
 - **Necromancy** outside vampirism.
 - **Spiritual Evocation** crafts (the Department exists with none).
 - **Healing magecraft** beyond Jewel Healing.
 - **Witchcraft, potions, herbs** (Botany has no crafts).
-- **Astromancy, Kabbalah, Shamanism, Black Magic, Flash Air, Thought magecraft, Tuning**.
+- **Astromancy, Kabbalah, Shamanism, Black Magic, Flash Air, Tuning**.
 - **Prana transfer between magi** (contracts, blood).
 - **More Reality Marbles** than Unlimited Blade Works.
 - **Spatial magecraft**: transportation, quarantine (Souren Araya), flight.
@@ -178,7 +191,6 @@ Ways a Magic could fit the game without breaking canon (all gap-fill, for discus
 
 ## A suggested order
 
-1. Alchemy and puppetry (Einzbern homunculi, Atlas, Touko), which also lays the ground for the Third Magic.
-3. Runes and Time Alteration.
-4. The Kaleidoscope (Second Magic) as endgame, with the real Jeweled Sword.
-5. The Holy Grail War, when the user takes it off hold, bringing the Third Magic, Command Spells and every Grail-tied piece above.
+1. Runes and Time Alteration.
+2. The Kaleidoscope (Second Magic) as endgame, with the real Jeweled Sword.
+3. The Holy Grail War, when the user takes it off hold, bringing the Third Magic, Command Spells and every Grail-tied piece above.

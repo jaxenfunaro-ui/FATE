@@ -604,6 +604,49 @@ Skipped, with reasons: Mystic Locks (the wiki has only the name), Salamander Ski
 
 Left for the asset audit: Add shows its cage in every form (the weapon forms have no models of their own), the Jewel Pendulum and Magical Energy Reactor are simple hand-written block models, and the Bronze-Link arms do not show on the body.
 
+## Alchemy and puppetry (done)
+
+After the TYPE-MOON wiki's "Alchemy", "Einzbern", "Homunculus", "Atlas" and "Touko Aozaki" pages. Code in `.alchemy` and `magecraft/craft` (`Transmutation`, `AtlasCrafts`); game tests in `AlchemyGameTests`. Every recipe and number is a gap-fill.
+
+### Transmutation (Mineralogy)
+
+- Hold the matter and chant: base metals become noble at a loss (3 copper to 1 iron, 4 iron to 1 gold), cinnabar gives up its mercury, a gold ingot becomes nuggets, stone and planks are reshaped into stairs. The batch grows with Mystery, and so does the cost.
+- With an empty hand it changes a block's state: water boils away, lava cools to obsidian, ice melts, stone melts to lava.
+- Sneak with an Od vessel (a gem, a Blood Vial) in the other hand: the held matter is broken down into prana for the vessel (diamond 40, emerald 30, gold 10 and so on).
+- Learned from ancient grimoires; part of Mineralogy's department list.
+
+### Einzbern homunculi
+
+- **Homunculus Cultivation Tank** (iron, glass, a gold ingot). Its maker picks the design with an empty hand (maid or magical energy battery), then fills it with 4 gold ingots, a Blood Vial of their own blood (standing in for canon's seed: Orlocke made his from his own blood) and a bottle of **Spirits** (the Einzbern brew alcohol for their magecraft). It grows for a day, then the homunculus steps out.
+- Grown in the maker's own Workshop it is of **Einzbern grade** and lives on; elsewhere it is mass-made **Yggdmillennia grade** and lasts three days (canon: two months).
+- Every homunculus has one of canon's four defects: small stature, a short lifespan, lower intellect (it will not obey "stay") or no reproduction.
+- A **maid** follows and fights with an axe (canon: Leysritt's halberd); a **battery** follows and pours 2 Od a second into its maker.
+
+### Atlas thought magecraft
+
+- **Thought Acceleration**: for 10 s × Mystery the magus foresees. Projectiles coming at them show their path, and the next melee blows (one per point of Mystery) are read in advance and sidestepped.
+- **Memory Partition**: for 60 s × Mystery the mind divides into rooms, 2 at first and up to Sion's 7 with practice (canon's record is 8). A blow no longer breaks a chant, and each finished chant is also kept whole in a free room, released later with the chant key and no aria (prana is still paid).
+- Their texts drop from heretic magi, 1 in 10 (a renegade Atlas alchemist is a gap-fill).
+
+### Puppetry (Touko Aozaki)
+
+- **Doll-maker's Bench** (a crafting table, an iron ingot, 2 string). It builds what you hold out to it, from parts in your inventory and some Od:
+  - an empty hand: a **Combat Puppet** (4 planks, 2 string, an iron ingot, 10 Od). Canon: Touko mass-produces puppets "to serve as disposable fodder".
+  - a Mystic Eye: an **Eye Automaton** (4 planks, 2 string, 2 iron ingots, the eye, 20 Od). Canon: "automata equipped with Mystic Eyes". It gazes at its master's foes with the eye's power, one second of gaze each second (contact eyes need a player to look back); receptive eyes and the Eyes of Death Perception do nothing in a doll. Broken, it leaves its eye behind, no longer attuned.
+  - a ruby: the **Brass Bird** (2 rubies for its eyes, 4 copper ingots, 15 Od): "a mechanical bird puppet Familiar made of brass and with eyes of rubies". A scout: send it out with the familiar order key and see through it with the share-senses key.
+  - a Blood Vial: a **Puppet Body** (8 clay, 2 gold ingots, a diamond, 50 Od).
+- Puppets are items until used; set down, they are familiars (at most 6), and they turn back into items when picked up with an empty hand or dismissed.
+- **Puppet Body**: "the next Touko simply awakens". Place it anywhere; it works only for its maker, and placing another forgets the last. When its maker dies (after their Magic Crest has had its chance) they wake in it at full health and keep what they carried; the body is used up. "The further away ... the greater a blank in her memory": they lose experience levels and Od in proportion to the distance, all of it at 2,000 blocks or across dimensions. Broken, a body drops nothing.
+- **Projection Machine** (leather, an iron ingot, glass panes, a lantern): Touko's orange suitcase with a projector inside, shaping "an Ether Clump in the form of a monstrous cat that cannot be destroyed unless the suitcase is destroyed". Use it to project or withdraw the cat; sneak-use to switch its mode: **Run** (quick claws), **Devour** (heavy, holding bites) or **Spoil** (it envelops you and heals 1 health a second). Every blow on the cat wears the case instead; the case breaking, or leaving your inventory, ends the cat.
+
+### Models and icons
+
+- **GeckoLib rigs** built with the Blockbench copilot: the homunculus (94 cubes, after Leysritt's art: white habit and headdress, dark bodice, long skirt with black hem, red eyes), the combat puppet (81 cubes, after Touko's scythe puppet in the Case Files manga: pale ball-jointed mannequin, spiky hair, scythe), which the eye automaton shares with glowing eyes, the brass bird (56 cubes, after the Case Files art: openwork lattice wings, fan tail, reel housing, ruby eyes; perched idle and flapping flight) and the Ether Clump cat (67 cubes, after the anime still: shadow-red, glowing yellow eyes). Sources: `tools/blockbench/*_rig.bbmodel`.
+- The **Projection Machine** has a 3D held model (`projection_machine_3d.bbmodel`) and a flat icon in inventories. Icons and the tank, bench and body textures come from `tools/blockbench/alchemy_icons.py`.
+- The screenshot tour's `alchemy` section shows the blocks, the homunculus and the puppets, the case in hand, and the icons.
+
+Left for the asset audit: the cultivation tank and the puppet body are simple hand-written block models (canon shows neither), the eye automaton's eyes read dark at a distance, and the maid's axe is not drawn on the rig. Left out, as approved: the Grail-tied pieces, Atlas's Seven Superweapons and Etherlite, the Six Sources bloodline traits, the Sealed Box and the Aoko Puppet.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

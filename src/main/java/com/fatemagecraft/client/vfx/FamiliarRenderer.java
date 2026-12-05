@@ -82,14 +82,9 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
             return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/" + id(k));
         }
 
-        // shortcut: the puppets borrow Trimmau's and the jade bird's rigs, the cat the Istari dog's, until their own are built (Alchemy step 6)
+        /** The eye automaton is a combat puppet's body with its own painted eyes. */
         private static String id(FamiliarKind k) {
-            return switch (k) {
-                case COMBAT_PUPPET, EYE_AUTOMATON -> "familiar/trimmau";
-                case BRASS_BIRD -> "familiar/jade_bird";
-                case ETHER_CAT -> "istari_dog";
-                default -> "familiar/" + k.id();
-            };
+            return "familiar/" + (k == FamiliarKind.EYE_AUTOMATON ? FamiliarKind.COMBAT_PUPPET : k).id();
         }
 
         @Override
@@ -99,7 +94,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
 
         @Override
         public Identifier getTextureResource(GeoRenderState s) {
-            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/" + id(kind(s)) + ".png");
+            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/familiar/" + kind(s).id() + ".png");
         }
 
         @Override

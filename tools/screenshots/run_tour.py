@@ -41,6 +41,7 @@ EXPECTED = [
     "48_clock_tower_campus", "48_clock_tower_mystile", "48_clock_tower_high_street", "48_clock_tower_stair", "48_association_magi", "49_albion_magisfair", "49_albion_magisfair_city", "49_albion_od_vena", "49_albion_ancient_heart", "49_albion_observatory",
     "48_branch_chapter", "48_branch_chapter_reception", "50_matou_house", "50_matou_worm_pit", "51_matou_worms", "52_shadow_tendril", "53_phase12_icons",
     "54_mystic_codes_blocks", "55_mystic_codes_held", "56_mystic_codes_held_2", "57_primeval_battery_bolt", "58_mystic_codes_icons",
+    "59_alchemy_creatures", "59_alchemy_held", "59_alchemy_icons",
 ]
 
 

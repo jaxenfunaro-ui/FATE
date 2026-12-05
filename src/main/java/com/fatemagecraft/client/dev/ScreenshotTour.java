@@ -1018,6 +1018,58 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "58_mystic_codes_icons"));
 
+        // ---- Alchemy and puppetry: the tank, the bench, the puppet body, the homunculus and Touko's puppets ----
+        section("alchemy");
+        s.add(new Step(2, () -> {   // go there first: blocks only set where chunks are loaded
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1300.5 -58.4 0.5 0 30");
+        }));
+        s.add(new Step(40, () -> {
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("clear @p");
+            cmd("setblock 1296 -60 8 fatemagecraft:homunculus_tank");
+            cmd("setblock 1298 -60 8 fatemagecraft:doll_bench");
+            cmd("setblock 1304 -60 8 fatemagecraft:puppet_body");
+            cmd("summon fatemagecraft:homunculus 1297 -60 5.5 {NoAI:1b,Rotation:[200f,0f]}");
+            onServer(sp -> {
+                // the cat lives only while its master carries the case
+                sp.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.PROJECTION_MACHINE.get()));
+                var kinds = new com.fatemagecraft.familiar.FamiliarKind[]{com.fatemagecraft.familiar.FamiliarKind.COMBAT_PUPPET,
+                        com.fatemagecraft.familiar.FamiliarKind.EYE_AUTOMATON, com.fatemagecraft.familiar.FamiliarKind.BRASS_BIRD,
+                        com.fatemagecraft.familiar.FamiliarKind.ETHER_CAT};
+                double[][] at = {{1299.5, -60, 5.5}, {1301.5, -60, 5.5}, {1300.5, -58, 8.5}, {1304, -60, 4.5}};
+                for (int i = 0; i < kinds.length; i++) {
+                    var pos = new net.minecraft.world.phys.Vec3(at[i][0], at[i][1], at[i][2]);
+                    var f = com.fatemagecraft.familiar.FamiliarEntity.spawn(sp.level(), com.fatemagecraft.familiar.FamiliarTypes.of(kinds[i]), sp, pos);
+                    f.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.STAY, pos);
+                    f.setYRot(180f);
+                    f.setYBodyRot(180f);
+                    f.setYHeadRot(180f);
+                    if (kinds[i] == com.fatemagecraft.familiar.FamiliarKind.EYE_AUTOMATON)
+                        f.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, com.fatemagecraft.eye.EyeService.eyeItem(
+                                com.fatemagecraft.eye.MysticEyeType.BINDING, com.fatemagecraft.eye.EyeBond.NONE));
+                }
+            });
+            cmd("tp @p 1300.5 -57 -4.5 0 18");   // back far enough to frame the blocks and all four
+        }));
+        s.add(shot(40, "59_alchemy_creatures"));
+        // the Projection Machine in hand
+        s.add(new Step(2, () -> {
+            cmd("tp @p 1300.5 -60 -6 0 0");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:projection_machine");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(30, "59_alchemy_held"));
+        // the section's icons in the hotbar
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("clear @p");
+            give("fatemagecraft:spirits", "fatemagecraft:homunculus_tank", "fatemagecraft:doll_bench", "fatemagecraft:combat_puppet 4",
+                    "fatemagecraft:eye_automaton", "fatemagecraft:brass_bird", "fatemagecraft:puppet_body", "fatemagecraft:projection_machine");
+            cmd("tp @p 1300.5 -60 -6 180 20");
+        }));
+        s.add(shot(30, "59_alchemy_icons"));
+
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {
