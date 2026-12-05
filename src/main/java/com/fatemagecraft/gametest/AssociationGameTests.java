@@ -348,6 +348,15 @@ public final class AssociationGameTests {
         // the test server loads no datapack dimensions: build Albion's places in the test world instead
         ServerLevel l = h.getLevel();
         BlockPos o = h.absolutePos(new BlockPos(40, 0, 40));
+        // the places reach well past the arena: load their chunks, or the clerks placed there are not seen
+        java.util.List<net.minecraft.world.level.ChunkPos> chunks = new java.util.ArrayList<>();
+        int x0 = (o.getX() - 32) >> 4, x1 = (o.getX() + 32) >> 4, z0 = (o.getZ() - 32) >> 4, z1 = (o.getZ() + 32) >> 4;
+        for (int cx = x0 - 1; cx <= x1 + 1; cx++)          // one ring more: a forced chunk ticks entities only once its neighbours load
+            for (int cz = z0 - 1; cz <= z1 + 1; cz++) {
+                l.setChunkForced(cx, cz, true);
+                l.getChunk(cx, cz);
+                if (cx >= x0 && cx <= x1 && cz >= z0 && cz <= z1) chunks.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+            }
         com.fatemagecraft.association.AlbionTomb.build(l, o);
         var m = o.offset(com.fatemagecraft.association.AlbionTomb.MAGISFAIR);
         h.assertTrue(l.getBlockState(m.above()).is(com.fatemagecraft.registry.ModBlocks.MAGECRAFT_TABLE.get()), "Criegula stands in Magisfair");
@@ -357,15 +366,18 @@ public final class AssociationGameTests {
         var obs = o.offset(com.fatemagecraft.association.AlbionTomb.OBSERVATORY);
         h.assertTrue(l.getBlockState(obs.above(8)).is(Blocks.BELL), "the great bell of the Carillon Observatory");
         h.assertTrue(l.getBlockState(o.offset(10, 30, 0)).is(Blocks.LADDER), "a shaft runs down through the layers");
-        h.assertTrue(l.getEntitiesOfClass(AssociationClerk.class, new AABB(m).inflate(30)).size() == 1
-                && l.getEntitiesOfClass(AssociationClerk.class, new AABB(obs).inflate(30)).size() == 1, "clerks keep Magisfair and the Observatory");
 
         ServerPlayer p = magus(h, true);
         learn(ModAttachments.get(p), Admission.EXAM_CRAFTS);
         Admission.invite(p);
         h.assertTrue(!com.fatemagecraft.association.AlbionTomb.descend(p), "the way down is from the campus");
         h.assertTrue(!com.fatemagecraft.association.AlbionTomb.ascend(p), "and the way up from below");
-        h.succeed();
+        h.succeedWhen(() -> {
+            h.assertTrue(chunks.stream().allMatch(l::areEntitiesActuallyLoadedAndTicking), "the places' chunks are loaded");
+            int above = l.getEntitiesOfClass(AssociationClerk.class, new AABB(m).inflate(30)).size(),
+                    below = l.getEntitiesOfClass(AssociationClerk.class, new AABB(obs).inflate(30)).size();
+            h.assertTrue(above == 1 && below == 1, "clerks keep Magisfair and the Observatory: " + above + "/" + below);
+        });
     }
 
     private static void branchChapter(GameTestHelper h) {

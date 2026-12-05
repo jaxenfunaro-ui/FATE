@@ -100,6 +100,9 @@ public class AlbionBubble extends Entity {
             if (inside(c, p, 0)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             else if (inside(c, p, 1.2)) level.setBlock(p, rng.nextFloat() < 0.65f ? bone : calcite, 2);
         }
+        // ribs of the dragon's bone arching across the cavern, as in the Tomb proper
+        for (BlockPos p : span(c))
+            if (inside(c, p, 0) && !inside(c, p, -1.2) && Math.abs(p.getX() - c.getX()) % 4 == 0) level.setBlock(p, bone, 2);
         // a passage from where the magus stands into the cavern
         Vec3 from = mouth, to = Vec3.atCenterOf(c);
         for (double t = 0; t <= 1; t += 0.05) {

@@ -824,8 +824,19 @@ public final class ScreenshotTour {
             cmd("tp @p 763.5 -59.4 -1.5 0 4");
         }));
         s.add(shot(40, "48_association_magi"));
+        section("albion");
         s.add(new Step(2, () -> onServer(com.fatemagecraft.association.AlbionTomb::travelDown)));
         s.add(shot(240, "49_albion_magisfair"));
+        s.add(new Step(2, () -> {
+            cmd("execute in fatemagecraft:albion run tp @p 0 74 -18 facing 0 61 10");
+            onServer(sp -> {   // hold the camera up in the cavern's air
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+            });
+        }));
+        s.add(shot(60, "49_albion_magisfair_city"));
+        s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 8.5 44 -0.5 0 70")));
+        s.add(shot(60, "49_albion_od_vena"));
         s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 7 16 -7 facing 0 17 0")));
         s.add(shot(80, "49_albion_ancient_heart"));
         s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 0 -33 -11 facing 0 -30 13")));
