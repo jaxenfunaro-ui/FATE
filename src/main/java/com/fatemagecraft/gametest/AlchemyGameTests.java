@@ -1,12 +1,15 @@
 package com.fatemagecraft.gametest;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.alchemy.Homunculus;
+import com.fatemagecraft.alchemy.HomunculusTankBlockEntity;
 import com.fatemagecraft.jewel.GemItem;
 import com.fatemagecraft.magecraft.CastContext;
 import com.fatemagecraft.magecraft.craft.Transmutation;
 import com.fatemagecraft.magus.AriaTier;
 import com.fatemagecraft.magus.MagusData;
 import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModBlocks;
 import com.fatemagecraft.registry.ModItems;
 import com.fatemagecraft.registry.ModMagecraft;
 import net.minecraft.core.BlockPos;
@@ -35,6 +38,8 @@ public final class AlchemyGameTests {
     static {
         TESTS.register("alchemy_transmutation", () -> TestArena.arena(AlchemyGameTests::transmutation));
         TESTS.register("alchemy_transmute_states", () -> TestArena.arena(AlchemyGameTests::states));
+        TESTS.register("alchemy_homunculus_tank", () -> TestArena.arena(AlchemyGameTests::homunculusTank));
+        TESTS.register("alchemy_homunculus_einzbern", () -> TestArena.arena(AlchemyGameTests::homunculusEinzbern));
     }
 
     public static void register(IEventBus modBus) {
@@ -105,6 +110,54 @@ public final class AlchemyGameTests {
         h.assertTrue(h.getLevel().getBlockState(abs).is(Blocks.OBSIDIAN), "molten rock sets");
         h.getLevel().setBlockAndUpdate(abs, Blocks.AIR.defaultBlockState());
         h.succeed();
+    }
+
+    /** A tank filled and grown to term at {@code rel}, designed as {@code design}. */
+    private static HomunculusTankBlockEntity grownTank(GameTestHelper h, ServerPlayer p, BlockPos rel, Homunculus.Design design) {
+        h.setBlock(rel, ModBlocks.HOMUNCULUS_TANK.get());
+        HomunculusTankBlockEntity tank = (HomunculusTankBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        tank.claim(p);
+        while (tank.design() != design) tank.inspect(p);
+        h.assertFalse(tank.insert(p, new ItemStack(Items.DIRT)), "dirt is no ingredient");
+        for (int i = 0; i < HomunculusTankBlockEntity.GOLD; i++) tank.insert(p, new ItemStack(Items.GOLD_INGOT));
+        h.assertFalse(tank.growing(), "gold alone grows nothing");
+        tank.insert(p, new ItemStack(ModItems.BLOOD_VIAL.get()));
+        tank.insert(p, new ItemStack(ModItems.SPIRITS.get()));
+        h.assertTrue(tank.growing(), "with blood and spirits the homunculus begins to grow");
+        h.assertTrue(tank.decant(h.getLevel()) == null, "not before its time");
+        tank.setGrowth(HomunculusTankBlockEntity.GROW);
+        return tank;
+    }
+
+    private static void homunculusTank(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        HomunculusTankBlockEntity tank = grownTank(h, p, new BlockPos(3, 1, 3), Homunculus.Design.BATTERY);
+        Homunculus hom = tank.decant(h.getLevel());
+        h.assertTrue(hom != null && hom.isOwnedBy(p) && hom.design() == Homunculus.Design.BATTERY, "a battery homunculus is born to its maker");
+        h.assertFalse(hom.einzbern(), "grown outside a Workshop it is mass-made");
+        h.assertTrue(hom.lifeLeft() > 0 && hom.lifeLeft() <= Homunculus.MASS_LIFESPAN, "and its life is short");
+        h.assertFalse(tank.growing(), "the tank is empty again");
+        hom.snapTo(p.getX() + 1, p.getY(), p.getZ(), 0, 0);
+        d.setOd(0);
+        h.assertTrue(hom.feed(h.getLevel()) && d.od() == Homunculus.FEED, "it pours prana into its maker");
+        hom.setLifeLeft(3);
+        h.succeedWhen(() -> h.assertTrue(hom.isRemoved(), "its lifespan runs out"));
+    }
+
+    private static void homunculusEinzbern(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        BlockPos core = new BlockPos(6, 1, 6);
+        h.setBlock(core, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (com.fatemagecraft.field.WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(core));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(p, ws);
+            HomunculusTankBlockEntity tank = grownTank(h, p, new BlockPos(3, 1, 3), Homunculus.Design.MAID);
+            Homunculus hom = tank.decant(h.getLevel());
+            h.assertTrue(hom != null && hom.einzbern(), "grown in its maker's Workshop it is of Einzbern grade");
+            h.assertTrue(hom.getMainHandItem().is(Items.IRON_AXE), "a maid bears arms");
+            h.assertTrue(hom.lifeLeft() == -1 || hom.defect() == Homunculus.Defect.SHORT_LIFESPAN, "and lives on unless short-lived by defect");
+        }).thenSucceed();
     }
 
     private static void look(ServerPlayer p, Vec3 at) {

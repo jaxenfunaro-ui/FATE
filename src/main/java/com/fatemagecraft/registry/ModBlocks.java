@@ -95,6 +95,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.fatemagecraft.association.EnergyReactorBlock> ENERGY_REACTOR = BLOCKS.registerBlock(
             "energy_reactor", com.fatemagecraft.association.EnergyReactorBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 10));
+    /** Alchemy: the Einzbern cultivation tank for homunculi. */
+    public static final DeferredBlock<com.fatemagecraft.alchemy.HomunculusTankBlock> HOMUNCULUS_TANK = BLOCKS.registerBlock(
+            "homunculus_tank", com.fatemagecraft.alchemy.HomunculusTankBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(2f).lightLevel(s -> 6));
 
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),

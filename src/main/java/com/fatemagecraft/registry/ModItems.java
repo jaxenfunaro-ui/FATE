@@ -136,6 +136,8 @@ public final class ModItems {
 
     // ---- Materials and ritual ingredients (Mystic Codes section) ----
     public static final DeferredItem<Item> CINNABAR = ITEMS.registerSimpleItem("cinnabar");
+    /** Spirits: alcohol is "an ingredient necessary for [Einzbern] magecraft" (TYPE-MOON wiki, "Einzbern"). */
+    public static final DeferredItem<Item> SPIRITS = ITEMS.registerSimpleItem("spirits", p -> p.stacksTo(16));
     /** Mercury: Volumen Hydrargyrum's body (TYPE-MOON wiki, Kayneth El-Melloi Archibald). */
     public static final DeferredItem<Item> MERCURY = ITEMS.registerSimpleItem("mercury", p -> p.stacksTo(16));
     public static final DeferredItem<com.fatemagecraft.material.BloodVialItem> BLOOD_VIAL = ITEMS.registerItem("blood_vial",
@@ -172,6 +174,7 @@ public final class ModItems {
     public static final DeferredItem<com.fatemagecraft.association.GeminiItem> GEMINI = ITEMS.registerItem("gemini",
             com.fatemagecraft.association.GeminiItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<?> ENERGY_REACTOR = block(ModBlocks.ENERGY_REACTOR);
+    public static final DeferredItem<?> HOMUNCULUS_TANK = block(ModBlocks.HOMUNCULUS_TANK);
     // ---- Case Files and Apocrypha codes ----
     public static final DeferredItem<com.fatemagecraft.mysticcode.AddItem> ADD = ITEMS.registerItem("add",
             com.fatemagecraft.mysticcode.AddItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
@@ -265,6 +268,7 @@ public final class ModItems {
                 SHROUD_OF_MAGDALENE, SHROUD_OF_MARTIN, FRAGARACH, UNWORKED_FRAGARACH, GEMINI, ENERGY_REACTOR,
                 ADD, PRIMEVAL_BATTERY, CIGAR_DEFENCE, CIGAR_FIELD, CIGAR_CALM, CIGAR_CIRCUITS, TUNING_SET, BRONZE_LINK, UNBOUND_BRONZE_LINK,
                 SISIGOU_SHOTGUN, FINGER_SHELL, MAGUS_FINGER, MAGUS_HEART, TEETH_AND_NAILS, HEART_GRENADE, EYEBALL_GRENADE, ISTARI_DOG));
+        list.addAll(List.of(SPIRITS, HOMUNCULUS_TANK));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

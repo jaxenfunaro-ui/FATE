@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "G G",
+    "IAI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "A": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "fatemagecraft:homunculus_tank"
+  }
+}

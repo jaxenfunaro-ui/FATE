@@ -29,6 +29,10 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.mysticcode.IstariDog>of(com.fatemagecraft.mysticcode.IstariDog::new, MobCategory.CREATURE)
                     .sized(0.6f, 0.85f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.alchemy.Homunculus>> HOMUNCULUS = ENTITIES.register("homunculus",
+            id -> EntityType.Builder.<com.fatemagecraft.alchemy.Homunculus>of(com.fatemagecraft.alchemy.Homunculus::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GandrEntity>> GANDR = ENTITIES.register("gandr",
             id -> EntityType.Builder.<GandrEntity>of(GandrEntity::new, MobCategory.MISC)
@@ -138,6 +142,7 @@ public final class ModEntities {
             e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(ISTARI_DOG.get(), net.minecraft.world.entity.animal.wolf.Wolf.createAttributes().build());
+            e.put(HOMUNCULUS.get(), com.fatemagecraft.alchemy.Homunculus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
             e.put(MICHAEL_ROA.get(), com.fatemagecraft.vampire.MichaelRoa.attributes().build());
             e.put(NRVNQSR_CHAOS.get(), com.fatemagecraft.vampire.NrvnqsrChaos.attributes().build());
