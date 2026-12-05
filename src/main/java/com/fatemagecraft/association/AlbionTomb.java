@@ -53,6 +53,9 @@ public final class AlbionTomb {
     public static final BlockPos MAGISFAIR = new BlockPos(0, 60, 0), HEART = new BlockPos(0, 14, 0), OBSERVATORY = new BlockPos(0, -36, 0);
     public static final MagusRank DESCENT_RANK = MagusRank.COUNT, PERMIT_RANK = MagusRank.PRIDE;
     public static final int ASCENT_FEE = 16;
+    /** Od Vena's labyrinth: its north-west floor corner, cells a side, the landing's marker off the shaft. */
+    public static final BlockPos LABYRINTH = new BlockPos(-10, 35, 3), LABYRINTH_MARK = new BlockPos(9, 35, 0);
+    public static final int CELLS = 9, CELL = 4, SPAN = CELLS * CELL + 1;
 
     public static boolean inAlbion(ServerPlayer p) {
         return p.level().dimension() == LEVEL;
@@ -124,9 +127,10 @@ public final class AlbionTomb {
     // ---- the places --------------------------------------------------------------------------------
 
     public static void ensureBuilt(ServerLevel tomb) {
-        if (tomb.getData(ModAttachments.ALBION_BUILT)) return;
-        build(tomb, BlockPos.ZERO);
-        tomb.setData(ModAttachments.ALBION_BUILT, true);
+        if (!tomb.getData(ModAttachments.ALBION_BUILT)) {
+            build(tomb, BlockPos.ZERO);
+            tomb.setData(ModAttachments.ALBION_BUILT, true);
+        } else if (!tomb.getBlockState(LABYRINTH_MARK).is(Blocks.CHISELED_DEEPSLATE)) buildLabyrinth(tomb, BlockPos.ZERO);   // an Albion built before the labyrinth
     }
 
     /** Builds the three places and the shaft, offset by `o` (the origin in Albion itself). */
@@ -135,6 +139,7 @@ public final class AlbionTomb {
         buildHeart(l, o.offset(HEART));
         buildObservatory(l, o.offset(OBSERVATORY));
         buildShaft(l, o);
+        buildLabyrinth(l, o);
     }
 
     private static void set(ServerLevel l, BlockPos p, BlockState s) {
@@ -442,5 +447,80 @@ public final class AlbionTomb {
             set(l, p.east(), b(Blocks.DEEPSLATE_BRICKS));
             set(l, p, ladder);
         }
+    }
+
+    /**
+     * Od Vena as a labyrinth (TYPE-MOON wiki, "Spiritual Tomb of Albion": the Great Magic Circuit,
+     * "Britain's Leyline cavern"): corridors three wide and three high leading off the shaft between
+     * Magisfair and the Heart, their walls the leyline's rock threaded with glowing green circuits and
+     * now and then a bone of the dragon, amethyst grown in some dead ends. The whole block, walls,
+     * floor and ceiling, is solid rock round the corridors, so the cave world's water stays out.
+     * Gap-fills: all of it (canon gives Od Vena no plan); one maze, the same in every world.
+     */
+    public static void buildLabyrinth(ServerLevel l, BlockPos o) {
+        BlockPos c = o.offset(LABYRINTH);
+        BlockState rock = b(Blocks.DEEPSLATE), vein = b(Blocks.VERDANT_FROGLIGHT), bone = ModBlocks.DRAGON_BONE.get().defaultBlockState();
+        // the solid block, every corridor then cut out of it
+        for (BlockPos q : BlockPos.betweenClosed(c, c.offset(SPAN - 1, CELL, SPAN - 1))) {
+            boolean lit = worn(q, 11) || (q.getY() == c.getY() + 2 && worn(q, 4));
+            set(l, q, lit ? vein : worn(q, 37) ? bone : rock);
+        }
+        boolean[][] seen = new boolean[CELLS][CELLS];
+        java.util.Deque<int[]> path = new java.util.ArrayDeque<>();
+        java.util.Random random = new java.util.Random(0xA1B10L);
+        seen[4][0] = true;   // from the cell by the shaft
+        path.push(new int[]{4, 0});
+        carve(l, c, 4, 0, -1, -1);
+        java.util.List<int[]> deadEnds = new java.util.ArrayList<>();
+        while (!path.isEmpty()) {
+            int[] at = path.peek();
+            java.util.List<int[]> next = new java.util.ArrayList<>();
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int i = at[0] + d[0], j = at[1] + d[1];
+                if (i >= 0 && j >= 0 && i < CELLS && j < CELLS && !seen[i][j]) next.add(new int[]{i, j});
+            }
+            if (next.isEmpty()) {
+                int[] done = path.pop();
+                long open = java.util.stream.Stream.of(new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+                        .filter(d -> l.getBlockState(c.offset(cx(done[0]) + 1 + d[0] * 2, 1, cx(done[1]) + 1 + d[1] * 2)).isAir()).count();
+                if (open == 1) deadEnds.add(done);
+                continue;
+            }
+            int[] to = next.get(random.nextInt(next.size()));
+            seen[to[0]][to[1]] = true;
+            carve(l, c, to[0], to[1], at[0], at[1]);
+            path.push(to);
+        }
+        for (int k = 0; k < deadEnds.size(); k += 3) {   // amethyst grown in every third dead end
+            int[] d = deadEnds.get(k);
+            set(l, c.offset(cx(d[0]) + 1, 1, cx(d[1]) + 1), b(Blocks.AMETHYST_CLUSTER));
+        }
+        // the way in: a landing off the shaft and a door through to the first cell
+        BlockPos m = o.offset(LABYRINTH_MARK);
+        set(l, m, b(Blocks.CHISELED_DEEPSLATE));
+        set(l, m.south(), b(Blocks.DEEPSLATE_BRICKS));
+        set(l, m.west(), b(Blocks.DEEPSLATE_BRICKS));
+        set(l, m.west().south(), b(Blocks.DEEPSLATE_BRICKS));
+        for (int z = 2; z <= 3; z++)
+            for (int x = 8; x <= 9; x++) {
+                set(l, o.offset(x, LABYRINTH.getY(), z), b(Blocks.DEEPSLATE_BRICKS));
+                for (int y = 1; y <= 3; y++) set(l, o.offset(x, LABYRINTH.getY() + y, z), b(Blocks.AIR));
+            }
+    }
+
+    /** A cell's first inside block from the labyrinth's corner (cells are three wide, one wall between). */
+    private static int cx(int i) {
+        return 1 + i * CELL;
+    }
+
+    /** Cuts cell (i, j) out, and the wall between it and (pi, pj) if that is a neighbour. */
+    private static void carve(ServerLevel l, BlockPos c, int i, int j, int pi, int pj) {
+        int x0 = cx(i), z0 = cx(j);
+        if (pi >= 0) {   // the cut spans both cells and the wall between
+            x0 = Math.min(x0, cx(pi));
+            z0 = Math.min(z0, cx(pj));
+        }
+        int x1 = Math.max(cx(i), pi >= 0 ? cx(pi) : cx(i)) + CELL - 2, z1 = Math.max(cx(j), pj >= 0 ? cx(pj) : cx(j)) + CELL - 2;
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(x0, 1, z0), c.offset(x1, CELL - 1, z1))) set(l, q, b(Blocks.AIR));
     }
 }

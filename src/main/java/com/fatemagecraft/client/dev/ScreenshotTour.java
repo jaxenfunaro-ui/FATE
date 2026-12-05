@@ -852,6 +852,22 @@ public final class ScreenshotTour {
         s.add(shot(60, "49_albion_magisfair_city"));
         s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 8.5 44 -0.5 0 70")));
         s.add(shot(60, "49_albion_od_vena"));
+        // in the labyrinth's first cell, looking down whichever corridor runs furthest (the maze is not known here)
+        s.add(new Step(2, () -> onServer(sp -> {
+            var tomb = sp.level().getServer().getLevel(com.fatemagecraft.association.AlbionTomb.LEVEL);
+            if (tomb == null) return;
+            var cell = new net.minecraft.core.BlockPos(8, 37, 5);
+            net.minecraft.core.Direction best = net.minecraft.core.Direction.SOUTH;
+            int far = -1;
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                int n = 0;
+                while (n < 30 && tomb.getBlockState(cell.relative(d, n + 1)).isAir()) n++;
+                if (n > far) { far = n; best = d; }
+            }
+            var eye = net.minecraft.world.phys.Vec3.atBottomCenterOf(cell.relative(best.getOpposite())).add(0, -1, 0);
+            sp.teleportTo(tomb, eye.x, eye.y, eye.z, java.util.Set.of(), best.toYRot(), 5, false);
+        })));
+        s.add(shot(60, "49_albion_od_vena_labyrinth"));
         s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 7 16 -7 facing 0 17 0")));
         s.add(shot(80, "49_albion_ancient_heart"));
         s.add(new Step(2, () -> cmd("execute in fatemagecraft:albion run tp @p 0 -33 -11 facing 0 -30 13")));

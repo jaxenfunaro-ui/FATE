@@ -45,6 +45,7 @@ public final class AssociationGameTests {
         TESTS.register("clock_tower_town", () -> TestArena.arena(AssociationGameTests::town));
         TESTS.register("albion_bubble", () -> TestArena.arena(AssociationGameTests::albionBubble));
         TESTS.register("albion_tomb", () -> TestArena.arena(AssociationGameTests::albionTomb));
+        TESTS.register("od_vena_labyrinth", () -> TestArena.arena(AssociationGameTests::odVenaLabyrinth));
     }
 
     public static void register(IEventBus modBus) {
@@ -385,6 +386,41 @@ public final class AssociationGameTests {
                     below = l.getEntitiesOfClass(AssociationClerk.class, new AABB(obs).inflate(30)).size();
             h.assertTrue(above == 1 && below == 1, "clerks keep Magisfair and the Observatory: " + above + "/" + below);
         });
+    }
+
+    private static void odVenaLabyrinth(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(0, 0, -16)).below(com.fatemagecraft.association.AlbionTomb.LABYRINTH.getY() - 1);
+        // the rock it is cut from, and the shaft's corridor beside it (in Albion, buildShaft's)
+        for (BlockPos q : BlockPos.betweenClosed(o.offset(-11, 34, -2), o.offset(27, 40, 40))) l.setBlock(q, Blocks.DEEPSLATE.defaultBlockState(), 2);
+        for (BlockPos q : BlockPos.betweenClosed(o.offset(8, 36, -1), o.offset(10, 38, 1))) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+        com.fatemagecraft.association.AlbionTomb.buildLabyrinth(l, o);
+        // Od Vena's labyrinth: walk its air from the shaft's landing; it reaches every cell and never leaves the block
+        var lab = o.offset(com.fatemagecraft.association.AlbionTomb.LABYRINTH);
+        int span = com.fatemagecraft.association.AlbionTomb.SPAN;
+        var start = o.offset(com.fatemagecraft.association.AlbionTomb.LABYRINTH_MARK).above();
+        java.util.Set<BlockPos> walked = new java.util.HashSet<>(java.util.List.of(start));
+        java.util.Deque<BlockPos> todo = new java.util.ArrayDeque<>(walked);
+        boolean leaks = false;
+        while (!todo.isEmpty()) {
+            BlockPos q = todo.pop();
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos n = q.relative(d);
+                if (!(l.getBlockState(n).isAir() || l.getBlockState(n).is(Blocks.AMETHYST_CLUSTER)) || !walked.add(n)) continue;   // a dead end's amethyst stands in its cell
+                boolean inMaze = n.getX() >= lab.getX() && n.getX() < lab.getX() + span && n.getZ() >= lab.getZ() && n.getZ() < lab.getZ() + span;
+                boolean inDoor = n.getX() >= o.getX() + 8 && n.getX() <= o.getX() + 10 && n.getZ() >= o.getZ() - 1 && n.getZ() <= o.getZ() + 3;
+                if (!inMaze && !inDoor) leaks = true;
+                else todo.push(n);
+            }
+        }
+        int cells = 0;
+        for (int i = 0; i < com.fatemagecraft.association.AlbionTomb.CELLS; i++)
+            for (int j = 0; j < com.fatemagecraft.association.AlbionTomb.CELLS; j++)
+                if (walked.contains(lab.offset(2 + i * com.fatemagecraft.association.AlbionTomb.CELL, 1, 2 + j * com.fatemagecraft.association.AlbionTomb.CELL))) cells++;
+        h.assertTrue(!leaks && cells == 81, "Od Vena's labyrinth is sealed and every corridor is reached: " + cells + (leaks ? ", leaks" : ""));
+        h.assertTrue(l.getBlockState(lab.offset(0, 2, 5)).isSolidRender() && l.getBlockState(lab.offset(5, 0, 5)).isSolidRender()
+                && l.getBlockState(lab.offset(5, com.fatemagecraft.association.AlbionTomb.CELL, 5)).isSolidRender(), "walled, floored and roofed in rock");
+        h.succeed();
     }
 
     private static void branchChapter(GameTestHelper h) {
