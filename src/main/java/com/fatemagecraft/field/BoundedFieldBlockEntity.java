@@ -191,8 +191,8 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         if (!tending) { ritualSeconds = 0; return; }
         ritualSeconds++;
         MagicFx.motes(sl, c, 6 + ritualSeconds * 2, 0.8, 0.02, RITUAL_COLOR);
-        if (ritualSeconds < FieldAnchor.RITUAL_SECONDS) {
-            p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_ritual", ritualSeconds, FieldAnchor.RITUAL_SECONDS)
+        if (ritualSeconds < anchor().ritualSeconds()) {
+            p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_ritual", ritualSeconds, anchor().ritualSeconds())
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
             return;
         }

@@ -142,7 +142,7 @@ public class BoundedFieldBlock extends BaseEntityBlock {
 
     private static InteractionResult status(ServerPlayer sp, BoundedFieldBlockEntity be) {
         Component msg = !be.isOwner(sp) ? Component.translatable("message.fatemagecraft.field_foreign", be.ownerName())
-                : !be.consecrated() ? Component.translatable("message.fatemagecraft.field_unconsecrated", FieldAnchor.RITUAL_SECONDS)
+                : !be.consecrated() ? Component.translatable("message.fatemagecraft.field_unconsecrated", be.anchor().ritualSeconds())
                 : Component.translatable("message.fatemagecraft.field_status",
                     Component.translatable("field.fatemagecraft.mode." + be.mode().getSerializedName()),
                     Math.round(be.prana()), Math.round(be.capacity()), be.radius());

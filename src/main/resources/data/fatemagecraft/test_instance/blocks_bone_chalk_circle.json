@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:blocks_bone_chalk_circle",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 500,
+  "padding": 32
+}

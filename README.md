@@ -533,6 +533,14 @@ After the TYPE-MOON wiki's "Mystic Code" list and the pages behind it. Code in `
 
 Left out: dragon fossils (canon never names them as a material) and monkey hands (no monkeys). Icons come from `tools/blockbench/materials_icons.py`.
 
+### Blocks
+
+- **Bone-Chalk Circle.** Use Bone Chalk on the ground to draw Sisigou's circle: chalk of bone dust and the drawer's blood around a crystal ball. It is a Ritual Circle in every way (modes, prana, the rites of Phases 8 to 12), but drawn in its maker's own blood it is worked into the land in 3 seconds instead of 10. Erased, it leaves nothing. [gap-fill: the speed-up and the look; canon shows no picture of it]
+- **Jewel Pendulum** (Tohsaka; gold, string, a ruby and dark oak, makes a pair). The wiki's Tohsaka jewel tools include an heirloom jewel bob "with ink running down the string", used "like a fax". Sneak-use one pendulum and then another with an empty hand to tie them together. Use a written book on one, and ink runs down its string as the letter is written out at the other, where anyone can take it (one letter waits at a time; the sender keeps theirs). Both pendulums must be loaded. [gap-fill: the linking and the book as the message]
+- **Dragon Bone Bricks**, stairs and slab, cut from Albion's dragon bone (crafting or the stonecutter). [gap-fill]
+
+Left out: mercury magic circles (no canon), Holy Shroud banners (canon shrouds are relic cloths, never banners), and Tohsaka or Einzbern furniture beyond the pendulum (canon lists none).
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

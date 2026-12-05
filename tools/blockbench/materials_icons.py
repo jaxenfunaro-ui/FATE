@@ -193,6 +193,35 @@ def dragon_bone_top(size=32) -> Canvas:
     return c
 
 
+def dragon_bone_bricks(size=32) -> Canvas:
+    """Dragon bone cut into ashlar: aged ivory blocks with dark mortar [gap-fill]."""
+    c = dragon_bone_side(size)
+    for y in range(size):
+        for x in range(size):
+            row = y // 8
+            off = 8 if row % 2 else 0
+            if y % 8 == 7 or (x + off) % 16 == 15:
+                c.set(x, y, "#6E5E44")
+            elif y % 8 == 0 or (x + off) % 16 == 0:
+                col, _ = c.get(x, y)
+                c.set(x, y, shade(col, 1.08))
+    return c
+
+
+def jewel_pendulum(size=32) -> Canvas:
+    """The pendulum's atlas: dark wood, brass, the ruby bob and its inked string [gap-fill]."""
+    c = Canvas(size, size)
+    h = size // 2
+    for y in range(h):
+        for x in range(h):
+            c.set(x, y, mix("#3A2418", "#5A3A26", 0.5 + 0.5 * math.sin(x * 1.9 + y * 0.3)))
+            c.set(x + h, y, mix("#8A6A1E", "#F0D070", (h - y + x) / (2 * h)))
+            c.set(x, y + h, art.gem_tone("ruby", 1 - (x + y) / (2 * h)))
+            c.set(x + h, y + h, "#141018" if (x + y) % 5 else "#2A2440")
+    c.sparkle(3, h + 3)
+    return c
+
+
 def cinnabar_ore(deepslate=False) -> Canvas:
     from bb_client import vanilla_texture
     import io
@@ -209,6 +238,8 @@ ICONS = {
     "item/animal_eyeball": animal_eyeball,
     "block/dragon_bone_side": dragon_bone_side,
     "block/dragon_bone_top": dragon_bone_top,
+    "block/dragon_bone_bricks": dragon_bone_bricks,
+    "block/jewel_pendulum": jewel_pendulum,
     "block/cinnabar_ore": lambda: cinnabar_ore(False),
     "block/deepslate_cinnabar_ore": lambda: cinnabar_ore(True),
 }

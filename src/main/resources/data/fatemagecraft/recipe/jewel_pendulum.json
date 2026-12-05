@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    " SG",
+    "PRP"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:string",
+    "R": "fatemagecraft:ruby",
+    "P": "minecraft:dark_oak_slab"
+  },
+  "result": {
+    "id": "fatemagecraft:jewel_pendulum",
+    "count": 2
+  }
+}

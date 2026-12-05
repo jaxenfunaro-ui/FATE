@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "fatemagecraft:block/dragon_bone_brick_slab"
+    },
+    "type=top": {
+      "model": "fatemagecraft:block/dragon_bone_brick_slab_top"
+    },
+    "type=double": {
+      "model": "fatemagecraft:block/dragon_bone_bricks"
+    }
+  }
+}

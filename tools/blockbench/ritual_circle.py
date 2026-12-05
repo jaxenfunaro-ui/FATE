@@ -30,11 +30,14 @@ def mix(c, w, t):
     return tuple(round(a + (b - a) * t) for a, b in zip(c, w))
 
 
-def draw(color: int, dormant: bool) -> Image.Image:
+def draw(color: int, dormant: bool, chalk: bool = False) -> Image.Image:
     img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     glow = rgb(color, 200 if dormant else 255)
     core = mix(rgb(color), (255, 246, 240, 255), 0.25 if dormant else 0.6)
+    if chalk:   # bone-dust chalk, rust-red with the blood in it, glowing faintly in the mode's colour once raised
+        glow = rgb(0x8A3A30, 255) if dormant else mix(rgb(color, 230), (138, 58, 48, 255), 0.45)
+        core = (233, 225, 207, 255)
     c = SIZE / 2
 
     def ring(r, w):
@@ -68,6 +71,9 @@ def draw(color: int, dormant: bool) -> Image.Image:
     star = [(c + 31 * math.cos(-math.pi / 2 + k * 4 * math.pi / 5), c + 31 * math.sin(-math.pi / 2 + k * 4 * math.pi / 5)) for k in range(5)]
     poly(star, 1)
     ring(12, 2)
+    if chalk:   # the crystal ball at the centre
+        d.ellipse([c - 7, c - 7, c + 7, c + 7], fill=(196, 214, 230, 235), outline=(90, 110, 130, 255))
+        d.ellipse([c - 4, c - 5, c - 1, c - 2], fill=(255, 255, 255, 255))
     return img
 
 
@@ -84,5 +90,8 @@ if __name__ == "__main__":
     for mode, color in MODES.items():
         draw(color, mode == "off").save(OUT / f"ritual_circle_{mode}.png")
         print(f"textures/block/ritual_circle_{mode}.png")
+    for mode, color in MODES.items():   # Sisigou's circle in bone chalk and blood [gap-fill: canon shows no picture of it]
+        draw(color, mode == "off", chalk=True).save(OUT / f"bone_chalk_circle_{mode}.png")
+        print(f"textures/block/bone_chalk_circle_{mode}.png")
     draw(WORKSHOP, False).save(OUT / "workshop_circle.png")   # the Workshop Core's dais
     print("textures/block/workshop_circle.png")

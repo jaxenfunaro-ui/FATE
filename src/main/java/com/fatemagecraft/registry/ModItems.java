@@ -141,7 +141,9 @@ public final class ModItems {
     public static final DeferredItem<com.fatemagecraft.material.BloodVialItem> BLOOD_VIAL = ITEMS.registerItem("blood_vial",
             com.fatemagecraft.material.BloodVialItem::new, p -> p.stacksTo(16));
     /** Chalk of bone dust and a magus's blood, as Kairi Sisigou draws his circles (TYPE-MOON wiki). */
-    public static final DeferredItem<Item> BONE_CHALK = ITEMS.registerSimpleItem("bone_chalk");
+    /** Used on the ground, it draws the bone-chalk circle (the drawn circle drops nothing when erased). */
+    public static final DeferredItem<?> BONE_CHALK = ITEMS.registerItem("bone_chalk",
+            p -> new net.minecraft.world.item.BlockItem(ModBlocks.BONE_CHALK_CIRCLE.get(), p));
     /** A part of the Age-of-Gods Ether Clump Albion's miners found; the El-Melloi made their reactors of it. */
     public static final DeferredItem<Item> ETHER_CLUMP_FRAGMENT = ITEMS.registerSimpleItem("ether_clump_fragment",
             p -> p.stacksTo(16).rarity(Rarity.EPIC));
@@ -149,6 +151,10 @@ public final class ModItems {
     public static final DeferredItem<?> CINNABAR_ORE = block(ModBlocks.CINNABAR_ORE);
     public static final DeferredItem<?> DEEPSLATE_CINNABAR_ORE = block(ModBlocks.DEEPSLATE_CINNABAR_ORE);
     public static final DeferredItem<?> DRAGON_BONE = block(ModBlocks.DRAGON_BONE);
+    public static final DeferredItem<?> DRAGON_BONE_BRICKS = block(ModBlocks.DRAGON_BONE_BRICKS);
+    public static final DeferredItem<?> DRAGON_BONE_BRICK_STAIRS = block(ModBlocks.DRAGON_BONE_BRICK_STAIRS);
+    public static final DeferredItem<?> DRAGON_BONE_BRICK_SLAB = block(ModBlocks.DRAGON_BONE_BRICK_SLAB);
+    public static final DeferredItem<?> JEWEL_PENDULUM = block(ModBlocks.JEWEL_PENDULUM);
 
     private static DeferredItem<GemItem> gem(String name, GemGrade grade, Rarity rarity) {
         return ITEMS.registerItem(name, p -> new GemItem(grade, p), p -> p.stacksTo(16).rarity(rarity));
@@ -198,7 +204,8 @@ public final class ModItems {
         list.add(EXECUTOR_VESTMENTS);
         list.add(SEVENTH_SCRIPTURE);
         list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, SPINE_WORM, ALCHEMY_NOTES, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON, SOUL_WORM));
-        list.addAll(List.of(CINNABAR, MERCURY, BLOOD_VIAL, BONE_CHALK, ETHER_CLUMP_FRAGMENT, ANIMAL_EYEBALL, CINNABAR_ORE, DEEPSLATE_CINNABAR_ORE, DRAGON_BONE));
+        list.addAll(List.of(CINNABAR, MERCURY, BLOOD_VIAL, BONE_CHALK, ETHER_CLUMP_FRAGMENT, ANIMAL_EYEBALL, CINNABAR_ORE, DEEPSLATE_CINNABAR_ORE, DRAGON_BONE,
+                DRAGON_BONE_BRICKS, DRAGON_BONE_BRICK_STAIRS, DRAGON_BONE_BRICK_SLAB, JEWEL_PENDULUM));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

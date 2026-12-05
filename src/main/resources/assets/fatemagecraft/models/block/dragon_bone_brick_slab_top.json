@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "fatemagecraft:block/dragon_bone_bricks",
+    "top": "fatemagecraft:block/dragon_bone_bricks",
+    "side": "fatemagecraft:block/dragon_bone_bricks"
+  }
+}

@@ -17,7 +17,7 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoundedFieldBlockEntity>> BOUNDED_FIELD =
             TYPES.register("bounded_field", () -> new BlockEntityType<>(BoundedFieldBlockEntity::new,
-                    ModBlocks.BOUNDED_FIELD_STONE.get(), ModBlocks.JEWEL_BARRIER.get(), ModBlocks.RITUAL_CIRCLE.get()));
+                    ModBlocks.BOUNDED_FIELD_STONE.get(), ModBlocks.JEWEL_BARRIER.get(), ModBlocks.RITUAL_CIRCLE.get(), ModBlocks.BONE_CHALK_CIRCLE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorkshopBlockEntity>> WORKSHOP =
             TYPES.register("workshop", () -> new BlockEntityType<>(WorkshopBlockEntity::new, ModBlocks.WORKSHOP_CORE.get()));
 
@@ -31,6 +31,9 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.matou.SoulWormBlockEntity>> SOUL_WORM =
             TYPES.register("soul_worm", () -> new BlockEntityType<>(com.fatemagecraft.matou.SoulWormBlockEntity::new, ModBlocks.SOUL_WORM.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.material.JewelPendulumBlockEntity>> JEWEL_PENDULUM =
+            TYPES.register("jewel_pendulum", () -> new BlockEntityType<>(com.fatemagecraft.material.JewelPendulumBlockEntity::new, ModBlocks.JEWEL_PENDULUM.get()));
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);

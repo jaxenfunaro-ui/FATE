@@ -628,5 +628,15 @@
   "item.fatemagecraft.ether_clump_fragment": "Ether Clump Fragment",
   "item.fatemagecraft.animal_eyeball": "Animal Eyeball",
   "tooltip.fatemagecraft.blood_prana": "Holds %s prana",
-  "message.fatemagecraft.blood_needs_circuits": "Your blood carries nothing without open circuits and Od"
+  "message.fatemagecraft.blood_needs_circuits": "Your blood carries nothing without open circuits and Od",
+  "block.fatemagecraft.bone_chalk_circle": "Bone-Chalk Circle",
+  "block.fatemagecraft.dragon_bone_bricks": "Dragon Bone Bricks",
+  "block.fatemagecraft.dragon_bone_brick_stairs": "Dragon Bone Brick Stairs",
+  "block.fatemagecraft.dragon_bone_brick_slab": "Dragon Bone Brick Slab",
+  "block.fatemagecraft.jewel_pendulum": "Jewel Pendulum",
+  "message.fatemagecraft.pendulum_first": "The pendulum swings; sneak-use another to tie them together",
+  "message.fatemagecraft.pendulum_linked": "The two pendulums swing as one",
+  "message.fatemagecraft.pendulum_unlinked": "This pendulum has no partner within reach",
+  "message.fatemagecraft.pendulum_full": "The other pendulum still holds a letter no one has taken",
+  "message.fatemagecraft.pendulum_sent": "Ink runs down the string, and your letter is written out at the other pendulum"
 }

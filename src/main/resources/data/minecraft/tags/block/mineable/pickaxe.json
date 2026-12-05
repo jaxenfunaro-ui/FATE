@@ -15,6 +15,10 @@
     "fatemagecraft:ritual_pedestal",
     "fatemagecraft:cinnabar_ore",
     "fatemagecraft:deepslate_cinnabar_ore",
-    "fatemagecraft:dragon_bone"
+    "fatemagecraft:dragon_bone",
+    "fatemagecraft:dragon_bone_bricks",
+    "fatemagecraft:dragon_bone_brick_stairs",
+    "fatemagecraft:dragon_bone_brick_slab",
+    "fatemagecraft:jewel_pendulum"
   ]
 }

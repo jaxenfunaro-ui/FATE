@@ -71,10 +71,25 @@ public final class ModBlocks {
     /** Cinnabar, the ore mercury is roasted from [gap-fill: canon names no source for a magus's mercury]. */
     public static final DeferredBlock<DropExperienceBlock> CINNABAR_ORE = ore("cinnabar_ore", Blocks.COPPER_ORE);
     public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_CINNABAR_ORE = ore("deepslate_cinnabar_ore", Blocks.DEEPSLATE_COPPER_ORE);
+    public static final DeferredBlock<BoundedFieldBlock> BONE_CHALK_CIRCLE = anchor("bone_chalk_circle", FieldAnchor.BONE_CHALK_CIRCLE,
+            Block.box(0, 0, 0, 16, 1, 16), Blocks.REDSTONE_WIRE);
     /** The bone of the Dragon of Albion, whose corpse is the Spiritual Tomb [gap-fill: its look]. */
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DRAGON_BONE = BLOCKS.registerBlock(
             "dragon_bone", net.minecraft.world.level.block.RotatedPillarBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+
+    public static final DeferredBlock<Block> DRAGON_BONE_BRICKS = BLOCKS.registerSimpleBlock("dragon_bone_bricks",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> DRAGON_BONE_BRICK_STAIRS = BLOCKS.registerBlock(
+            "dragon_bone_brick_stairs", p -> new net.minecraft.world.level.block.StairBlock(DRAGON_BONE_BRICKS.get().defaultBlockState(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> DRAGON_BONE_BRICK_SLAB = BLOCKS.registerBlock(
+            "dragon_bone_brick_slab", net.minecraft.world.level.block.SlabBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+    /** The Tohsaka jewel pendulum that writes a letter out at its partner, "like a fax". */
+    public static final DeferredBlock<com.fatemagecraft.material.JewelPendulumBlock> JEWEL_PENDULUM = BLOCKS.registerBlock(
+            "jewel_pendulum", com.fatemagecraft.material.JewelPendulumBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).noOcclusion().lightLevel(s -> 0));
 
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),

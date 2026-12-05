@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "mode=off": {
+      "model": "fatemagecraft:block/bone_chalk_circle_off"
+    },
+    "mode=alarm": {
+      "model": "fatemagecraft:block/bone_chalk_circle_alarm"
+    },
+    "mode=repel": {
+      "model": "fatemagecraft:block/bone_chalk_circle_repel"
+    },
+    "mode=conceal": {
+      "model": "fatemagecraft:block/bone_chalk_circle_conceal"
+    }
+  }
+}
