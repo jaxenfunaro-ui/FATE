@@ -147,7 +147,7 @@ public final class AriaChant {
             return false;
         }
 
-        data.startChant(craft.id(), tier, requiredSegments(data, craft, tier));
+        data.startChant(craft.id(), tier, com.fatemagecraft.mysticcode.JewelStaffItem.verses(player, requiredSegments(data, craft, tier)));
         MagicFx.circle(player, data.ariaRequired() * SEGMENT_TICKS + 8, CHANT_COLOR, data.ariaRequired());
         player.level().playSound(null, player, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6f, 1.4f);
         MagusSync.sendNow(player);

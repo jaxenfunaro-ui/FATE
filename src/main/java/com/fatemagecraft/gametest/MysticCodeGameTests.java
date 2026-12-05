@@ -30,6 +30,9 @@ public final class MysticCodeGameTests {
         TESTS.register("materials_blood_vial", () -> TestArena.arena(MysticCodeGameTests::bloodVial));
         TESTS.register("blocks_bone_chalk_circle", () -> TestArena.arena(MysticCodeGameTests::boneChalkCircle));
         TESTS.register("blocks_jewel_pendulum", () -> TestArena.arena(MysticCodeGameTests::jewelPendulum));
+        TESTS.register("tohsaka_jewel_staff", () -> TestArena.arena(MysticCodeGameTests::jewelStaff));
+        TESTS.register("tohsaka_azoth_sword", () -> TestArena.arena(MysticCodeGameTests::azothSword));
+        TESTS.register("tohsaka_pendant", () -> TestArena.arena(MysticCodeGameTests::pendant));
     }
 
     public static void register(IEventBus modBus) {
@@ -119,6 +122,66 @@ public final class MysticCodeGameTests {
         com.fatemagecraft.material.JewelPendulumBlock.send(level, b, book, p);
         var near = (com.fatemagecraft.material.JewelPendulumBlockEntity) level.getBlockEntity(a);
         h.assertTrue(near.letter().is(Items.WRITTEN_BOOK), "and it works both ways");
+        h.succeed();
+    }
+
+    private static void jewelStaff(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var craft = com.fatemagecraft.registry.ModMagecraft.REINFORCEMENT.get();
+        d.learn(craft.id());
+        ItemStack staff = new ItemStack(ModItems.TOKIOMI_STAFF.get());
+        ModItems.TOKIOMI_STAFF.get().setStoredOd(staff, 100);
+        p.setItemInHand(InteractionHand.MAIN_HAND, staff);
+        h.assertTrue(com.fatemagecraft.magecraft.AriaChant.start(p, craft, com.fatemagecraft.magus.AriaTier.FULL_ARIA), "the chant starts");
+        h.assertTrue(d.ariaRequired() == 5, "the staff halves a Full Aria to 5 verses, got " + d.ariaRequired());
+        d.clearAria();
+        float od = d.od(), mana = d.mana();
+        var r = com.fatemagecraft.magus.energy.PranaService.channel(p, d, 30, null);
+        h.assertTrue(r.success() && d.od() == od && d.mana() == mana, "its jewel pays the cost, not the circuits");
+        h.assertTrue(Math.abs(ModItems.TOKIOMI_STAFF.get().storedOd(p.getMainHandItem()) - 70) < 0.01f, "and the staff is not used up: "
+                + ModItems.TOKIOMI_STAFF.get().storedOd(p.getMainHandItem()));
+        com.fatemagecraft.magus.energy.PranaService.channel(p, d, 90, null);
+        h.assertTrue(Math.abs(ModItems.TOKIOMI_STAFF.get().storedOd(p.getMainHandItem()) - 70) < 0.01f && d.mana() < mana,
+                "a cost beyond its jewel falls to the circuits");
+        h.succeed();
+    }
+
+    private static void azothSword(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 1.5);
+        var sword = ModItems.KIREI_AZOTH_SWORD.get();
+        ItemStack stack = new ItemStack(sword);
+        sword.setStoredOd(stack, 100);
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 3));
+        float hp = zombie.getHealth();
+        sword.release(stack, p, zombie);
+        h.assertTrue(hp - zombie.getHealth() >= 100 * com.fatemagecraft.mysticcode.KireiAzothSwordItem.RELEASE_RATE - 0.1f && sword.storedOd(stack) == 0,
+                "läßt: the stored prana goes into the wound");
+        sword.release(stack, p, zombie);
+        h.assertTrue(stack.getCount() == 1, "an empty sword releases nothing");
+        sword.setStoredOd(stack, 100);
+        net.minecraft.core.BlockPos at = h.absolutePos(new net.minecraft.core.BlockPos(4, 1, 1));
+        h.assertTrue(sword.drawCircle(p, stack, at) && h.getLevel().getBlockState(at).is(com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get()),
+                "it draws a Ritual Circle");
+        h.assertTrue(((com.fatemagecraft.field.BoundedFieldBlockEntity) h.getLevel().getBlockEntity(at)).isOwner(p), "owned by the drawer");
+        h.succeed();
+    }
+
+    private static void pendant(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 1.5);
+        var villager = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.VILLAGER, new net.minecraft.core.BlockPos(1, 1, 3));
+        ItemStack pendant = new ItemStack(ModItems.RINS_PENDANT.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, pendant);
+        villager.setHealth(2);
+        h.assertTrue(!com.fatemagecraft.mysticcode.RinsPendantItem.save(p, InteractionHand.MAIN_HAND, villager), "an empty pendant saves no one");
+        ModItems.RINS_PENDANT.get().setStoredOd(pendant, com.fatemagecraft.mysticcode.RinsPendantItem.CAPACITY);
+        villager.setHealth(15);
+        h.assertTrue(!com.fatemagecraft.mysticcode.RinsPendantItem.save(p, InteractionHand.MAIN_HAND, villager), "nor anyone not dying");
+        villager.setHealth(2);
+        h.assertTrue(com.fatemagecraft.mysticcode.RinsPendantItem.save(p, InteractionHand.MAIN_HAND, villager), "full, it calls back a dying life");
+        h.assertTrue(villager.getHealth() == villager.getMaxHealth() && p.getMainHandItem().is(ModItems.SPENT_PENDANT.get()),
+                "made whole, and the pendant is spent");
         h.succeed();
     }
 }

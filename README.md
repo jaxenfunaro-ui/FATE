@@ -542,6 +542,15 @@ Left out: dragon fossils (canon never names them as a material) and monkey hands
 
 Left out: mercury magic circles (no canon), Holy Shroud banners (canon shrouds are relic cloths, never banners), and Tohsaka or Einzbern furniture beyond the pendulum (canon lists none).
 
+### Tohsaka Mystic Codes
+
+- **Tokiomi's Jewel Staff** (wiki: a staff topped with a jewel holding magical energy stored "for many years"; it "allowed him to cast powerful spells quickly" and "was not used up after a single use", unlike Rin's jewels). Filled like a gem (infusion or blood), up to 1500 prana. Held in either hand, it pays a craft's whole cost from its jewel when it holds enough, sparing the circuits and their heat, and every chant needs half the verses. It never breaks.
+- **Kirei's Azoth Sword** (wiki: Tokiomi made it for Kirei from Tohsaka heirloom jewels "in much the same manner" as his staff, "AZOTH" carved in the jewel; anyone fills it and sets it off with "läßt"; it is a wand for drawing magic circles; slaying something like a Servant can make it crumble). Crafted from the Azoth Dagger and Tohsaka jewels; it keeps the Dagger's powers and the Origin ritual. It holds 1000 prana. A sneaking stab with 50 or more in it releases all of it into the wound for `prana × 0.12` more, and a Servant or anything of 100+ health slain that way crumbles the sword. Sneak-use on the ground with open circuits draws a Ritual Circle for 20 prana.
+- **The Jeweled Sword Zelretch** is now made on Kirei's Azoth Sword: Rin filled the Azoth Sword with ten jewels as the base of the Jeweled Sword. Eight gems fit around it in the grid, so the nether star is gone from the recipe.
+- **Rin's Pendant** (wiki: a 100-year-old heirloom, the household's greatest jewel, holding about ten years of magical energy, enough to revive someone near death; drained, an ordinary expensive jewel). It holds 3000 prana, which takes days of infusion. Full, use it on a player or villager at 4 health or less: they are made whole and their effects cleared, and it becomes the **Spent Pendant**. Its part as Archer's catalyst waits for the Holy Grail War.
+
+Gap-fills: every capacity and number, the halved Aria, the release on a sneaking stab, which kills crumble the sword, the pendant's threshold, all recipes, and the jewels' red (the wiki text gives no colour; the anime's).
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

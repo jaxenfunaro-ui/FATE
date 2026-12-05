@@ -148,6 +148,14 @@ public final class ModItems {
     public static final DeferredItem<Item> ETHER_CLUMP_FRAGMENT = ITEMS.registerSimpleItem("ether_clump_fragment",
             p -> p.stacksTo(16).rarity(Rarity.EPIC));
     public static final DeferredItem<Item> ANIMAL_EYEBALL = ITEMS.registerSimpleItem("animal_eyeball");
+    // ---- Tohsaka Mystic Codes ----
+    public static final DeferredItem<com.fatemagecraft.mysticcode.JewelStaffItem> TOKIOMI_STAFF = ITEMS.registerItem("tokiomi_staff",
+            com.fatemagecraft.mysticcode.JewelStaffItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.KireiAzothSwordItem> KIREI_AZOTH_SWORD = ITEMS.registerItem("kirei_azoth_sword",
+            com.fatemagecraft.mysticcode.KireiAzothSwordItem::new, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.RinsPendantItem> RINS_PENDANT = ITEMS.registerItem("rins_pendant",
+            com.fatemagecraft.mysticcode.RinsPendantItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> SPENT_PENDANT = ITEMS.registerSimpleItem("spent_pendant", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<?> CINNABAR_ORE = block(ModBlocks.CINNABAR_ORE);
     public static final DeferredItem<?> DEEPSLATE_CINNABAR_ORE = block(ModBlocks.DEEPSLATE_CINNABAR_ORE);
     public static final DeferredItem<?> DRAGON_BONE = block(ModBlocks.DRAGON_BONE);
@@ -205,7 +213,8 @@ public final class ModItems {
         list.add(SEVENTH_SCRIPTURE);
         list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, SPINE_WORM, ALCHEMY_NOTES, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON, SOUL_WORM));
         list.addAll(List.of(CINNABAR, MERCURY, BLOOD_VIAL, BONE_CHALK, ETHER_CLUMP_FRAGMENT, ANIMAL_EYEBALL, CINNABAR_ORE, DEEPSLATE_CINNABAR_ORE, DRAGON_BONE,
-                DRAGON_BONE_BRICKS, DRAGON_BONE_BRICK_STAIRS, DRAGON_BONE_BRICK_SLAB, JEWEL_PENDULUM));
+                DRAGON_BONE_BRICKS, DRAGON_BONE_BRICK_STAIRS, DRAGON_BONE_BRICK_SLAB, JEWEL_PENDULUM,
+                TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

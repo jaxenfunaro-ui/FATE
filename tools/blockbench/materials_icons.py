@@ -221,6 +221,76 @@ def jewel_pendulum(size=32) -> Canvas:
     c.sparkle(3, h + 3)
     return c
 
+# ---- Tohsaka Mystic Codes (step 3). The wiki gives no jewel colours; red follows the anime [gap-fill]. ----
+
+def _jewel(c: Canvas, cx, cy, r, name="ruby", dull=False):
+    def col(dx, dy, d):
+        t = max(0.0, 1 - d) * 0.6 + (0.4 if dx + dy < 0 else 0.1)
+        tone = art.gem_tone(name, min(1, t))
+        return shade(tone, 0.6) if dull else tone
+    _disc(c, cx, cy, r, col)
+    if not dull:
+        c.set(int(cx - r / 2), int(cy - r / 2), "#FFFFFF")
+
+
+def tokiomi_staff(size=32) -> Canvas:
+    """A dark walking staff with gold fittings and a large jewel set at its head."""
+    c = Canvas(size, size)
+    for p in c.line((5, 28), (21, 12), width=3):
+        c.set(*p, mix("#2A1A12", "#5A3A26", ((p[0] - p[1]) % 5) / 5))
+    for p in c.line((4, 29), (6, 27), width=3) | c.line((20, 13), (23, 10), width=4):
+        c.set(*p, "#D8A838")
+    _jewel(c, 24.5, 7.5, 5)
+    c.outline(OUTLINE)
+    c.sparkle(28, 3)
+    return c
+
+
+def kirei_azoth_sword(size=32) -> Canvas:
+    """A short ceremonial blade with a jewel in its hilt, after the Azoth Dagger."""
+    c = Canvas(size, size)
+    blade = c.poly([(13, 19), (27, 3), (29, 5), (15, 21)])
+    for (x, y) in blade:
+        c.set(x, y, mix("#F4F6F8", "#8A92A0", ((x + y) % 7) / 7))
+    for p in c.line((9, 15), (19, 25), width=2):
+        c.set(*p, "#D8A838")
+    for p in c.line((5, 27), (12, 20), width=3):
+        c.set(*p, "#3A2418")
+    _jewel(c, 14, 20, 2.6)
+    _jewel(c, 4.5, 27.5, 2.2)
+    c.outline(OUTLINE)
+    return c
+
+
+def _pendant(c: Canvas, dull: bool):
+    gold = "#C8A040" if not dull else "#8A7440"
+    for t in range(0, 40):   # the chain: an arc over the top, closing down to the bail
+        a = math.pi * t / 39
+        c.set(16 - 9 * math.cos(a), 7 - 5 * math.sin(a), gold)
+    for p in c.line((7, 7), (16, 16)) | c.line((25, 7), (16, 16)):
+        c.set(*p, gold)
+    pts = [(16, 16), (21, 22), (16, 30), (11, 22)]
+    for (x, y) in c.poly(pts):
+        t = 1 - ((x - 11) + (y - 16)) / 24
+        tone = art.gem_tone("ruby", max(0, min(1, t + 0.2)))
+        c.set(x, y, shade(tone, 0.55) if dull else tone)
+    c.outline(OUTLINE)
+    if not dull:
+        c.set(14, 20, "#FFFFFF")
+        c.sparkle(24, 18)
+
+
+def rins_pendant(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _pendant(c, False)
+    return c
+
+
+def spent_pendant(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _pendant(c, True)
+    return c
+
 
 def cinnabar_ore(deepslate=False) -> Canvas:
     from bb_client import vanilla_texture
@@ -236,6 +306,10 @@ ICONS = {
     "item/bone_chalk": bone_chalk,
     "item/ether_clump_fragment": ether_clump_fragment,
     "item/animal_eyeball": animal_eyeball,
+    "item/tokiomi_staff": tokiomi_staff,
+    "item/kirei_azoth_sword": kirei_azoth_sword,
+    "item/rins_pendant": rins_pendant,
+    "item/spent_pendant": spent_pendant,
     "block/dragon_bone_side": dragon_bone_side,
     "block/dragon_bone_top": dragon_bone_top,
     "block/dragon_bone_bricks": dragon_bone_bricks,

@@ -638,5 +638,17 @@
   "message.fatemagecraft.pendulum_linked": "The two pendulums swing as one",
   "message.fatemagecraft.pendulum_unlinked": "This pendulum has no partner within reach",
   "message.fatemagecraft.pendulum_full": "The other pendulum still holds a letter no one has taken",
-  "message.fatemagecraft.pendulum_sent": "Ink runs down the string, and your letter is written out at the other pendulum"
+  "message.fatemagecraft.pendulum_sent": "Ink runs down the string, and your letter is written out at the other pendulum",
+  "item.fatemagecraft.tokiomi_staff": "Tokiomi's Jewel Staff",
+  "item.fatemagecraft.tokiomi_staff.desc": "Years of stored prana in its jewel; casts quickly and is never used up",
+  "item.fatemagecraft.kirei_azoth_sword": "Kirei's Azoth Sword",
+  "item.fatemagecraft.kirei_azoth_sword.desc": "Tohsaka jewels, AZOTH carved in the stone. Fill it, then a sneaking stab: läßt",
+  "item.fatemagecraft.rins_pendant": "Rin's Pendant",
+  "item.fatemagecraft.rins_pendant.desc": "The Tohsaka's greatest jewel; full, it can save one dying life",
+  "item.fatemagecraft.spent_pendant": "Spent Pendant",
+  "message.fatemagecraft.azoth_release": "\"Läßt!\" The sword's prana bursts into the wound",
+  "message.fatemagecraft.azoth_crumbles": "The Azoth Sword crumbles to dust",
+  "message.fatemagecraft.pendant_not_full": "The pendant must be full to rebuild a life",
+  "message.fatemagecraft.pendant_not_dying": "Only a life on the edge of death can be called back",
+  "message.fatemagecraft.pendant_spent": "Ten years of prana pour out; the pendant is an ordinary jewel now"
 }

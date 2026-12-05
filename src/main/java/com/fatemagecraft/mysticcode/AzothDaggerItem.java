@@ -26,7 +26,12 @@ public class AzothDaggerItem extends MysticCodeItem {
     public static final float ANTI_MAGUS_BONUS = 5.0f;
 
     public AzothDaggerItem(Properties properties) {
-        super(properties.sword(ToolMaterial.IRON, 1.0f, -1.6f), 120f);
+        this(properties, 120f);
+    }
+
+    /** For Kirei's Azoth Sword, made the same way with a larger jewel. */
+    protected AzothDaggerItem(Properties properties, float capacity) {
+        super(properties.sword(ToolMaterial.IRON, 1.0f, -1.6f), capacity);
     }
 
     @Override protected boolean toggleOnSneakUse() { return false; }

@@ -63,7 +63,13 @@ public final class PranaService {
 
     /** Player-aware channel: applies held Mystic Code modifiers to the base cost. */
     public static Result channel(Player player, MagusData data, float baseCost, @Nullable Element element) {
-        return channel(data, baseCost * costMultiplier(player), element);
+        float cost = baseCost * costMultiplier(player);
+        // Tokiomi's jewel staff pays a whole cost from its jewel, sparing the circuits.
+        if (data.circuitsActive()) {
+            float due = effectiveCost(data, cost, element);
+            if (com.fatemagecraft.mysticcode.JewelStaffItem.pay(player, due)) return new Result(due, 0, null);
+        }
+        return channel(data, cost, element);
     }
 
     public static Result channel(MagusData data, float baseCost, @Nullable Element element) {

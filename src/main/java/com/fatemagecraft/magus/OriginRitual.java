@@ -130,7 +130,7 @@ public final class OriginRitual {
         Rite r = RITES.get(p.getUUID());
         if (r == null) return;
         ServerLevel level = p.level();
-        if (!r.circle().equals(EyeRitual.circleUnder(p)) || !p.getMainHandItem().is(ModItems.AZOTH_DAGGER.get())
+        if (!r.circle().equals(EyeRitual.circleUnder(p)) || !(p.getMainHandItem().getItem() instanceof com.fatemagecraft.mysticcode.AzothDaggerItem)
                 || !ModAttachments.get(p).circuitsActive() || target(level, r.circle()) != r.target()) {
             RITES.remove(p.getUUID());
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.eye_ritual_broken").withStyle(ChatFormatting.RED));
