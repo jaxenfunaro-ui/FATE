@@ -8,6 +8,7 @@ The follow-up to the structure pass, one item per step: real terrain, variants, 
 
 - **Real terrain: done.** Checked by generating every overworld structure naturally in a normal world (the new `terrain` tour section, which plays alone in a normal world). Found: the campus spread over open water as a floating platform, and the lair dug into a steep slope, buried on one side and on stilts on the other. All pieces were built at y 64 and levelled only when their first chunk was built, while the terrain was shaped round y 64. Now every structure is set on the ground when it is planned (`util/GroundedPiece`). The terrain adapts round the right height, every chunk agrees, and a site is skipped if its ground spreads more than 10 blocks or stands in water. The campus samples its whole 125-block site this way (a brook up to 2 deep is allowed, or it would be very rare) and no longer generates in meadows. Flat worlds keep the old levelling. Left out: terraces for the campus (limiting it to level ground reads better for a walled quad).
 - **Variants: done.** Each structure picks its variant from its corner, so every chunk agrees (`GroundedPiece.variant`, and a `swap` hook that changes materials as blocks are placed). The hill of swords takes canon's three looks of the marble: Shirou's twilight, EMIYA's embers and black smog, and Miyu's World's snowy winter. The rest are gap-fills. The church is white Fuyuki, weathered mossy stone or sandstone. The lair is a deepslate, blackstone or mossy grey-stone keep. The branch chapter is grey stone, red brick or sandstone. The campus has three plans (the library and dining hall swap; the north row swaps too). The Matou house is kept or overgrown. The Rail Zeppelin stays canon; only its track bed varies (ballast, stone embankment, disused line). New `variants` tour section, flat world. Left out: Albion (built once, so it never repeats).
+- **Rail Zeppelin: done.** All twelve canon cars in the Volume 4 schema's order (202 blocks): the main car Rircapello after the anime still (fins, red stripes, the Roseeye lens) with the **Mystic Eye Projector** (a Blockbench block; it burns an eye for a 64-block beam of its power at full strength), three more sleeper cars and a second freight car. Zeppelin guards keep Rircapello, a sleeper and the hold (Phase 8 leftover, done). New `mystic_eye_projector` test; `rail_zeppelin_structure` checks the guards and the Projector. Tour stops for Rircapello inside and out and a guard. Gap-fills: Rircapello's place as the third car, its chamber, the guards and their livery, the Projector's mount, reach and numbers. Still left out: the Pandemonium Room's space-distorted width.
 
 ## Done: the structure pass (2026-12-03 to 2026-12-04)
 
@@ -84,7 +85,7 @@ Still to come back to from Phase 12:
 
 ## Leftovers from finished phases
 
-- Phase 8: Zeppelin guards; the Mystic Eyes of Clairvoyance and Usurpation.
+- Phase 8: the Mystic Eyes of Clairvoyance and Usurpation.
 - Phase 10: beast-absorbing familiars, Idea Blood and Principles.
 - Phase 12: a game test for the worm body's sunlight burn (setting the world time in a test disturbs the others).
 - Phase 11: Albion's Magical Beasts (canon does not describe them; any design is a gap-fill); the fairy domain 80 to 400 km down; Albion's link to Avalon.

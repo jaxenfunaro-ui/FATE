@@ -1,6 +1,7 @@
 package com.fatemagecraft.eye.zeppelin;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.registry.ModBlocks;
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModStructures;
 import net.minecraft.core.BlockPos;
@@ -46,9 +47,12 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * cars: a three-car locomotive section, a dining car, a lobby car, five guest cars and two freight
  * cars ending in a rear deck, the second carriage being the Pandemonium Room where the auction is
  * held, "its inner walls crammed with glass cylinders containing more than ten thousand eyeballs".
- * Here they are cut to seven, in the schema's order: the locomotive, the Pandemonium Room, the
- * dining car, the lobby car where the conductor Rodin keeps the trade, two sleeper (guest) cars
- * and a freight car with the rear deck.
+ * All twelve stand here in the schema's order: the locomotive section (the locomotive, the
+ * Pandemonium Room as the second carriage, then the main car Rircapello with the Mystic Eye
+ * Projector), the dining car, the lobby car where the conductor Rodin keeps the trade, five
+ * sleeper (guest) cars and two freight cars, the last ending in the rear deck. Guards (a gap-fill,
+ * see {@link ZeppelinGuard}) keep Rircapello, a guest car and the first freight car. Gap-fill: that
+ * Rircapello is the section's third car (canon only says it is one of the three).
  * <p>
  * Canon look used: the locomotive's face (a tall centre panel under one headlight, a Y-shaped
  * ridge, two blue strips hooking inward at the foot, shoulders stepping back either side) and the
@@ -57,16 +61,18 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * Gap-fills, no reference found: the carriages' sides and roofs (dark, like the locomotive, with
  * recessed windows and a stepped clerestory), the dining car, the sleeper compartments, the
  * Pandemonium Room's stage and seats (canon only gives its eye cylinders; its space-distorted
- * width does not fit a carriage here) and the freight car.
+ * width does not fit a carriage here), the freight cars, and Rircapello's sides and chamber (canon,
+ * the anime still: a dark armoured car under a ridge of fins striped in glowing red, the round red
+ * lens Roseeye on its flank).
  * Local axes: x across (0..8: trim 0 and 8, walls 1 and 7, inside 2..6), y up (0 ballast, 1 rail,
- * 2 floor, 3..6 inside, 7..9 roof), z along (nose at low z).
+ * 2 floor, 3..6 inside, 7..9 roof, 10..12 Rircapello's fins), z along (nose at low z).
  */
 public class RailZeppelinPiece extends GroundedPiece {
-    public static final int WIDTH = 9, HEIGHT = 10, LENGTH = 122;
+    public static final int WIDTH = 9, HEIGHT = 13, LENGTH = 202;
     public static final ResourceKey<LootTable> FREIGHT = ResourceKey.create(Registries.LOOT_TABLE,
             Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "chests/rail_zeppelin"));
     private static final int LOCO = 3, LOCO_END = 22, CAR = 15;
-    private enum Car { PANDEMONIUM, DINING, LOBBY, GUEST, GUEST2, FREIGHT }
+    private enum Car { PANDEMONIUM, RIRCAPELLO, DINING, LOBBY, GUEST, GUEST2, GUEST3, GUEST4, GUEST5, FREIGHT, FREIGHT2 }
     /** First z of each carriage, one gangway block after the one before. */
     private static int start(Car c) { return LOCO_END + 2 + c.ordinal() * (CAR + 1); }
     private static final int[] SIDES = {0, 8};
@@ -200,13 +206,18 @@ public class RailZeppelinPiece extends GroundedPiece {
 
         locomotive(l, bb);
         pandemonium(l, bb);
+        rircapello(l, bb);
         dining(l, bb);
         lobby(l, bb);
-        guest(l, bb, start(Car.GUEST));
-        guest(l, bb, start(Car.GUEST2));
+        for (Car c : new Car[]{Car.GUEST, Car.GUEST2, Car.GUEST3, Car.GUEST4, Car.GUEST5}) guest(l, bb, start(c));
+        cargo(l, bb);
         freight(l, bb, random);
         gangway(l, bb, LOCO_END + 1);
-        for (Car c : Car.values()) if (c != Car.FREIGHT) gangway(l, bb, start(c) + CAR);
+        for (Car c : Car.values()) if (c != Car.FREIGHT2) gangway(l, bb, start(c) + CAR);
+        guard(l, bb, 3, 3, start(Car.RIRCAPELLO) + 3);
+        guard(l, bb, 5, 3, start(Car.RIRCAPELLO) + CAR - 3);
+        guard(l, bb, 2, 3, start(Car.GUEST3) + 7);
+        guard(l, bb, 4, 3, start(Car.FREIGHT) + 6);
 
         if (!spawnedConductor) {
             BlockPos pos = getWorldPos(4, 3, start(Car.LOBBY) + 7);
@@ -455,6 +466,67 @@ public class RailZeppelinPiece extends GroundedPiece {
         hangingLantern(l, bb, 4, 6, z0 + 7);
     }
 
+    /**
+     * The main car Rircapello (canon look from the anime still, its layout a gap-fill): armoured in
+     * blackstone, a red stripe along each flank, a ridge of swept fins along the roof, and the round
+     * red lens Roseeye on each flank. Inside, no windows: a dark chamber lit red through the lenses,
+     * the Mystic Eye Projector on a dais in the middle, aimed at the lens.
+     */
+    private void rircapello(WorldGenLevel l, BoundingBox bb) {
+        int z0 = start(Car.RIRCAPELLO), z1 = z0 + CAR - 1, mid = z0 + CAR / 2;
+        shell(l, bb, z0, false);
+        BlockState armour = b(Blocks.POLISHED_BLACKSTONE), stripe = b(Blocks.CONCRETE.red());
+        for (int x : SIDES) {
+            box(l, bb, x, 3, z0 + 2, x, 5, z1 - 1, armour);                 // armour over the pilasters
+            box(l, bb, x, 5, z0 + 2, x, 5, z1 - 1, stripe);
+            int w = wall(x);
+            box(l, bb, w, 3, z0 + 2, w, 6, z1 - 1, b(Blocks.POLISHED_BLACKSTONE_BRICKS));
+            // Roseeye: a red lens five across, ringed in black, through the flank
+            for (int dz = -2; dz <= 2; dz++)
+                for (int y = 2; y <= 6; y++) {
+                    int ring = Math.max(Math.abs(dz), Math.abs(y - 4));
+                    if (ring == 2 && Math.abs(dz) == 2 && Math.abs(y - 4) == 2) continue;   // round the corners
+                    BlockState lens = ring == 2 ? b(Blocks.POLISHED_BASALT) : b(Blocks.STAINED_GLASS.red());
+                    placeBlock(l, lens, x, y, mid + dz, bb);
+                    if (ring < 2) placeBlock(l, lens, w, y, mid + dz, bb);
+                }
+        }
+        // the fins: swept back along the ridge, every other one taller, red where they meet the roof
+        for (int z = z0 + 1; z <= z1 - 1; z += 2) {
+            placeBlock(l, stripe, 4, 9, z, bb);
+            placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.SOUTH), 4, 10, z, bb);
+            if ((z - z0) % 4 == 1) placeBlock(l, b(Blocks.POLISHED_BLACKSTONE_WALL), 4, 11, z, bb);
+        }
+        // the chamber: black floor, the Projector on its dais facing the lens on the x = 0 side
+        box(l, bb, 2, 2, z0 + 2, 6, 2, z1 - 1, b(Blocks.POLISHED_BLACKSTONE_BRICKS));
+        box(l, bb, 3, 2, mid - 1, 5, 2, mid + 1, b(Blocks.CHISELED_POLISHED_BLACKSTONE));
+        placeBlock(l, ModBlocks.MYSTIC_EYE_PROJECTOR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST), 4, 3, mid, bb);
+        for (int z : new int[]{mid - 4, mid + 4}) placeBlock(l, b(Blocks.LIGHT).setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11), 4, 6, z, bb);
+    }
+
+    /** The first freight car (gap-fill): crates and barrels stacked either side of the aisle, a guard among them. */
+    private void cargo(WorldGenLevel l, BoundingBox bb) {
+        int z0 = start(Car.FREIGHT), z1 = z0 + CAR - 1;
+        shell(l, bb, z0, false);
+        for (int z = z0 + 3; z <= z1 - 2; z++) {
+            box(l, bb, 2, 3, z, 2, worn(2, 3, z, 2) ? 5 : 4, z, b(worn(2, 4, z, 3) ? Blocks.BARREL : Blocks.SPRUCE_PLANKS));
+            box(l, bb, 6, 3, z, 6, worn(6, 3, z, 2) ? 5 : 4, z, b(worn(6, 4, z, 3) ? Blocks.BARREL : Blocks.SPRUCE_PLANKS));
+        }
+        hangingLantern(l, bb, 4, 6, z0 + 7);
+    }
+
+    /** A guard at its post (local x, y, z), placed by the chunk that holds it. */
+    private void guard(WorldGenLevel l, BoundingBox bb, int x, int y, int z) {
+        BlockPos pos = getWorldPos(x, y, z);
+        if (!bb.isInside(pos)) return;
+        ZeppelinGuard g = ModEntities.ZEPPELIN_GUARD.get().create(l.getLevel(), EntitySpawnReason.STRUCTURE);
+        if (g == null) return;
+        g.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0f, 0f);
+        g.setHomeTo(pos, ZeppelinGuard.HOME);
+        g.finalizeSpawn(l, l.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        l.addFreshEntityWithPassengers(g);
+    }
+
     /** A sleeper (guest) car (gap-fill): a carpeted corridor down the x = 2 side, three panelled compartments off it. */
     private void guest(WorldGenLevel l, BoundingBox bb, int z0) {
         int z1 = z0 + CAR - 1;
@@ -481,9 +553,9 @@ public class RailZeppelinPiece extends GroundedPiece {
         hangingLantern(l, bb, 2, 6, z0 + 10);
     }
 
-    /** The freight car (gap-fill): a sliding side door, barrels and the cargo chest, then the rear deck. */
+    /** The last freight car (gap-fill): a sliding side door, barrels and the cargo chest, then the rear deck. */
     private void freight(WorldGenLevel l, BoundingBox bb, RandomSource random) {
-        int z0 = start(Car.FREIGHT), z1 = z0 + CAR - 1, back = z1 - 2;
+        int z0 = start(Car.FREIGHT2), z1 = z0 + CAR - 1, back = z1 - 2;
         shell(l, bb, z0, false);
         box(l, bb, 0, 3, z0 + 5, 1, 5, z0 + 7, b(Blocks.AIR));     // the sliding door, open
         box(l, bb, 8, 3, z0 + 5, 8, 5, z0 + 7, b(Blocks.DARK_OAK_PLANKS));   // and the far one, shut

@@ -139,6 +139,7 @@ public final class ModGameTests {
         TESTS.register("eye_merchant", () -> arena(ModGameTests::eyeMerchant));
         TESTS.register("eye_inborn", () -> arena(ModGameTests::eyeInborn));
         TESTS.register("rail_zeppelin_structure", () -> arena(ModGameTests::railZeppelin));
+        TESTS.register("mystic_eye_projector", () -> arena(ModGameTests::mysticEyeProjector));
         TESTS.register("spawn_eggs", () -> arena(ModGameTests::spawnEggs));
     }
 
@@ -1482,16 +1483,34 @@ public final class ModGameTests {
         h.assertTrue(level.getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.EyeMerchant.class, box).size() == 1, "Rodin keeps the lobby car");
         int frames = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.GlowItemFrame.class, box).size();
         h.assertTrue(frames == 36, "the Pandemonium Room's cylinders are full of eyes: " + frames);
-        int chests = 0, panes = 0, lanterns = 0;
+        int guards = level.getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.ZeppelinGuard.class, box).size();
+        h.assertTrue(guards == 4, "guards keep Rircapello, a guest car and the hold: " + guards);
+        int chests = 0, panes = 0, lanterns = 0, projectors = 0;
         for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var b = level.getBlockState(pos);
+            if (b.is(com.fatemagecraft.registry.ModBlocks.MYSTIC_EYE_PROJECTOR.get())) projectors++;
             if (b.is(net.minecraft.world.level.block.Blocks.GLASS_PANE)) panes++;
             if (b.is(net.minecraft.world.level.block.Blocks.LANTERN)) lanterns++;
             if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
                     && com.fatemagecraft.eye.zeppelin.RailZeppelinPiece.FREIGHT.equals(c.getLootTable())) chests++;
         }
         h.assertTrue(chests == 1, "the freight car's chest keeps its loot table");
+        h.assertTrue(projectors == 1, "Rircapello carries the Mystic Eye Projector: " + projectors);
+        h.assertTrue(bb.getZSpan() == com.fatemagecraft.eye.zeppelin.RailZeppelinPiece.LENGTH || bb.getXSpan() == com.fatemagecraft.eye.zeppelin.RailZeppelinPiece.LENGTH,
+                "all twelve cars stand");
         h.assertTrue(panes > 60 && lanterns > 30, "windowed, lit carriages: " + panes + "/" + lanterns);
+        h.succeed();
+    }
+
+    /** The Projector burns an eye and lays its power on everything down the beam, nothing beside it. */
+    private static void mysticEyeProjector(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        Pig ahead = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 6));
+        Pig beside = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 1, 6));
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, ahead.position().add(0, 0.4, 0));
+        var hit = com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock.project(p, h.getLevel(), com.fatemagecraft.eye.MysticEyeType.DEATH_PERCEPTION);
+        h.assertTrue(hit.contains(ahead) && !hit.contains(beside), "the beam strikes what stands in it: " + hit.size());
+        h.assertTrue(ahead.isDeadOrDying() && beside.isAlive(), "a burnt Death Perception eye kills what it sees");
         h.succeed();
     }
 

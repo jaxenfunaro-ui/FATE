@@ -49,6 +49,11 @@ public final class ModBlocks {
             "ritual_pedestal", com.fatemagecraft.eye.RitualPedestalBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).noOcclusion());
 
+    /** The Rail Zeppelin's Mystic Eye Projector, in the main car Rircapello. */
+    public static final DeferredBlock<com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock> MYSTIC_EYE_PROJECTOR = BLOCKS.registerBlock(
+            "mystic_eye_projector", com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 7));
+
     // ---- The Matou (Phase 12): worm breeding ----
     public static final DeferredBlock<com.fatemagecraft.matou.WormNestBlock> WORM_JAR = BLOCKS.registerBlock(
             "worm_jar", p -> new com.fatemagecraft.matou.WormNestBlock(false, p),

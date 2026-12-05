@@ -20,6 +20,11 @@ public final class ModEntities {
             id -> EntityType.Builder.<BlackKeyEntity>of(BlackKeyEntity::new, MobCategory.MISC)
                     .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** The Rail Zeppelin's guards (a gap-fill: canon names none). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.eye.zeppelin.ZeppelinGuard>> ZEPPELIN_GUARD = ENTITIES.register("zeppelin_guard",
+            id -> EntityType.Builder.<com.fatemagecraft.eye.zeppelin.ZeppelinGuard>of(com.fatemagecraft.eye.zeppelin.ZeppelinGuard::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.mysticcode.SisigouGrenade>> SISIGOU_GRENADE = ENTITIES.register("sisigou_grenade",
             id -> EntityType.Builder.<com.fatemagecraft.mysticcode.SisigouGrenade>of(com.fatemagecraft.mysticcode.SisigouGrenade::new, MobCategory.MISC)
@@ -157,6 +162,9 @@ public final class ModEntities {
                         net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
                         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
-                e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build()));
+                {
+                    e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build());
+                    e.put(ZEPPELIN_GUARD.get(), com.fatemagecraft.eye.zeppelin.ZeppelinGuard.attributes().build());
+                });
     }
 }

@@ -167,6 +167,7 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.ISTARI_DOG.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, "istari_dog"));
         event.registerEntityRenderer(ModEntities.HOMUNCULUS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "homunculus") ? "homunculus" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.EYE_MERCHANT.get(), com.fatemagecraft.client.vfx.EyeMerchantRenderer::new);
+        event.registerEntityRenderer(ModEntities.ZEPPELIN_GUARD.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, "zeppelin_guard", "eye_merchant"));
         // Phase 10 mobs: each uses its own Blockbench rig once it is exported, and a stand-in until then
         // (the vampires wear the vanilla zombie, the clergy borrow Rodin's rig).
         event.registerEntityRenderer(ModEntities.THE_DEAD.get(), c -> vampire(c, "the_dead"));

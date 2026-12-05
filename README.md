@@ -279,14 +279,17 @@ After the TYPE-MOON wiki's "Mystic Eyes" page: "a form of supernatural power con
 
 ### The Rail Zeppelin
 
-The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk region at most). Canon's twelve cars are cut to seven, in the Volume 4 schema's order:
+The Mystic Eye Collection Train, halted in a forest (rare: one per 64-chunk region at most). All twelve of canon's cars stand in the Volume 4 schema's order, 202 blocks long:
 
 - the **locomotive**, after the anime's front: a tall centre panel under one headlight, a Y-shaped ridge, two blue strips hooking inward at the foot, shoulders stepping back either side;
 - the **Pandemonium Room**, walled floor to ceiling with glass cylinders full of eyes, seats facing Leandra's lectern;
+- the main car **Rircapello**, after the anime still: dark armour, a ridge of swept fins, a red stripe down each flank and the round red lens **Roseeye** in it. Inside, in a chamber lit red through the lenses, stands the **Mystic Eye Projector** (canon: it pushes an eye "to its absolute limits, completely incinerating it"). Use it holding a Mystic Eye: the eye burns away and its power fires as a 64-block beam where you look, at full strength on everything in it. Flame sets alight and burns hard, Binding holds, Petrification stones, Distortion wrenches, Death Perception kills, the charming eyes beguile and Enchantment enthrals; the seeing eyes light up everything in the beam. Gap-fills: that Rircapello is the section's third car, its chamber, the reach and every eye's numbers;
 - the **dining car**, booths either side of the aisle and a galley behind a partition;
 - the **lobby car**, after the anime still: green wallpaper over dark wood wainscot, bookcases, cream armchairs round low tables under ceiling fans, green carpet;
-- two **sleeper cars** of panelled compartments off a side corridor;
-- a **freight car** whose chest may hold an eye, ending in the rear deck.
+- five **sleeper cars** of panelled compartments off a side corridor;
+- two **freight cars**: crates and barrels in the first, and in the last a chest that may hold an eye, ending in the rear deck.
+
+**Zeppelin guards** (a gap-fill: canon names only Rodin, Leandra and the Deputy Manager) keep Rircapello, a sleeper car and the first freight car: train crew in a darker version of Rodin's livery. They leave guests alone; strike one and every guard near it turns on you.
 
 The carriages have recessed windows between pilasters, a belt line, cornice and a stepped roof, lamps over the doors and bellows between the cars. Gap-fills (no reference found): the carriages' sides and roofs, the dining and sleeper interiors, the Pandemonium Room's stage and red curtain, and the freight car. The Pandemonium Room's space-distorted width (canon: "twice as wide as it was long") does not fit a carriage and is left out. **Rodin**, its conductor:
 

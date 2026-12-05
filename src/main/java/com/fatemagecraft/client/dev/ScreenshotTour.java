@@ -557,7 +557,7 @@ public final class ScreenshotTour {
             s.add(shot(10, "30_mystic_eye_killers_" + style));
         }
         section("zeppelin");
-        s.add(stage("96 0 224 128", "92.5 -44 -22.5"));
+        s.add(stage("96 0 304 208", "92.5 -44 -22.5"));
         s.add(new Step(40, () -> {
             cmd("item replace entity @p armor.head with air");
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -569,12 +569,18 @@ public final class ScreenshotTour {
         s.add(shot(40, "31_rail_zeppelin"));
         s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.2, 25.2, 4.5, 4, 37))));
         s.add(shot(20, "31_rail_zeppelin_auction"));
-        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.6, 41.2, 4.5, 3.5, 53))));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.6, 41.5, 4.5, 3.3, 47.5))));
+        s.add(shot(20, "31_rail_zeppelin_rircapello"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, -12, 9, 47.5, 4.5, 6, 47.5))));
+        s.add(shot(20, "31_rail_zeppelin_rircapello_flank"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.6, 57.2, 4.5, 3.5, 69))));
         s.add(shot(20, "31_rail_zeppelin_dining"));
-        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.4, 57.5, 4.5, 3.5, 66))));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.4, 73.5, 4.5, 3.5, 82))));
         s.add(shot(20, "31_rail_zeppelin_lobby"));
-        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.2, 6.4, 76.9, 6.2, 3, 75.2))));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.2, 6.4, 92.9, 6.2, 3, 91.2))));
         s.add(shot(20, "31_rail_zeppelin_sleeper"));
+        s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.4, 169.5, 4.5, 3.5, 175))));
+        s.add(shot(20, "31_rail_zeppelin_freight_guard"));
         s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, 4.5, 5.5, -7, 4.5, 5, 3))));
         s.add(shot(20, "31_rail_zeppelin_face"));
         s.add(new Step(2, () -> onServer(sp -> viewTrain(sp, -9, 6.5, 52, 4, 4, 62))));
@@ -1093,19 +1099,19 @@ public final class ScreenshotTour {
     /**
      * Puts the spectator's eye at train-local (x, y, z) looking at local (tx, ty, tz) (the axes of
      * RailZeppelinPiece). The piece is randomly turned, so it is found from Rodin, who stands still
-     * at local (4.5, 3, 63.5) of a piece whose corner is (96, 0): 63 blocks in when the nose is at
-     * the low end, 58 when it is at the high end.
+     * at local (4.5, 3, 79.5) of a piece whose corner is (96, 0): 79 blocks in when the nose is at
+     * the low end, 122 when it is at the high end.
      */
     private static void viewTrain(net.minecraft.server.level.ServerPlayer sp, double x, double y, double z, double tx, double ty, double tz) {
         var rodin = sp.level().getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.EyeMerchant.class,
                 sp.getBoundingBox().inflate(200)).stream().filter(e -> e.getX() > 95 && e.getZ() > -1).findFirst().orElse(null); // not the ritual scene's Rodin
         if (rodin == null) return;
         boolean alongX = Math.abs(rodin.getX() - 96) > Math.abs(rodin.getZ());
-        double sign = (alongX ? rodin.getX() - 96 : rodin.getZ()) > 61 ? 1 : -1;
+        double sign = (alongX ? rodin.getX() - 96 : rodin.getZ()) > 100 ? -1 : 1;
         var along = alongX ? new net.minecraft.world.phys.Vec3(sign, 0, 0) : new net.minecraft.world.phys.Vec3(0, 0, sign);
         var across = alongX ? new net.minecraft.world.phys.Vec3(0, 0, 1) : new net.minecraft.world.phys.Vec3(1, 0, 0);
         java.util.function.Function<double[], net.minecraft.world.phys.Vec3> at = p -> rodin.position()
-                .add(along.scale(p[2] - 63.5)).add(across.scale(p[0] - 4.5)).add(0, p[1] - 3, 0);
+                .add(along.scale(p[2] - 79.5)).add(across.scale(p[0] - 4.5)).add(0, p[1] - 3, 0);
         var eye = at.apply(new double[]{x, y, z});
         var d = at.apply(new double[]{tx, ty, tz}).subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));

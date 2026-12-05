@@ -108,6 +108,7 @@ public final class ModItems {
     public static final DeferredItem<?> RITUAL_CIRCLE = block(ModBlocks.RITUAL_CIRCLE);
     public static final DeferredItem<?> WORKSHOP_CORE = block(ModBlocks.WORKSHOP_CORE);
     public static final DeferredItem<?> RITUAL_PEDESTAL = block(ModBlocks.RITUAL_PEDESTAL);
+    public static final DeferredItem<?> MYSTIC_EYE_PROJECTOR = block(ModBlocks.MYSTIC_EYE_PROJECTOR);
     public static final DeferredItem<?> RUBY_ORE = block(ModBlocks.RUBY_ORE);
     public static final DeferredItem<?> DEEPSLATE_RUBY_ORE = block(ModBlocks.DEEPSLATE_RUBY_ORE);
     public static final DeferredItem<?> SAPPHIRE_ORE = block(ModBlocks.SAPPHIRE_ORE);
@@ -254,6 +255,7 @@ public final class ModItems {
                 AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
                 MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN));
         list.add(RITUAL_PEDESTAL);
+        list.add(MYSTIC_EYE_PROJECTOR);
         list.add(MYSTIC_EYE_KILLERS);
         list.addAll(MYSTIC_EYE_KILLER_STYLES);
         list.add(MALACHITE);
