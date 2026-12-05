@@ -119,6 +119,7 @@ public class AlbionBubble extends Entity {
         while (inside(c, floor.below(), 0)) floor = floor.below();
         level.setBlock(floor, Blocks.BARREL.defaultBlockState(), 2);
         if (level.getBlockEntity(floor) instanceof BarrelBlockEntity barrel) barrel.setLootTable(LOOT, rng.nextLong());
+        com.fatemagecraft.emiya.Heartless.maybeIn(level, floor);   // Heartless, digging out what he smuggles
 
         AlbionBubble b = new AlbionBubble(ModEntities.ALBION_BUBBLE.get(), level);
         b.center = c;
@@ -152,6 +153,8 @@ public class AlbionBubble extends Entity {
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box))
             if (inside(center, p.blockPosition(), 1)) p.teleportTo(mouth.x, mouth.y, mouth.z);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) item.discard();
+        // Heartless withdraws through the closing bubble, as through the rift to Albion
+        for (var h : level.getEntitiesOfClass(com.fatemagecraft.emiya.Heartless.class, box)) h.discard();
         BlockState rock = center.getY() < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState();
         for (BlockPos p : span(center))
             if (inside(center, p, 1.2)) {

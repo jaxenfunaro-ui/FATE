@@ -87,6 +87,11 @@ public final class ModAttachments {
                     .serialize(net.minecraft.core.GlobalPos.CODEC.optionalFieldOf("pos"))
                     .copyOnDeath()
                     .build());
+    /** On the overworld: whether Doctor Heartless has been slain (he is found once a world). */
+    public static final Supplier<AttachmentType<Boolean>> HEARTLESS_SLAIN = ATTACHMENTS.register("heartless_slain",
+            () -> AttachmentType.builder(() -> false)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("slain"))
+                    .build());
     /** On the Albion dimension: whether Magisfair, the Ancient Heart and the Observatory are built. */
     public static final Supplier<AttachmentType<Boolean>> ALBION_BUILT = ATTACHMENTS.register("albion_built",
             () -> AttachmentType.builder(() -> false)

@@ -125,6 +125,10 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.association.Enforcer>of(com.fatemagecraft.association.Enforcer::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.emiya.Heartless>> HEARTLESS = ENTITIES.register("heartless",
+            id -> EntityType.Builder.<com.fatemagecraft.emiya.Heartless>of(com.fatemagecraft.emiya.Heartless::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.HereticMagus>> HERETIC_MAGUS = ENTITIES.register("heretic_magus",
             id -> EntityType.Builder.<com.fatemagecraft.association.HereticMagus>of(com.fatemagecraft.association.HereticMagus::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(8)
@@ -146,6 +150,7 @@ public final class ModEntities {
             e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
             e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
+            e.put(HEARTLESS.get(), com.fatemagecraft.emiya.Heartless.attributes().build());
             e.put(ISTARI_DOG.get(), net.minecraft.world.entity.animal.wolf.Wolf.createAttributes().build());
             e.put(HOMUNCULUS.get(), com.fatemagecraft.alchemy.Homunculus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());

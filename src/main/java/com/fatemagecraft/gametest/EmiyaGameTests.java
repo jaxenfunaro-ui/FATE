@@ -2,6 +2,7 @@ package com.fatemagecraft.gametest;
 
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.emiya.Avalon;
+import com.fatemagecraft.emiya.Heartless;
 import com.fatemagecraft.emiya.TimeAlter;
 import com.fatemagecraft.magecraft.CastContext;
 import com.fatemagecraft.magecraft.Magecraft;
@@ -36,6 +37,8 @@ public final class EmiyaGameTests {
         TESTS.register("time_alter_stagnate", () -> TestArena.arena(EmiyaGameTests::stagnate));
         TESTS.register("time_alter_avalon", () -> TestArena.arena(EmiyaGameTests::avalon));
         TESTS.register("time_alter_contender", () -> TestArena.arena(EmiyaGameTests::contender));
+        TESTS.register("time_alter_norikata", () -> TestArena.arena(EmiyaGameTests::norikata));
+        TESTS.register("time_alter_heartless", () -> TestArena.arena(EmiyaGameTests::heartless));
     }
 
     public static void register(IEventBus modBus) {
@@ -137,5 +140,43 @@ public final class EmiyaGameTests {
         h.assertTrue(ThompsonContenderItem.reloadTicks(p) == 5, "four times under Square Accel");
         h.assertTrue(TimeAlter.all().size() == 4 && TimeAlter.all().stream().allMatch(Magecraft::chantable), "four chantable degrees");
         h.succeed();
+    }
+
+    /** Norikata's jar: Innate Time Control through his circuits, the degree chosen, paid in prana. */
+    private static void norikata(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var jar = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.NORIKATA_REMAINS.get());
+        h.assertTrue(com.fatemagecraft.emiya.NorikataRemainsItem.degree(jar) == ModMagecraft.DOUBLE_ACCEL.get(), "Double Accel first");
+        h.assertFalse(d.knows(ModMagecraft.DOUBLE_ACCEL.getId()), "the holder never learnt it");
+        float od = d.od() + d.mana();
+        h.assertTrue(com.fatemagecraft.emiya.NorikataRemainsItem.work(p, jar) && TimeAlter.speed(p) == 2, "accelerated through his circuits");
+        h.assertTrue(d.od() + d.mana() < od, "paid in the holder's prana");
+        h.assertTrue(com.fatemagecraft.emiya.NorikataRemainsItem.work(p, jar) && !TimeAlter.altered(p), "used again: Release alter");
+        d.setOd(0); d.setMana(0);
+        h.assertFalse(com.fatemagecraft.emiya.NorikataRemainsItem.work(p, jar), "no prana, no field");
+        h.succeed();
+    }
+
+    /** Heartless: his eyes steal sight; he Double-Accels with the jar; slain, he leaves it, once a world. */
+    private static void heartless(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var level = h.getLevel();
+        var overworld = level.getServer().overworld();
+        overworld.setData(ModAttachments.HEARTLESS_SLAIN, false);
+        var doc = h.spawn(com.fatemagecraft.registry.ModEntities.HEARTLESS.get(), new BlockPos(4, 1, 1));
+        doc.stealSight(p);
+        h.assertTrue(p.hasEffect(MobEffects.BLINDNESS), "the Fairies' eyes take the magus's sight");
+        TimeAlter.alter(doc, 2, 1f);
+        h.assertTrue(TimeAlter.speed(doc) == 2, "Norikata's circuits accelerate him too");
+        doc.hurtServer(level, p.damageSources().playerAttack(p), 1000f);
+        h.assertTrue(Heartless.slain(level), "slain");
+        h.succeedWhen(() -> {
+            h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(12),
+                    e -> e.getItem().is(com.fatemagecraft.registry.ModItems.NORIKATA_REMAINS.get())).isEmpty(), "he leaves the jar");
+            Heartless.maybeIn(level, h.absolutePos(new BlockPos(1, 1, 4)));
+            h.assertTrue(level.getEntitiesOfClass(Heartless.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(12)).isEmpty(), "and is never found again");
+            overworld.setData(ModAttachments.HEARTLESS_SLAIN, false);
+        });
     }
 }

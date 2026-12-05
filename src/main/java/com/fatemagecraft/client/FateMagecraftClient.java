@@ -176,6 +176,7 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.MICHAEL_ROA.get(), c -> vampire(c, hasRig(c, "michael_roa") ? "michael_roa" : "dead_apostle"));
         event.registerEntityRenderer(ModEntities.EXECUTOR.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "executor") ? "executor" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.ENFORCER.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "enforcer") ? "enforcer" : "eye_merchant"));
+        event.registerEntityRenderer(ModEntities.HEARTLESS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "heartless") ? "heartless" : "heretic_magus"));
         event.registerEntityRenderer(ModEntities.HERETIC_MAGUS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "heretic_magus") ? "heretic_magus" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.ASSOCIATION_CLERK.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "association_clerk") ? "association_clerk" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.PRIEST.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "priest") ? "priest" : "eye_merchant"));

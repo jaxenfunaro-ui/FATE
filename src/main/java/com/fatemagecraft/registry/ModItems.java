@@ -190,6 +190,8 @@ public final class ModItems {
     // ---- The Emiya family (Time Alteration) ----
     public static final DeferredItem<com.fatemagecraft.emiya.Avalon> AVALON = ITEMS.registerItem("avalon",
             com.fatemagecraft.emiya.Avalon::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<com.fatemagecraft.emiya.NorikataRemainsItem> NORIKATA_REMAINS = ITEMS.registerItem("norikata_remains",
+            com.fatemagecraft.emiya.NorikataRemainsItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
     // ---- Case Files and Apocrypha codes ----
     public static final DeferredItem<com.fatemagecraft.mysticcode.AddItem> ADD = ITEMS.registerItem("add",
             com.fatemagecraft.mysticcode.AddItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
@@ -261,6 +263,7 @@ public final class ModItems {
         egg.accept("association_clerk", ModEntities.ASSOCIATION_CLERK);
         egg.accept("enforcer", ModEntities.ENFORCER);
         egg.accept("heretic_magus", ModEntities.HERETIC_MAGUS);
+        egg.accept("heartless", ModEntities.HEARTLESS);
         return map;
     }
 
@@ -280,7 +283,7 @@ public final class ModItems {
         list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, SPINE_WORM, ALCHEMY_NOTES, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON, SOUL_WORM));
         list.addAll(List.of(CINNABAR, MERCURY, BLOOD_VIAL, BONE_CHALK, ETHER_CLUMP_FRAGMENT, ANIMAL_EYEBALL, CINNABAR_ORE, DEEPSLATE_CINNABAR_ORE, DRAGON_BONE,
                 DRAGON_BONE_BRICKS, DRAGON_BONE_BRICK_STAIRS, DRAGON_BONE_BRICK_SLAB, JEWEL_PENDULUM,
-                TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT, THOMPSON_CONTENDER, CONTENDER_ROUND, ORIGIN_BULLET_ITEM, AVALON,
+                TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT, THOMPSON_CONTENDER, CONTENDER_ROUND, ORIGIN_BULLET_ITEM, AVALON, NORIKATA_REMAINS,
                 SHROUD_OF_MAGDALENE, SHROUD_OF_MARTIN, FRAGARACH, UNWORKED_FRAGARACH, GEMINI, ENERGY_REACTOR,
                 ADD, PRIMEVAL_BATTERY, CIGAR_DEFENCE, CIGAR_FIELD, CIGAR_CALM, CIGAR_CIRCUITS, TUNING_SET, BRONZE_LINK, UNBOUND_BRONZE_LINK,
                 SISIGOU_SHOTGUN, FINGER_SHELL, MAGUS_FINGER, MAGUS_HEART, TEETH_AND_NAILS, HEART_GRENADE, EYEBALL_GRENADE, ISTARI_DOG));

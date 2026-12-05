@@ -821,5 +821,9 @@
   "death.attack.fatemagecraft.world_correction.player": "%1$s was torn apart by the World correcting their time while fighting %2$s",
   "item.fatemagecraft.avalon": "Avalon",
   "message.fatemagecraft.avalon_sealed": "Avalon is sealed inside your body",
-  "message.fatemagecraft.avalon_revived": "Avalon heals you seconds before death"
+  "message.fatemagecraft.avalon_revived": "Avalon heals you seconds before death",
+  "item.fatemagecraft.norikata_remains": "Norikata Emiya's Remains",
+  "message.fatemagecraft.norikata_no_prana": "Not enough prana to drive Norikata's circuits",
+  "entity.fatemagecraft.heartless": "Doctor Heartless",
+  "item.fatemagecraft.heartless_spawn_egg": "Doctor Heartless Spawn Egg"
 }
