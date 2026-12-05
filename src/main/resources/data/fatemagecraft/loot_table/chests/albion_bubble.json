@@ -139,6 +139,20 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 60
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:avalon",
+          "weight": 1
+        }
+      ]
     }
   ]
 }

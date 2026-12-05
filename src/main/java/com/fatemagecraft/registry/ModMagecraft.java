@@ -103,6 +103,16 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Eihwaz> EIHWAZ =
             CRAFTS.register("eihwaz", com.fatemagecraft.magecraft.craft.Runes.Eihwaz::new);
 
+    // ---- The Emiya family's Innate Time Control (Time Alteration) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> DOUBLE_ACCEL =
+            CRAFTS.register("double_accel", () -> new com.fatemagecraft.emiya.TimeAlter(2, 20f));
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> TRIPLE_ACCEL =
+            CRAFTS.register("triple_accel", () -> new com.fatemagecraft.emiya.TimeAlter(3, 35f));
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> SQUARE_ACCEL =
+            CRAFTS.register("square_accel", () -> new com.fatemagecraft.emiya.TimeAlter(4, 50f));
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> TRIPLE_STAGNATE =
+            CRAFTS.register("triple_stagnate", () -> new com.fatemagecraft.emiya.TimeAlter(0, 15f));
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

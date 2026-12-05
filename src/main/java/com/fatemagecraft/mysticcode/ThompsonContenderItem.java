@@ -56,9 +56,12 @@ public class ThompsonContenderItem extends Item {
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         ItemStack gun = player.getItemInHand(hand);
         boolean done = chamber(gun) == EMPTY ? load(sp, hand) : fire(sp, gun);
-        if (done) player.getCooldowns().addCooldown(gun, 20);
+        if (done) player.getCooldowns().addCooldown(gun, reloadTicks(player));
         return done ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
     }
+
+    /** 20 ticks; under Time Alter Kiritsugu breaks it open and reloads at his body's speed [gap-fill]. */
+    public static int reloadTicks(Player player) { return 20 / com.fatemagecraft.emiya.TimeAlter.speed(player); }
 
     /** Loads one round: the other hand's first, then ordinary rounds, then Origin Bullets. Public for tests. */
     public static boolean load(ServerPlayer p, InteractionHand hand) {

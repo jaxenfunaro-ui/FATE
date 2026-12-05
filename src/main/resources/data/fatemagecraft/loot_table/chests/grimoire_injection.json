@@ -269,6 +269,22 @@
               "type": "minecraft:set_components",
               "components": {
                 "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:double_accel",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
                   "craft": "fatemagecraft:rho_aias",
                   "ancient": true
                 }

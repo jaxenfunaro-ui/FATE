@@ -808,5 +808,18 @@
   "message.fatemagecraft.tuning_needs_crest": "Only another magus's Magic Crest can be tuned",
   "message.fatemagecraft.bronze_needs_wolves": "Stand in a Ritual Circle with four of your tamed wolves near",
   "message.fatemagecraft.dog_nothing": "The dog sniffs, and finds no trace of magic",
-  "message.fatemagecraft.dog_scent": "The dog has a scent of magic %s blocks to the %s"
+  "message.fatemagecraft.dog_scent": "The dog has a scent of magic %s blocks to the %s",
+  "magecraft.fatemagecraft.double_accel": "Time Alter: Double Accel",
+  "magecraft.fatemagecraft.triple_accel": "Time Alter: Triple Accel",
+  "magecraft.fatemagecraft.square_accel": "Time Alter: Square Accel",
+  "magecraft.fatemagecraft.triple_stagnate": "Time Alter: Triple Stagnate",
+  "effect.fatemagecraft.time_accel": "Time Alter: Accel",
+  "effect.fatemagecraft.time_stagnate": "Time Alter: Stagnate",
+  "message.fatemagecraft.time_alter": "%s",
+  "message.fatemagecraft.world_correction": "Release alter: the World corrects the incorrect time in your flesh",
+  "death.attack.fatemagecraft.world_correction": "%1$s was torn apart by the World correcting their time",
+  "death.attack.fatemagecraft.world_correction.player": "%1$s was torn apart by the World correcting their time while fighting %2$s",
+  "item.fatemagecraft.avalon": "Avalon",
+  "message.fatemagecraft.avalon_sealed": "Avalon is sealed inside your body",
+  "message.fatemagecraft.avalon_revived": "Avalon heals you seconds before death"
 }

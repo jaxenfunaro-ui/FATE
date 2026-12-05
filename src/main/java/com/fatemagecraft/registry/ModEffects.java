@@ -82,6 +82,13 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> PURIFIED = EFFECTS.register("purified",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xCFE8FF));
 
+    /** Innate Time Control (emiya.TimeAlter): accelerated ×(amplifier + 2). */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.emiya.TimeAlter.Accel> TIME_ACCEL =
+            EFFECTS.register("time_accel", com.fatemagecraft.emiya.TimeAlter.Accel::new);
+    /** Innate Time Control: Triple Stagnate. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.emiya.TimeAlter.Stagnate> TIME_STAGNATE =
+            EFFECTS.register("time_stagnate", com.fatemagecraft.emiya.TimeAlter.Stagnate::new);
+
     /** Soil of Genesis: Nrvnqsr Chaos's cage of chaos mud. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SoilOfGenesisEffect> SOIL_OF_GENESIS =
             EFFECTS.register("soil_of_genesis", com.fatemagecraft.effect.SoilOfGenesisEffect::new);
