@@ -69,6 +69,12 @@ public final class ModDataComponents {
                     .persistent(com.fatemagecraft.eye.EyeBond.CODEC)
                     .networkSynchronized(com.fatemagecraft.eye.EyeBond.STREAM_CODEC));
 
+    /** The Mystic Eye set into an eye automaton (Puppetry). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.fatemagecraft.eye.MysticEyeType>> AUTOMATON_EYE =
+            COMPONENTS.registerComponentType("automaton_eye", b -> b
+                    .persistent(com.fatemagecraft.eye.MysticEyeType.CODEC)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(com.fatemagecraft.eye.MysticEyeType.CODEC)));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

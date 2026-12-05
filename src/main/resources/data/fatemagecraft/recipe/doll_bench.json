@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:crafting_table",
+    "minecraft:iron_ingot",
+    "minecraft:string",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "fatemagecraft:doll_bench"
+  }
+}

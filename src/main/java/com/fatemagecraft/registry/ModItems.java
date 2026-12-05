@@ -176,6 +176,13 @@ public final class ModItems {
             com.fatemagecraft.association.GeminiItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<?> ENERGY_REACTOR = block(ModBlocks.ENERGY_REACTOR);
     public static final DeferredItem<?> HOMUNCULUS_TANK = block(ModBlocks.HOMUNCULUS_TANK);
+    public static final DeferredItem<?> DOLL_BENCH = block(ModBlocks.DOLL_BENCH);
+    public static final DeferredItem<com.fatemagecraft.alchemy.PuppetItem> COMBAT_PUPPET = ITEMS.registerItem("combat_puppet",
+            p -> new com.fatemagecraft.alchemy.PuppetItem(com.fatemagecraft.familiar.FamiliarKind.COMBAT_PUPPET, p), p -> p.stacksTo(16));
+    public static final DeferredItem<com.fatemagecraft.alchemy.PuppetItem> EYE_AUTOMATON = ITEMS.registerItem("eye_automaton",
+            p -> new com.fatemagecraft.alchemy.PuppetItem(com.fatemagecraft.familiar.FamiliarKind.EYE_AUTOMATON, p), p -> p.stacksTo(1));
+    public static final DeferredItem<com.fatemagecraft.alchemy.PuppetItem> BRASS_BIRD = ITEMS.registerItem("brass_bird",
+            p -> new com.fatemagecraft.alchemy.PuppetItem(com.fatemagecraft.familiar.FamiliarKind.BRASS_BIRD, p), p -> p.stacksTo(1));
     // ---- Case Files and Apocrypha codes ----
     public static final DeferredItem<com.fatemagecraft.mysticcode.AddItem> ADD = ITEMS.registerItem("add",
             com.fatemagecraft.mysticcode.AddItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
@@ -270,7 +277,7 @@ public final class ModItems {
                 SHROUD_OF_MAGDALENE, SHROUD_OF_MARTIN, FRAGARACH, UNWORKED_FRAGARACH, GEMINI, ENERGY_REACTOR,
                 ADD, PRIMEVAL_BATTERY, CIGAR_DEFENCE, CIGAR_FIELD, CIGAR_CALM, CIGAR_CIRCUITS, TUNING_SET, BRONZE_LINK, UNBOUND_BRONZE_LINK,
                 SISIGOU_SHOTGUN, FINGER_SHELL, MAGUS_FINGER, MAGUS_HEART, TEETH_AND_NAILS, HEART_GRENADE, EYEBALL_GRENADE, ISTARI_DOG));
-        list.addAll(List.of(SPIRITS, HOMUNCULUS_TANK));
+        list.addAll(List.of(SPIRITS, HOMUNCULUS_TANK, DOLL_BENCH, COMBAT_PUPPET, BRASS_BIRD));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

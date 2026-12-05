@@ -3,6 +3,14 @@ package com.fatemagecraft.gametest;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.alchemy.Homunculus;
 import com.fatemagecraft.alchemy.HomunculusTankBlockEntity;
+import com.fatemagecraft.alchemy.Puppetry;
+import com.fatemagecraft.eye.EyeBond;
+import com.fatemagecraft.eye.EyeService;
+import com.fatemagecraft.eye.MysticEyeType;
+import com.fatemagecraft.familiar.FamiliarEntity;
+import com.fatemagecraft.familiar.FamiliarKind;
+import com.fatemagecraft.familiar.FamiliarService;
+import com.fatemagecraft.registry.ModDataComponents;
 import com.fatemagecraft.jewel.GemItem;
 import com.fatemagecraft.magecraft.CastContext;
 import com.fatemagecraft.magecraft.craft.AtlasCrafts;
@@ -43,6 +51,9 @@ public final class AlchemyGameTests {
         TESTS.register("alchemy_homunculus_einzbern", () -> TestArena.arena(AlchemyGameTests::homunculusEinzbern));
         TESTS.register("atlas_thought_acceleration", () -> TestArena.arena(AlchemyGameTests::thoughtAcceleration));
         TESTS.register("atlas_memory_partition", () -> TestArena.arena(AlchemyGameTests::memoryPartition));
+        TESTS.register("puppetry_bench", () -> TestArena.arena(AlchemyGameTests::puppetBench));
+        TESTS.register("puppetry_release", () -> TestArena.arena(AlchemyGameTests::puppetRelease));
+        TESTS.register("puppetry_eye_automaton", () -> TestArena.arena(AlchemyGameTests::eyeAutomaton));
     }
 
     public static void register(IEventBus modBus) {
@@ -212,5 +223,76 @@ public final class AlchemyGameTests {
         Vec3 d = at.subtract(p.getEyePosition());
         p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
         p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+    }
+
+    private static void puppetBench(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        BlockPos bench = h.absolutePos(new BlockPos(1, 1, 3));
+        p.getInventory().clearContent();
+        d.setOd(50);
+        h.assertFalse(Puppetry.build(p, ItemStack.EMPTY, bench), "no parts, no puppet");
+
+        p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 4));
+        p.getInventory().add(new ItemStack(Items.STRING, 2));
+        p.getInventory().add(new ItemStack(Items.IRON_INGOT, 3));
+        h.assertTrue(Puppetry.build(p, ItemStack.EMPTY, bench), "an empty hand builds a combat puppet");
+        h.assertTrue(count(p, ModItems.COMBAT_PUPPET.get()) == 1 && count(p, Items.OAK_PLANKS) == 0 && count(p, Items.IRON_INGOT) == 2,
+                "its parts are used up");
+        h.assertTrue(Math.abs(d.od() - 40) < 0.01, "and some Od");
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.RUBY.get(), 2));
+        p.getInventory().add(new ItemStack(Items.COPPER_INGOT, 4));
+        h.assertTrue(Puppetry.build(p, p.getMainHandItem(), bench), "a ruby held out builds a brass bird");
+        h.assertTrue(count(p, ModItems.BRASS_BIRD.get()) == 1 && count(p, ModItems.RUBY.get()) == 0, "its ruby eyes are used");
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, EyeService.eyeItem(MysticEyeType.PRECOGNITION, EyeBond.NONE));
+        h.assertFalse(Puppetry.build(p, p.getMainHandItem(), bench), "a receptive eye would do nothing in a doll");
+
+        p.setItemInHand(InteractionHand.MAIN_HAND, EyeService.eyeItem(MysticEyeType.BINDING, EyeBond.NONE));
+        p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 4));
+        p.getInventory().add(new ItemStack(Items.STRING, 2));
+        h.assertTrue(Puppetry.build(p, p.getMainHandItem(), bench), "a Mystic Eye held out builds an eye automaton");
+        h.assertTrue(count(p, ModItems.MYSTIC_EYES.get(MysticEyeType.BINDING).get()) == 0, "the eye goes into the doll");
+        ItemStack automaton = ItemStack.EMPTY;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++)
+            if (p.getInventory().getItem(i).is(ModItems.EYE_AUTOMATON.get())) automaton = p.getInventory().getItem(i);
+        h.assertTrue(automaton.get(ModDataComponents.AUTOMATON_EYE.get()) == MysticEyeType.BINDING, "and is remembered on the puppet");
+        h.succeed();
+    }
+
+    private static void puppetRelease(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        p.getInventory().clearContent();
+        ItemStack dolls = new ItemStack(ModItems.COMBAT_PUPPET.get(), Puppetry.MAX_PUPPETS + 1);
+        for (int i = 0; i < Puppetry.MAX_PUPPETS; i++) h.assertTrue(Puppetry.release(p, dolls, FamiliarKind.COMBAT_PUPPET), "puppets are set down");
+        h.assertFalse(Puppetry.release(p, dolls, FamiliarKind.COMBAT_PUPPET), "no more than " + Puppetry.MAX_PUPPETS + " at once");
+        h.assertTrue(FamiliarService.familiars(p, FamiliarKind.COMBAT_PUPPET).size() == Puppetry.MAX_PUPPETS, "each one a familiar");
+
+        FamiliarService.dismissAll(p);
+        h.assertTrue(count(p, ModItems.COMBAT_PUPPET.get()) == Puppetry.MAX_PUPPETS, "dismissed, they are dolls again");
+
+        ItemStack bird = Puppetry.item(FamiliarKind.BRASS_BIRD, null);
+        h.assertTrue(Puppetry.release(p, bird, FamiliarKind.BRASS_BIRD), "the brass bird takes off");
+        var eyes = FamiliarService.nextSenses(p, -1);
+        h.assertTrue(eyes instanceof FamiliarEntity f && f.kind() == FamiliarKind.BRASS_BIRD, "its master can share its senses");
+        h.succeed();
+    }
+
+    private static void eyeAutomaton(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var level = h.getLevel();
+        h.assertTrue(Puppetry.release(p, Puppetry.item(FamiliarKind.EYE_AUTOMATON, MysticEyeType.BINDING), FamiliarKind.EYE_AUTOMATON),
+                "the eye automaton is set down");
+        FamiliarEntity a = FamiliarService.familiars(p, FamiliarKind.EYE_AUTOMATON).getFirst();
+        h.assertTrue(Puppetry.eyeOf(a) == MysticEyeType.BINDING, "with its eye in it");
+        var z = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(4, 1, 1));
+        Puppetry.gaze(level, a, z);
+        h.assertTrue(z.hasEffect(com.fatemagecraft.registry.ModEffects.BOUND), "its gaze binds the foe");
+
+        a.hurtServer(level, level.damageSources().generic(), 1000f);
+        h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, a.getBoundingBox().inflate(3),
+                e -> e.getItem().getItem() instanceof com.fatemagecraft.eye.MysticEyeItem).isEmpty(), "broken, it leaves its eye behind");
+        h.succeed();
     }
 }

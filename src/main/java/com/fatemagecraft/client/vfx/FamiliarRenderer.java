@@ -66,7 +66,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
     @Override
     public void scaleModelForRender(RenderPassInfo<State> info, float width, float height) {
         float f = switch (info.renderState().kind) {
-            case TRIMMAU -> 0.9f;
+            case TRIMMAU, COMBAT_PUPPET, EYE_AUTOMATON -> 0.9f;
             default -> 1f;
         };
         super.scaleModelForRender(info, width * f, height * f);
@@ -79,7 +79,16 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         }
 
         private static Identifier rig(FamiliarKind k) {
-            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/familiar/" + k.id());
+            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/familiar/" + id(k));
+        }
+
+        // shortcut: the puppets borrow Trimmau's and the jade bird's rigs until their own are built (Alchemy step 6)
+        private static String id(FamiliarKind k) {
+            return switch (k) {
+                case COMBAT_PUPPET, EYE_AUTOMATON -> "trimmau";
+                case BRASS_BIRD -> "jade_bird";
+                default -> k.id();
+            };
         }
 
         @Override
@@ -89,7 +98,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
 
         @Override
         public Identifier getTextureResource(GeoRenderState s) {
-            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/familiar/" + kind(s).id() + ".png");
+            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/familiar/" + id(kind(s)) + ".png");
         }
 
         @Override

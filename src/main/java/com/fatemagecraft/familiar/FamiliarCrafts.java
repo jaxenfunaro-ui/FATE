@@ -36,7 +36,7 @@ import java.util.function.Predicate;
 public final class FamiliarCrafts {
     private FamiliarCrafts() {}
 
-    static boolean consume(ServerPlayer p, Predicate<ItemStack> test, int count) {
+    public static boolean consume(ServerPlayer p, Predicate<ItemStack> test, int count) {
         if (p.hasInfiniteMaterials()) return true;
         var inv = p.getInventory();
         int have = 0;

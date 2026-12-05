@@ -32,6 +32,10 @@ public final class FamiliarTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<FamiliarEntity>> BLADE_WING_WORM = type(FamiliarKind.BLADE_WING_WORM, 0.6f, 0.4f);
     public static final DeferredHolder<EntityType<?>, EntityType<FamiliarEntity>> GIANT_WORM = type(FamiliarKind.GIANT_WORM, 2.4f, 1.5f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FamiliarEntity>> COMBAT_PUPPET = type(FamiliarKind.COMBAT_PUPPET, 0.6f, 1.8f);
+    public static final DeferredHolder<EntityType<?>, EntityType<FamiliarEntity>> EYE_AUTOMATON = type(FamiliarKind.EYE_AUTOMATON, 0.6f, 1.8f);
+    public static final DeferredHolder<EntityType<?>, EntityType<FamiliarEntity>> BRASS_BIRD = type(FamiliarKind.BRASS_BIRD, 0.4f, 0.4f);
+
     private static DeferredHolder<EntityType<?>, EntityType<FamiliarEntity>> type(FamiliarKind kind, float w, float h) {
         var holder = TYPES.register(kind.id(), id -> EntityType.Builder.<FamiliarEntity>of(FamiliarEntity::new, MobCategory.MISC)
                 .sized(w, h).clientTrackingRange(10).updateInterval(2)

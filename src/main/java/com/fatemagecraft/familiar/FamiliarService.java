@@ -156,6 +156,8 @@ public final class FamiliarService {
                 owner.getInventory().placeItemBackInInventory(new ItemStack(ModItems.VOLUMEN_HYDRARGYRUM.get()),
                         net.minecraft.util.Prediction.SERVER_ONLY);
             }
+            if (f.kind().puppet()) owner.getInventory().placeItemBackInInventory(com.fatemagecraft.alchemy.Puppetry.asItem(f),
+                    net.minecraft.util.Prediction.SERVER_ONLY);
             f.discard();
         }
         for (Mob m : boundAnimals(owner)) m.removeData(ModAttachments.FAMILIAR_BOND);

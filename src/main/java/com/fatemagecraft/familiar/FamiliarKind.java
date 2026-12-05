@@ -21,6 +21,8 @@ package com.fatemagecraft.familiar;
  *   <li>{@link #CREST_WORM}: the Matou's worm familiars (Zouken Matou: Specialties Crest Worms,
  *       Magecraft Familiar, Attribute Absorption).</li>
  *   <li>{@link #BLADE_WING_WORM} and {@link #GIANT_WORM}: Matou breeds (Phase 12, see the matou package).</li>
+ *   <li>{@link #COMBAT_PUPPET}, {@link #EYE_AUTOMATON} and {@link #BRASS_BIRD}: Touko Aozaki's puppets
+ *       (TYPE-MOON wiki, Touko Aozaki), built at the Doll-maker's Bench.</li>
  *   <li>{@link #TRIMMAU}: Kayneth's Volumen Hydrargyrum, reprogrammed by Lord El-Melloi II and
  *       Reines into "a multi-purpose maid golem": bodyguard, tracker ("identifying and tracking
  *       footprints"), worn as armour by Gray, and a figurine-sized part "sharing their senses".</li>
@@ -43,7 +45,13 @@ public enum FamiliarKind {
     /** Kariya's specialty, hatched from Crest Worm cocoons (Phase 12). Upkeep, health and damage are gap-fills. */
     BLADE_WING_WORM("blade_wing_worm", 0.2f, 8f, true, false, -1, 0x3A2A3A),
     /** "Car-sized", cocooned in the Matou pit (Phase 12). Upkeep, health and damage are gap-fills. */
-    GIANT_WORM("giant_worm", 0.5f, 60f, false, false, -1, 0x4A3438);
+    GIANT_WORM("giant_worm", 0.5f, 60f, false, false, -1, 0x4A3438),
+    /** Touko Aozaki's combat puppets, mass-produced "to serve as disposable fodder" (alchemy package). */
+    COMBAT_PUPPET("combat_puppet", 0.1f, 24f, false, false, -1, 0xC8A882),
+    /** Touko's "automata equipped with Mystic Eyes": the eye set into it gazes at its prey. */
+    EYE_AUTOMATON("eye_automaton", 0.5f, 20f, false, false, -1, 0xB89070),
+    /** Touko's "mechanical bird puppet Familiar made of brass and with eyes of rubies", sent "some distance away from her". */
+    BRASS_BIRD("brass_bird", 0.2f, 6f, true, true, -1, 0xC8A040);
 
     private final String id;
     public final float upkeep;
@@ -69,7 +77,8 @@ public enum FamiliarKind {
 
     /** Guards and fighters seek out what threatens the master. */
     public boolean fights() {
-        return this == STORCH_RITTER || this == ZAHRE || this == WIRE_EAGLE || this == TRIMMAU || worm();
+        return this == STORCH_RITTER || this == ZAHRE || this == WIRE_EAGLE || this == TRIMMAU || worm()
+                || this == COMBAT_PUPPET || this == EYE_AUTOMATON;
     }
 
     /** The Matou's worms, on which "illusions do not work" (TYPE-MOON wiki, Zouken Matou). */
@@ -79,6 +88,11 @@ public enum FamiliarKind {
 
     /** Scouts fly to where their master looks when ordered out. */
     public boolean scouts() {
-        return this == AMETHYST_OWL || this == JADE_BIRD || this == STORCH_RITTER;
+        return this == AMETHYST_OWL || this == JADE_BIRD || this == STORCH_RITTER || this == BRASS_BIRD;
+    }
+
+    /** Built at the Doll-maker's Bench; picked up or dismissed, it goes back to being an item. */
+    public boolean puppet() {
+        return this == COMBAT_PUPPET || this == EYE_AUTOMATON || this == BRASS_BIRD;
     }
 }

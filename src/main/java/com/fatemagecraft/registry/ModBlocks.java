@@ -104,6 +104,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.fatemagecraft.alchemy.HomunculusTankBlock> HOMUNCULUS_TANK = BLOCKS.registerBlock(
             "homunculus_tank", com.fatemagecraft.alchemy.HomunculusTankBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(2f).lightLevel(s -> 6));
+    /** Puppetry: Touko Aozaki's craft, built at a Doll-maker's Bench. */
+    public static final DeferredBlock<com.fatemagecraft.alchemy.DollBenchBlock> DOLL_BENCH = BLOCKS.registerBlock(
+            "doll_bench", com.fatemagecraft.alchemy.DollBenchBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE));
 
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),

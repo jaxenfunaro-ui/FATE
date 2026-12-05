@@ -64,10 +64,102 @@ def homunculus_tank_metal(size=32) -> Canvas:
     return c
 
 
+def _puppet(c: Canvas, eye: str | None) -> None:
+    """A jointed wooden doll: ball joints, a blank face; an eye automaton has one glowing eye."""
+    wood, dark, joint = "#C8A882", "#8A6A48", "#6A4E34"
+    def blob(cx, cy, rx, ry, col):
+        for y in range(32):
+            for x in range(32):
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
+                    c.set(x, y, shade(col, 1.08 - 0.25 * (x - cx + rx) / (2 * rx)))
+    blob(16, 6, 4, 4.5, wood)                   # head
+    blob(16, 15, 4.5, 5, wood)                  # chest
+    blob(16, 22, 3.5, 2.5, dark)                # hips
+    for sx in (-1, 1):
+        for i in range(8):                      # arms
+            c.set(16 + sx * (6 + i // 4), 12 + i, wood); c.set(16 + sx * (7 + i // 4), 12 + i, dark)
+        for i in range(7):                      # legs
+            c.set(16 + sx * 2, 25 + i, wood); c.set(16 + sx * 3, 25 + i, dark)
+        c.set(16 + sx * 6, 12, joint); c.set(16 + sx * 2, 25, joint)
+    c.set(16, 11, joint)
+    if eye:
+        c.set(14, 6, eye); c.set(15, 6, mix(eye, "#FFFFFF", 0.5))
+    else:
+        c.set(14, 6, dark); c.set(18, 6, dark)
+
+
+def combat_puppet(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _puppet(c, None)
+    return c
+
+
+def eye_automaton(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _puppet(c, "#3A8CE8")
+    return c
+
+
+def brass_bird(size=32) -> Canvas:
+    """Touko's mechanical bird: brass plates, rivets, ruby eyes."""
+    c = Canvas(size, size)
+    brass, dark = "#C8A040", "#7A5A20"
+    for y in range(32):
+        for x in range(32):
+            body = ((x - 15) / 8) ** 2 + ((y - 17) / 5.5) ** 2 <= 1
+            head = ((x - 23) / 3.6) ** 2 + ((y - 11) / 3.6) ** 2 <= 1
+            wing = 8 <= x <= 18 and 9 + (x - 8) // 3 <= y <= 15 and y >= 20 - x
+            tail = 3 <= x <= 8 and abs(y - 17 + (8 - x) // 2) <= 1
+            if body or head or tail: c.set(x, y, shade(brass, 1.15 - 0.3 * y / 32))
+            if wing: c.set(x, y, shade(dark if (x + y) % 3 == 0 else brass, 0.95))
+    for x in (26, 27): c.set(x, 11, "#9A7A30")           # beak
+    c.set(28, 11, "#5A4018")
+    c.set(23, 10, "#E0304A"); c.set(24, 10, "#FF8090")   # ruby eye
+    for rx, ry in ((12, 18), (16, 19), (20, 17)): c.set(rx, ry, "#F0D890")
+    for lx in (14, 17):
+        for ly in range(22, 27): c.set(lx, ly, dark)
+    return c
+
+
+def doll_bench_top(size=32) -> Canvas:
+    """Oak top with a jointed limb, a carving knife and spools of string laid out."""
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            c.set(x, y, shade("#A07850", 1.0 - 0.08 * ((y // 4) % 2) + 0.04 * math.sin(x * 0.9 + y)))
+            if x in (0, size - 1) or y in (0, size - 1): c.set(x, y, "#5A3E22")
+    for i in range(12):                          # a wooden arm, jointed
+        c.set(5 + i, 8 + i // 3, "#E0C8A0"); c.set(5 + i, 9 + i // 3, "#B89870")
+    c.set(11, 10, "#6A4E34")
+    for i in range(9): c.set(20 + i // 3, 20 + i, "#C0C4CC")   # knife
+    for sx, sy in ((7, 22), (12, 24)):          # spools
+        for dx in range(-1, 2):
+            for dy in range(-1, 2): c.set(sx + dx, sy + dy, "#E8E4DA")
+    return c
+
+
+def doll_bench_side(size=32) -> Canvas:
+    """Plank sides with a drawer of doll parts."""
+    c = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            col = shade("#8A6440", 1.0 - 0.1 * ((y // 8) % 2))
+            if y % 8 == 0: col = "#5A3E22"
+            if 8 <= x <= 23 and 9 <= y <= 18: col = "#6A4A2C"
+            c.set(x, y, col)
+    for x in range(14, 18): c.set(x, 13, "#D8B04A")
+    return c
+
+
 ICONS = {
     "item/spirits": spirits,
     "block/homunculus_tank_glass": homunculus_tank_glass,
     "block/homunculus_tank_metal": homunculus_tank_metal,
+    "item/combat_puppet": combat_puppet,
+    "item/eye_automaton": eye_automaton,
+    "item/brass_bird": brass_bird,
+    "block/doll_bench_top": doll_bench_top,
+    "block/doll_bench_side": doll_bench_side,
 }
 
 

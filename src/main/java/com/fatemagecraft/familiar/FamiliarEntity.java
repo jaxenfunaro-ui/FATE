@@ -82,7 +82,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
             boolean moving = test.isMoving();
             return test.setAndContinue(switch (kind) {
                 case CREST_WORM, GIANT_WORM -> moving ? MOVE : IDLE;
-                case TRIMMAU -> moving ? WALK : IDLE;
+                case TRIMMAU, COMBAT_PUPPET, EYE_AUTOMATON -> moving ? WALK : IDLE;
                 default -> moving || !onGround() ? FLY : IDLE;
             });
         }));
@@ -101,6 +101,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
                 .add(Attributes.FLYING_SPEED, 0.6)
                 .add(Attributes.ATTACK_DAMAGE, switch (kind) {
                     case TRIMMAU -> 6.0;
+                    case COMBAT_PUPPET -> 5.0;
                     case GIANT_WORM -> 8.0;
                     case BLADE_WING_WORM -> 4.0;
                     case WIRE_EAGLE -> 5.0;
@@ -221,7 +222,9 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
 
     private void move(Player owner) {
         Vec3 goal;
-        if (prey != null) {
+        if (prey != null && kind == FamiliarKind.EYE_AUTOMATON && distanceToSqr(prey) < 64 && hasLineOfSight(prey)) {
+            goal = position();   // close enough to gaze: it keeps its distance
+        } else if (prey != null) {
             goal = kind == FamiliarKind.ZAHRE ? prey.position().add(0, 3, 0) : prey.position().add(0, prey.getBbHeight() * 0.5, 0);
         } else switch (order()) {
             case STAY -> goal = post;
@@ -261,9 +264,10 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
 
     private void attack(ServerLevel sl, LivingEntity target) {
         if (attackCooldown > 0) return;
-        double reach = kind == FamiliarKind.ZAHRE ? 14 : kind == FamiliarKind.TRIMMAU ? 4 : 1.8 + getBbWidth();
+        double reach = kind == FamiliarKind.ZAHRE ? 14 : kind == FamiliarKind.EYE_AUTOMATON ? com.fatemagecraft.eye.EyeService.RANGE
+                : kind == FamiliarKind.TRIMMAU ? 4 : 1.8 + getBbWidth();
         // melee reach counts from the target's body, so a flier hovering over its prey can still strike
-        double d2 = kind == FamiliarKind.ZAHRE ? distanceToSqr(target)
+        double d2 = kind == FamiliarKind.ZAHRE || kind == FamiliarKind.EYE_AUTOMATON ? distanceToSqr(target)
                 : target.getBoundingBox().distanceToSqr(getBoundingBox().getCenter());
         if (d2 > reach * reach) return;
         switch (kind) {
@@ -314,6 +318,15 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
                 doHurtTarget(sl, target);
                 MagicFx.mercury(sl, target.getBoundingBox().getCenter(), 10, 0.25, 0.1);
             }
+            case COMBAT_PUPPET -> {
+                attackCooldown = 20;
+                doHurtTarget(sl, target);
+            }
+            case EYE_AUTOMATON -> {
+                // one second of its eye's gaze, if it can see its prey
+                attackCooldown = 20;
+                if (hasLineOfSight(target)) com.fatemagecraft.alchemy.Puppetry.gaze(sl, this, target);
+            }
             default -> {}
         }
     }
@@ -337,6 +350,12 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && owner() instanceof ServerPlayer sp) FamiliarService.lost(sp, this);
         if (level() instanceof ServerLevel sl && kind == FamiliarKind.TRIMMAU) dropVolumenOnce(sl);
+        if (level() instanceof ServerLevel sl && kind == FamiliarKind.EYE_AUTOMATON) {
+            // the puppet breaks, the eye set in it survives
+            var eye = getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).copy();
+            if (!eye.isEmpty()) spawnAtLocation(sl, eye);
+            setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+        }
         super.die(source);
     }
 
@@ -404,6 +423,12 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         if (kind == FamiliarKind.CREST_WORM) {
             // the master picks the worm up, to breed or implant it (Phase 12) [gap-fill]
             player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.CREST_WORM.get()));
+            discard();
+            return net.minecraft.world.InteractionResult.SUCCESS_SERVER;
+        }
+        if (kind.puppet()) {
+            // the puppeteer picks the doll back up [gap-fill]
+            player.setItemInHand(hand, com.fatemagecraft.alchemy.Puppetry.asItem(this));
             discard();
             return net.minecraft.world.InteractionResult.SUCCESS_SERVER;
         }
