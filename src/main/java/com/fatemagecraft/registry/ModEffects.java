@@ -41,6 +41,14 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> TABOO = EFFECTS.register("taboo",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x5A2A8A));
 
+    // ---- Runes; behaviour in magecraft.craft.Runes ----
+    /** Sowilo carved on a foe: flames that ignore fire resistance. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.magecraft.craft.Runes.SowiloBurn> SOWILO =
+            EFFECTS.register("sowilo", com.fatemagecraft.magecraft.craft.Runes.SowiloBurn::new);
+    /** Eihwaz: fists hardened, as Bazett's gloves. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> EIHWAZ = EFFECTS.register("eihwaz",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0x8A6A3A));
+
     // ---- Mystic Eyes (Phase 8); behaviour in eye.EyeService / eye.EyeEvents ----
     /** Charm, Illusion, Compulsion: the mob cannot fix its attention on a player. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> BEGUILED = EFFECTS.register("beguiled",

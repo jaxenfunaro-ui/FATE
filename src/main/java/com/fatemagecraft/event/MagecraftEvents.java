@@ -38,6 +38,7 @@ public final class MagecraftEvents {
         // Melee with a reinforced weapon: the attacker is also the direct source.
         if (event.getSource().getEntity() instanceof LivingEntity attacker && com.fatemagecraft.util.Damage.isMelee(event.getSource())) {
             amount *= Reinforcement.outgoingMultiplier(attacker);
+            amount += com.fatemagecraft.magecraft.craft.Runes.Eihwaz.hardened(attacker);   // Eihwaz: hardened fists
         }
         amount *= Reinforcement.incomingMultiplier(event.getEntity());
         if (amount != event.getAmount()) event.setAmount(amount);

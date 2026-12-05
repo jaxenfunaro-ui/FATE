@@ -38,6 +38,10 @@ public final class Enrollment {
                     .append(Component.translatable("message.fatemagecraft.department_line", d.alias(), d.lord(),
                             Component.translatable(d.faction().translationKey())).withStyle(ChatFormatting.GRAY)));
         }
+        // Touko's Futhark: "the rights ... were sold throughout the Clock Tower" (Runes)
+        if (!com.fatemagecraft.magecraft.craft.Runes.hasRights(p))
+            p.sendSystemMessage(Component.translatable("message.fatemagecraft.futhark_offer", com.fatemagecraft.magecraft.craft.Runes.RIGHTS_PRICE)
+                    .withStyle(s -> s.withColor(ChatFormatting.GOLD).withClickEvent(new ClickEvent.RunCommand("/magus futhark"))));
     }
 
     public static boolean enroll(ServerPlayer p, Department d) {

@@ -139,6 +139,7 @@ public final class AriaChant {
             return false;
         }
         if (!craft.chantable() || !data.canCast(craft.id()) || tier == AriaTier.NONE) return false;
+        if (tier.ordinal() > craft.maxAria().ordinal()) tier = craft.maxAria();
         if (craft.origin() != null && data.origin() != craft.origin()) {
             overlay(player, Component.translatable("message.fatemagecraft.origin_foreign",
                     Component.translatable(craft.origin().translationKey())).withStyle(ChatFormatting.GRAY));

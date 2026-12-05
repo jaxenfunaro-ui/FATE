@@ -1,0 +1,116 @@
+package com.fatemagecraft.gametest;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.association.Admission;
+import com.fatemagecraft.magecraft.AriaChant;
+import com.fatemagecraft.magecraft.craft.Runes;
+import com.fatemagecraft.magus.AriaTier;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModEffects;
+import com.fatemagecraft.registry.ModEntities;
+import com.fatemagecraft.registry.ModMagecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Consumer;
+
+/** In-game tests for Rune Magecraft, each bound to a test_instance JSON. */
+@SuppressWarnings("removal")
+public final class RuneGameTests {
+    private RuneGameTests() {}
+
+    private static final DeferredRegister<Consumer<GameTestHelper>> TESTS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, FateMagecraft.MOD_ID);
+
+    static {
+        TESTS.register("runes_futhark_rights", () -> TestArena.arena(RuneGameTests::futharkRights));
+        TESTS.register("runes_carved", () -> TestArena.arena(RuneGameTests::carved));
+        TESTS.register("runes_quick", () -> TestArena.arena(RuneGameTests::quick));
+    }
+
+    public static void register(IEventBus modBus) {
+        TESTS.register(modBus);
+    }
+
+    private static void futharkRights(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        p.getInventory().clearContent();
+        h.assertFalse(Runes.buyRights(p), "only the Association sells the rights");
+        for (int i = 0; i < Admission.EXAM_CRAFTS; i++) d.learn(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "exam_" + i));
+        Admission.invite(p);
+        h.assertFalse(Runes.buyRights(p), "the rights are sold at a clerk's desk");
+        h.spawnWithNoFreeWill(ModEntities.ASSOCIATION_CLERK.get(), new BlockPos(2, 1, 0));
+        h.assertFalse(Runes.buyRights(p), "and not for nothing");
+        p.getInventory().add(new ItemStack(Items.EMERALD, Runes.RIGHTS_PRICE));
+        h.assertTrue(Runes.buyRights(p), "a member buys Touko's Futhark rights");
+        h.assertTrue(Runes.futhark().stream().allMatch(d::knows), "and knows every Futhark rune");
+        h.assertTrue(!p.getInventory().hasAnyOf(java.util.Set.of(Items.EMERALD)), "the price is paid");
+        h.assertFalse(Runes.buyRights(p), "the rights are bought once");
+        h.succeed();
+    }
+
+    private static void carved(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+        p.getInventory().clearContent();
+        var z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 5));
+        z.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 2000, 0));
+
+        // Sowilo on a foe: flames that ignore its fire resistance
+        ModMagecraft.SOWILO.get().perform(p, level, d, 1f);
+        h.assertTrue(z.hasEffect(ModEffects.SOWILO), "Sowilo is carved on the zombie");
+
+        // Kenaz: night sight, and the zombie shown
+        ModMagecraft.KENAZ.get().perform(p, level, d, 1f);
+        h.assertTrue(p.hasEffect(MobEffects.NIGHT_VISION) && z.hasEffect(MobEffects.GLOWING), "Kenaz sharpens the sight");
+
+        // Berkanan needs a stone
+        z.removeEffect(MobEffects.GLOWING);
+        ModMagecraft.BERKANAN.get().perform(p, level, d, 1f);
+        h.assertFalse(z.hasEffect(MobEffects.GLOWING), "no stone, no tracking rune");
+        p.getInventory().add(new ItemStack(Items.COBBLESTONE, 2));
+        ModMagecraft.BERKANAN.get().perform(p, level, d, 1f);
+        h.assertTrue(z.hasEffect(MobEffects.GLOWING) && p.getInventory().countItem(Items.COBBLESTONE) == 1, "the carved stone marks the zombie");
+
+        // Eihwaz: bare fists harden, a held sword is not a fist
+        ModMagecraft.EIHWAZ.get().perform(p, level, d, 1f);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);   // the leftover stone sits in the hand
+        h.assertTrue(Runes.Eihwaz.hardened(p) == Runes.Eihwaz.BLOW, "Eihwaz hardens the fists");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        h.assertTrue(Runes.Eihwaz.hardened(p) == 0f, "not a held weapon");
+
+        // Sowilo into the air: the Sun scatters the darkness of magecraft
+        p.addEffect(new MobEffectInstance(ModEffects.SHADOW_PINNED, 200, 0));
+        p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 200, 0));
+        p.setXRot(-90f);
+        ModMagecraft.SOWILO.get().perform(p, level, d, 1f);
+        h.assertTrue(!p.hasEffect(ModEffects.SHADOW_PINNED) && !p.hasEffect(MobEffects.DARKNESS), "the Sun scatters the darkness");
+
+        float before = z.getHealth();
+        h.succeedWhen(() -> h.assertTrue(z.getHealth() < before || !z.isAlive(), "Sowilo's flames wound it despite its fire resistance"));
+    }
+
+    private static void quick(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        d.learn(ModMagecraft.ANSUZ.getId());
+        h.assertTrue(AriaChant.start(p, ModMagecraft.ANSUZ.get(), AriaTier.FULL_ARIA), "Ansuz is carved");
+        h.assertTrue(d.ariaTier() == AriaTier.SINGLE_LINE, "a rune takes one verse at most, whatever Aria is chosen");
+        AriaChant.cancel(p, d, "message.fatemagecraft.chant_cancelled");
+        h.succeed();
+    }
+}

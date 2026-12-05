@@ -91,6 +91,18 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.AtlasCrafts.MemoryPartition> MEMORY_PARTITION =
             CRAFTS.register("memory_partition", com.fatemagecraft.magecraft.craft.AtlasCrafts.MemoryPartition::new);
 
+    // ---- Runes (Runes step 1) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Ansuz> ANSUZ =
+            CRAFTS.register("ansuz", com.fatemagecraft.magecraft.craft.Runes.Ansuz::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Sowilo> SOWILO =
+            CRAFTS.register("sowilo", com.fatemagecraft.magecraft.craft.Runes.Sowilo::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Kenaz> KENAZ =
+            CRAFTS.register("kenaz", com.fatemagecraft.magecraft.craft.Runes.Kenaz::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Berkanan> BERKANAN =
+            CRAFTS.register("berkanan", com.fatemagecraft.magecraft.craft.Runes.Berkanan::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Eihwaz> EIHWAZ =
+            CRAFTS.register("eihwaz", com.fatemagecraft.magecraft.craft.Runes.Eihwaz::new);
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

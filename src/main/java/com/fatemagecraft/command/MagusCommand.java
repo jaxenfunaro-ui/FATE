@@ -73,6 +73,8 @@ public final class MagusCommand {
                         })))
                 .then(Commands.literal("patent").then(craftArg().executes(ctx -> com.fatemagecraft.association.Patents.file(
                         ctx.getSource().getPlayerOrException(), craft(ctx)) ? 1 : 0)))
+                .then(Commands.literal("futhark").executes(ctx -> com.fatemagecraft.magecraft.craft.Runes.buyRights(
+                        ctx.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("revoke").executes(ctx -> com.fatemagecraft.association.SealingDesignation.revoke(
                         ctx.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("albion")
