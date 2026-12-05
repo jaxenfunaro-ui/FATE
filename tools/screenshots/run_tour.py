@@ -36,7 +36,7 @@ EXPECTED = [
     "38_origin_ritual", "39_hill_of_swords",
     "40_falchions_held", "40_falchions_first_person", "40_caladbolg_first_person", "40_caladbolg_held", "40_hrunting_and_bow_held", "40_overedge_held", "40_overedge_first_person",
     "41_church", "41_church_facade", "41_church_nave", "41_church_altar", "42_lair", "42_lair_hall", "42_lair_cellar", "44_church_and_vampire_mobs", "44_vampires_close", "44_clergy_close", "43_vampire_hud", "45_phase10_icons", "46_vestments_worn", "46_excarnation_crows", "47_agency_and_roa", "48_nrvnqsr_chaos",
-    "48_clock_tower_campus", "48_clock_tower_mystile", "48_association_magi", "49_albion_magisfair", "49_albion_ancient_heart", "49_albion_observatory",
+    "48_clock_tower_campus", "48_clock_tower_mystile", "48_clock_tower_stair", "48_association_magi", "49_albion_magisfair", "49_albion_ancient_heart", "49_albion_observatory",
     "50_matou_house", "50_matou_worm_pit", "51_matou_worms", "52_shadow_tendril", "53_phase12_icons",
 ]
 

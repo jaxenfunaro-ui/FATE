@@ -258,7 +258,7 @@ public final class AssociationGameTests {
             if (b.is(Blocks.BOOKSHELF)) shelves++;
             if (b.is(Blocks.IRON_BARS)) bars++;
         }
-        h.assertTrue(faces == 80 && gold == 98, "four clock faces with gilded rims, and the finial: " + faces + "/" + gold);
+        h.assertTrue(faces == 80 && gold == 106, "four clock faces with gilded rims, gilt pinnacles and dormers, and the finial: " + faces + "/" + gold);
         h.assertTrue(shelves > 100 && bars == 25, "the records, and the sealed shaft: " + shelves + "/" + bars);
         h.assertTrue(com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, false)))
                 && !com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, true))), "the Bounded Field turns away ordinary people, not magi");

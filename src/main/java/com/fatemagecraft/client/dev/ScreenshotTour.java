@@ -805,19 +805,21 @@ public final class ScreenshotTour {
 
         // ---- Phase 11: the Clock Tower campus, and down into the Spiritual Tomb of Albion ----
         section("clock_tower");
-        s.add(stage("600 0 642 42", "664 -24 -36"));
+        s.add(stage("600 0 662 62", "690 -14 -40"));
         s.add(new Step(40, () -> {
             cmd("place structure fatemagecraft:clock_tower 600 -60 0");
-            cmd("tp @p 664 -24 -36 facing 620 -40 20");
+            cmd("tp @p 690 -14 -40 facing 630 -42 30");
         }));
         s.add(shot(60, "48_clock_tower_campus"));
-        s.add(new Step(2, () -> onServer(ScreenshotTour::viewMystile)));
+        s.add(new Step(2, () -> onServer(sp -> viewMystile(sp, false))));
         s.add(shot(30, "48_clock_tower_mystile"));
+        s.add(new Step(2, () -> onServer(sp -> viewMystile(sp, true))));
+        s.add(shot(30, "48_clock_tower_stair"));
         s.add(new Step(2, () -> {
             String[] magi = {"association_clerk", "enforcer", "heretic_magus"};
             for (int i = 0; i < magi.length; i++)
-                cmd("summon fatemagecraft:" + magi[i] + " " + (697.5 + i * 3) + " -60 4.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
-            cmd("tp @p 700.5 -59.4 -1.5 0 4");
+                cmd("summon fatemagecraft:" + magi[i] + " " + (707.5 + i * 3) + " -60 4.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]}");
+            cmd("tp @p 710.5 -59.4 -1.5 0 4");
         }));
         s.add(shot(40, "48_association_magi"));
         s.add(new Step(2, () -> onServer(com.fatemagecraft.association.AlbionTomb::travelDown)));
@@ -1016,12 +1018,12 @@ public final class ScreenshotTour {
      * From just inside the campus gate, looking up at Mystile. The piece is randomly turned: the
      * tower is found by its bell, the gate as the way away from the sealed shaft's iron bars.
      */
-    private static void viewMystile(net.minecraft.server.level.ServerPlayer sp) {
+    private static void viewMystile(net.minecraft.server.level.ServerPlayer sp, boolean inside) {
         var level = sp.level();
         net.minecraft.core.BlockPos bell = null;
         double bx = 0, bz = 0;
         int bars = 0;
-        for (var p : net.minecraft.core.BlockPos.betweenClosed(600, -61, 0, 640, -5, 40)) {
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(600, -61, 0, 660, -15, 60)) {
             var st = level.getBlockState(p);
             if (st.is(net.minecraft.world.level.block.Blocks.BELL)) bell = p.immutable();
             if (st.is(net.minecraft.world.level.block.Blocks.IRON_BARS)) { bx += p.getX(); bz += p.getZ(); bars++; }
@@ -1029,8 +1031,10 @@ public final class ScreenshotTour {
         if (bell == null || bars == 0) return;
         var dir = new net.minecraft.world.phys.Vec3(bell.getX() - bx / bars, 0, bell.getZ() - bz / bars).normalize();
         double ground = bell.getY() - 36;
-        var eye = new net.minecraft.world.phys.Vec3(bell.getX() + 0.5, ground + 2, bell.getZ() + 0.5).add(dir.scale(17));
-        var d = new net.minecraft.world.phys.Vec3(bell.getX() + 0.5, ground + 24, bell.getZ() + 0.5).subtract(eye);
+        // outside: from just inside the gate up at the tower; inside: from the registry desk up the stair
+        var eye = new net.minecraft.world.phys.Vec3(bell.getX() + 0.5, ground + 2, bell.getZ() + 0.5).add(dir.scale(inside ? 1.5 : 19))
+                .add(inside ? net.minecraft.world.phys.Vec3.ZERO : new net.minecraft.world.phys.Vec3(-dir.z, 0, dir.x).scale(3.5));   // beside the fountain, not behind it
+        var d = (inside ? eye.add(dir.scale(-2.5)).add(0, 12, 0) : new net.minecraft.world.phys.Vec3(bell.getX() + 0.5, ground + 24, bell.getZ() + 0.5)).subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
