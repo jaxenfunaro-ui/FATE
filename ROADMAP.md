@@ -19,6 +19,7 @@ The design was approved on 2026-12-04 and is being built in seven steps (the pla
 - **Step 1, materials: done.** Cinnabar ore and mercury (Volumen now needs it), the Vial of Blood (drawn, dripped on gems, drunk), Bone Chalk, Dragon Bone in Albion, Ether Clump fragments, animal eyeballs. Left out: dragon fossils and monkey hands.
 - **Step 2, blocks: done.** The Bone-Chalk Circle (Sisigou's circle; a Ritual Circle worked in 3 s), the Tohsaka Jewel Pendulum (letters written out at a linked pendulum), Dragon Bone Bricks, stairs and slab.
 - **Step 3, Tohsaka Mystic Codes: done.** Tokiomi's Jewel Staff (pays crafts from its jewel, half the verses), Kirei's Azoth Sword (läßt release, draws circles; now the base of the Jeweled Sword), Rin's Pendant (saves one dying life, then spent). Left for the Grail War: the pendant as Archer's catalyst.
+- **Step 4, the Thompson Contender: done.** A break-open single-shot that loads .30-06 rounds or Origin Bullets; the rib rite (Severing and Binding only, once, 4 max health) makes the 66 bullets. Double Accel still waits for Time Alteration.
 - Skipped from the plan, with reasons: Mystic Locks (the wiki has only the name), Salamander Skin Gloves (no canon effect), Erosion (Morgan and Gray's plot, an FGO design), mercury magic circles (no canon), Holy Shroud banners (not a canon form), the Shroud of Valentinus (FGO), Tohsaka and Einzbern furniture beyond the Jewel Pendulum (canon lists none).
 
 ## Done: Phase 12, the Matou (Makiri / Zolgen) family (2026-12-02)

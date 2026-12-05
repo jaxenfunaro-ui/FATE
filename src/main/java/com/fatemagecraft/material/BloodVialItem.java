@@ -82,6 +82,9 @@ public class BloodVialItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
         ItemStack vial = player.getItemInHand(hand);
+        // In a Ritual Circle, a sneaking use is the rite of the Origin Bullets instead.
+        if (com.fatemagecraft.mysticcode.OriginBullets.applies(sp))
+            return com.fatemagecraft.mysticcode.OriginBullets.ritual(sp, vial) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
         ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         float prana = prana(vial);
         if (other.getItem() instanceof OdVessel vessel) {

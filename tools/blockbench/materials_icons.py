@@ -291,6 +291,62 @@ def spent_pendant(size=32) -> Canvas:
     _pendant(c, True)
     return c
 
+# ---- Kiritsugu's Thompson Contender (step 4): wiki, a break-open single-shot pistol, long barrel,
+# walnut grip and forearm "reminiscent of a dagger in its scabbard". ----
+
+def thompson_contender(size=32) -> Canvas:
+    c = Canvas(size, size)
+    for x in range(4, 29):          # the 14-inch barrel, blued steel
+        for y in range(9, 12):
+            c.set(x, y, mix("#2A2E36", "#6A7080", (11 - y) / 3))
+    for x in range(10, 22):         # walnut forearm under the barrel
+        for y in range(12, 14):
+            c.set(x, y, mix("#4A2A16", "#7A4A28", (x % 4) / 4))
+    for x in range(3, 9):           # the frame
+        for y in range(9, 15):
+            c.set(x, y, "#3A3E46")
+    grip = c.poly([(3, 14), (8, 14), (6, 27), (1, 27)])
+    for (x, y) in grip:
+        c.set(x, y, mix("#5A3218", "#8A5230", ((x + y) % 5) / 5))
+    for p in c.line((7, 15), (9, 18)) | c.line((9, 18), (7, 18)):
+        c.set(*p, "#2A2E36")       # trigger guard
+    c.set(4, 8, "#2A2E36")          # hammer
+    c.outline(OUTLINE)
+    c.set(26, 9, "#A8B0C0")
+    return c
+
+
+def _cartridge(c: Canvas, x0, case="#C89A40", tip="#B07040", dark=False):
+    for y in range(8, 28):
+        for x in range(x0, x0 + 5):
+            if y < 13:
+                w = (y - 7) / 6
+                if abs(x - (x0 + 2)) > 2.4 * w: continue
+                col = tip
+            else:
+                col = case
+            c.set(x, y, shade(col, 0.6 + 0.5 * (1 - abs(x - x0 - 1) / 4)) if not dark else shade(col, 0.5 + 0.3 * (1 - abs(x - x0 - 1) / 4)))
+    for x in range(x0, x0 + 5):
+        c.set(x, 26, shade(case, 0.7))
+
+
+def contender_round(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _cartridge(c, 9)
+    _cartridge(c, 17)
+    c.outline(OUTLINE)
+    return c
+
+
+def origin_bullet(size=32) -> Canvas:
+    """A cartridge whose bullet is pale bone, a hairline of red where it was sealed."""
+    c = Canvas(size, size)
+    _cartridge(c, 13, case="#B8A070", tip="#E8E0CC")
+    c.set(15, 13, "#C21F35"); c.set(14, 13, "#C21F35"); c.set(16, 13, "#C21F35")
+    c.outline(OUTLINE)
+    c.sparkle(22, 7, "#E8E0CC")
+    return c
+
 
 def cinnabar_ore(deepslate=False) -> Canvas:
     from bb_client import vanilla_texture
@@ -310,6 +366,9 @@ ICONS = {
     "item/kirei_azoth_sword": kirei_azoth_sword,
     "item/rins_pendant": rins_pendant,
     "item/spent_pendant": spent_pendant,
+    "item/thompson_contender": thompson_contender,
+    "item/contender_round": contender_round,
+    "item/origin_bullet": origin_bullet,
     "block/dragon_bone_side": dragon_bone_side,
     "block/dragon_bone_top": dragon_bone_top,
     "block/dragon_bone_bricks": dragon_bone_bricks,

@@ -156,6 +156,11 @@ public final class ModItems {
     public static final DeferredItem<com.fatemagecraft.mysticcode.RinsPendantItem> RINS_PENDANT = ITEMS.registerItem("rins_pendant",
             com.fatemagecraft.mysticcode.RinsPendantItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<Item> SPENT_PENDANT = ITEMS.registerSimpleItem("spent_pendant", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    // ---- Kiritsugu's Thompson Contender ----
+    public static final DeferredItem<com.fatemagecraft.mysticcode.ThompsonContenderItem> THOMPSON_CONTENDER = ITEMS.registerItem("thompson_contender",
+            com.fatemagecraft.mysticcode.ThompsonContenderItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> CONTENDER_ROUND = ITEMS.registerSimpleItem("contender_round");
+    public static final DeferredItem<Item> ORIGIN_BULLET_ITEM = ITEMS.registerSimpleItem("origin_bullet", p -> p.stacksTo(66).rarity(Rarity.EPIC));
     public static final DeferredItem<?> CINNABAR_ORE = block(ModBlocks.CINNABAR_ORE);
     public static final DeferredItem<?> DEEPSLATE_CINNABAR_ORE = block(ModBlocks.DEEPSLATE_CINNABAR_ORE);
     public static final DeferredItem<?> DRAGON_BONE = block(ModBlocks.DRAGON_BONE);
@@ -214,7 +219,7 @@ public final class ModItems {
         list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, SPINE_WORM, ALCHEMY_NOTES, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON, SOUL_WORM));
         list.addAll(List.of(CINNABAR, MERCURY, BLOOD_VIAL, BONE_CHALK, ETHER_CLUMP_FRAGMENT, ANIMAL_EYEBALL, CINNABAR_ORE, DEEPSLATE_CINNABAR_ORE, DRAGON_BONE,
                 DRAGON_BONE_BRICKS, DRAGON_BONE_BRICK_STAIRS, DRAGON_BONE_BRICK_SLAB, JEWEL_PENDULUM,
-                TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT));
+                TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT, THOMPSON_CONTENDER, CONTENDER_ROUND, ORIGIN_BULLET_ITEM));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

@@ -650,5 +650,15 @@
   "message.fatemagecraft.azoth_crumbles": "The Azoth Sword crumbles to dust",
   "message.fatemagecraft.pendant_not_full": "The pendant must be full to rebuild a life",
   "message.fatemagecraft.pendant_not_dying": "Only a life on the edge of death can be called back",
-  "message.fatemagecraft.pendant_spent": "Ten years of prana pour out; the pendant is an ordinary jewel now"
+  "message.fatemagecraft.pendant_spent": "Ten years of prana pour out; the pendant is an ordinary jewel now",
+  "item.fatemagecraft.thompson_contender": "Thompson Contender",
+  "item.fatemagecraft.contender_round": ".30-06 Round",
+  "item.fatemagecraft.origin_bullet": "Origin Bullet",
+  "tooltip.fatemagecraft.contender_empty": "Chamber empty: use to load",
+  "tooltip.fatemagecraft.contender_round": "Loaded: a .30-06 round",
+  "tooltip.fatemagecraft.contender_origin": "Loaded: an Origin Bullet",
+  "message.fatemagecraft.contender_no_rounds": "No rounds to load",
+  "message.fatemagecraft.ribs_wrong_origin": "Only a magus whose Origin is Severing and Binding can seal it into bullets",
+  "message.fatemagecraft.ribs_taken": "Your ribs were given up once; there are no more to give",
+  "message.fatemagecraft.ribs_sealed": "Your ribs are ground to dust and sealed into sixty-six bullets"
 }

@@ -33,6 +33,8 @@ public final class MysticCodeGameTests {
         TESTS.register("tohsaka_jewel_staff", () -> TestArena.arena(MysticCodeGameTests::jewelStaff));
         TESTS.register("tohsaka_azoth_sword", () -> TestArena.arena(MysticCodeGameTests::azothSword));
         TESTS.register("tohsaka_pendant", () -> TestArena.arena(MysticCodeGameTests::pendant));
+        TESTS.register("contender_fires", () -> TestArena.arena(MysticCodeGameTests::contenderFires));
+        TESTS.register("contender_rib_ritual", () -> TestArena.arena(MysticCodeGameTests::ribRitual));
     }
 
     public static void register(IEventBus modBus) {
@@ -182,6 +184,52 @@ public final class MysticCodeGameTests {
         h.assertTrue(com.fatemagecraft.mysticcode.RinsPendantItem.save(p, InteractionHand.MAIN_HAND, villager), "full, it calls back a dying life");
         h.assertTrue(villager.getHealth() == villager.getMaxHealth() && p.getMainHandItem().is(ModItems.SPENT_PENDANT.get()),
                 "made whole, and the pendant is spent");
+        h.succeed();
+    }
+
+    private static void contenderFires(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 0.5);   // faces +Z
+        ItemStack gun = new ItemStack(ModItems.THOMPSON_CONTENDER.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        h.assertTrue(!com.fatemagecraft.mysticcode.ThompsonContenderItem.load(p, InteractionHand.MAIN_HAND), "nothing to load");
+        p.getInventory().add(new ItemStack(ModItems.CONTENDER_ROUND.get(), 2));
+        h.assertTrue(com.fatemagecraft.mysticcode.ThompsonContenderItem.load(p, InteractionHand.MAIN_HAND)
+                && com.fatemagecraft.mysticcode.ThompsonContenderItem.chamber(gun) == com.fatemagecraft.mysticcode.ThompsonContenderItem.ROUND, "a round is chambered");
+        var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 6));
+        zombie.snapTo(p.getX(), p.getY(), p.getZ() + 5, 0, 0);
+        float hp = zombie.getHealth();
+        h.assertTrue(com.fatemagecraft.mysticcode.ThompsonContenderItem.fire(p, gun) && zombie.getHealth() < hp, "the shot strikes: " + zombie.getHealth());
+        h.assertTrue(com.fatemagecraft.mysticcode.ThompsonContenderItem.chamber(gun) == com.fatemagecraft.mysticcode.ThompsonContenderItem.EMPTY, "single shot: the chamber is empty again");
+
+        // an Origin Bullet in the other hand is loaded first, and cuts a defending magus's circuits
+        zombie.discard();
+        ServerPlayer victim = magus(h, 1.5, 6.5);
+        victim.snapTo(p.getX(), p.getY(), p.getZ() + 5, 0, 0);
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.ORIGIN_BULLET_ITEM.get()));
+        com.fatemagecraft.mysticcode.ThompsonContenderItem.load(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(com.fatemagecraft.mysticcode.ThompsonContenderItem.chamber(gun) == com.fatemagecraft.mysticcode.ThompsonContenderItem.ORIGIN
+                && p.getOffhandItem().isEmpty(), "the Origin Bullet is chambered");
+        com.fatemagecraft.mysticcode.ThompsonContenderItem.fire(p, gun);
+        h.assertTrue(!ModAttachments.get(victim).circuitsActive(), "the magus's circuits are cut and bound back");
+        h.succeed();
+    }
+
+    private static void ribRitual(GameTestHelper h) {
+        ServerPlayer p = magus(h, 0.5, 0.5);
+        h.setBlock(new net.minecraft.core.BlockPos(0, 1, 0), com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get());
+        p.setShiftKeyDown(true);
+        h.assertTrue(com.fatemagecraft.mysticcode.OriginBullets.applies(p), "a sneaking vial in a circle is the rite");
+        ItemStack vial = BloodVialItem.of(10);
+        h.assertTrue(!com.fatemagecraft.mysticcode.OriginBullets.ritual(p, vial), "another Origin cannot make them");
+        ModAttachments.get(p).setOrigin(com.fatemagecraft.magus.Origin.SEVERING_AND_BINDING);
+        float max = p.getMaxHealth();
+        h.assertTrue(com.fatemagecraft.mysticcode.OriginBullets.ritual(p, vial), "Severing and Binding seals its ribs into bullets");
+        int bullets = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++)
+            if (p.getInventory().getItem(i).is(ModItems.ORIGIN_BULLET_ITEM.get())) bullets += p.getInventory().getItem(i).getCount();
+        h.assertTrue(bullets == com.fatemagecraft.mysticcode.OriginBullets.BULLETS, "sixty-six of them: " + bullets);
+        h.assertTrue(p.getMaxHealth() == max + com.fatemagecraft.mysticcode.OriginBullets.RIB_HEALTH, "the ribs are gone for good");
+        h.assertTrue(!com.fatemagecraft.mysticcode.OriginBullets.ritual(p, BloodVialItem.of(10)), "and there are no more to give");
         h.succeed();
     }
 }

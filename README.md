@@ -551,6 +551,16 @@ Left out: mercury magic circles (no canon), Holy Shroud banners (canon shrouds a
 
 Gap-fills: every capacity and number, the halved Aria, the release on a sneaking stab, which kills crumble the sword, the pendant's threshold, all recipes, and the jewels' red (the wiki text gives no colour; the anime's).
 
+### The Thompson Contender and the Origin Bullets
+
+After the wiki's "Thompson Contender" (Origin Bullet redirects there) and "Kiritsugu Emiya" pages.
+
+- **Thompson Contender:** a break-open single-shot pistol in .30-06 with walnut grip and forearm. Use it empty to break it open and chamber one round: the one in your other hand first, then a **.30-06 Round** (copper, gunpowder and an iron nugget, makes 4), then an Origin Bullet. Use it loaded to fire 64 blocks: a round hits for 12, and the chamber is empty again.
+- **Origin Bullets:** Kiritsugu's first and second ribs on both sides were ground to dust, condensed with a craft that preserves his soul, and sealed as the cores of 66 bullets. In the mod a magus whose Origin is **Severing and Binding** (the user's gap-fill: no one else can) sneak-uses a Vial of Blood standing in a Ritual Circle with open circuits. The ribs are gone for good (4 max health, permanently), and the 66 bullets are all there will ever be; the rite cannot be done twice.
+- Fired from the Contender, an Origin Bullet strikes as the Origin's own craft: a magus defending with magecraft has their circuits "severed" and "bound" back useless (the more prana in them, the worse), and anything else takes a Severed wound that will not heal. The Origin's signature craft stays as it was.
+
+Gap-fills: the trigger and health cost of the rite, every number, the loading order, both recipes. Kiritsugu's Time Alteration (Double Accel) still waits with Time Alteration.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
