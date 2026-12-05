@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GMG",
+    "EGE",
+    "BBB"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "M": "fatemagecraft:mercury",
+    "E": "fatemagecraft:ether_clump_fragment",
+    "B": "minecraft:gold_block"
+  },
+  "result": {
+    "id": "fatemagecraft:energy_reactor"
+  }
+}

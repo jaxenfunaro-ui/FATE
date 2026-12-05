@@ -35,6 +35,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.material.JewelPendulumBlockEntity>> JEWEL_PENDULUM =
             TYPES.register("jewel_pendulum", () -> new BlockEntityType<>(com.fatemagecraft.material.JewelPendulumBlockEntity::new, ModBlocks.JEWEL_PENDULUM.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.fatemagecraft.association.EnergyReactorBlockEntity>> ENERGY_REACTOR =
+            TYPES.register("energy_reactor", () -> new BlockEntityType<>(com.fatemagecraft.association.EnergyReactorBlockEntity::new, ModBlocks.ENERGY_REACTOR.get()));
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
     }

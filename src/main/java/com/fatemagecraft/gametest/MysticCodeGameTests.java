@@ -35,6 +35,10 @@ public final class MysticCodeGameTests {
         TESTS.register("tohsaka_pendant", () -> TestArena.arena(MysticCodeGameTests::pendant));
         TESTS.register("contender_fires", () -> TestArena.arena(MysticCodeGameTests::contenderFires));
         TESTS.register("contender_rib_ritual", () -> TestArena.arena(MysticCodeGameTests::ribRitual));
+        TESTS.register("church_holy_shrouds", () -> TestArena.arena(MysticCodeGameTests::holyShrouds));
+        TESTS.register("enforcer_fragarach", () -> TestArena.arena(MysticCodeGameTests::fragarach));
+        TESTS.register("lords_energy_reactor", () -> TestArena.arena(MysticCodeGameTests::energyReactor));
+        TESTS.register("lords_gemini", () -> TestArena.arena(MysticCodeGameTests::gemini));
     }
 
     public static void register(IEventBus modBus) {
@@ -230,6 +234,114 @@ public final class MysticCodeGameTests {
         h.assertTrue(bullets == com.fatemagecraft.mysticcode.OriginBullets.BULLETS, "sixty-six of them: " + bullets);
         h.assertTrue(p.getMaxHealth() == max + com.fatemagecraft.mysticcode.OriginBullets.RIB_HEALTH, "the ribs are gone for good");
         h.assertTrue(!com.fatemagecraft.mysticcode.OriginBullets.ritual(p, BloodVialItem.of(10)), "and there are no more to give");
+        h.succeed();
+    }
+
+    private static void grand(ServerPlayer p) {
+        p.setData(ModAttachments.ASSOCIATION, com.fatemagecraft.association.Admission.state(p)
+                .withRank(com.fatemagecraft.association.MagusRank.GRAND));
+    }
+
+    private static void holyShrouds(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 0.5);
+        var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 4));
+        var witch = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.WITCH, new net.minecraft.core.BlockPos(4, 1, 4));
+        h.assertTrue(com.fatemagecraft.mysticcode.HolyShroudItem.bind(p, zombie) && zombie.hasEffect(com.fatemagecraft.registry.ModEffects.SHROUD_BOUND),
+                "Magdalene binds a man");
+        h.assertTrue(!com.fatemagecraft.mysticcode.HolyShroudItem.bind(p, witch) && !witch.hasEffect(com.fatemagecraft.registry.ModEffects.SHROUD_BOUND),
+                "and slides off a woman");
+
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 1));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHROUD_OF_MARTIN.get()));
+        com.fatemagecraft.mysticcode.HolyShroudItem.martinTick(p);
+        h.assertTrue(!p.hasEffect(net.minecraft.world.effect.MobEffects.POISON) && com.fatemagecraft.mysticcode.HolyShroudItem.hasSealed(p),
+                "Martin seals the poison away");
+        p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        com.fatemagecraft.mysticcode.HolyShroudItem.martinTick(p);
+        var back = p.getEffect(net.minecraft.world.effect.MobEffects.POISON);
+        h.assertTrue(back != null && back.getDuration() == 200 && back.getAmplifier() == 1, "put away, it returns as it was");
+        h.succeed();
+    }
+
+    private static void fragarach(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 0.5);
+        var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 3));
+        p.getInventory().setItem(0, new ItemStack(ModItems.FRAGARACH.get(), 2));
+        ItemStack balls = p.getInventory().getItem(0);
+        h.assertTrue(!com.fatemagecraft.mysticcode.FragarachItem.answer(p, zombie, 20), "an unprimed ball answers nothing");
+        h.assertTrue(com.fatemagecraft.mysticcode.FragarachItem.prime(p, balls), "it rises, primed");
+        h.assertTrue(!com.fatemagecraft.mysticcode.FragarachItem.answer(p, zombie, 4), "a slight blow is not their strongest");
+        float hp = p.getHealth();
+        h.assertTrue(com.fatemagecraft.mysticcode.FragarachItem.answer(p, zombie, 15), "the strongest blow is answered");
+        h.assertTrue(!zombie.isAlive() && com.fatemagecraft.mysticcode.FragarachItem.primedIn(p) == null, "through the heart; the ball is spent");
+        h.assertTrue(p.getHealth() == hp - com.fatemagecraft.mysticcode.FragarachItem.BURN, "and the hand burns");
+
+        // made at home: an unworked ball laid on a pedestal in its maker's Workshop for a month
+        var rel = new net.minecraft.core.BlockPos(4, 1, 4);
+        h.setBlock(rel, com.fatemagecraft.registry.ModBlocks.WORKSHOP_CORE.get());
+        var ws = (com.fatemagecraft.field.WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        var ped = h.absolutePos(new net.minecraft.core.BlockPos(6, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(p, ws);
+            ItemStack ball = new ItemStack(ModItems.UNWORKED_FRAGARACH.get());
+            com.fatemagecraft.mysticcode.FragarachItem.laid(p, ball);
+            h.assertTrue(com.fatemagecraft.mysticcode.FragarachItem.takenUp(h.getLevel(), ped, ball.copy()).is(ModItems.UNWORKED_FRAGARACH.get()),
+                    "taken up at once, it is still unworked");
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, ball,
+                    t -> t.putLong("laid_at", h.getLevel().getGameTime() - com.fatemagecraft.mysticcode.FragarachItem.RIPEN_TICKS));
+            h.assertTrue(com.fatemagecraft.mysticcode.FragarachItem.takenUp(h.getLevel(), ped, ball.copy()).is(ModItems.FRAGARACH.get()),
+                    "a month in its maker's Workshop makes it Fragarach");
+            h.assertTrue(com.fatemagecraft.mysticcode.FragarachItem.takenUp(h.getLevel(), h.absolutePos(new net.minecraft.core.BlockPos(40, 1, 40)), ball.copy())
+                    .is(ModItems.UNWORKED_FRAGARACH.get()), "but not outside it");
+            h.succeed();
+        });
+    }
+
+    private static void energyReactor(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 0.5);
+        var level = h.getLevel();
+        var wsRel = new net.minecraft.core.BlockPos(4, 1, 4);
+        h.setBlock(wsRel, com.fatemagecraft.registry.ModBlocks.WORKSHOP_CORE.get());
+        var ws = (com.fatemagecraft.field.WorkshopBlockEntity) level.getBlockEntity(h.absolutePos(wsRel));
+        var fRel = new net.minecraft.core.BlockPos(6, 1, 4);
+        h.setBlock(fRel, com.fatemagecraft.registry.ModBlocks.BOUNDED_FIELD_STONE.get());
+        var field = (com.fatemagecraft.field.BoundedFieldBlockEntity) level.getBlockEntity(h.absolutePos(fRel));
+        var rRel = new net.minecraft.core.BlockPos(2, 1, 4);
+        h.setBlock(rRel, com.fatemagecraft.registry.ModBlocks.ENERGY_REACTOR.get());
+        var reactor = (com.fatemagecraft.association.EnergyReactorBlockEntity) level.getBlockEntity(h.absolutePos(rRel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(p, ws);
+            field.claim(p);
+            reactor.claim(p);
+            field.setPrana(0);
+            reactor.pour(level);
+            h.assertTrue(field.prana() == 0 && !reactor.working(level), "below the Grand rank it is still");
+            grand(p);
+            reactor.pour(level);
+            h.assertTrue(field.prana() >= com.fatemagecraft.association.EnergyReactorBlockEntity.POUR - 0.01f && reactor.working(level),
+                    "for a Lord in their Workshop it feeds the fields: " + field.prana());
+            h.succeed();
+        });
+    }
+
+    private static void gemini(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 0.5);
+        ItemStack gemini = new ItemStack(ModItems.GEMINI.get());
+        ItemStack dagger = new ItemStack(ModItems.AZOTH_DAGGER.get());
+        h.assertTrue(com.fatemagecraft.association.GeminiItem.analyse(p, gemini, dagger), "it analyses the dagger");
+        h.assertTrue(!com.fatemagecraft.association.GeminiItem.copy(p, gemini), "without materials it makes nothing");
+        p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.getInventory().add(new ItemStack(ModItems.RUBY.get()));
+        p.getInventory().add(new ItemStack(Items.GOLD_INGOT));
+        p.getInventory().add(BloodVialItem.of(5));
+        p.giveExperienceLevels(5);
+        h.assertTrue(com.fatemagecraft.association.GeminiItem.copy(p, gemini), "with the materials, blood and levels, a copy");
+        int daggers = 0, iron = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            if (p.getInventory().getItem(i).is(ModItems.AZOTH_DAGGER.get())) daggers++;
+            if (p.getInventory().getItem(i).is(Items.IRON_INGOT)) iron++;
+        }
+        h.assertTrue(daggers == 1 && iron == 0 && p.experienceLevel == 2, "the materials are spent: " + daggers + " " + iron + " " + p.experienceLevel);
         h.succeed();
     }
 }

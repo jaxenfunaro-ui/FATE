@@ -88,4 +88,11 @@ public class Enforcer extends PathfinderMob implements RangedAttackMob, com.geck
     public com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return geoCache;
     }
+
+    /** Enforcers now and then carry Fragarach, as Bazett did [gap-fill: the chance]. */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (getRandom().nextFloat() < 0.05f) spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.FRAGARACH.get()));
+    }
 }

@@ -347,6 +347,99 @@ def origin_bullet(size=32) -> Canvas:
     c.sparkle(22, 7, "#E8E0CC")
     return c
 
+# ---- Church and Association codes (step 5) ----
+
+def _cloth(c: Canvas, base, dark, light):
+    """A folded length of cloth, draped in a loose S [shroud looks: red, from the wiki's images]."""
+    rnd = random.Random(9)
+    for y in range(4, 29):
+        sway = 3 * math.sin(y / 5)
+        x0, x1 = int(9 + sway), int(23 + sway * 0.6)
+        for x in range(x0, x1):
+            fold = 0.5 + 0.5 * math.sin((x - x0) * 0.9 + y * 0.15)
+            c.set(x, y, mix(dark, light, fold))
+    for x in range(8, 25):
+        if rnd.random() < 0.5: c.set(x, 29, dark)
+    c.outline(OUTLINE)
+
+
+def shroud_of_magdalene(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _cloth(c, "#B0142A", "#6A0816", "#E2364C")
+    return c
+
+
+def shroud_of_martin(size=32) -> Canvas:
+    """Martin's red wrapping, here rolled as a bandage."""
+    c = Canvas(size, size)
+    _cloth(c, "#9A1C24", "#5A0C12", "#C8404A")
+    for y in range(6, 28, 4):
+        for x in range(9, 25):
+            if c.get(x, y) and c.get(x, y)[0] != OUTLINE: c.set(x, y, "#4A0A10")
+    return c
+
+
+def _lead_ball(c: Canvas, cx, cy, r, glow=False):
+    def col(dx, dy, d):
+        t = max(0.0, 1 - math.hypot(dx + r * 0.35, dy + r * 0.35) / (r * 1.6))
+        return mix("#4A4C52", "#C8CAD0", t)
+    _disc(c, cx, cy, r, col)
+
+
+def fragarach(size=32) -> Canvas:
+    """The grey lead ball, a spark of the blade it becomes at its rim [wiki: shot-put sized, grey]."""
+    c = Canvas(size, size)
+    _lead_ball(c, 16, 17, 10)
+    c.outline(OUTLINE)
+    c.sparkle(24, 7, "#F4E9A0", arm=2)
+    return c
+
+
+def unworked_fragarach(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _lead_ball(c, 16, 17, 10)
+    rnd = random.Random(4)
+    for _ in range(14):
+        x, y = 16 + rnd.randint(-7, 5), 17 + rnd.randint(-2, 8)
+        if c.get(x, y): c.set(x, y, "#7A1420")
+    c.outline(OUTLINE)
+    return c
+
+
+def gemini(size=32) -> Canvas:
+    """A battered suitcase, opened on old machinery and two glass tubes of blood [wiki: old machinery in a suitcase]."""
+    c = Canvas(size, size)
+    for y in range(8, 28):
+        for x in range(3, 29):
+            c.set(x, y, mix("#3A2416", "#6A4426", (y - 8) / 20 * 0.6 + 0.2))
+    for y in range(11, 25):
+        for x in range(6, 26):
+            c.set(x, y, mix("#5A5C62", "#9A9CA6", ((x * 3 + y) % 7) / 7))
+    for tx in (10, 20):
+        for y in range(12, 24):
+            c.set(tx, y, "#C8E4EA"); c.set(tx + 1, y, "#C8E4EA")
+            if y > 16: c.set(tx, y, "#B0142A"); c.set(tx + 1, y, "#8A0E1E")
+    for p in c.line((14, 14), (17, 21), width=2):
+        c.set(*p, "#C8A040")
+    for x in range(12, 20):
+        c.set(x, 6, "#2A1A10"); c.set(x, 7, "#2A1A10")
+    c.outline(OUTLINE)
+    return c
+
+
+def energy_reactor(size=32) -> Canvas:
+    """The reactor's atlas: brass, glass, the Ether Clump's light, dark iron [gap-fill: canon gives no look]."""
+    c = Canvas(size, size)
+    h = size // 2
+    for y in range(h):
+        for x in range(h):
+            c.set(x, y, mix("#8A6A1E", "#E8C860", (h - y + x) / (2 * h)))
+            c.set(x + h, y, "#D8F0FF", 90 if (x + y) % 6 else 170)
+            d = math.hypot(x - 7.5, y - 7.5) / 8
+            c.set(x, y + h, mix("#FFFFFF", mix("#9C7CFF", "#6FE8F0", (x + y) / 30), min(1, d * 1.4)))
+            c.set(x + h, y + h, mix("#22242A", "#3A3E46", (x % 3) / 3))
+    return c
+
 
 def cinnabar_ore(deepslate=False) -> Canvas:
     from bb_client import vanilla_texture
@@ -369,6 +462,12 @@ ICONS = {
     "item/thompson_contender": thompson_contender,
     "item/contender_round": contender_round,
     "item/origin_bullet": origin_bullet,
+    "item/shroud_of_magdalene": shroud_of_magdalene,
+    "item/shroud_of_martin": shroud_of_martin,
+    "item/fragarach": fragarach,
+    "item/unworked_fragarach": unworked_fragarach,
+    "item/gemini": gemini,
+    "block/energy_reactor": energy_reactor,
     "block/dragon_bone_side": dragon_bone_side,
     "block/dragon_bone_top": dragon_bone_top,
     "block/dragon_bone_bricks": dragon_bone_bricks,

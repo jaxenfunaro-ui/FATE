@@ -48,7 +48,9 @@ public class RitualPedestalBlock extends BaseEntityBlock {
         if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof RitualPedestalBlockEntity be) || !be.item().isEmpty())
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
-            be.setItem(stack.copyWithCount(1));
+            ItemStack laid = stack.copyWithCount(1);
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.fatemagecraft.mysticcode.FragarachItem.laid(sp, laid);
+            be.setItem(laid);
             stack.consume(1, player);
             level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 0.8f, 1.2f);
         }
@@ -59,7 +61,9 @@ public class RitualPedestalBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof RitualPedestalBlockEntity be) || be.item().isEmpty()) return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            player.getInventory().placeItemBackInInventory(be.item(), net.minecraft.util.Prediction.SERVER_ONLY);
+            ItemStack out = level instanceof net.minecraft.server.level.ServerLevel sl
+                    ? com.fatemagecraft.mysticcode.FragarachItem.takenUp(sl, pos, be.item()) : be.item();
+            player.getInventory().placeItemBackInInventory(out, net.minecraft.util.Prediction.SERVER_ONLY);
             be.setItem(ItemStack.EMPTY);
             level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 0.8f, 1f);
         }

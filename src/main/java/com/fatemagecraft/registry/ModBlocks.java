@@ -91,6 +91,11 @@ public final class ModBlocks {
             "jewel_pendulum", com.fatemagecraft.material.JewelPendulumBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).noOcclusion().lightLevel(s -> 0));
 
+    /** One of the El-Melloi Supreme Mystic Code's three Magical Energy Reactors [gap-fill: its look]. */
+    public static final DeferredBlock<com.fatemagecraft.association.EnergyReactorBlock> ENERGY_REACTOR = BLOCKS.registerBlock(
+            "energy_reactor", com.fatemagecraft.association.EnergyReactorBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 10));
+
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),
                 () -> BlockBehaviour.Properties.ofFullCopy(copy).noOcclusion()

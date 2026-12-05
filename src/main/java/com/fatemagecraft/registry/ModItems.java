@@ -161,6 +161,17 @@ public final class ModItems {
             com.fatemagecraft.mysticcode.ThompsonContenderItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<Item> CONTENDER_ROUND = ITEMS.registerSimpleItem("contender_round");
     public static final DeferredItem<Item> ORIGIN_BULLET_ITEM = ITEMS.registerSimpleItem("origin_bullet", p -> p.stacksTo(66).rarity(Rarity.EPIC));
+    // ---- Church and Association codes ----
+    public static final DeferredItem<com.fatemagecraft.mysticcode.HolyShroudItem> SHROUD_OF_MAGDALENE = ITEMS.registerItem("shroud_of_magdalene",
+            p -> new com.fatemagecraft.mysticcode.HolyShroudItem(com.fatemagecraft.mysticcode.HolyShroudItem.Kind.MAGDALENE, p), p -> p.stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.HolyShroudItem> SHROUD_OF_MARTIN = ITEMS.registerItem("shroud_of_martin",
+            p -> new com.fatemagecraft.mysticcode.HolyShroudItem(com.fatemagecraft.mysticcode.HolyShroudItem.Kind.MARTIN, p), p -> p.stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.FragarachItem> FRAGARACH = ITEMS.registerItem("fragarach",
+            com.fatemagecraft.mysticcode.FragarachItem::new, p -> p.stacksTo(5).rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> UNWORKED_FRAGARACH = ITEMS.registerSimpleItem("unworked_fragarach", p -> p.stacksTo(5));
+    public static final DeferredItem<com.fatemagecraft.association.GeminiItem> GEMINI = ITEMS.registerItem("gemini",
+            com.fatemagecraft.association.GeminiItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<?> ENERGY_REACTOR = block(ModBlocks.ENERGY_REACTOR);
     public static final DeferredItem<?> CINNABAR_ORE = block(ModBlocks.CINNABAR_ORE);
     public static final DeferredItem<?> DEEPSLATE_CINNABAR_ORE = block(ModBlocks.DEEPSLATE_CINNABAR_ORE);
     public static final DeferredItem<?> DRAGON_BONE = block(ModBlocks.DRAGON_BONE);
@@ -219,7 +230,8 @@ public final class ModItems {
         list.addAll(List.of(CREST_WORM, HEALING_WORM, LUST_WORM, SPINE_WORM, ALCHEMY_NOTES, WORM_JAR, WORM_PIT, WORM_COCOON, GIANT_WORM_COCOON, SOUL_WORM));
         list.addAll(List.of(CINNABAR, MERCURY, BLOOD_VIAL, BONE_CHALK, ETHER_CLUMP_FRAGMENT, ANIMAL_EYEBALL, CINNABAR_ORE, DEEPSLATE_CINNABAR_ORE, DRAGON_BONE,
                 DRAGON_BONE_BRICKS, DRAGON_BONE_BRICK_STAIRS, DRAGON_BONE_BRICK_SLAB, JEWEL_PENDULUM,
-                TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT, THOMPSON_CONTENDER, CONTENDER_ROUND, ORIGIN_BULLET_ITEM));
+                TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT, THOMPSON_CONTENDER, CONTENDER_ROUND, ORIGIN_BULLET_ITEM,
+                SHROUD_OF_MAGDALENE, SHROUD_OF_MARTIN, FRAGARACH, UNWORKED_FRAGARACH, GEMINI, ENERGY_REACTOR));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

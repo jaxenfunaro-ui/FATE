@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "fatemagecraft:blood_vial"
+  ],
+  "result": {
+    "id": "fatemagecraft:unworked_fragarach"
+  }
+}

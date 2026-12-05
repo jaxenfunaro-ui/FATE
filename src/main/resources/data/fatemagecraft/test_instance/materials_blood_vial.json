@@ -3,6 +3,6 @@
   "function": "fatemagecraft:materials_blood_vial",
   "environment": "minecraft:default",
   "structure": "minecraft:empty",
-  "max_ticks": 500,
+  "max_ticks": 1000,
   "padding": 32
 }
