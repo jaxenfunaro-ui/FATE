@@ -62,6 +62,23 @@ public class ChurchPiece extends GroundedPiece {
         super(ModStructures.CHURCH_PIECE.get(), tag);
     }
 
+    /**
+     * Three churches, picked from the position: the plan's white Fuyuki Church, a weathered grey
+     * stone church gone to moss, and a warm sandstone one (the Church stands the world over). The
+     * two others are gap-fills.
+     */
+    private static final java.util.List<java.util.Map<Block, Block>> STONES = java.util.List.of(java.util.Map.of(),
+            java.util.Map.of(Blocks.CALCITE, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICK_STAIRS, Blocks.MOSSY_STONE_BRICK_STAIRS,
+                    Blocks.POLISHED_DIORITE, Blocks.POLISHED_ANDESITE, Blocks.POLISHED_DIORITE_STAIRS, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.DIORITE_WALL, Blocks.ANDESITE_WALL),
+            java.util.Map.of(Blocks.CALCITE, Blocks.SMOOTH_SANDSTONE, Blocks.STONE_BRICKS, Blocks.CUT_SANDSTONE, Blocks.STONE_BRICK_STAIRS, Blocks.SANDSTONE_STAIRS,
+                    Blocks.CHISELED_STONE_BRICKS, Blocks.CHISELED_SANDSTONE, Blocks.CRACKED_STONE_BRICKS, Blocks.SANDSTONE, Blocks.MOSSY_STONE_BRICKS, Blocks.SANDSTONE,
+                    Blocks.POLISHED_DIORITE, Blocks.SMOOTH_SANDSTONE, Blocks.POLISHED_DIORITE_STAIRS, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.DIORITE_WALL, Blocks.SANDSTONE_WALL));
+
+    @Override
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        return swap(s, STONES.get(variant(STONES.size())));
+    }
+
     // ---- block helpers (local facings; placeBlock mirrors and rotates them) ----
 
     private void box(WorldGenLevel l, BoundingBox bb, int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) {

@@ -54,6 +54,20 @@ public class BranchChapterPiece extends GroundedPiece {
         super(ModStructures.BRANCH_CHAPTER_PIECE.get(), tag);
     }
 
+    /**
+     * Three offices, picked from the position: the plan's grey stone, London red brick with stone
+     * dressings, and sandstone. The two others are gap-fills.
+     */
+    private static final java.util.List<java.util.Map<Block, Block>> FRONTS = java.util.List.of(java.util.Map.of(),
+            java.util.Map.of(Blocks.STONE_BRICKS, Blocks.BRICKS, Blocks.STONE_BRICK_STAIRS, Blocks.BRICK_STAIRS),
+            java.util.Map.of(Blocks.STONE_BRICKS, Blocks.CUT_SANDSTONE, Blocks.STONE_BRICK_STAIRS, Blocks.SANDSTONE_STAIRS,
+                    Blocks.CHISELED_STONE_BRICKS, Blocks.CHISELED_SANDSTONE, Blocks.POLISHED_ANDESITE, Blocks.SMOOTH_SANDSTONE));
+
+    @Override
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        return swap(s, FRONTS.get(variant(FRONTS.size())));
+    }
+
     // ---- helpers (local facings; placeBlock mirrors and rotates them) ----
 
     private void box(WorldGenLevel l, BoundingBox bb, int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) {

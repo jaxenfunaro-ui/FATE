@@ -57,11 +57,14 @@ public class CampusStructure extends Structure {
         place(add, site, y, TownPiece.Kind.SHOPS, Direction.WEST, 66, 1);
         place(add, site, y, TownPiece.Kind.RESEARCH, Direction.SOUTH, 4, 2);
         place(add, site, y, TownPiece.Kind.MODERN, Direction.SOUTH, far + 2, 4);
-        place(add, site, y, TownPiece.Kind.LIBRARY, Direction.EAST, 2, 40);
-        place(add, site, y, TownPiece.Kind.DINING, Direction.WEST, far, 40);
+        // three plans, picked from the site (gap-fills): as laid out; the library and the dining hall
+        // trading sides; and that with the north row's laboratories and colleges trading places too
+        int v = com.fatemagecraft.util.GroundedPiece.variant(x, z, 3);
+        place(add, site, y, v == 0 ? TownPiece.Kind.LIBRARY : TownPiece.Kind.DINING, Direction.EAST, 2, 40);
+        place(add, site, y, v == 0 ? TownPiece.Kind.DINING : TownPiece.Kind.LIBRARY, Direction.WEST, far, 40);
         place(add, site, y, TownPiece.Kind.COLLEGE, Direction.NORTH, 34, far + 2);
-        place(add, site, y, TownPiece.Kind.COLLEGE, Direction.NORTH, 66, far + 2);
-        place(add, site, y, TownPiece.Kind.RESEARCH, Direction.NORTH, 4, far + 2);
+        place(add, site, y, v == 2 ? TownPiece.Kind.RESEARCH : TownPiece.Kind.COLLEGE, Direction.NORTH, 66, far + 2);
+        place(add, site, y, v == 2 ? TownPiece.Kind.COLLEGE : TownPiece.Kind.RESEARCH, Direction.NORTH, 4, far + 2);
     }
 
     /** A building whose front faces {@code front} (site-local), its corner at site-local (lx, lz). */

@@ -58,6 +58,24 @@ public class LairPiece extends GroundedPiece {
         super(ModStructures.LAIR_PIECE.get(), tag);
     }
 
+    /**
+     * Three keeps, picked from the lair's position: the plan's deepslate, black blackstone, and a grey
+     * stone keep gone to moss, since canon's Dead Apostles "make things appear not out of the
+     * ordinary" (TYPE-MOON wiki, "Dead Apostle"). All three are gap-fills.
+     */
+    private static final java.util.List<java.util.Map<Block, Block>> KEEPS = java.util.List.of(java.util.Map.of(),
+            java.util.Map.of(Blocks.DEEPSLATE_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS,
+                    Blocks.COBBLED_DEEPSLATE, Blocks.BLACKSTONE, Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS,
+                    Blocks.DEEPSLATE_BRICK_SLAB, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, Blocks.DEEPSLATE_BRICK_WALL, Blocks.POLISHED_BLACKSTONE_BRICK_WALL),
+            java.util.Map.of(Blocks.DEEPSLATE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.CRACKED_STONE_BRICKS,
+                    Blocks.COBBLED_DEEPSLATE, Blocks.MOSSY_STONE_BRICKS, Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.STONE_BRICK_STAIRS,
+                    Blocks.DEEPSLATE_BRICK_SLAB, Blocks.STONE_BRICK_SLAB, Blocks.DEEPSLATE_BRICK_WALL, Blocks.STONE_BRICK_WALL));
+
+    @Override
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        return swap(s, KEEPS.get(variant(KEEPS.size())));
+    }
+
     /** The lord's identity, the same from whichever chunk of the lair is built first, so its Dead know their sire. */
     public UUID lordId() {
         return Mth.createInsecureUUID(RandomSource.create(Mth.getSeed(boundingBox.minX(), 0, boundingBox.minZ())));

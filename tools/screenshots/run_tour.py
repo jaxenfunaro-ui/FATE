@@ -6,7 +6,8 @@
 
 Section names are the section("...") calls in ScreenshotTour.script(): the structures are
 zeppelin, ubw, hill, church, lair, clock_tower, albion, branch and matou; mystic_codes shows the
-Mystic Codes section.
+Mystic Codes section. `terrain` plays alone in a normal world and shows each overworld structure
+where it generated naturally; `variants` places every structure's variants side by side.
 Launches the `screenshotTour` Gradle run (game directory run-screenshots/, separate from run/),
 which creates a fresh flat world, plays client/dev/ScreenshotTour.java and quits by itself. A game
 window appears for about a minute; it needs no input. Shots are written to

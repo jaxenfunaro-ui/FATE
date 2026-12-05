@@ -48,6 +48,31 @@ public class HillOfSwordsPiece extends GroundedPiece {
     }
 
     /**
+     * The hill's three canon looks (TYPE-MOON wiki, "Unlimited Blade Works"), picked from its
+     * position: Shirou's, "bathed in twilight" (the plan's ochre earth); EMIYA's, under "a thick haze
+     * formed from embers and wisps of black smog" (soot-black earth, embers glowing in the rubble);
+     * and the Shirou of Miyu's World's "dark winter scenery with blowing snow". The blocks of each
+     * are gap-fills.
+     */
+    private static final List<java.util.Map<Block, Block>> LOOKS = List.of(java.util.Map.of(),
+            java.util.Map.of(Blocks.COARSE_DIRT, Blocks.SOUL_SOIL, Blocks.TERRACOTTA, Blocks.BLACKSTONE, Blocks.DYED_TERRACOTTA.brown(), Blocks.BASALT,
+                    Blocks.PACKED_MUD, Blocks.COBBLED_DEEPSLATE, Blocks.MUD_BRICK_SLAB, Blocks.BLACKSTONE_SLAB, Blocks.COBBLESTONE, Blocks.COBBLED_DEEPSLATE,
+                    Blocks.COBBLESTONE_SLAB, Blocks.COBBLED_DEEPSLATE_SLAB, Blocks.ANDESITE, Blocks.BLACKSTONE, Blocks.TUFF, Blocks.MAGMA_BLOCK),
+            java.util.Map.of(Blocks.COARSE_DIRT, Blocks.SNOW_BLOCK, Blocks.TERRACOTTA, Blocks.SNOW_BLOCK, Blocks.DYED_TERRACOTTA.brown(), Blocks.STONE,
+                    Blocks.PACKED_MUD, Blocks.SNOW_BLOCK, Blocks.MUD_BRICK_SLAB, Blocks.SNOW, Blocks.TUFF, Blocks.PACKED_ICE));
+
+    @Override
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        BlockState t = swap(s, LOOKS.get(variant(LOOKS.size())));
+        return t.is(Blocks.SNOW) ? t.setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 4) : t;   // a half-step of snow for the slab
+    }
+
+    /** The hill's main earth in this look (the plan's coarse dirt as placed). */
+    public Block earth() {
+        return swap(Blocks.COARSE_DIRT.defaultBlockState(), 0, 0, 0).getBlock();
+    }
+
+    /**
      * Half-blocks the mound rises above the ground at each local column (0 at the rim, flush with
      * the ground; -1 outside): a smooth swell roughened per column. Odd values end in a slab.
      */

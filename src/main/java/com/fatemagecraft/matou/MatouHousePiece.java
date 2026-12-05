@@ -67,6 +67,17 @@ public class MatouHousePiece extends GroundedPiece {
         super(ModStructures.MATOU_HOUSE_PIECE.get(), tag);
     }
 
+    /** One house in two states, picked from its position: as the plan keeps it, or overgrown (a gap-fill). */
+    private boolean overgrown() {
+        return variant(2) == 1;
+    }
+
+    @Override
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        // overgrown: the dark stone cracked here and there
+        return overgrown() && s.is(Blocks.DEEPSLATE_BRICKS) && worn(x, y, z, 4) ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState() : s;
+    }
+
     // ---- helpers (local facings; placeBlock mirrors and rotates them) ----
 
     private void box(WorldGenLevel l, BoundingBox bb, int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) {
@@ -172,9 +183,10 @@ public class MatouHousePiece extends GroundedPiece {
             placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST), x + 1, EAVES + 2, Z0, bb);
         }
         for (int[] c : new int[][]{{7, Z1 - 2}, {16, Z1 - 3}}) box(l, bb, c[0], EAVES + 2, c[1], c[0] + 1, EAVES + 7, c[1], b(Blocks.BRICKS));
-        // ivy over the front
+        // ivy over the front; overgrown, over all of it and higher
         for (int x = X0 + 1; x < X1; x++)
-            if (worn(x, 1, Z0, 3) && Math.abs(x - 11) > 2) box(l, bb, x, 1, Z0 - 1, x, 2 + Math.floorMod(x * 7, 6), Z0 - 1, b(Blocks.VINE).setValue(VineBlock.SOUTH, true));
+            if ((overgrown() || worn(x, 1, Z0, 3)) && Math.abs(x - 11) > 2)
+                box(l, bb, x, 1, Z0 - 1, x, 2 + Math.floorMod(x * 7, 6) + (overgrown() ? 3 : 0), Z0 - 1, b(Blocks.VINE).setValue(VineBlock.SOUTH, true));
     }
 
     /** The round tower at the front corner, under a conical slate roof. */

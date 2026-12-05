@@ -1004,6 +1004,40 @@ public final class ScreenshotTour {
             }
         }
 
+        // ---- every structure's variants side by side (flat world): picked from the corner, so each sits in a chunk of its own variant ----
+        section("variants");
+        if (!NORMAL_WORLD) {
+            Object[][] kinds = {   // name, span, variants
+                    {"rail_zeppelin", 122, 3}, {"hill_of_swords", 23, 3}, {"church", 24, 3}, {"dead_apostle_lair", 15, 3},
+                    {"branch_chapter", 20, 3}, {"matou_house", 25, 2}, {"clock_tower", 125, 3}};
+            int row = 1600;
+            for (Object[] kind : kinds) {
+                String name = (String) kind[0];
+                int span = (int) kind[1], n = (int) kind[2], gap = Math.max(span, 32) + 24, z = row;
+                for (int k = 0; k < n; k++) {
+                    int cx = (1600 + k * gap) >> 4, cz = z >> 4;
+                    while (com.fatemagecraft.util.GroundedPiece.variant(cx << 4, cz << 4, n) != k) cx++;
+                    int x0 = cx << 4, z0 = cz << 4, k1 = k;
+                    double mx = x0 + span / 2.0, mz = z0 + span / 2.0, far = Math.max(span, 32) * 0.7;
+                    s.add(new Step(2, () -> {
+                        cmd("forceload add " + (x0 - 16) + " " + (z0 - 16) + " " + (x0 + span + 16) + " " + (z0 + span + 16));
+                        cmd("time set noon");
+                        cmd("tp @p " + mx + " -40 " + mz);
+                    }));
+                    s.add(new Step(40, () -> {
+                        cmd("place structure fatemagecraft:" + name + " " + (x0 + 1) + " -60 " + (z0 + 1));
+                        cmd("tp @p " + (mx + far) + " " + (-60 + far * 0.6 + 6) + " " + (mz + far) + " facing " + mx + " -54 " + mz);
+                        onServer(sp -> {
+                            sp.getAbilities().flying = true;
+                            sp.onUpdateAbilities();
+                        });
+                    }));
+                    s.add(shot(60, "61_variant_" + name + "_" + k1));
+                }
+                row += Math.max(span, 32) + 64;
+            }
+        }
+
         // ---- done ----
         section("done");
         s.add(new Step(20, () -> {

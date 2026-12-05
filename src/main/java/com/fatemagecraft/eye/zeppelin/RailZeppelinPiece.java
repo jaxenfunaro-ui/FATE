@@ -82,6 +82,20 @@ public class RailZeppelinPiece extends GroundedPiece {
         spawnedConductor = tag.getBooleanOr("Conductor", false);
     }
 
+    /**
+     * The train is canon and never changes; the line it stands on does, picked from the position:
+     * the plan's gravel ballast and timber sleepers, a stone embankment with stone sleepers, or a
+     * disused line gone to earth and moss. All three are gap-fills.
+     */
+    private static final java.util.List<java.util.Map<Block, Block>> LINES = java.util.List.of(java.util.Map.of(),
+            java.util.Map.of(Blocks.GRAVEL, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.CRACKED_STONE_BRICKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.POLISHED_ANDESITE),
+            java.util.Map.of(Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.ANDESITE, Blocks.MOSS_BLOCK, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_LOG));
+
+    @Override
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        return y > 0 ? s : swap(s, LINES.get(variant(LINES.size())));   // only the bed, at and below the sleepers
+    }
+
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         super.addAdditionalSaveData(context, tag);

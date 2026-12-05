@@ -2,6 +2,10 @@ package com.fatemagecraft.util;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -9,6 +13,7 @@ import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -31,6 +36,38 @@ public abstract class GroundedPiece extends ScatteredFeaturePiece {
 
     protected GroundedPiece(StructurePieceType type, CompoundTag tag) {
         super(type, tag);
+    }
+
+    // ---- variants: one plan, its materials swapped as it is placed ----
+
+    /** Which of {@code n} variants a structure whose corner is (x, z) is: the same from every chunk that builds it. */
+    public static int variant(int x, int z, int n) {
+        return (int) Math.floorMod(Mth.getSeed(x, 7, z) >> 8, (long) n);
+    }
+
+    protected int variant(int n) {
+        return variant(boundingBox.minX(), boundingBox.minZ(), n);
+    }
+
+    /** The variant's block for one the plan places at local (x, y, z); the plan's own by default. */
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        return s;
+    }
+
+    /** {@code s} as the block {@code swaps} names for it, keeping every property both share. */
+    protected static BlockState swap(BlockState s, Map<Block, Block> swaps) {
+        Block to = swaps.get(s.getBlock());
+        return to == null ? s : to.withPropertiesOf(s);
+    }
+
+    @Override
+    protected void placeBlock(WorldGenLevel level, BlockState s, int x, int y, int z, BoundingBox bb) {
+        super.placeBlock(level, swap(s, x, y, z), x, y, z, bb);
+    }
+
+    @Override
+    protected void fillColumnDown(WorldGenLevel level, BlockState s, int x, int y, int z, BoundingBox bb) {
+        super.fillColumnDown(level, swap(s, x, y, z), x, y, z, bb);
     }
 
     /** Plans the structure on the ground under the piece, or nowhere if that ground is a cliff or under water. */

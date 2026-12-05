@@ -442,7 +442,7 @@ public final class ProjectionGameTests {
         int earth = 0, plants = 0;
         for (var pos : net.minecraft.core.BlockPos.betweenClosed(bb.minX(), bb.minY() - 2, bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var b = level.getBlockState(pos);
-            if (b.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT)) earth++;
+            if (b.is(piece.earth())) earth++;   // the look picked for this spot
             if (b.is(net.minecraft.world.level.block.Blocks.DEAD_BUSH)) plants++;
         }
         h.assertTrue(earth > 150 && plants == 0, "a barren mound of dry earth: " + earth + "/" + plants);
