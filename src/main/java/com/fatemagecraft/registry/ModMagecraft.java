@@ -115,6 +115,11 @@ public final class ModMagecraft {
             CRAFTS.register("healing_rune", com.fatemagecraft.magecraft.craft.Runes.HealingRune::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Resurrection> RESURRECTION_RUNE =
             CRAFTS.register("resurrection_rune", com.fatemagecraft.magecraft.craft.Runes.Resurrection::new);
+    // ---- Rune barriers (Runes step 3) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Tiwaz> TIWAZ =
+            CRAFTS.register("tiwaz", com.fatemagecraft.magecraft.craft.Runes.Tiwaz::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneBarrier> RUNE_BARRIER =
+            CRAFTS.register("rune_barrier", com.fatemagecraft.magecraft.craft.Runes.RuneBarrier::new);
 
     // ---- The Emiya family's Innate Time Control (Time Alteration) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> DOUBLE_ACCEL =

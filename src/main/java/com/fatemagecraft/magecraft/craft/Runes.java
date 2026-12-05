@@ -65,8 +65,18 @@ import java.util.Comparator;
  *       beforehand, it raises the bearer "as soon as her heart stops, while simultaneously healing her".
  *       Not part of the Futhark rights; found only in ancient grimoires.</li>
  * </ul>
+ * Barriers:
+ * <ul>
+ *   <li>{@link Tiwaz}: "a Rune of divine protection, which Touko can use to make a Bounded Field as a
+ *       protective barrier": a small dome round the caster.</li>
+ *   <li>{@link RuneBarrier}: Cú Chulainn "is able to set up a powerful Bounded Field in an instant by
+ *       carving all of his runes onto the ground. It is able to block a great Noble Phantasm, but it was
+ *       unable to stop the encroachment of the Shadow": the more runes the caster knows, the more it
+ *       holds; the Matou Shadow passes it.</li>
+ *   <li>A powered runestone (Tiwaz engraved) keeps the Dead out of its field [gap-fill].</li>
+ * </ul>
  * Gap-fills: what each rune does in play, the costs, durations and damage, the rights' price, which
- * runes the rights teach.
+ * runes the rights teach, how much a barrier holds and that it pushes hostile creatures out.
  */
 public final class Runes {
     private Runes() {}
@@ -93,7 +103,7 @@ public final class Runes {
         return List.of(ModMagecraft.ANSUZ.getId(), ModMagecraft.SOWILO.getId(), ModMagecraft.KENAZ.getId(),
                 ModMagecraft.BERKANAN.getId(), ModMagecraft.EIHWAZ.getId(), ModMagecraft.LEG_RUNE.getId(),
                 ModMagecraft.LOOK_AWAY.getId(), ModMagecraft.HEEL_WARD.getId(), ModMagecraft.ICE_THORNS.getId(),
-                ModMagecraft.HEALING_RUNE.getId());
+                ModMagecraft.HEALING_RUNE.getId(), ModMagecraft.TIWAZ.getId());
     }
 
     public static boolean hasRights(ServerPlayer p) { return p.getPersistentData().getBooleanOr(RIGHTS_KEY, false); }
@@ -363,6 +373,146 @@ public final class Runes {
             level.playSound(null, p, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 0.9f);
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.resurrection_rose").withStyle(ChatFormatting.GOLD));
             return true;
+        }
+    }
+
+    // ---- barriers ---------------------------------------------------------------------------
+
+    /** A rune barrier standing in the world: attacks from outside break on it until it is spent. */
+    public static final class Barrier {
+        final Vec3 center;
+        final double radius;
+        final long until;
+        float hold;
+
+        Barrier(Vec3 center, double radius, long until, float hold) {
+            this.center = center; this.radius = radius; this.until = until; this.hold = hold;
+        }
+
+        public boolean contains(Vec3 p) { return p.distanceToSqr(center) <= radius * radius; }
+        public float hold() { return hold; }
+    }
+
+    // shortcut: barriers live in memory only and vanish on restart, as a carved-in-a-moment field would
+    private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, List<Barrier>> BARRIERS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    /** Set while the Matou Shadow strikes: "unable to stop the encroachment of the Shadow". */
+    public static boolean shadowStrike;
+
+    public static Barrier raise(ServerLevel level, Vec3 center, double radius, int ticks, float hold) {
+        Barrier b = new Barrier(center, radius, level.getGameTime() + ticks, hold);
+        BARRIERS.computeIfAbsent(level.dimension(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(b);
+        MagicFx.shockwave(level, center.add(0, 0.1, 0), (float) radius, RUNE_COLOR);
+        MagicFx.glyphs(level, center.add(0, 0.2, 0), 24, radius * 0.5, RUNE_COLOR);
+        level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 1.4f);
+        return b;
+    }
+
+    public static List<Barrier> barriers(ServerLevel level) {
+        List<Barrier> l = BARRIERS.get(level.dimension());
+        if (l == null) return List.of();
+        long now = level.getGameTime();
+        l.removeIf(b -> b.until <= now || b.hold <= 0);
+        return l;
+    }
+
+    /** Where an attack comes from: whoever caused it (an archer, not the arrow). */
+    private static @Nullable Vec3 origin(DamageSource src) {
+        if (src.getEntity() != null) return src.getEntity().position();
+        return src.getDirectEntity() != null ? src.getDirectEntity().position() : null;
+    }
+
+    /** A blow from outside a barrier at someone inside it breaks on the barrier. Returns whether it did. */
+    public static boolean blocks(LivingEntity victim, DamageSource src, float amount) {
+        if (shadowStrike || !(victim.level() instanceof ServerLevel level)) return false;
+        Vec3 from = origin(src);
+        if (from == null) return false;
+        for (Barrier b : barriers(level)) {
+            if (!b.contains(victim.position()) || b.contains(from)) continue;
+            b.hold -= amount;
+            MagicFx.glyphs(level, victim.getBoundingBox().getCenter(), 6, 0.4, RUNE_COLOR);
+            level.playSound(null, victim.blockPosition(), b.hold > 0 ? SoundEvents.AMETHYST_BLOCK_HIT : SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 1.2f);
+            if (b.hold <= 0) MagicFx.shockwave(level, b.center.add(0, 0.1, 0), (float) b.radius, 0xFFFFFF);
+            return true;
+        }
+        return false;
+    }
+
+    public static final class Tiwaz extends RuneCraft {
+        public static final double RADIUS = 3;
+
+        public Tiwaz() { super(14f, Target.SELF); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            carve(level, caster.position().add(0, 0.1, 0));
+            raise(level, caster.position(), RADIUS, (int) (400 * mystery), 20f * mystery);
+        }
+    }
+
+    public static final class RuneBarrier extends RuneCraft {
+        public static final double RADIUS = 5;
+        public static final int MIN_RUNES = 6;
+        public static final float HOLD_PER_RUNE = 15f;
+
+        public RuneBarrier() { super(30f, Target.SELF); }
+
+        /** How many runes the caster could carve into the ground. */
+        public static int runesKnown(MagusData data) {
+            int n = 0;
+            for (Identifier id : futhark()) if (data.knows(id)) n++;
+            return n;
+        }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            int runes = runesKnown(data);
+            if (runes < MIN_RUNES) {
+                caster.sendSystemMessage(Component.translatable("message.fatemagecraft.rune_barrier_few", MIN_RUNES).withStyle(ChatFormatting.GRAY), true);
+                return;
+            }
+            for (int i = 0; i < runes; i++) {
+                double a = Math.PI * 2 * i / runes;
+                carve(level, caster.position().add(Math.cos(a) * RADIUS * 0.6, 0.1, Math.sin(a) * RADIUS * 0.6));
+            }
+            raise(level, caster.position(), RADIUS, (int) (600 * mystery), HOLD_PER_RUNE * runes * mystery);
+        }
+    }
+
+    @net.neoforged.fml.common.EventBusSubscriber(modid = com.fatemagecraft.FateMagecraft.MOD_ID)
+    public static final class Wards {
+        private Wards() {}
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+            if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 5 != 0) return;
+            boolean second = level.getGameTime() % 20 == 0;
+            for (Barrier b : barriers(level)) {
+                // hostile creatures are pushed back out of the barrier
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(b.center, b.center).inflate(b.radius), e -> e instanceof Enemy && e.isAlive() && b.contains(e.position())))
+                    shove(level, e, b.center);
+                if (second) MagicFx.glyphs(level, b.center.add(0, 0.2, 0), 6, b.radius * 0.6, RUNE_COLOR);
+            }
+            if (second) keepOutTheDead(level);
+        }
+
+        /** A powered runestone, Tiwaz engraved, lets none of the Dead into its field. */
+        public static void keepOutTheDead(ServerLevel level) {
+            for (com.fatemagecraft.field.BoundedFieldBlockEntity f : com.fatemagecraft.field.FieldRegistry.fields(level)) {
+                if (f.isRemoved() || f.anchor() != com.fatemagecraft.field.FieldAnchor.RUNESTONE || !f.isPowered()) continue;
+                Vec3 c = f.center();
+                double r = f.radius();
+                for (com.fatemagecraft.vampire.TheDead dead : level.getEntitiesOfClass(com.fatemagecraft.vampire.TheDead.class, new AABB(c, c).inflate(r), d -> d.isAlive() && d.position().distanceToSqr(c) <= r * r))
+                    shove(level, dead, c);
+            }
+        }
+
+        private static void shove(ServerLevel level, LivingEntity e, Vec3 c) {
+            Vec3 d = e.position().subtract(c);
+            Vec3 h = new Vec3(d.x, 0, d.z);
+            h = h.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : h.normalize();
+            e.push(h.x * 0.9, 0.3, h.z * 0.9);
+            MagicFx.sparks(level, e.position().add(0, e.getBbHeight() * 0.5, 0), 4, 0.3, 0.4, 0.3, RUNE_COLOR);
         }
     }
 }

@@ -43,7 +43,12 @@ public final class MatouCrafts {
             level.playSound(null, caster, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.6f, 1.8f);
             if (target == null) return;
 
-            target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), DAMAGE + 2 * mystery);
+            com.fatemagecraft.magecraft.craft.Runes.shadowStrike = true;   // no rune barrier stops the Shadow
+            try {
+                target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), DAMAGE + 2 * mystery);
+            } finally {
+                com.fatemagecraft.magecraft.craft.Runes.shadowStrike = false;
+            }
             target.setDeltaMovement(Vec3.ZERO);
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HOLD_TICKS, 5, false, false, true));
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, HOLD_TICKS, 0, false, false, true));

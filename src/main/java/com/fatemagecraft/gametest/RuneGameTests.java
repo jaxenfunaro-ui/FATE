@@ -40,6 +40,8 @@ public final class RuneGameTests {
         TESTS.register("runes_quick", () -> TestArena.arena(RuneGameTests::quick));
         TESTS.register("runes_unnamed", () -> TestArena.arena(RuneGameTests::unnamed));
         TESTS.register("runes_resurrection", () -> TestArena.arena(RuneGameTests::resurrection));
+        TESTS.register("runes_barrier", () -> TestArena.arena(RuneGameTests::barrier));
+        TESTS.register("runes_ward_the_dead", () -> TestArena.arena(RuneGameTests::wardTheDead));
     }
 
     public static void register(IEventBus modBus) {
@@ -155,5 +157,53 @@ public final class RuneGameTests {
         h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth(), "her heart stops, and the rune raises her whole");
         h.assertFalse(Runes.Resurrection.carried(p), "the rune is spent");
         h.succeed();
+    }
+
+    private static void barrier(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 4.5, 4.5);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+        var far = h.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(4, 1, 12));
+        var blow = level.damageSources().mobAttack(far);
+
+        h.assertFalse(Runes.blocks(p, blow, 4f), "no barrier yet");
+        ModMagecraft.TIWAZ.get().perform(p, level, d, 1f);
+        h.assertTrue(Runes.blocks(p, blow, 4f), "Tiwaz stops a blow from outside");
+        Runes.shadowStrike = true;
+        h.assertFalse(Runes.blocks(p, blow, 4f), "but not the Shadow");
+        Runes.shadowStrike = false;
+        h.assertFalse(Runes.blocks(p, blow, 100f) && Runes.blocks(p, blow, 1f), "a barrier breaks when its hold is spent");
+
+        // Cú's barrier needs runes to carve
+        int before = Runes.barriers(level).size();
+        ModMagecraft.RUNE_BARRIER.get().perform(p, level, d, 1f);
+        h.assertTrue(Runes.barriers(level).size() == before, "too few runes, no barrier");
+        Runes.futhark().forEach(d::learn);
+        ModMagecraft.RUNE_BARRIER.get().perform(p, level, d, 1f);
+        var all = Runes.barriers(level);
+        h.assertTrue(all.size() == before + 1 && all.get(all.size() - 1).hold() == Runes.RuneBarrier.HOLD_PER_RUNE * Runes.futhark().size(),
+                "every rune carved holds the barrier stronger");
+        h.assertTrue(Runes.blocks(p, blow, 50f), "it holds against a great blow");
+        h.succeed();
+    }
+
+    private static void wardTheDead(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        BlockPos rel = new BlockPos(2, 1, 2);
+        h.setBlock(rel, com.fatemagecraft.registry.ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState()
+                .setValue(com.fatemagecraft.field.BoundedFieldBlock.MODE, com.fatemagecraft.field.BoundedFieldMode.ALARM));
+        var be = (com.fatemagecraft.field.BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        be.claim(p);
+        be.setPrana(100);
+        var dead = h.spawn(ModEntities.THE_DEAD.get(), new BlockPos(5, 1, 2));
+        var zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 1, 5));
+        h.runAfterDelay(2, () -> {   // the stone registers its field once loaded
+            dead.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            zombie.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            Runes.Wards.keepOutTheDead(h.getLevel());
+            h.assertTrue(dead.getDeltaMovement().x > 0.5, "the runestone drives the Dead out");
+            h.assertTrue(zombie.getDeltaMovement().horizontalDistanceSqr() < 0.01, "an ordinary zombie is left alone");
+            h.succeed();
+        });
     }
 }

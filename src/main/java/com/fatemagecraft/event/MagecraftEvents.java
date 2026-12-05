@@ -34,7 +34,8 @@ public final class MagecraftEvents {
             event.setCanceled(true);
             return;
         }
-        if (com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())) {   // the heel ward
+        if (com.fatemagecraft.magecraft.craft.Runes.blocks(event.getEntity(), event.getSource(), event.getAmount())
+                || com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())) {   // rune barriers, the heel ward
             event.setCanceled(true);
             return;
         }
