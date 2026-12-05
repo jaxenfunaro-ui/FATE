@@ -42,6 +42,7 @@ public final class AssociationGameTests {
         TESTS.register("sealing_designation", () -> TestArena.arena(AssociationGameTests::sealingDesignation));
         TESTS.register("heretic_bounties", () -> TestArena.arena(AssociationGameTests::hereticBounties));
         TESTS.register("clock_tower_campus", () -> TestArena.arena(AssociationGameTests::campus));
+        TESTS.register("clock_tower_town", () -> TestArena.arena(AssociationGameTests::town));
         TESTS.register("albion_bubble", () -> TestArena.arena(AssociationGameTests::albionBubble));
         TESTS.register("albion_tomb", () -> TestArena.arena(AssociationGameTests::albionTomb));
     }
@@ -262,6 +263,51 @@ public final class AssociationGameTests {
         h.assertTrue(shelves > 100 && bars == 25, "the records, and the sealed shaft: " + shelves + "/" + bars);
         h.assertTrue(com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, false)))
                 && !com.fatemagecraft.association.Campus.repels(ModAttachments.get(magus(h, true))), "the Bounded Field turns away ordinary people, not magi");
+        h.succeed();
+    }
+
+    /**
+     * The college town round the quad: its pieces do not overlap, and built (well away from the
+     * other tests, it is 125 blocks across) the library holds its stacks, the dining hall the twelve
+     * Departments' banners, and the houses their beds.
+     */
+    private static void town(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2)).offset(0, 0, 4000);
+        List<net.minecraft.world.level.levelgen.structure.StructurePiece> pieces = new java.util.ArrayList<>();
+        com.fatemagecraft.association.CampusStructure.layout(pieces::add, o.getX(), o.getY(), o.getZ(), net.minecraft.core.Direction.EAST);
+        h.assertTrue(pieces.size() == 11, "the quad, the streets and nine buildings: " + pieces.size());
+        for (int i = 0; i < pieces.size(); i++)
+            for (int j = i + 1; j < pieces.size(); j++) {
+                var a = pieces.get(i);
+                var b = pieces.get(j);
+                boolean streets = a instanceof com.fatemagecraft.association.TownPiece t && t.kind() == com.fatemagecraft.association.TownPiece.Kind.STREETS
+                        || b instanceof com.fatemagecraft.association.TownPiece u && u.kind() == com.fatemagecraft.association.TownPiece.Kind.STREETS;
+                h.assertTrue(streets || !a.getBoundingBox().intersects(b.getBoundingBox()), "no two buildings overlap: " + a + " / " + b);
+            }
+        var all = net.minecraft.world.level.levelgen.structure.BoundingBox.encapsulatingBoxes(
+                pieces.stream().map(net.minecraft.world.level.levelgen.structure.StructurePiece::getBoundingBox).toList()).orElseThrow();
+        for (int cx = all.minX() >> 4; cx <= all.maxX() >> 4; cx++)
+            for (int cz = all.minZ() >> 4; cz <= all.maxZ() >> 4; cz++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(cx, cz);
+                var box = new net.minecraft.world.level.levelgen.structure.BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(),
+                        chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
+                for (var piece : pieces)
+                    if (piece.getBoundingBox().intersects(box))
+                        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box, chunk, o);
+            }
+        int shelves = 0, banners = 0, beds = 0;
+        for (var piece : pieces) {
+            if (!(piece instanceof com.fatemagecraft.association.TownPiece t)) continue;
+            var bb = t.getBoundingBox();
+            for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+                var b = level.getBlockState(pos);
+                if (t.kind() == com.fatemagecraft.association.TownPiece.Kind.LIBRARY && b.is(Blocks.BOOKSHELF)) shelves++;
+                if (t.kind() == com.fatemagecraft.association.TownPiece.Kind.DINING && b.getBlock() instanceof net.minecraft.world.level.block.WallBannerBlock) banners++;
+                if (b.getBlock() instanceof net.minecraft.world.level.block.BedBlock) beds++;
+            }
+        }
+        h.assertTrue(shelves > 300 && banners == 12 && beds > 40, "stacks, banners and beds: " + shelves + "/" + banners + "/" + beds);
         h.succeed();
     }
 

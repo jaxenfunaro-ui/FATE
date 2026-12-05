@@ -45,6 +45,8 @@ public final class ModStructures {
             TYPES.register("clock_tower", () -> () -> com.fatemagecraft.association.CampusStructure.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> CAMPUS_PIECE =
             PIECES.register("clock_tower", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.association.CampusPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> CAMPUS_TOWN_PIECE =
+            PIECES.register("clock_tower_town", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.association.TownPiece::new);
 
     public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.matou.MatouHouseStructure>> MATOU_HOUSE =
             TYPES.register("matou_house", () -> () -> com.fatemagecraft.matou.MatouHouseStructure.CODEC);

@@ -50,8 +50,10 @@ import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
  * Spiritual Tomb of Albion.
  */
 public class CampusPiece extends ScatteredFeaturePiece {
-    public static final int SIZE = 61, HEIGHT = 60;
-    private static final int MID = SIZE / 2, T0 = MID - 4, T1 = MID + 4;
+    public static final int SIZE = 61, HEIGHT = 78;
+    /** Mystile: 7 wide, its clock stage from STAGE up, the bell at BELL_Y (both from the quad's floor). */
+    private static final int MID = SIZE / 2, T0 = MID - 3, T1 = MID + 3, STAGE = 42;
+    public static final int BELL_Y = STAGE + 11;
     /** The halls run north to south from H0 to H1: the lecture hall (west), the records hall (east). */
     private static final int H0 = 20, H1 = 40, LECTURE0 = 8, LECTURE1 = 17, RECORDS0 = 43, RECORDS1 = 52;
     /** The sealed shaft's centre, the dormitory range, and the gatehouse's depth. */
@@ -61,8 +63,24 @@ public class CampusPiece extends ScatteredFeaturePiece {
         super(ModStructures.CAMPUS_PIECE.get(), west, 64, north, SIZE, HEIGHT, SIZE, getRandomHorizontalDirection(random));
     }
 
+    /** Part of the town (see {@link CampusStructure}): its corner and ground fixed, its turn shared. */
+    public CampusPiece(int x, int y, int z, Direction dir) {
+        super(ModStructures.CAMPUS_PIECE.get(), x, y, z, SIZE, HEIGHT, SIZE, dir);
+        fixed = true;
+    }
+
     public CampusPiece(CompoundTag tag) {
         super(ModStructures.CAMPUS_PIECE.get(), tag);
+        fixed = tag.getBooleanOr("Fixed", false);
+    }
+
+    /** Whether the ground was set by the town rather than averaged under the quad. */
+    private boolean fixed;
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext context, CompoundTag tag) {
+        super.addAdditionalSaveData(context, tag);
+        tag.putBoolean("Fixed", fixed);
     }
 
     // ---- helpers (local facings; placeBlock mirrors and rotates them) ----
@@ -113,7 +131,7 @@ public class CampusPiece extends ScatteredFeaturePiece {
     @Override
     public void postProcess(WorldGenLevel l, StructureManager structures, ChunkGenerator generator, RandomSource random,
                             BoundingBox bb, ChunkPos chunkPos, BlockPos referencePos) {
-        if (!updateAverageGroundHeight(l, bb, 0)) return;
+        if (!fixed && !updateAverageGroundHeight(l, bb, 0)) return;
         BlockState air = b(Blocks.AIR), stone = b(Blocks.STONE_BRICKS);
 
         // Level the quad: lawn over a stone footing, clear the air above.
@@ -245,24 +263,28 @@ public class CampusPiece extends ScatteredFeaturePiece {
         }
     }
 
-    /** Mystile, after Big Ben: shaft, clock stage, belfry, pinnacles, spire; inside, a stair up to the clock room and a ladder to the bell. */
+    /**
+     * Mystile, after Big Ben: a tall slim shaft, the clock stage high up, the belfry, pinnacles, the
+     * spire; inside, a stair spiralling up the walls to the clock room and a ladder to the bell.
+     */
     private void mystile(WorldGenLevel l, BoundingBox bb) {
         BlockState air = b(Blocks.AIR), honey = b(Blocks.SMOOTH_SANDSTONE), cut = b(Blocks.CUT_SANDSTONE),
                 chis = b(Blocks.CHISELED_SANDSTONE), floor = b(Blocks.DARK_OAK_PLANKS), gold = b(Blocks.GOLD_BLOCK);
+        int shaftTop = STAGE - 1, stageTop = STAGE + 7, belfry = stageTop + 2, spire = BELL_Y + 2;
         // the shaft, on a plinth
-        shell(l, bb, T0, 1, T0, T1, 33, T1, honey);
+        shell(l, bb, T0, 1, T0, T1, shaftTop, T1, honey);
         shell(l, bb, T0, 1, T0, T1, 2, T1, cut);
-        fill(l, bb, T0 + 1, 1, T0 + 1, T1 - 1, 32, T1 - 1, air);
+        fill(l, bb, T0 + 1, 1, T0 + 1, T1 - 1, shaftTop, T1 - 1, air);
         fill(l, bb, T0 + 1, 0, T0 + 1, T1 - 1, 0, T1 - 1, floor);
-        // vertical panelling: mullion strips, narrow lancets between them, on all four faces
+        // vertical panelling: mullion strips either side of the middle, lancets up all four faces
         for (int f = 0; f < 4; f++) {
             boolean alongZ = f >= 2;
-            for (int off : new int[]{-3, -1, 1, 3}) {
+            for (int off : new int[]{-1, 1}) {
                 int[] p = face(f, off, 0);
-                fill(l, bb, p[0], 3, p[1], p[0], 24, p[1], cut);
+                fill(l, bb, p[0], 3, p[1], p[0], shaftTop - 1, p[1], cut);
             }
             for (int off : new int[]{-2, 0, 2})
-                for (int y = 6; y <= 20; y += 7) {
+                for (int y = 6; y + 3 < shaftTop; y += 7) {
                     int[] p = face(f, off, 0);
                     fill(l, bb, p[0], y, p[1], p[0], y + 3, p[1], pane(alongZ));
                 }
@@ -272,19 +294,19 @@ public class CampusPiece extends ScatteredFeaturePiece {
         for (int cx : new int[]{T0 - 1, T1 + 1})
             for (int cz : new int[]{T0 - 1, T1 + 1}) {
                 int ix = cx < MID ? cx + 1 : cx - 1, iz = cz < MID ? cz + 1 : cz - 1;
-                fill(l, bb, cx, 1, cz, cx, 37, cz, cut);
-                fill(l, bb, ix, 1, cz, ix, 25, cz, cut);
-                fill(l, bb, cx, 1, iz, cx, 25, iz, cut);
-                fill(l, bb, cx, 38, cz, cx, 40, cz, b(Blocks.SANDSTONE_WALL));
-                placeBlock(l, gold, cx, 41, cz, bb);
+                fill(l, bb, cx, 1, cz, cx, spire - 1, cz, cut);
+                fill(l, bb, ix, 1, cz, ix, STAGE - 1, cz, cut);
+                fill(l, bb, cx, 1, iz, cx, STAGE - 1, iz, cut);
+                fill(l, bb, cx, spire, cz, cx, spire + 2, cz, b(Blocks.SANDSTONE_WALL));
+                placeBlock(l, gold, cx, spire + 3, cz, bb);
             }
         // the clock stage, standing proud of the shaft between wide cornices
-        fill(l, bb, T0 - 1, 26, T0 - 1, T1 + 1, 32, T1 + 1, honey);
-        fill(l, bb, T0 + 1, 26, T0 + 1, T1 - 1, 32, T1 - 1, air);
-        fill(l, bb, T0 - 2, 25, T0 - 2, T1 + 2, 25, T1 + 2, chis);
-        fill(l, bb, T0 - 2, 33, T0 - 2, T1 + 2, 33, T1 + 2, chis);
+        fill(l, bb, T0 - 1, STAGE, T0 - 1, T1 + 1, stageTop, T1 + 1, honey);
+        fill(l, bb, T0 + 1, STAGE, T0 + 1, T1 - 1, stageTop, T1 - 1, air);
+        fill(l, bb, T0 - 2, STAGE - 1, T0 - 2, T1 + 2, STAGE - 1, T1 + 2, chis);
+        fill(l, bb, T0 - 2, stageTop + 1, T0 - 2, T1 + 2, stageTop + 1, T1 + 2, chis);
         for (int cx : new int[]{T0 - 1, T1 + 1})
-            for (int cz : new int[]{T0 - 1, T1 + 1}) fill(l, bb, cx, 26, cz, cx, 32, cz, cut);
+            for (int cz : new int[]{T0 - 1, T1 + 1}) fill(l, bb, cx, STAGE, cz, cx, stageTop, cz, cut);
         BlockState face = b(Blocks.CONCRETE.pick(DyeColor.WHITE)), hand = b(Blocks.CONCRETE.pick(DyeColor.BLACK));
         for (int a = -3; a <= 3; a++)
             for (int c = -3; c <= 3; c++) {
@@ -293,64 +315,64 @@ public class CampusPiece extends ScatteredFeaturePiece {
                 BlockState s = edge ? gold : hands ? hand : face;
                 for (int f = 0; f < 4; f++) {
                     int[] p = face(f, a, 2);
-                    placeBlock(l, s, p[0], 29 + c, p[1], bb);
+                    placeBlock(l, s, p[0], STAGE + 3 + c, p[1], bb);
                 }
             }
         // the belfry: an arcade on each face, the bell hung inside
-        fill(l, bb, T0, 34, T0, T1, 37, T1, honey);
-        fill(l, bb, T0 + 1, 34, T0 + 1, T1 - 1, 36, T1 - 1, air);
+        fill(l, bb, T0, belfry, T0, T1, BELL_Y + 1, T1, honey);
+        fill(l, bb, T0 + 1, belfry, T0 + 1, T1 - 1, BELL_Y, T1 - 1, air);
         for (int f = 0; f < 4; f++)
             for (int off : new int[]{-2, 0, 2}) {
                 int[] p = face(f, off, 0);
-                fill(l, bb, p[0], 34, p[1], p[0], 35, p[1], air);
+                fill(l, bb, p[0], belfry, p[1], p[0], belfry + 1, p[1], air);
             }
         placeBlock(l, b(Blocks.BELL).setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT,
-                net.minecraft.world.level.block.state.properties.BellAttachType.CEILING), MID, 36, MID, bb);
-        fill(l, bb, T0, 37, T0, T1, 37, T1, chis);
+                net.minecraft.world.level.block.state.properties.BellAttachType.CEILING), MID, BELL_Y, MID, bb);
+        fill(l, bb, T0, BELL_Y + 1, T0, T1, BELL_Y + 1, T1, chis);
         // the spire: steep dark steps, each topped by a ring of stairs, gilded dormers on the first,
         // then the needle and the gilt finial
-        for (int i = 0; i < 4; i++) {
-            int lo = T0 + i, hi = T1 - i, y = 38 + 3 * i;
-            fill(l, bb, lo, y, lo, hi, y + 2, hi, b(Blocks.DEEPSLATE_TILES));
+        for (int i = 0; i < 3; i++) {
+            int lo = T0 + i, hi = T1 - i, y = spire + 4 * i;
+            fill(l, bb, lo, y, lo, hi, y + 3, hi, b(Blocks.DEEPSLATE_TILES));
             for (int k = lo; k <= hi; k++) {
-                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH), k, y + 2, lo, bb);
-                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH), k, y + 2, hi, bb);
-                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST), lo, y + 2, k, bb);
-                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST), hi, y + 2, k, bb);
+                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH), k, y + 3, lo, bb);
+                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH), k, y + 3, hi, bb);
+                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST), lo, y + 3, k, bb);
+                placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST), hi, y + 3, k, bb);
             }
         }
         for (int f = 0; f < 4; f++) {
             int[] p = face(f, 0, 0);
-            placeBlock(l, b(Blocks.DEEPSLATE_TILES), p[0], 41, p[1], bb);
-            placeBlock(l, b(Blocks.DEEPSLATE_TILE_WALL), p[0], 42, p[1], bb);
-            placeBlock(l, gold, p[0], 43, p[1], bb);
+            placeBlock(l, b(Blocks.DEEPSLATE_TILES), p[0], spire + 4, p[1], bb);
+            placeBlock(l, b(Blocks.DEEPSLATE_TILE_WALL), p[0], spire + 5, p[1], bb);
+            placeBlock(l, gold, p[0], spire + 6, p[1], bb);
         }
-        fill(l, bb, MID, 50, MID, MID, 55, MID, b(Blocks.POLISHED_BLACKSTONE_WALL));
-        fill(l, bb, MID, 56, MID, MID, 57, MID, gold);
+        fill(l, bb, MID, spire + 12, MID, MID, spire + 19, MID, b(Blocks.POLISHED_BLACKSTONE_WALL));
+        fill(l, bb, MID, spire + 20, MID, MID, spire + 21, MID, gold);
 
         // inside: the registry on the ground floor (carpet, desk, the clerk behind it, a lamp on a chain)
-        fill(l, bb, T0 + 2, 1, T0 + 2, T1 - 2, 1, T1 - 2, b(Blocks.CARPET.pick(DyeColor.RED)));
-        fill(l, bb, MID - 2, 1, T1 - 3, MID + 2, 1, T1 - 3, slab(Blocks.DARK_OAK_SLAB, SlabType.TOP));
-        fill(l, bb, MID, 12, MID, MID, 24, MID, b(Blocks.IRON_CHAIN));
-        placeBlock(l, hanging(Blocks.LANTERN), MID, 11, MID, bb);
-        // a stair once round the walls, from beside the door up to the clock room
-        int[][] ring = new int[24][];
+        fill(l, bb, MID - 1, 1, MID - 1, MID + 1, 1, MID + 1, b(Blocks.CARPET.pick(DyeColor.RED)));
+        fill(l, bb, MID - 1, 1, MID, MID + 1, 1, MID, slab(Blocks.DARK_OAK_SLAB, SlabType.TOP));
+        fill(l, bb, MID, 20, MID, MID, shaftTop, MID, b(Blocks.IRON_CHAIN));
+        placeBlock(l, hanging(Blocks.LANTERN), MID, 19, MID, bb);
+        // a stair spiralling up round the walls, from beside the door to the clock room
+        int[][] ring = new int[16][];
         int n = 0;
-        for (int x = MID + 2; x <= T1 - 1; x++) ring[n++] = new int[]{x, T0 + 1};
+        ring[n++] = new int[]{T1 - 1, T0 + 1};
         for (int z = T0 + 2; z <= T1 - 1; z++) ring[n++] = new int[]{T1 - 1, z};
         for (int x = T1 - 2; x >= T0 + 1; x--) ring[n++] = new int[]{x, T1 - 1};
         for (int z = T1 - 2; z >= T0 + 1; z--) ring[n++] = new int[]{T0 + 1, z};
-        for (int x = T0 + 2; x <= MID + 1; x++) ring[n++] = new int[]{x, T0 + 1};
-        for (int k = 0; k < 24; k++) {
-            int[] c = ring[k], to = k < 23 ? ring[k + 1] : c, from = k < 23 ? c : ring[k - 1];
-            Direction up = Direction.getApproximateNearest(to[0] - from[0], 0, to[1] - from[1]);
+        for (int x = T0 + 2; x <= T1 - 2; x++) ring[n++] = new int[]{x, T0 + 1};
+        for (int k = 0; k < shaftTop - 1; k++) {
+            int[] c = ring[k % 16], to = ring[(k + 1) % 16];
+            Direction up = Direction.getApproximateNearest(to[0] - c[0], 0, to[1] - c[1]);
             placeBlock(l, stair(Blocks.DARK_OAK_STAIRS, up), c[0], 1 + k, c[1], bb);
         }
         // the clock room: its floor over the stair's top, a lamp, a ladder up to the bell
-        fill(l, bb, T0 + 1, 25, T0 + 1, T1 - 1, 25, T1 - 1, floor);
-        for (int k = 20; k < 24; k++) placeBlock(l, air, ring[k][0], 25, ring[k][1], bb);
-        placeBlock(l, hanging(Blocks.LANTERN), MID, 32, MID, bb);
-        fill(l, bb, T0 + 1, 26, T1 - 1, T0 + 1, 33, T1 - 1, b(Blocks.LADDER).setValue(LadderBlock.FACING, Direction.EAST));
+        fill(l, bb, T0 + 1, STAGE - 1, T0 + 1, T1 - 1, STAGE - 1, T1 - 1, floor);
+        for (int k = shaftTop - 5; k < shaftTop - 1; k++) placeBlock(l, air, ring[k % 16][0], STAGE - 1, ring[k % 16][1], bb);
+        placeBlock(l, hanging(Blocks.LANTERN), MID, stageTop, MID, bb);
+        fill(l, bb, T0 + 1, STAGE, T1 - 1, T0 + 1, stageTop + 1, T1 - 1, b(Blocks.LADDER).setValue(LadderBlock.FACING, Direction.EAST));
     }
 
     /**
@@ -384,9 +406,17 @@ public class CampusPiece extends ScatteredFeaturePiece {
         }
         int cx = (x0 + x1) / 2;
         fill(l, bb, cx, 9 + half + 1, MID, cx + 1, 9 + half + 3, MID, b(Blocks.POLISHED_BLACKSTONE_WALL));
+        // two-light lancets between the buttresses, each under a hood mould; a sloped plinth along the walls
         for (int z : new int[]{H0 + 2, H0 + 6, H1 - 6, H1 - 2}) {
-            fill(l, bb, x0, 2, z, x0, 6, z, pane(true));
-            fill(l, bb, x1, 2, z, x1, 6, z, pane(true));
+            fill(l, bb, x0, 2, z, x0, 6, z + 1, pane(true));
+            fill(l, bb, x1, 2, z, x1, 6, z + 1, pane(true));
+            fill(l, bb, x0 - 1, 7, z, x0 - 1, 7, z + 1, stair(Blocks.SANDSTONE_STAIRS, Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
+            fill(l, bb, x1 + 1, 7, z, x1 + 1, 7, z + 1, stair(Blocks.SANDSTONE_STAIRS, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
+        }
+        for (int z = H0 + 1; z < H1; z++) {
+            if (z % 4 == 0 || Math.abs(z - MID) <= 1) continue;
+            placeBlock(l, stair(Blocks.SANDSTONE_STAIRS, Direction.EAST), x0 - 1, 1, z, bb);
+            placeBlock(l, stair(Blocks.SANDSTONE_STAIRS, Direction.WEST), x1 + 1, 1, z, bb);
         }
         for (int z : new int[]{H0, H1}) fill(l, bb, cx, 3, z, cx + 1, 8, z, pane(false));
         for (int z = H0 + 3; z <= H1 - 3; z += 5)
@@ -440,11 +470,34 @@ public class CampusPiece extends ScatteredFeaturePiece {
         placeBlock(l, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), MID, 2, DORM0, bb);
         for (int x = x0 + 1; x < x1; x++)
             if (worn(x, 4, DORM0, 4) && Math.abs(x - MID) > 1) fill(l, bb, x, 2, DORM0 - 1, x, 6, DORM0 - 1, b(Blocks.VINE).setValue(VineBlock.SOUTH, true));
-        // beds along the back wall on both floors, lamps, a ladder up
+        // dormers in the front slope of the roof, an oriel over the door
+        for (int x = x0 + 4; x <= x1 - 6; x += 8) {
+            if (Math.abs(x + 1 - MID) <= 2) continue;
+            fill(l, bb, x, 10, DORM0 + 1, x + 2, 11, DORM0 + 2, honey);
+            fill(l, bb, x + 1, 10, DORM0 + 1, x + 1, 11, DORM0 + 1, pane(false));
+            placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST), x, 12, DORM0 + 1, bb);
+            placeBlock(l, b(Blocks.DEEPSLATE_TILES), x + 1, 12, DORM0 + 1, bb);
+            placeBlock(l, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST), x + 2, 12, DORM0 + 1, bb);
+        }
+        fill(l, bb, MID - 1, 5, DORM0 - 1, MID + 1, 5, DORM0 - 1, stair(Blocks.SANDSTONE_STAIRS, Direction.SOUTH).setValue(StairBlock.HALF, Half.TOP));
+        fill(l, bb, MID - 1, 6, DORM0 - 1, MID + 1, 7, DORM0 - 1, pane(false));
+        fill(l, bb, MID - 1, 8, DORM0 - 1, MID + 1, 8, DORM0 - 1, slab(Blocks.SANDSTONE_SLAB, SlabType.BOTTOM));
+        fill(l, bb, MID - 1, 6, DORM0, MID + 1, 7, DORM0, b(Blocks.AIR));
+        // the common room at the west end: a hearth, armchairs on a rug, shelves
+        int room = x0 + 8;
+        fill(l, bb, room, 1, DORM0 + 1, room, 4, DORM1 - 1, b(Blocks.DARK_OAK_PLANKS));
+        fill(l, bb, room, 1, DORM0 + 2, room, 2, DORM0 + 2, b(Blocks.AIR));
+        fill(l, bb, x0 + 2, 0, DORM0 + 2, room - 2, 0, DORM1 - 2, b(Blocks.CARPET.pick(DyeColor.GREEN)));
+        placeBlock(l, b(Blocks.CAMPFIRE), x0 + 1, 1, (DORM0 + DORM1) / 2, bb);
+        fill(l, bb, x0 + 1, 2, DORM0 + 2, x0 + 1, 2, DORM1 - 2, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
+        for (int z : new int[]{DORM0 + 2, DORM1 - 2}) placeBlock(l, stair(Blocks.WOOL_STAIRS.pick(DyeColor.RED), Direction.EAST), x0 + 3, 1, z, bb);
+        placeBlock(l, stair(Blocks.WOOL_STAIRS.pick(DyeColor.RED), Direction.EAST), x0 + 5, 1, (DORM0 + DORM1) / 2, bb);
+        fill(l, bb, x0 + 2, 1, DORM1 - 1, room - 1, 3, DORM1 - 1, b(Blocks.BOOKSHELF));
+        // beds along the back wall on both floors (past the common room below), lamps, a ladder up
         BlockState bed = b(Blocks.BED.pick(DyeColor.BLUE)).setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH);
         for (int y : new int[]{1, 6})
             for (int x = x0 + 2; x <= x1 - 2; x += 3) {
-                if (Math.abs(x - MID) <= 1) continue;
+                if (Math.abs(x - MID) <= 1 || (y == 1 && x <= room)) continue;
                 placeBlock(l, bed.setValue(BedBlock.PART, BedPart.FOOT), x, y, DORM1 - 2, bb);
                 placeBlock(l, bed.setValue(BedBlock.PART, BedPart.HEAD), x, y, DORM1 - 1, bb);
             }
