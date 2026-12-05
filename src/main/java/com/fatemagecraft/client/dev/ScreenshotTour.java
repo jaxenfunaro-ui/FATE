@@ -965,24 +965,24 @@ public final class ScreenshotTour {
             cmd("item replace entity @p weapon.offhand with fatemagecraft:add");
         }));
         s.add(shot(20, "56_mystic_codes_held_2"));
-        // the Primeval Battery's bolt at a zombie
+        // the Primeval Battery's bolt at a pig
         s.add(new Step(2, () -> {
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);   // in third person the player would hide pig and bolt
             cmd("item replace entity @p weapon.offhand with air");
             cmd("item replace entity @p weapon.mainhand with fatemagecraft:primeval_battery");
-            cmd("summon minecraft:zombie 1200.5 -60 -1.5 {NoAI:1b,Invulnerable:1b}");
-            cmd("tp @p 1200.5 -60 -9.5 0 5");
+            cmd("summon minecraft:pig 1200.5 -60 -1.5 {NoAI:1b,Invulnerable:1b}");   // the tour world is peaceful: a zombie would vanish
+            cmd("tp @p 1200.5 -60 -6.5 0 12");
         }));
         s.add(new Step(10, () -> onServer(sp -> {
             var battery = sp.getMainHandItem();
             com.fatemagecraft.registry.ModItems.PRIMEVAL_BATTERY.get().setStoredOd(battery, 300);
             com.fatemagecraft.registry.ModItems.PRIMEVAL_BATTERY.get().strike(sp, battery);
         })));
-        s.add(shot(2, "57_primeval_battery_bolt"));
+        s.add(shot(1, "57_primeval_battery_bolt"));
         // the section's icons in the hotbar
         s.add(new Step(2, () -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
-            cmd("kill @e[type=minecraft:zombie,distance=..40]");
+            cmd("kill @e[type=minecraft:pig,distance=..40]");
             cmd("clear @p");
             give("fatemagecraft:mercury", "fatemagecraft:blood_vial", "fatemagecraft:rins_pendant", "fatemagecraft:fragarach 3",
                     "fatemagecraft:shroud_of_magdalene", "fatemagecraft:gemini", "fatemagecraft:cigar_field 4",
