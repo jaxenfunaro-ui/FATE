@@ -550,6 +550,18 @@ public final class VampireGameTests {
         h.assertTrue(minions.stream().allMatch(d -> d.isDeadOrDying()), "and all of them fall with it");
         h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box, i -> i.getItem().is(ModItems.BLACK_BLOOD.get())).isEmpty(),
                 "leaving its black blood");
+
+        // the hamlet it farms: a cottage with its villager at home
+        BlockPos c = h.absolutePos(new BlockPos(-10, 0, 2));
+        var cottage = new com.fatemagecraft.vampire.LairCottagePiece(level.getRandom(), c.getX(), c.getZ());
+        var cb = cottage.getBoundingBox();
+        cottage.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(cb.minX(), level.getMinY(), cb.minZ(), cb.maxX(), level.getMaxY(), cb.maxZ()),
+                net.minecraft.world.level.ChunkPos.containing(c), c);
+        var home = net.minecraft.world.phys.AABB.of(cottage.getBoundingBox()).inflate(0, 2, 0);
+        h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, home).size() == 1, "a villager lives in the cottage");
+        h.assertTrue(net.minecraft.core.BlockPos.betweenClosedStream(cottage.getBoundingBox()).anyMatch(p -> level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock),
+                "and sleeps in its bed");
         h.succeed();
     }
 }

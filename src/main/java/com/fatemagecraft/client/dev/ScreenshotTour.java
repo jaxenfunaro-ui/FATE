@@ -720,15 +720,17 @@ public final class ScreenshotTour {
         s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] run tp @p ~ ~3 ~ facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest]")));
         s.add(shot(30, "41_church_altar"));
         section("lair");
-        s.add(stage("470 -10 500 20", "466.5 -46 -13"));
+        s.add(stage("462 -10 512 32", "466.5 -46 -13"));
         s.add(new Step(40, () -> {
-            // the flat world is too shallow for the cellar: raise the ground under the lair first
+            // the flat world is too shallow for the cellar: raise the ground under the lair and its hamlet first
             cmd("difficulty easy");   // as the church sets it, for a run of this section alone
-            cmd("fill 470 -60 -10 500 -52 20 minecraft:stone");
+            cmd("fill 462 -60 -10 512 -52 32 minecraft:stone");
             cmd("place structure fatemagecraft:dead_apostle_lair 480 -51 0");
             cmd("tp @p 466.5 -46 -13 -43 2");
         }));
         s.add(shot(60, "42_lair"));
+        s.add(new Step(2, () -> cmd("tp @p 487.5 -30 -24 0 30")));   // the keep and its hamlet from above the lane
+        s.add(shot(30, "42_lair_hamlet"));
         s.add(new Step(2, () -> onServer(sp -> viewLair(sp, false))));
         s.add(shot(30, "42_lair_hall"));
         s.add(new Step(2, () -> onServer(sp -> viewLair(sp, true))));

@@ -72,14 +72,20 @@ public abstract class GroundedPiece extends ScatteredFeaturePiece {
 
     /** Plans the structure on the ground under the piece, or nowhere if that ground is a cliff or under water. */
     public static Optional<Structure.GenerationStub> stub(Structure.GenerationContext context, GroundedPiece piece) {
-        BoundingBox b = piece.getBoundingBox();
+        if (!plant(context, piece)) return Optional.empty();
+        return Optional.of(new Structure.GenerationStub(piece.getBoundingBox().getCenter(), builder -> builder.addPiece(piece)));
+    }
+
+    /** Sets the piece on the ground under it; false, leaving it unplaced, if that ground is a cliff or under water. */
+    public static boolean plant(Structure.GenerationContext context, GroundedPiece piece) {
         // a flat world has no terrain to fit: keep averaging the real blocks when built (the tour raises ground for cellars)
-        if (context.chunkGenerator() instanceof FlatLevelSource) return Optional.of(new Structure.GenerationStub(b.getCenter(), builder -> builder.addPiece(piece)));
+        if (context.chunkGenerator() instanceof FlatLevelSource) return true;
+        BoundingBox b = piece.getBoundingBox();
         OptionalInt y = ground(context, b.minX(), b.minZ(), b.maxX(), b.maxZ(), 3, MAX_SPREAD, MAX_WATER);
-        if (y.isEmpty()) return Optional.empty();
+        if (y.isEmpty()) return false;
         piece.move(0, y.getAsInt() - b.minY(), 0);
         piece.heightPosition = y.getAsInt();   // updateAverageGroundHeight now keeps it
-        return Optional.of(new Structure.GenerationStub(piece.getBoundingBox().getCenter(), builder -> builder.addPiece(piece)));
+        return true;
     }
 
     /**
