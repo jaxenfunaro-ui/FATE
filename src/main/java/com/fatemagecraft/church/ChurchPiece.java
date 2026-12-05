@@ -40,14 +40,21 @@ import com.fatemagecraft.util.GroundedPiece;
  * aisles, dark pews, a red-carpeted chancel up a step before a wood-panelled wall and a tall pointed
  * window, white-clothed side tables and a pulpit.
  * A {@link Priest} keeps the altar and an {@link Executor} is stationed inside the door.
- * Gap-fills: the proportions and block choices, the statue (a block stand-in), the bell, and the
- * chest behind the altar.
+ * Behind it, the courtyard ("Fuyuki church courtyard.png"): a cloister of round arches on square
+ * grey piers under a cream upper storey of windows, round a paved garth with a fountain in the
+ * middle, potted plants, and vines up the piers; lanterns hang in the walks.
+ * Gap-fills: the proportions and block choices, the statue (a block stand-in), the bell, the
+ * chest behind the altar, and where the courtyard stands (behind the chancel, doors from both
+ * aisles) and its size. The rooms of the upper storey stay closed: the residence (Kotomine's
+ * study, Caren's room) is left out with the Grail War.
  * Local axes: x across (aisles 1..2 and 12..13, arcades 3 and 11, nave 4..10), z from the
- * forecourt (0..1) through the facade (2) to the back wall (23).
+ * forecourt (0..1) through the facade (2) to the back wall (23), then the courtyard (24..36).
  */
 public class ChurchPiece extends GroundedPiece {
-    public static final int WIDTH = 15, HEIGHT = 27, LENGTH = 24;
-    private static final int FRONT = 2, NAVE = FRONT + 1, BACK = LENGTH - 1, MID = WIDTH / 2, CHANCEL = 19;
+    public static final int WIDTH = 15, HEIGHT = 27, LENGTH = 37;
+    private static final int FRONT = 2, NAVE = FRONT + 1, BACK = 23, MID = WIDTH / 2, CHANCEL = 19;
+    /** The courtyard behind the church: its south wall, and its arcade on that side. */
+    private static final int SOUTH = LENGTH - 1, ARCADE = SOUTH - 3;
     /** The z of each column and side pilaster between the window bays. */
     private static final int[] BAYS = {6, 10, 14, 18};
     public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> VESTRY =
@@ -206,6 +213,7 @@ public class ChurchPiece extends GroundedPiece {
         endWindow(l, bb, MID, BACK, 5, 9);
 
         nave(l, bb);
+        courtyard(l, bb);
         // the vestry chest behind the altar: spare Keys, candles, and sometimes a Sacrament's scripture
         createChest(l, bb, random, MID, 2, BACK - 2, VESTRY);
 
@@ -292,6 +300,98 @@ public class ChurchPiece extends GroundedPiece {
             placeBlock(l, b(Blocks.CARPET.pick(DyeColor.WHITE)), x, 3, BACK - 2, bb);
         }
         placeBlock(l, b(Blocks.LECTERN).setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH), WIDTH - 5, 2, CHANCEL, bb);
+    }
+
+    /**
+     * The courtyard: the wing's outer walls, the cloister walks round three sides behind an arcade
+     * with the upper storey over it, the paved garth, its fountain and plants, the doors from the aisles.
+     */
+    private void courtyard(WorldGenLevel l, BoundingBox bb) {
+        int z0 = BACK + 1;
+        BlockState wall = b(Blocks.CALCITE), pier = b(Blocks.STONE_BRICKS), air = b(Blocks.AIR);
+        box(l, bb, 0, 0, z0, WIDTH - 1, 0, SOUTH, b(Blocks.SMOOTH_STONE));
+        box(l, bb, 4, 0, z0, WIDTH - 5, 0, ARCADE - 1, b(Blocks.POLISHED_ANDESITE));   // the garth's flags
+        // the wing: outer walls two storeys high on a stone base course, the arcade's wall the same
+        for (int x : new int[]{0, WIDTH - 1}) box(l, bb, x, 1, z0, x, 9, SOUTH, wall);
+        box(l, bb, 0, 1, SOUTH, WIDTH - 1, 9, SOUTH, wall);
+        for (int x : new int[]{3, WIDTH - 4}) box(l, bb, x, 1, z0, x, 9, ARCADE, wall);
+        box(l, bb, 3, 1, ARCADE, WIDTH - 4, 9, ARCADE, wall);
+        for (int x : new int[]{0, WIDTH - 1}) box(l, bb, x, 1, z0, x, 1, SOUTH, pier);
+        box(l, bb, 0, 1, SOUTH, WIDTH - 1, 1, SOUTH, pier);
+        // outside: a grey band at the upper floor, and the upper storey's pointed windows as on the church
+        for (int x : new int[]{0, WIDTH - 1}) {
+            box(l, bb, x, 4, z0, x, 4, SOUTH, b(Blocks.POLISHED_ANDESITE));
+            for (int z : new int[]{z0 + 3, z0 + 8}) sideWindow(l, bb, x, z, 6, 7);
+        }
+        box(l, bb, 0, 4, SOUTH, WIDTH - 1, 4, SOUTH, b(Blocks.POLISHED_ANDESITE));
+        for (int x : new int[]{3, WIDTH - 4}) endWindow(l, bb, x, SOUTH, 6, 7);
+        // close the gap between the aisle roofs and the wing's upper storey
+        for (int x : new int[]{0, WIDTH - 1}) box(l, bb, x, 8, BACK, x, 9, BACK, wall);
+        for (int x : new int[]{1, WIDTH - 2}) placeBlock(l, wall, x, 9, BACK, bb);
+        // the walks' ceilings (the upper floor), the closed rooms over them, the flat roof
+        for (int x : new int[]{1, WIDTH - 3}) {
+            box(l, bb, x, 4, z0, x + 1, 4, SOUTH - 1, wall);
+            box(l, bb, x, 10, z0, x + 1, 10, SOUTH - 1, wall);
+        }
+        box(l, bb, 1, 4, ARCADE + 1, WIDTH - 2, 4, SOUTH - 1, wall);
+        box(l, bb, 1, 10, ARCADE + 1, WIDTH - 2, 10, SOUTH - 1, wall);
+        BlockState roof = b(Blocks.DEEPSLATE_TILE_SLAB);
+        for (int x : new int[]{0, WIDTH - 4}) box(l, bb, x, 10, z0, x + 3, 10, SOUTH, roof);
+        box(l, bb, 0, 10, ARCADE, WIDTH - 1, 10, SOUTH, roof);
+        // the arcade down each side: piers, round-headed openings, a window over each
+        for (int x : new int[]{3, WIDTH - 4}) {
+            Direction out = x == 3 ? Direction.EAST : Direction.WEST;
+            for (int z = z0; z < ARCADE; z += 3) {   // openings z..z+1, a pier at z+2 (the church wall before the first)
+                box(l, bb, x, 1, z, x, 2, z + 1, air);
+                placeBlock(l, upsideDown(Blocks.STONE_BRICK_STAIRS, Direction.NORTH), x, 3, z, bb);
+                placeBlock(l, upsideDown(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH), x, 3, z + 1, bb);
+                box(l, bb, x, 6, z, x, 7, z + 1, b(Blocks.GLASS_PANE).setValue(CrossCollisionBlock.NORTH, true).setValue(CrossCollisionBlock.SOUTH, true));
+                box(l, bb, x, 1, z + 2, x, 3, z + 2, pier);
+                hangingLantern(l, bb, x == 3 ? 2 : WIDTH - 3, 3, z + 1);
+                vines(l, bb, x + out.getStepX(), z + 2, out.getOpposite());
+            }
+            box(l, bb, x, 1, ARCADE, x, 4, ARCADE, pier);   // the corner pier
+        }
+        // along the south side: two openings three wide between the corner piers and a middle one
+        for (int x0 : new int[]{4, MID + 1}) {
+            box(l, bb, x0, 1, ARCADE, x0 + 2, 3, ARCADE, air);
+            placeBlock(l, upsideDown(Blocks.STONE_BRICK_STAIRS, Direction.WEST), x0, 3, ARCADE, bb);
+            placeBlock(l, upsideDown(Blocks.STONE_BRICK_STAIRS, Direction.EAST), x0 + 2, 3, ARCADE, bb);
+            box(l, bb, x0 + 1, 6, ARCADE, x0 + 1, 7, ARCADE, b(Blocks.GLASS_PANE).setValue(CrossCollisionBlock.EAST, true).setValue(CrossCollisionBlock.WEST, true));
+            hangingLantern(l, bb, x0 + 1, 3, ARCADE + 1);
+        }
+        box(l, bb, MID, 1, ARCADE, MID, 3, ARCADE, pier);
+        box(l, bb, 3, 4, ARCADE, WIDTH - 4, 4, ARCADE, pier);
+        for (int x : new int[]{3, WIDTH - 4}) box(l, bb, x, 4, z0, x, 4, ARCADE, pier);   // the band over the arches
+        vines(l, bb, MID, ARCADE - 1, Direction.SOUTH);
+        // doors from the aisles into the walks
+        for (int x : new int[]{1, WIDTH - 2}) {
+            BlockState d = b(Blocks.DARK_OAK_DOOR).setValue(DoorBlock.FACING, Direction.SOUTH);
+            placeBlock(l, d.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), x, 1, BACK, bb);
+            placeBlock(l, d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), x, 2, BACK, bb);
+        }
+        // the fountain: an eight-sided basin, a column in it, the leafy plant on top
+        int fz = (z0 + ARCADE - 1) / 2;
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -2; dz <= 2; dz++) {
+                int r = Math.max(Math.abs(dx), Math.abs(dz));
+                if (Math.abs(dx) == 2 && Math.abs(dz) == 2) continue;
+                if (r == 2) placeBlock(l, b(Blocks.STONE_BRICK_SLAB), MID + dx, 1, fz + dz, bb);
+                else placeBlock(l, b(Blocks.WATER), MID + dx, 0, fz + dz, bb);
+            }
+        placeBlock(l, b(Blocks.CHISELED_STONE_BRICKS), MID, 0, fz, bb);
+        placeBlock(l, b(Blocks.STONE_BRICK_WALL), MID, 1, fz, bb);
+        placeBlock(l, b(Blocks.FLOWERING_AZALEA_LEAVES).setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), MID, 2, fz, bb);
+        // potted plants in the garth's corners and along the arcade
+        Block[] pots = {Blocks.POTTED_FERN, Blocks.POTTED_AZALEA, Blocks.POTTED_RED_TULIP, Blocks.POTTED_BLUE_ORCHID, Blocks.POTTED_ALLIUM};
+        int[][] spots = {{4, z0}, {WIDTH - 5, z0}, {4, ARCADE - 1}, {WIDTH - 5, ARCADE - 1}, {4, z0 + 4}, {WIDTH - 5, z0 + 7}, {MID - 2, ARCADE - 1}};
+        for (int i = 0; i < spots.length; i++) placeBlock(l, b(pots[i % pots.length]), spots[i][0], 1, spots[i][1], bb);
+    }
+
+    /** Vines up a pier's face, hanging on the side {@code toward} (from the vine's block). */
+    private void vines(WorldGenLevel l, BoundingBox bb, int x, int z, Direction toward) {
+        BlockState v = b(Blocks.VINE).setValue(net.minecraft.world.level.block.VineBlock.getPropertyForFace(toward), true);
+        box(l, bb, x, 1, z, x, 3, z, v);
     }
 
     /** Each of the clergy is placed by the one chunk that holds their post. */

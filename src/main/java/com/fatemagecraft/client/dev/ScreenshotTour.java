@@ -702,7 +702,7 @@ public final class ScreenshotTour {
 
         // ---- Phase 10: the church and the Dead Apostle's lair ----
         section("church");
-        s.add(stage("400 0 424 24", "380.5 -52 -18"));
+        s.add(stage("400 0 424 40", "380.5 -52 -18"));
         s.add(new Step(40, () -> {
             cmd("difficulty easy");   // the tour world is peaceful, where vampires cannot stand
             cmd("gamerule spawn_mobs false");
@@ -719,6 +719,9 @@ public final class ScreenshotTour {
         s.add(shot(30, "41_church_nave"));
         s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] run tp @p ~ ~3 ~ facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest]")));
         s.add(shot(30, "41_church_altar"));
+        // the courtyard behind the chancel, from the garth's south end looking back at the church
+        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:priest,limit=1,sort=nearest] facing entity @e[type=fatemagecraft:executor,limit=1,sort=nearest] feet run tp @p ^ ^1 ^-15 facing entity @e[type=fatemagecraft:priest,limit=1,sort=nearest] eyes")));
+        s.add(shot(30, "41_church_courtyard"));
         section("lair");
         s.add(stage("462 -10 512 32", "466.5 -46 -13"));
         s.add(new Step(40, () -> {
@@ -1016,7 +1019,7 @@ public final class ScreenshotTour {
         section("variants");
         if (!NORMAL_WORLD) {
             Object[][] kinds = {   // name, span, variants
-                    {"rail_zeppelin", 122, 3}, {"hill_of_swords", 23, 3}, {"church", 24, 3}, {"dead_apostle_lair", 15, 3},
+                    {"rail_zeppelin", 122, 3}, {"hill_of_swords", 23, 3}, {"church", 37, 3}, {"dead_apostle_lair", 15, 3},
                     {"branch_chapter", 20, 3}, {"matou_house", 25, 2}, {"clock_tower", 125, 3}};
             int row = 1600;
             for (Object[] kind : kinds) {

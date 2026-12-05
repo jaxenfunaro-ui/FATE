@@ -274,14 +274,17 @@ public final class VampireGameTests {
         var box = net.minecraft.world.phys.AABB.of(piece.getBoundingBox());
         h.assertTrue(level.getEntitiesOfClass(Priest.class, box).size() == 1, "a priest keeps the altar");
         h.assertTrue(level.getEntitiesOfClass(Executor.class, box).size() == 1, "an Executor is stationed inside");
-        int quartz = 0, iron = 0, pews = 0;
+        int quartz = 0, iron = 0, pews = 0, water = 0, pots = 0;
         for (BlockPos pos : BlockPos.betweenClosed(piece.getBoundingBox().minX(), piece.getBoundingBox().minY(), piece.getBoundingBox().minZ(),
                 piece.getBoundingBox().maxX(), piece.getBoundingBox().maxY(), piece.getBoundingBox().maxZ())) {
             var b = level.getBlockState(pos);
             if (b.is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) quartz++;
             if (b.is(net.minecraft.world.level.block.Blocks.IRON_BLOCK)) iron++;
             if (b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS)) pews++;
+            if (b.is(net.minecraft.world.level.block.Blocks.WATER)) water++;
+            if (b.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock) pots++;
         }
+        h.assertTrue(water == 8 && pots == 7, "the courtyard's fountain and potted plants: " + water + "/" + pots);
         h.assertTrue(quartz == 3 && iron == 6 && pews > 10, "altar, cross and pews stand: " + quartz + "/" + iron + "/" + pews);
         var vestry = BlockPos.betweenClosedStream(piece.getBoundingBox())
                 .map(level::getBlockEntity).filter(e -> e instanceof net.minecraft.world.level.block.entity.ChestBlockEntity).findFirst();
