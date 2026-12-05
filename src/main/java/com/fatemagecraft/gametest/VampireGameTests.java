@@ -543,6 +543,7 @@ public final class VampireGameTests {
         var lords = level.getEntitiesOfClass(DeadApostle.class, box);
         h.assertTrue(lords.size() == 1 && lords.get(0).getMaxHealth() == DeadApostle.LORD_HEALTH && lords.get(0).getUUID().equals(piece.lordId()),
                 "the lord waits by its coffin");
+        h.assertTrue(lords.get(0).getHomeRadius() == com.fatemagecraft.vampire.LairPiece.HOME, "and keeps to its crypt");
         var minions = level.getEntitiesOfClass(TheDead.class, box, d -> piece.lordId().equals(d.sire()));
         h.assertTrue(minions.size() == 6 && minions.stream().filter(d -> d instanceof Ghoul).count() == 2, "four Dead in the hall and two Ghouls below, all its own: " + minions.size());
         lords.get(0).kill(level);

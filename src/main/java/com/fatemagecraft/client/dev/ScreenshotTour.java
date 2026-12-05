@@ -670,7 +670,9 @@ public final class ScreenshotTour {
             cmd("tp @p 466.5 -46 -13 -43 2");
         }));
         s.add(shot(60, "42_lair"));
-        s.add(new Step(2, () -> cmd("execute at @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest] run tp @p ~3 ~2 ~3 facing entity @e[type=fatemagecraft:dead_apostle,limit=1,sort=nearest]")));
+        s.add(new Step(2, () -> onServer(sp -> viewLair(sp, false))));
+        s.add(shot(30, "42_lair_hall"));
+        s.add(new Step(2, () -> onServer(sp -> viewLair(sp, true))));
         s.add(shot(30, "42_lair_cellar"));
         // the Phase 10 mobs in a row, under a roof so the sun leaves the vampires be
         s.add(new Step(2, () -> {
@@ -908,6 +910,34 @@ public final class ScreenshotTour {
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
         sp.teleportTo(sp.level(), eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+    }
+
+    /**
+     * Stands the camera just inside the lair's gate, looking up the carpet to the throne, or in the
+     * crypt below it, looking at the lord before the coffin. The piece is randomly turned, so it is
+     * found by its blocks: the gate by the portcullis's top bar, the throne as the blackstone stair.
+     */
+    private static void viewLair(net.minecraft.server.level.ServerPlayer sp, boolean crypt) {
+        var level = sp.level();
+        var region = net.minecraft.core.BlockPos.betweenClosedStream(new net.minecraft.core.BlockPos(470, -52, -10), new net.minecraft.core.BlockPos(500, -46, 20));
+        java.util.List<net.minecraft.core.BlockPos> bars = new java.util.ArrayList<>();
+        net.minecraft.core.BlockPos throne = null;
+        for (var p : (Iterable<net.minecraft.core.BlockPos>) region::iterator) {
+            var st = level.getBlockState(p);
+            if (st.is(net.minecraft.world.level.block.Blocks.IRON_BARS)) bars.add(p.immutable());
+            if (st.is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_STAIRS)) throne = p.immutable();
+        }
+        var gate = bars.stream().max(java.util.Comparator.comparingInt(net.minecraft.core.BlockPos::getY)).orElse(null);
+        if (gate == null || throne == null) return;
+        var dir = new net.minecraft.world.phys.Vec3(throne.getX() - gate.getX(), 0, throne.getZ() - gate.getZ()).normalize();
+        var g = net.minecraft.world.phys.Vec3.atBottomCenterOf(gate);
+        // hall: eye 2 above the floor (the top bar is 3 up), a block in; crypt: eye 3 above its floor, 8 lower
+        var eye = crypt ? g.add(dir.scale(1)).add(0, -6, 0) : g.add(dir.scale(1.2)).add(0, -1, 0);
+        var target = crypt ? g.add(dir.scale(5)).add(0, -7.5, 0) : net.minecraft.world.phys.Vec3.atCenterOf(throne).add(0, 1, 0);
+        var d = target.subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
     }
 
     private static void cmd(String command) {
