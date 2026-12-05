@@ -832,6 +832,17 @@ public final class ScreenshotTour {
         s.add(shot(80, "49_albion_observatory"));
         s.add(new Step(2, () -> cmd("execute in minecraft:overworld run tp @p 0 -59 0")));
 
+        // ---- the Association's External Branch Chapter, with its observation sphere ----
+        section("branch");
+        s.add(stage("1000 0 1024 24", "982 -40 -20"));
+        s.add(new Step(40, () -> {
+            cmd("place structure fatemagecraft:branch_chapter 1000 -60 0");
+            cmd("tp @p 982 -40 -20 facing 1007 -50 10");
+        }));
+        s.add(shot(60, "48_branch_chapter"));
+        s.add(new Step(2, () -> onServer(ScreenshotTour::viewBranch)));
+        s.add(shot(30, "48_branch_chapter_reception"));
+
         // ---- Phase 12: the Matou house, its worm pit, the worms and the Shadow Tendril ----
         section("matou");
         s.add(new Step(2, () -> {
@@ -1044,6 +1055,24 @@ public final class ScreenshotTour {
         if (mode == 2) eye = new net.minecraft.world.phys.Vec3(bell.getX() + 0.5, ground + 4, bell.getZ() + 0.5).add(dir.scale(60));   // up the high street, north of the gate
         var d = (inside ? eye.add(dir.scale(-2.5)).add(0, 12, 0)
                 : new net.minecraft.world.phys.Vec3(bell.getX() + 0.5, ground + (mode == 2 ? 30 : 40), bell.getZ() + 0.5)).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+    }
+
+    /** Inside the branch's door, looking up the runner to the clerk at his desk (found by the porch columns and the clerk). */
+    private static void viewBranch(net.minecraft.server.level.ServerPlayer sp) {
+        var level = sp.level();
+        double px = 0, pz = 0, py = 0;
+        int n = 0;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(990, -62, -10, 1034, -40, 34))
+            if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.QUARTZ_PILLAR)) { px += p.getX(); pz += p.getZ(); py = Math.min(py == 0 ? p.getY() : py, p.getY()); n++; }
+        var clerk = level.getEntitiesOfClass(com.fatemagecraft.association.AssociationClerk.class, sp.getBoundingBox().inflate(80)).stream().findFirst().orElse(null);
+        if (n == 0 || clerk == null) return;
+        var porch = new net.minecraft.world.phys.Vec3(px / n + 0.5, py, pz / n + 0.5);
+        var dir = new net.minecraft.world.phys.Vec3(clerk.getX() - porch.x, 0, clerk.getZ() - porch.z).normalize();
+        var eye = porch.add(dir.scale(4.5)).add(0, 2.2, 0);
+        var d = clerk.position().add(0, 1.4, 0).subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);

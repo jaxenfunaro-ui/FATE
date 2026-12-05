@@ -425,7 +425,8 @@ After the TYPE-MOON wiki's "Clock Tower", "Mage's Association", "Clock Tower mag
 
 ### Joining and rising
 
-- **Admission.** The Clock Tower does not count self-taught magi as magi, so everyone starts as an **Outsider**. A clerk at an **External Branch Chapter** (small stone halls near plains, forests and taigas) runs the **Color Card Invitation**: a lineage's successor (a Magic Crest) or an outstanding talent (circuit quality 2.0+) skips the entrance exam, which asks for 3 known crafts. The ceremony reads the colour of your soul (your Elements and Origin) and registers you as a **Frame**.
+- **Admission.** The Clock Tower does not count self-taught magi as magi, so everyone starts as an **Outsider**. A clerk at an **External Branch Chapter** runs the **Color Card Invitation**: a lineage's successor (a Magic Crest) or an outstanding talent (circuit quality 2.0+) skips the entrance exam, which asks for 3 known crafts. The ceremony reads the colour of your soul (your Elements and Origin) and registers you as a **Frame**.
+- **Branch Chapters** stand near plains, forests and taigas. Canon gives each branch "limited Mystic Codes connected to major Ley Lines", the Singapore branch's being the observation sphere Luxcarta. Each is a grey stone Association office: a columned porch under a pediment, two storeys of tall windows and a hipped slate roof. Inside are the reception hall with records, benches and the clerk at his desk under a bell, and upstairs the manager's office and the patent registry. Behind it stands a tower carrying a dark observation sphere after Luxcarta, with chains running down to it and a watcher's room inside. The building and the sphere (a block stand-in) are gap-fills.
 - **Ranks** (use the clerk to be reviewed; each review raises you at most one rank):
 
 | Rank | Needs |
