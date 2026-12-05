@@ -95,7 +95,7 @@ public class AlbionBubble extends Entity {
 
     public static AlbionBubble open(ServerLevel level, BlockPos c, Vec3 mouth, int duration) {
         var rng = level.getRandom();
-        BlockState bone = Blocks.BONE_BLOCK.defaultBlockState(), calcite = Blocks.CALCITE.defaultBlockState();
+        BlockState bone = com.fatemagecraft.registry.ModBlocks.DRAGON_BONE.get().defaultBlockState(), calcite = Blocks.CALCITE.defaultBlockState();
         for (BlockPos p : span(c)) {
             if (inside(c, p, 0)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             else if (inside(c, p, 1.2)) level.setBlock(p, rng.nextFloat() < 0.65f ? bone : calcite, 2);

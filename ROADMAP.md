@@ -12,6 +12,12 @@ Every structure reworked toward its canon location, one per step: Rail Zeppelin,
 - **Dead Apostle lair: done.** A turreted keep with a great hall (throne, hearth, soul lanterns) and a vaulted crypt reached by a stair, now that the old ladder is gone. The lord and its brood stay near their posts. Canon gives no picture of a lair, so the whole look is a gap-fill for the asset audit.
 - **Clock Tower campus: done, then revised (2026-12-04).** Mystile follows Big Ben: a panelled shaft with corner piers, a clock stage standing proud, the belfry and bell, gilt pinnacles, and a spire with gilded dormers. Inside are a stair to the clock room and a ladder to the bell. The campus is now 61 blocks with a gatehouse, a dormitory range, a fountain plaza, trees, hedges and ivy, and fuller hall interiors. Left out: the rest of the college town (40 dormitories, 100 research buildings, the business districts), too much for one structure. Gap-fills: the plan, the gatehouse, the dormitory, the grounds and the interiors.
 
+## In progress: Mystic Codes, materials and blocks (2026-12-04)
+
+The design was approved on 2026-12-04 and is being built in seven steps (the plan is below, under "Mystic Codes, materials and blocks").
+- **Step 1, materials: done.** Cinnabar ore and mercury (Volumen now needs it), the Vial of Blood (drawn, dripped on gems, drunk), Bone Chalk, Dragon Bone in Albion, Ether Clump fragments, animal eyeballs. Left out: dragon fossils and monkey hands.
+- Skipped from the plan, with reasons: Mystic Locks (the wiki has only the name), Salamander Skin Gloves (no canon effect), Erosion (Morgan and Gray's plot, an FGO design), mercury magic circles (no canon), Holy Shroud banners (not a canon form), the Shroud of Valentinus (FGO), Tohsaka and Einzbern furniture beyond the Jewel Pendulum (canon lists none).
+
 ## Done: Phase 12, the Matou (Makiri / Zolgen) family (2026-12-02)
 
 Built as approved; see the README's Phase 12 section. Absorption and the Shadow Tendril, the Gandr bar, the Water shift; worm jars and the pit, Crest, Blade Wing, healing, Lust, Spine and Giant Worms; implantation by the pit or a self ritual, with its gains and costs, the Baptism Rite burn-out; the Matou house with its library and worm pit; worm puppets; the body of worms.

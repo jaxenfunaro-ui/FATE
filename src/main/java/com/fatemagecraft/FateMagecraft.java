@@ -39,6 +39,7 @@ public final class FateMagecraft {
         com.fatemagecraft.gametest.VampireGameTests.register(modBus);
         com.fatemagecraft.gametest.AssociationGameTests.register(modBus);
         com.fatemagecraft.gametest.MatouGameTests.register(modBus);
+        com.fatemagecraft.gametest.MysticCodeGameTests.register(modBus);
         modBus.addListener(ModNetwork::register);
     }
 }

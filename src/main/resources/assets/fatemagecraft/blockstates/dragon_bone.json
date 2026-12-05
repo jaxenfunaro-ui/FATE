@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "fatemagecraft:block/dragon_bone"
+    },
+    "axis=z": {
+      "model": "fatemagecraft:block/dragon_bone",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "fatemagecraft:block/dragon_bone",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

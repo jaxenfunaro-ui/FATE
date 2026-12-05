@@ -282,7 +282,7 @@ public final class AssociationGameTests {
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
             var b = level.getBlockState(p);
             if (b.isAir()) air++;
-            if (b.is(Blocks.BONE_BLOCK)) bone++;
+            if (b.is(com.fatemagecraft.registry.ModBlocks.DRAGON_BONE.get())) bone++;
             if (b.is(Blocks.BARREL)) barrels++;
         }
         h.assertTrue(air > 300 && bone > 100 && barrels == 1, "a cavern walled in the dragon's bone, with its cache: " + air + "/" + bone + "/" + barrels);

@@ -513,6 +513,21 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 
 Game tests are in `MatouGameTests`.
 
+## Mystic Codes, materials and blocks (in progress)
+
+After the TYPE-MOON wiki's "Mystic Code" list and the pages behind it. Code in `.material` (and later `.mysticcode`); game tests in `MysticCodeGameTests`. Every recipe and number is a gap-fill.
+
+### Materials and ritual ingredients
+
+- **Cinnabar and mercury.** Volumen Hydrargyrum is "created from mercury filled with Magecraft" (Kayneth's page). Canon names no source for a magus's mercury, so Cinnabar Ore (stone and deepslate, Y 8 to 40) drops cinnabar, which smelts to a **Flask of Mercury** [gap-fill]. Volumen's recipe now takes four flasks where it took glass.
+- **A magus's blood.** "A magus's body is a first-rate catalyst": fluids hold magical energy after leaving the body, drinking a magus's blood replenishes mana, and Rin drips her blood onto her jewels ("Magical Energy", "Rin Tohsaka"). Sneak-use a glass bottle with circuits open to draw a **Vial of Blood**: 4 health, and up to 20 Od goes into it. Used with a gem (or any Mystic Code that holds Od) in the other hand, the blood is dripped on it and its prana goes into the stone. Otherwise it is drunk, and its prana comes back as Mana. [gap-fill numbers]
+- **Bone Chalk** (two bone meal and a vial of blood, makes 4): Kairi Sisigou draws his circles "in chalk made from bone dust and magi's blood". Used for drawn circles in the blocks step.
+- **Dragon Bone.** The Spiritual Tomb is the Dragon of Albion's corpse fused with the earth, so the bubbles of Albion and the Carillon Observatory are now walled in **Dragon Bone** blocks instead of vanilla bone, and the bubbles' caches hold dragon bone. Its look is a gap-fill.
+- **Ether Clump Fragment** (rare, in the bubbles' caches): Albion's miners found the six parts of an Age-of-Gods Ether Clump, from which the El-Melloi made their Magical Energy Reactors. It is used by the Lords' Mystic Codes later.
+- **Animal Eyeball:** Sisigou's grenades use "animal eyeballs"; an animal slain by a magus leaves one a quarter of the time [gap-fill].
+
+Left out: dragon fossils (canon never names them as a material) and monkey hands (no monkeys). Icons come from `tools/blockbench/materials_icons.py`.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

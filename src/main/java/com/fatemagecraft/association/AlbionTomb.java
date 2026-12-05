@@ -215,11 +215,11 @@ public final class AlbionTomb {
 
     /** The Carillon Observatory: the dragon's head in bone, its two eyes still alight, the great bell. */
     private static void buildObservatory(ServerLevel l, BlockPos c) {
-        cavern(l, c.above(5), 14, 9, 14, Blocks.BONE_BLOCK.defaultBlockState());
+        cavern(l, c.above(5), 14, 9, 14, com.fatemagecraft.registry.ModBlocks.DRAGON_BONE.get().defaultBlockState());
         box(l, c.offset(-14, -1, -14), c.offset(14, -1, 14), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
         for (int side : new int[]{-1, 1})
             box(l, c.offset(side * 7 - 1, 7, 12), c.offset(side * 7 + 1, 9, 14), Blocks.OCHRE_FROGLIGHT.defaultBlockState());
-        set(l, c.above(9), Blocks.BONE_BLOCK.defaultBlockState());
+        set(l, c.above(9), com.fatemagecraft.registry.ModBlocks.DRAGON_BONE.get().defaultBlockState());
         set(l, c.above(8), Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT,
                 net.minecraft.world.level.block.state.properties.BellAttachType.CEILING));
         box(l, c.offset(-1, 0, 4), c.offset(1, 0, 4), Blocks.DARK_OAK_SLAB.defaultBlockState());

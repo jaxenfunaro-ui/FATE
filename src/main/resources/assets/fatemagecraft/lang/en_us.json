@@ -617,5 +617,16 @@
   "message.fatemagecraft.ascent_not_below": "You are not in Albion",
   "message.fatemagecraft.ascent_fee": "Leaving Albion early costs %s emeralds, unless you hold a permit",
   "message.fatemagecraft.ascended": "You pay your way out and climb back to the surface, a Survivor",
-  "message.fatemagecraft.ascended_permit": "Your permit is stamped and you return to the surface"
+  "message.fatemagecraft.ascended_permit": "Your permit is stamped and you return to the surface",
+  "block.fatemagecraft.cinnabar_ore": "Cinnabar Ore",
+  "block.fatemagecraft.deepslate_cinnabar_ore": "Deepslate Cinnabar Ore",
+  "block.fatemagecraft.dragon_bone": "Dragon Bone",
+  "item.fatemagecraft.cinnabar": "Cinnabar",
+  "item.fatemagecraft.mercury": "Flask of Mercury",
+  "item.fatemagecraft.blood_vial": "Vial of Blood",
+  "item.fatemagecraft.bone_chalk": "Bone Chalk",
+  "item.fatemagecraft.ether_clump_fragment": "Ether Clump Fragment",
+  "item.fatemagecraft.animal_eyeball": "Animal Eyeball",
+  "tooltip.fatemagecraft.blood_prana": "Holds %s prana",
+  "message.fatemagecraft.blood_needs_circuits": "Your blood carries nothing without open circuits and Od"
 }

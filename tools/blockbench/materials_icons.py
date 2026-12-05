@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Textures for the Mystic Codes section's materials: cinnabar (item and ores), the flask of
+mercury, the vial of blood, bone chalk, the Ether Clump fragment, the animal eyeball and the
+dragon bone block. Painted in Blockbench and exported into the mod, like phase12_icons.py.
+
+    python tools/blockbench/materials_icons.py            # paint in Blockbench, verify, export
+    python tools/blockbench/materials_icons.py preview    # write materials_icons_preview.png only
+    python tools/blockbench/materials_icons.py direct     # write the PNGs without Blockbench
+
+Canon looks (TYPE-MOON wiki): mercury with "a mirror-like metal sheen" (Volumen Hydrargyrum),
+Sisigou's chalk of bone dust and magi's blood. Cinnabar, the vial, the fragment (the wiki gives the
+Ether Clump no look), the eyeball and the dragon's bone are gap-fills in the same style.
+"""
+from __future__ import annotations
+
+import math
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+import art  # noqa: E402
+from art import Canvas, mix, shade  # noqa: E402
+
+HERE = Path(__file__).parent
+OUTLINE = "#1A1014"
+CINNABAR = ("#5E0C08", "#B8261A", "#F06048", "#E0402E", "#300604")
+art.GEMS.setdefault("cinnabar", CINNABAR)
+
+
+def _disc(c: Canvas, cx, cy, r, col_fn, alpha=255):
+    for y in range(int(cy - r) - 1, int(cy + r) + 2):
+        for x in range(int(cx - r) - 1, int(cx + r) + 2):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if d <= r:
+                c.set(x, y, col_fn(x + 0.5 - cx, y + 0.5 - cy, d / r), alpha)
+
+
+def cinnabar(size=32) -> Canvas:
+    """A lump of blood-red crystals in rhombic habit, lit from the upper left."""
+    c = Canvas(size, size)
+    crystals = [((9, 24), (6, 12), (13, 7), (16, 20)), ((14, 26), (13, 9), (20, 4), (22, 22)),
+                ((19, 27), (21, 14), (27, 11), (26, 25)), ((5, 27), (4, 20), (10, 17), (12, 27))]
+    for pts in crystals:
+        a, b, top, d = pts
+        for poly, t in (([a, b, top], 0.85), ([a, top, d], 0.45)):
+            c.fill(c.poly(poly), art.gem_tone("cinnabar", t))
+        for p in c.line(a, top):
+            c.set(*p, art.gem_tone("cinnabar", 0.65))
+    c.outline(CINNABAR[4])
+    c.sparkle(19, 6, "#FFD0C0")
+    return c
+
+
+def _flask(c: Canvas, liquid_fn, fill_from=13):
+    """A round-bellied glass flask with a cork; liquid_fn(x, y, d) colours the contents."""
+    glass, cork = "#CFE4EA", "#8A6236"
+    for y in range(3, 7):
+        for x in range(13, 19):
+            c.set(x, y, shade(cork, 1.0 - 0.08 * (x - 13)))
+    for y in range(7, 13):
+        for x in range(13, 19):
+            c.set(x, y, glass, 110)
+    _disc(c, 16, 20, 9, lambda dx, dy, d: glass, 110)
+    for (x, y), _ in list(c.px.items()):
+        if y >= fill_from and math.hypot(x + 0.5 - 16, y + 0.5 - 20) <= 8.2:
+            c.set(x, y, liquid_fn(x, y, math.hypot(x + 0.5 - 16, y + 0.5 - 20) / 8.2))
+    c.outline(OUTLINE)
+    for i in range(4):
+        c.set(11 + i // 2, 15 + i, "#FFFFFF", 200)
+
+
+def mercury(size=32) -> Canvas:
+    def liquid(x, y, d):
+        band = (y - 13) / 15
+        base = mix("#F4F6F8", "#5C6470", band)
+        if (x + y) % 9 == 0: base = mix(base, "#FFFFFF", 0.5)
+        return shade(base, 1.0 - 0.25 * d)
+    c = Canvas(size, size)
+    _flask(c, liquid)
+    return c
+
+
+def blood_vial(size=32) -> Canvas:
+    """A slim corked vial of dark blood."""
+    c = Canvas(size, size)
+    glass, cork = "#CFE4EA", "#8A6236"
+    for y in range(3, 7):
+        for x in range(13, 19):
+            c.set(x, y, shade(cork, 1.0 - 0.08 * (x - 13)))
+    for y in range(7, 28):
+        for x in range(12, 20):
+            if y > 25 and abs(x - 15.5) > 3.5 - (y - 25): continue
+            if y >= 11:
+                t = (x - 12) / 8
+                c.set(x, y, mix("#C21F35", "#4A0610", t) if y > 11 else "#E04050")
+            else:
+                c.set(x, y, glass, 110)
+    c.outline(OUTLINE)
+    for y in range(12, 24):
+        c.set(13, y, "#FF8A96", 170)
+    return c
+
+
+def bone_chalk(size=32) -> Canvas:
+    """A stick of pale bone-dust chalk, rust-flecked with blood, ."""
+    c = Canvas(size, size)
+    a, b = (6, 26), (24, 8)
+    body = c.line(a, b, width=6)
+    rnd = random.Random(7)
+    for (x, y) in body:
+        u = ((x - a[0]) - (y - a[1])) / 36
+        col = mix("#EDE4D2", "#C9BBA0", max(0, min(1, (x + y - 30) / 10 + 0.5)))
+        if rnd.random() < 0.16: col = mix(col, "#8A2A24", 0.6)
+        c.set(x, y, col)
+    c.outline(OUTLINE)
+    return c
+
+
+def ether_clump_fragment(size=32) -> Canvas:
+    """A shard of pale, shifting light: white at the core, violet and cyan at its edges."""
+    c = Canvas(size, size)
+    pts = [(16, 2), (24, 12), (21, 29), (10, 26), (7, 11)]
+    poly = c.poly(pts)
+    for (x, y) in poly:
+        d = math.hypot(x - 16, y - 15) / 13
+        hue = mix("#9C7CFF", "#6FE8F0", (x + y) / 60)
+        c.set(x, y, mix("#FFFFFF", hue, min(1, d * 1.3)))
+    for p in c.line((16, 2), (16, 22)) | c.line((7, 11), (16, 22)) | c.line((24, 12), (16, 22)):
+        if p in poly: c.set(*p, "#E8E0FF")
+    c.outline("#3A2A70")
+    c.sparkle(25, 4, arm=2)
+    c.sparkle(6, 24)
+    return c
+
+
+def animal_eyeball(size=32) -> Canvas:
+    c = Canvas(size, size)
+
+    def col(dx, dy, d):
+        if math.hypot(dx - 2, dy + 1) < 2.2: return "#0C0808"
+        if math.hypot(dx - 2, dy + 1) < 5: return mix("#C08A2A", "#5A3A10", math.hypot(dx - 2, dy + 1) / 5)
+        return shade("#F2ECE2", 1.0 - 0.3 * d)
+    _disc(c, 16, 17, 11, col)
+    rnd = random.Random(3)
+    for _ in range(5):
+        ang = rnd.uniform(0, 2 * math.pi)
+        x0, y0 = 16 + 10.5 * math.cos(ang), 17 + 10.5 * math.sin(ang)
+        for p in c.line((x0, y0), (16 + 6 * math.cos(ang + 0.4), 17 + 6 * math.sin(ang + 0.4))):
+            if c.get(*p) and c.get(*p)[0] not in ("#0C0808",): c.set(*p, "#B0303A")
+    c.outline(OUTLINE)
+    c.set(19, 14, "#FFFFFF")
+    return c
+
+
+def dragon_bone_side(size=32) -> Canvas:
+    """Aged ivory with long grain, ochre stains and hairline cracks."""
+    c = Canvas(size, size)
+    rnd = random.Random(11)
+    for y in range(size):
+        for x in range(size):
+            g = 0.5 + 0.5 * math.sin(x * 1.3 + math.sin(y * 0.4) * 1.5)
+            col = mix("#D8CDB0", "#EFE7D0", g)
+            stain = 0.5 + 0.5 * math.sin(x * 0.35 + y * 0.21) * math.cos(y * 0.17)
+            col = mix(col, "#B8955A", max(0, stain - 0.55))
+            if rnd.random() < 0.04: col = shade(col, 0.88)
+            c.set(x, y, col)
+    for x0 in (7, 22):
+        x = x0
+        for y in range(size):
+            x += rnd.choice((-1, 0, 0, 1))
+            if rnd.random() < 0.8: c.set(x % size, y, "#8E7A58")
+    return c
+
+
+def dragon_bone_top(size=32) -> Canvas:
+    """The cut end: a dense ivory rim around porous marrow."""
+    c = Canvas(size, size)
+    rnd = random.Random(5)
+    for y in range(size):
+        for x in range(size):
+            d = math.hypot(x + 0.5 - 16, y + 0.5 - 16)
+            if d < 9:
+                col = mix("#9E8458", "#C8B080", rnd.random())
+                if rnd.random() < 0.25: col = "#6E5838"
+            elif d < 11:
+                col = "#C9BC98"
+            else:
+                col = mix("#E8DFC6", "#D4C8A8", 0.5 + 0.5 * math.sin(d * 1.7))
+            c.set(x, y, col)
+    return c
+
+
+def cinnabar_ore(deepslate=False) -> Canvas:
+    from bb_client import vanilla_texture
+    import io
+    base = Image.open(io.BytesIO(vanilla_texture("deepslate" if deepslate else "stone")))
+    return art.ore(base, "cinnabar", 2 if deepslate else 1)
+
+
+ICONS = {
+    "item/cinnabar": cinnabar,
+    "item/mercury": mercury,
+    "item/blood_vial": blood_vial,
+    "item/bone_chalk": bone_chalk,
+    "item/ether_clump_fragment": ether_clump_fragment,
+    "item/animal_eyeball": animal_eyeball,
+    "block/dragon_bone_side": dragon_bone_side,
+    "block/dragon_bone_top": dragon_bone_top,
+    "block/cinnabar_ore": lambda: cinnabar_ore(False),
+    "block/deepslate_cinnabar_ore": lambda: cinnabar_ore(True),
+}
+
+
+def to_image(c: Canvas, scale=1) -> Image.Image:
+    im = Image.new("RGBA", (c.w, c.h), (0, 0, 0, 0))
+    for (x, y), (col, a) in c.px.items():
+        im.putpixel((x, y), (*art.rgb(col), a))
+    return im.resize((c.w * scale, c.h * scale), Image.NEAREST) if scale > 1 else im
+
+
+def preview(path: Path):
+    sheet = Image.new("RGBA", (len(ICONS) * 200, 200), (70, 74, 84, 255))
+    for i, fn in enumerate(ICONS.values()):
+        c = fn()
+        im = to_image(c, max(1, 192 // max(c.w, c.h)))
+        sheet.alpha_composite(im, (i * 200 + (200 - im.width) // 2, (200 - im.height) // 2))
+    sheet.save(path)
+    print("wrote", path)
+
+
+def direct() -> int:
+    import build_assets as ba
+    for path, fn in ICONS.items():
+        out = ba.ASSETS / "textures" / f"{path}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        to_image(fn()).save(out)
+        print("  wrote", path)
+    return 0
+
+
+def build() -> int:
+    import build_assets as ba
+    from bb_client import Blockbench, export_png
+    bb = Blockbench()
+    failures = 0
+    project = bb.call("create_project", name="textures_materials", format="java_block")
+    uri = next(x["uri"] for x in project["content"] if x.get("type") == "resource_link")
+    for path, fn in ICONS.items():
+        c = fn()
+        name = path.replace("/", "__")
+        ba.paint_canvas(bb, name, c)
+        png = export_png(bb, name)
+        bad = ba.verify(png, c)
+        out = ba.ASSETS / "textures" / f"{path}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(png)
+        failures += bad > 0
+        print(f"  {path:32s} {c.w}x{c.h} {'ok' if not bad else f'{bad} px differ'}")
+    (HERE / "textures_materials.bbmodel").write_text(bb.read_resource(uri), encoding="utf-8")
+    return failures
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["preview"]:
+        preview(HERE / "materials_icons_preview.png")
+    elif sys.argv[1:] == ["direct"]:
+        sys.exit(direct())
+    else:
+        sys.exit(1 if build() else 0)

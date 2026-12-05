@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:materials_blood_vial",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 500,
+  "padding": 32
+}

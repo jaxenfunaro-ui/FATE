@@ -67,6 +67,15 @@ public final class ModBlocks {
             "soul_worm", com.fatemagecraft.matou.SoulWormBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().noLootTable().strength(0.3f));
 
+    // ---- Materials (Mystic Codes section) ----
+    /** Cinnabar, the ore mercury is roasted from [gap-fill: canon names no source for a magus's mercury]. */
+    public static final DeferredBlock<DropExperienceBlock> CINNABAR_ORE = ore("cinnabar_ore", Blocks.COPPER_ORE);
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_CINNABAR_ORE = ore("deepslate_cinnabar_ore", Blocks.DEEPSLATE_COPPER_ORE);
+    /** The bone of the Dragon of Albion, whose corpse is the Spiritual Tomb [gap-fill: its look]. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DRAGON_BONE = BLOCKS.registerBlock(
+            "dragon_bone", net.minecraft.world.level.block.RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),
                 () -> BlockBehaviour.Properties.ofFullCopy(copy).noOcclusion()
