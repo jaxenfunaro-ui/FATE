@@ -48,7 +48,8 @@ public class ChaosPuddle extends PathfinderMob {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!(level() instanceof ServerLevel sl)) return;
+        // a slain puddle lingers through its death animation: its lives are ended, not carried home
+        if (!(level() instanceof ServerLevel sl) || !isAlive()) return;
         if (tickCount % 4 == 0) MagicFx.curse(sl, position().add(0, 0.1, 0), 2, 0.3, 0.005);
         if (tickCount % 10 != 0) return;
         NrvnqsrChaos master = owner != null && sl.getEntity(owner) instanceof NrvnqsrChaos n && n.isAlive() ? n : null;
