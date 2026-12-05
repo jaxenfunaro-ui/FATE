@@ -2,6 +2,12 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## In progress: improving the structures (from 2026-12-05)
+
+The follow-up to the structure pass, one item per step: real terrain, variants, the Rail Zeppelin's missing cars, the lair's settlement, the church courtyard, a working Luxcarta sphere, the Od Vena labyrinth, the hill's large swords, the Matou garden and pit worms.
+
+- **Real terrain: done.** Checked by generating every overworld structure naturally in a normal world (the new `terrain` tour section, which plays alone in a normal world). Found: the campus spread over open water as a floating platform, and the lair dug into a steep slope, buried on one side and on stilts on the other. All pieces were built at y 64 and levelled only when their first chunk was built, while the terrain was shaped round y 64. Now every structure is set on the ground when it is planned (`util/GroundedPiece`). The terrain adapts round the right height, every chunk agrees, and a site is skipped if its ground spreads more than 10 blocks or stands in water. The campus samples its whole 125-block site this way (a brook up to 2 deep is allowed, or it would be very rare) and no longer generates in meadows. Flat worlds keep the old levelling. Left out: terraces for the campus (limiting it to level ground reads better for a walled quad).
+
 ## Done: the structure pass (2026-12-03 to 2026-12-04)
 
 Every structure reworked toward its canon location, one per step: Rail Zeppelin, Hill of Swords and UBW, the Church, the Dead Apostle lair, the Clock Tower campus, the branch chapter, Albion, the Matou house.

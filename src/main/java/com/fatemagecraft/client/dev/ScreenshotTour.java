@@ -65,6 +65,9 @@ public final class ScreenshotTour {
 
     private static void section(String name) { current = name; }
 
+    /** {@code -Dfatemagecraft.tourWorld=normal} (Gradle {@code fate_tour_world}): a normal world, for the terrain section. */
+    private static final boolean NORMAL_WORLD = "normal".equals(System.getProperty("fatemagecraft.tourWorld"));
+
     private static boolean worldRequested;
     private static List<Step> steps;
     private static int index;
@@ -121,10 +124,11 @@ public final class ScreenshotTour {
         var settings = new LevelSettings("Fate Tour", GameType.CREATIVE,
                 new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel("fate-tour-" + System.currentTimeMillis(), settings,
-                new WorldOptions(20261128L, false, false),
+                new WorldOptions(20261128L, NORMAL_WORLD, false),
                 // Classic flat: bedrock, dirt, grass with the surface at y = -61. (The "test" preset is
                 // 67 layers of sandstone, which would bury a player standing at y = -60.)
-                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT)
+                // -Pfate_tour_world=normal: real terrain instead, for the terrain section
+                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(NORMAL_WORLD ? WorldPresets.NORMAL : WorldPresets.FLAT)
                         .value().createWorldDimensions(),
                 new TitleScreen());
     }
@@ -1212,6 +1216,42 @@ public final class ScreenshotTour {
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
         sp.getAbilities().flying = true;
         sp.onUpdateAbilities();
+    }
+
+    /** The structure the terrain section is looking at: its start chunk and key. */
+    private static net.minecraft.core.BlockPos found;
+    private static net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> foundStructure;
+
+    /** Finds the nearest naturally generated structure of this name and flies the player high over it, so its chunks generate. */
+    private static void locate(net.minecraft.server.level.ServerPlayer sp, String name) {
+        var level = sp.level();
+        var holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, name)));
+        var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder),
+                net.minecraft.core.BlockPos.ZERO, 150, false);
+        found = hit == null ? null : hit.getFirst();
+        foundStructure = holder;
+        LOG.info("[{}] terrain: {} at {}", FateMagecraft.MOD_ID, name, found);
+        if (found != null) sp.teleportTo(level, found.getX(), 220, found.getZ(), java.util.Set.of(), 0, 90, false);
+    }
+
+    /** Looks at the located structure across a diagonal of its pieces' box, from one corner or the opposite one. */
+    private static void viewStructure(net.minecraft.server.level.ServerPlayer sp, boolean opposite) {
+        if (found == null) return;
+        var level = sp.level();
+        var start = level.getChunk(found.getX() >> 4, found.getZ() >> 4).getStartForStructure(foundStructure.value());
+        if (start == null || !start.isValid()) return;
+        net.minecraft.world.level.levelgen.structure.BoundingBox box = null;
+        for (var piece : start.getPieces()) box = box == null ? piece.getBoundingBox() : box.encapsulate(piece.getBoundingBox());
+        double cx = (box.minX() + box.maxX() + 1) / 2.0, cz = (box.minZ() + box.maxZ() + 1) / 2.0;
+        double span = Math.max(32, Math.max(box.getXSpan(), box.getZSpan()));   // stand back from the small ones too
+        int ground = box.minY();   // built by now, so the boxes stand on the ground they were given
+        double sx = opposite ? 1 : -1;
+        var eye = new net.minecraft.world.phys.Vec3(cx + sx * span * 0.6, ground + Math.min(span * 0.35, 40) + 8, cz + sx * span * 0.6);
+        var d = new net.minecraft.world.phys.Vec3(cx, ground + 2, cz).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
     }
 
     private static void cmd(String command) {

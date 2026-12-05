@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import com.fatemagecraft.util.GroundedPiece;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
@@ -48,7 +48,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * Local axes: x across the front (0..24), z back from the terrace (0..20), y up from the ground floor;
  * the pit runs down {@link #DEPTH} blocks below it.
  */
-public class MatouHousePiece extends ScatteredFeaturePiece {
+public class MatouHousePiece extends GroundedPiece {
     public static final int WIDTH = 25, HEIGHT = 24, LENGTH = 21, DEPTH = 14;
     /** Worms each pit block of the cellar starts with: enough for the pit's implantation. */
     public static final int PIT_WORMS = 20;

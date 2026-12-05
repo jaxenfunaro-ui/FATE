@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import com.fatemagecraft.util.GroundedPiece;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -31,7 +31,7 @@ import java.util.List;
  * which a Tracer records by seeing them. Only {@value #PULLABLE} ordinary blades come free; the
  * rest are held fast. Gap-fills: its size, the exact palette and the rubble's blocks.
  */
-public class HillOfSwordsPiece extends ScatteredFeaturePiece {
+public class HillOfSwordsPiece extends GroundedPiece {
     public static final int SIZE = 23, HEIGHT = 9, RADIUS = 11, BLADES = 72, PULLABLE = 3;
     private static final List<Item> ORDINARY = List.of(Items.IRON_SWORD, Items.IRON_SWORD, Items.STONE_SWORD, Items.STONE_SWORD,
             Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.IRON_AXE, Items.STONE_AXE, Items.WOODEN_SWORD);

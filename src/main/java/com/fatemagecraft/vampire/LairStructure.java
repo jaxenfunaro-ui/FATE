@@ -2,7 +2,6 @@ package com.fatemagecraft.vampire;
 
 import com.fatemagecraft.registry.ModStructures;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -18,8 +17,7 @@ public class LairStructure extends Structure {
 
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder ->
-                builder.addPiece(new LairPiece(context.random(), context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ())));
+        return com.fatemagecraft.util.GroundedPiece.stub(context, new LairPiece(context.random(), context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ()));
     }
 
     @Override

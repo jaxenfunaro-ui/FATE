@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import com.fatemagecraft.util.GroundedPiece;
 
 import java.util.UUID;
 
@@ -43,7 +43,7 @@ import java.util.UUID;
  * Local axes: x and z 0..14 (turrets at the corners, walls 1 and 13, inside 2..12), y up from the
  * hall floor (0; the crypt from -5 to -2, its floor -6), the gate on the z = 1 side.
  */
-public class LairPiece extends ScatteredFeaturePiece {
+public class LairPiece extends GroundedPiece {
     public static final int SIZE = 15, HEIGHT = 11, CELLAR = 6;
     private static final int MID = SIZE / 2, LO = 1, HI = SIZE - 2;
     /** How far the lord and its brood stroll from their posts (out of the sun). */

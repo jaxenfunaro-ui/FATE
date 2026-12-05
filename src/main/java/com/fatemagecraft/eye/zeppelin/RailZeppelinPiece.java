@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import com.fatemagecraft.util.GroundedPiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -61,7 +61,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * Local axes: x across (0..8: trim 0 and 8, walls 1 and 7, inside 2..6), y up (0 ballast, 1 rail,
  * 2 floor, 3..6 inside, 7..9 roof), z along (nose at low z).
  */
-public class RailZeppelinPiece extends ScatteredFeaturePiece {
+public class RailZeppelinPiece extends GroundedPiece {
     public static final int WIDTH = 9, HEIGHT = 10, LENGTH = 122;
     public static final ResourceKey<LootTable> FREIGHT = ResourceKey.create(Registries.LOOT_TABLE,
             Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "chests/rail_zeppelin"));

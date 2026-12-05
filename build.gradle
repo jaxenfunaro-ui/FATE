@@ -37,6 +37,8 @@ neoForge {
             systemProperty 'fatemagecraft.screenshotTour', 'true'
             // -Pfate_tour=church,lair plays only those sections of the tour (see ScreenshotTour.ONLY)
             if (project.hasProperty('fate_tour')) systemProperty 'fatemagecraft.tourOnly', project.property('fate_tour')
+            // -Pfate_tour_world=normal plays the tour in a normal world (for the terrain section)
+            if (project.hasProperty('fate_tour_world')) systemProperty 'fatemagecraft.tourWorld', project.property('fate_tour_world')
             programArguments.addAll('--width', '1280', '--height', '720')
         }
         gameTestServer {

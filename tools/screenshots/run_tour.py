@@ -57,6 +57,8 @@ def main() -> int:
         args = [str(gradlew), "runScreenshotTour", "--console=plain"]
         if sections:
             args.append("-Pfate_tour=" + ",".join(sections))
+        if "terrain" in sections:  # natural generation on real ground needs a normal world
+            args.append("-Pfate_tour_world=normal")
         code = subprocess.run(args, cwd=ROOT,
                               stdout=out, stderr=subprocess.STDOUT, timeout=1200).returncode
 

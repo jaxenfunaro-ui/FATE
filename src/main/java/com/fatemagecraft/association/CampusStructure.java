@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -34,8 +33,11 @@ public class CampusStructure extends Structure {
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         int x = context.chunkPos().getMinBlockX(), z = context.chunkPos().getMinBlockZ();
-        int y = context.chunkGenerator().getFirstOccupiedHeight(x + SITE / 2, z + SITE / 2, Heightmap.Types.WORLD_SURFACE_WG,
-                context.heightAccessor(), context.randomState());
+        // eleven pieces share one ground: only where the whole site is level enough for the beard to even out
+        var ground = com.fatemagecraft.util.GroundedPiece.ground(context, x, z, x + SITE - 1, z + SITE - 1, 5,
+                com.fatemagecraft.util.GroundedPiece.MAX_SPREAD, 2);   // a brook across 125 blocks is fine (dry-only made it very rare); a lake is not
+        if (ground.isEmpty()) return Optional.empty();
+        int y = ground.getAsInt();
         Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
         return Optional.of(new GenerationStub(new BlockPos(x + SITE / 2, y, z + SITE / 2), builder -> layout(builder::addPiece, x, y, z, dir)));
     }

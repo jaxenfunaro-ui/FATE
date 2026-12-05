@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import com.fatemagecraft.util.GroundedPiece;
 
 /**
  * An External Branch Chapter of the Mage's Association. Canon (TYPE-MOON wiki, "Clock Tower":
@@ -40,7 +40,7 @@ import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
  * Gap-fills: the whole building and its rooms, and the sphere (a block stand-in for Luxcarta).
  * Local axes: x across (0..14), z from the steps (0) to the tower (19), y up from the floor.
  */
-public class BranchChapterPiece extends ScatteredFeaturePiece {
+public class BranchChapterPiece extends GroundedPiece {
     public static final int WIDTH = 15, HEIGHT = 27, LENGTH = 20;
     private static final int MID = WIDTH / 2, PORCH = 1, FRONT = 4, BACK = 13, UPPER = 5, EAVES = 10;
     /** The observatory tower behind the office, and the sphere's centre above it. */

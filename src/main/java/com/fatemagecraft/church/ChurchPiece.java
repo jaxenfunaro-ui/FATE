@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import com.fatemagecraft.util.GroundedPiece;
 
 /**
  * A chapel of the Holy Church, after the Fuyuki Church (TYPE-MOON wiki, "Fuyuki Church", its
@@ -45,7 +45,7 @@ import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
  * Local axes: x across (aisles 1..2 and 12..13, arcades 3 and 11, nave 4..10), z from the
  * forecourt (0..1) through the facade (2) to the back wall (23).
  */
-public class ChurchPiece extends ScatteredFeaturePiece {
+public class ChurchPiece extends GroundedPiece {
     public static final int WIDTH = 15, HEIGHT = 27, LENGTH = 24;
     private static final int FRONT = 2, NAVE = FRONT + 1, BACK = LENGTH - 1, MID = WIDTH / 2, CHANCEL = 19;
     /** The z of each column and side pilaster between the window bays. */
