@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "fatemagecraft:magus_finger",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "fatemagecraft:finger_shell",
+    "count": 1
+  }
+}

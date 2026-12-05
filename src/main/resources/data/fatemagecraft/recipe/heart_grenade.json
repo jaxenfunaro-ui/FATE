@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "fatemagecraft:magus_heart",
+    "fatemagecraft:teeth_and_nails",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "fatemagecraft:heart_grenade",
+    "count": 1
+  }
+}

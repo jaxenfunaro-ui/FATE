@@ -219,7 +219,7 @@ public final class AriaChant {
             MagusSync.sendNow(player);
             return;
         }
-        craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier), result.paid()));
+        craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier) * com.fatemagecraft.mysticcode.TuningSetItem.boost(player), result.paid()));
         com.fatemagecraft.lineage.LineageService.onCast(player, data, craft.id());
         com.fatemagecraft.association.Patents.onUse(player, craft.id());
         MagusSync.sendNow(player);

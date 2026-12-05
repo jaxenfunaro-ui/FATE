@@ -172,6 +172,33 @@ public final class ModItems {
     public static final DeferredItem<com.fatemagecraft.association.GeminiItem> GEMINI = ITEMS.registerItem("gemini",
             com.fatemagecraft.association.GeminiItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<?> ENERGY_REACTOR = block(ModBlocks.ENERGY_REACTOR);
+    // ---- Case Files and Apocrypha codes ----
+    public static final DeferredItem<com.fatemagecraft.mysticcode.AddItem> ADD = ITEMS.registerItem("add",
+            com.fatemagecraft.mysticcode.AddItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.PrimevalBatteryItem> PRIMEVAL_BATTERY = ITEMS.registerItem("primeval_battery",
+            com.fatemagecraft.mysticcode.PrimevalBatteryItem::new, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.CigarItem> CIGAR_DEFENCE = cigar("cigar_defence", com.fatemagecraft.mysticcode.CigarItem.Kind.DEFENCE);
+    public static final DeferredItem<com.fatemagecraft.mysticcode.CigarItem> CIGAR_FIELD = cigar("cigar_field", com.fatemagecraft.mysticcode.CigarItem.Kind.FIELD);
+    public static final DeferredItem<com.fatemagecraft.mysticcode.CigarItem> CIGAR_CALM = cigar("cigar_calm", com.fatemagecraft.mysticcode.CigarItem.Kind.CALM);
+    public static final DeferredItem<com.fatemagecraft.mysticcode.CigarItem> CIGAR_CIRCUITS = cigar("cigar_circuits", com.fatemagecraft.mysticcode.CigarItem.Kind.CIRCUITS);
+    public static final DeferredItem<com.fatemagecraft.mysticcode.TuningSetItem> TUNING_SET = ITEMS.registerItem("tuning_set",
+            com.fatemagecraft.mysticcode.TuningSetItem::new, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.BronzeLinkItem> BRONZE_LINK = ITEMS.registerItem("bronze_link",
+            com.fatemagecraft.mysticcode.BronzeLinkItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.BronzeLinkItem.Unbound> UNBOUND_BRONZE_LINK = ITEMS.registerItem("unbound_bronze_link",
+            com.fatemagecraft.mysticcode.BronzeLinkItem.Unbound::new, p -> p.stacksTo(1));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.SisigouShotgunItem> SISIGOU_SHOTGUN = ITEMS.registerItem("sisigou_shotgun",
+            com.fatemagecraft.mysticcode.SisigouShotgunItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> FINGER_SHELL = ITEMS.registerSimpleItem("finger_shell");
+    public static final DeferredItem<Item> MAGUS_FINGER = ITEMS.registerSimpleItem("magus_finger");
+    public static final DeferredItem<Item> MAGUS_HEART = ITEMS.registerSimpleItem("magus_heart");
+    public static final DeferredItem<Item> TEETH_AND_NAILS = ITEMS.registerSimpleItem("teeth_and_nails");
+    public static final DeferredItem<com.fatemagecraft.mysticcode.SisigouGrenade.GrenadeItem> HEART_GRENADE = ITEMS.registerItem("heart_grenade",
+            com.fatemagecraft.mysticcode.SisigouGrenade.GrenadeItem::new, p -> p.stacksTo(16));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.SisigouGrenade.GrenadeItem> EYEBALL_GRENADE = ITEMS.registerItem("eyeball_grenade",
+            com.fatemagecraft.mysticcode.SisigouGrenade.GrenadeItem::new, p -> p.stacksTo(16));
+    public static final DeferredItem<com.fatemagecraft.mysticcode.IstariDog.DogItem> ISTARI_DOG = ITEMS.registerItem("istari_dog",
+            com.fatemagecraft.mysticcode.IstariDog.DogItem::new, p -> p.stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<?> CINNABAR_ORE = block(ModBlocks.CINNABAR_ORE);
     public static final DeferredItem<?> DEEPSLATE_CINNABAR_ORE = block(ModBlocks.DEEPSLATE_CINNABAR_ORE);
     public static final DeferredItem<?> DRAGON_BONE = block(ModBlocks.DRAGON_BONE);
@@ -179,6 +206,10 @@ public final class ModItems {
     public static final DeferredItem<?> DRAGON_BONE_BRICK_STAIRS = block(ModBlocks.DRAGON_BONE_BRICK_STAIRS);
     public static final DeferredItem<?> DRAGON_BONE_BRICK_SLAB = block(ModBlocks.DRAGON_BONE_BRICK_SLAB);
     public static final DeferredItem<?> JEWEL_PENDULUM = block(ModBlocks.JEWEL_PENDULUM);
+
+    private static DeferredItem<com.fatemagecraft.mysticcode.CigarItem> cigar(String id, com.fatemagecraft.mysticcode.CigarItem.Kind kind) {
+        return ITEMS.registerItem(id, p -> new com.fatemagecraft.mysticcode.CigarItem(kind, p), p -> p.stacksTo(16));
+    }
 
     private static DeferredItem<GemItem> gem(String name, GemGrade grade, Rarity rarity) {
         return ITEMS.registerItem(name, p -> new GemItem(grade, p), p -> p.stacksTo(16).rarity(rarity));
@@ -231,7 +262,9 @@ public final class ModItems {
         list.addAll(List.of(CINNABAR, MERCURY, BLOOD_VIAL, BONE_CHALK, ETHER_CLUMP_FRAGMENT, ANIMAL_EYEBALL, CINNABAR_ORE, DEEPSLATE_CINNABAR_ORE, DRAGON_BONE,
                 DRAGON_BONE_BRICKS, DRAGON_BONE_BRICK_STAIRS, DRAGON_BONE_BRICK_SLAB, JEWEL_PENDULUM,
                 TOKIOMI_STAFF, KIREI_AZOTH_SWORD, RINS_PENDANT, SPENT_PENDANT, THOMPSON_CONTENDER, CONTENDER_ROUND, ORIGIN_BULLET_ITEM,
-                SHROUD_OF_MAGDALENE, SHROUD_OF_MARTIN, FRAGARACH, UNWORKED_FRAGARACH, GEMINI, ENERGY_REACTOR));
+                SHROUD_OF_MAGDALENE, SHROUD_OF_MARTIN, FRAGARACH, UNWORKED_FRAGARACH, GEMINI, ENERGY_REACTOR,
+                ADD, PRIMEVAL_BATTERY, CIGAR_DEFENCE, CIGAR_FIELD, CIGAR_CALM, CIGAR_CIRCUITS, TUNING_SET, BRONZE_LINK, UNBOUND_BRONZE_LINK,
+                SISIGOU_SHOTGUN, FINGER_SHELL, MAGUS_FINGER, MAGUS_HEART, TEETH_AND_NAILS, HEART_GRENADE, EYEBALL_GRENADE, ISTARI_DOG));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;

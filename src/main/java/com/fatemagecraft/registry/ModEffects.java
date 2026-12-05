@@ -25,6 +25,12 @@ public final class ModEffects {
     /** Bound by the Shroud of Magdalene. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.ShroudBoundEffect> SHROUD_BOUND =
             EFFECTS.register("shroud_bound", com.fatemagecraft.effect.ShroudBoundEffect::new);
+    /** Waver's Bounded Field cigar: circles are worked into the land in half the time. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> FIELD_BLEND = EFFECTS.register("field_blend",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC8C4BC));
+    /** Melvin's tuning: a crest's output raised by 20%. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> CREST_TUNED = EFFECTS.register("crest_tuned",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xE8D8A0));
     /** Prohibition's Taboo: attacks do nothing; circuits stay shut. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> TABOO = EFFECTS.register("taboo",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x5A2A8A));

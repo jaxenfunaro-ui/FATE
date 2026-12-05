@@ -39,6 +39,11 @@ public final class MysticCodeGameTests {
         TESTS.register("enforcer_fragarach", () -> TestArena.arena(MysticCodeGameTests::fragarach));
         TESTS.register("lords_energy_reactor", () -> TestArena.arena(MysticCodeGameTests::energyReactor));
         TESTS.register("lords_gemini", () -> TestArena.arena(MysticCodeGameTests::gemini));
+        TESTS.register("casefiles_add", () -> TestArena.arena(MysticCodeGameTests::add));
+        TESTS.register("casefiles_codes", () -> TestArena.arena(MysticCodeGameTests::caseFilesCodes));
+        TESTS.register("apocrypha_bronze_link", () -> TestArena.arena(MysticCodeGameTests::bronzeLink));
+        TESTS.register("apocrypha_sisigou", () -> TestArena.arena(MysticCodeGameTests::sisigou));
+        TESTS.register("casefiles_istari_dog", () -> TestArena.arena(MysticCodeGameTests::istariDog));
     }
 
     public static void register(IEventBus modBus) {
@@ -342,6 +347,122 @@ public final class MysticCodeGameTests {
             if (p.getInventory().getItem(i).is(Items.IRON_INGOT)) iron++;
         }
         h.assertTrue(daggers == 1 && iron == 0 && p.experienceLevel == 2, "the materials are spent: " + daggers + " " + iron + " " + p.experienceLevel);
+        h.succeed();
+    }
+
+    private static <T extends net.minecraft.world.entity.Mob> T ahead(GameTestHelper h, ServerPlayer p, net.minecraft.world.entity.EntityType<T> type, double dist) {
+        T mob = h.spawnWithNoFreeWill(type, new net.minecraft.core.BlockPos(1, 1, 3));
+        mob.snapTo(p.getX(), p.getY(), p.getZ() + dist, 0, 0);
+        return mob;
+    }
+
+    private static void add(GameTestHelper h) {
+        ServerPlayer gray = magus(h, 1.5, 0.5), other = magus(h, 4.5, 0.5);
+        ItemStack add = new ItemStack(ModItems.ADD.get());
+        h.assertTrue(com.fatemagecraft.mysticcode.AddItem.accepts(gray, add), "Add bonds with its first wielder");
+        h.assertTrue(!com.fatemagecraft.mysticcode.AddItem.accepts(other, add), "and refuses anyone else");
+        var zombie = ahead(h, gray, net.minecraft.world.entity.EntityTypes.ZOMBIE, 5);
+        com.fatemagecraft.mysticcode.AddItem.setForm(add, com.fatemagecraft.mysticcode.AddItem.Form.BOW);
+        float hp = zombie.getHealth();
+        h.assertTrue(com.fatemagecraft.mysticcode.AddItem.act(gray, add) && zombie.getHealth() < hp, "the bow looses an arrow of prana");
+        com.fatemagecraft.mysticcode.AddItem.setForm(add, com.fatemagecraft.mysticcode.AddItem.Form.HAMMER);
+        h.assertTrue(add.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).modifiers().size() >= 2, "each form has its own weight");
+        MagusData d = ModAttachments.get(gray);
+        d.setOd(0);
+        com.fatemagecraft.mysticcode.AddItem.consume(gray, zombie);
+        h.assertTrue(d.od() >= 19.9f && gray.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH), "a consumed spirit strengthens its wielder");
+        h.succeed();
+    }
+
+    private static void caseFilesCodes(GameTestHelper h) {
+        ServerPlayer p = magus(h, 1.5, 0.5);
+        MagusData d = ModAttachments.get(p);
+        // the Primeval Battery
+        var zombie = ahead(h, p, net.minecraft.world.entity.EntityTypes.ZOMBIE, 5);
+        ItemStack battery = new ItemStack(ModItems.PRIMEVAL_BATTERY.get());
+        h.assertTrue(!ModItems.PRIMEVAL_BATTERY.get().strike(p, battery), "an empty battery gives nothing");
+        ModItems.PRIMEVAL_BATTERY.get().setStoredOd(battery, 100);
+        float hp = zombie.getHealth();
+        h.assertTrue(ModItems.PRIMEVAL_BATTERY.get().strike(p, battery) && zombie.getHealth() < hp, "full, it strikes with lightning");
+        // Waver's cigars
+        d.setCircuitHeat(50);
+        com.fatemagecraft.mysticcode.CigarItem.smoke(p, com.fatemagecraft.mysticcode.CigarItem.Kind.CALM);
+        h.assertTrue(d.circuitHeat() == 0, "the calming cigar cools the circuits");
+        d.setCircuitsActive(false);
+        com.fatemagecraft.mysticcode.CigarItem.smoke(p, com.fatemagecraft.mysticcode.CigarItem.Kind.CIRCUITS);
+        h.assertTrue(d.circuitsActive(), "another opens them");
+        com.fatemagecraft.mysticcode.CigarItem.smoke(p, com.fatemagecraft.mysticcode.CigarItem.Kind.FIELD);
+        p.snapTo(h.absoluteVec(new Vec3(0.5, 1, 0.5)));
+        net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(0, 1, 0);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get().defaultBlockState()
+                .setValue(com.fatemagecraft.field.BoundedFieldBlock.MODE, com.fatemagecraft.field.BoundedFieldMode.ALARM));
+        var circle = (com.fatemagecraft.field.BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(at));
+        circle.claim(p);
+        circle.setPrana(100);
+        for (int i = 0; i < com.fatemagecraft.field.FieldAnchor.RITUAL_SECONDS / 2; i++) circle.second(h.getLevel());
+        h.assertTrue(circle.consecrated(), "the Bounded Field cigar halves the work");
+        // Melvin's tuning
+        ServerPlayer yvette = magus(h, 4.5, 0.5);
+        h.assertTrue(!com.fatemagecraft.mysticcode.TuningSetItem.tune(p, yvette), "no crest, nothing to tune");
+        ModAttachments.get(yvette).setCrest(new com.fatemagecraft.magus.MagicCrest(3, "Test", java.util.List.of()));
+        h.assertTrue(com.fatemagecraft.mysticcode.TuningSetItem.tune(p, yvette)
+                && com.fatemagecraft.mysticcode.TuningSetItem.boost(yvette) == com.fatemagecraft.mysticcode.TuningSetItem.BOOST, "a tuned crest gives 20% more");
+        h.succeed();
+    }
+
+    private static void bronzeLink(GameTestHelper h) {
+        ServerPlayer fiore = magus(h, 0.5, 0.5);
+        h.setBlock(new net.minecraft.core.BlockPos(0, 1, 0), com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get());
+        ItemStack unbound = new ItemStack(ModItems.UNBOUND_BRONZE_LINK.get());
+        h.assertTrue(!com.fatemagecraft.mysticcode.BronzeLinkItem.bind(fiore, unbound), "no spirits, no binding");
+        for (int i = 0; i < 4; i++) {
+            var wolf = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.WOLF, new net.minecraft.core.BlockPos(2 + i, 1, 2));
+            wolf.tame(fiore);
+        }
+        h.assertTrue(com.fatemagecraft.mysticcode.BronzeLinkItem.bind(fiore, unbound), "four dog spirits bound into the arms");
+        ItemStack arms = ItemStack.EMPTY;
+        for (int i = 0; i < fiore.getInventory().getContainerSize(); i++)
+            if (fiore.getInventory().getItem(i).is(ModItems.BRONZE_LINK.get())) arms = fiore.getInventory().getItem(i);
+        h.assertTrue(!arms.isEmpty(), "the Manipulators are made");
+        fiore.getInventory().clearContent();
+        ModItems.BRONZE_LINK.get().setStoredOd(arms, 200);
+        fiore.setItemInHand(InteractionHand.MAIN_HAND, arms);
+        var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(net.minecraft.world.entity.EntityTypes.SNOWBALL, h.getLevel());
+        h.assertTrue(com.fatemagecraft.mysticcode.BronzeLinkItem.deflect(fiore, h.getLevel().damageSources().thrown(snowball, null), 4), "Jupiter turns a projectile away");
+        h.assertTrue(!com.fatemagecraft.mysticcode.BronzeLinkItem.deflect(fiore, h.getLevel().damageSources().generic(), 4), "but not other harm");
+        var zombie = ahead(h, fiore, net.minecraft.world.entity.EntityTypes.ZOMBIE, 5);
+        float hp = zombie.getHealth();
+        h.assertTrue(ModItems.BRONZE_LINK.get().command(fiore, fiore.getMainHandItem()) && zombie.getHealth() < hp, "Mars fires");
+        h.succeed();
+    }
+
+    private static void sisigou(GameTestHelper h) {
+        ServerPlayer kairi = magus(h, 1.5, 0.5);
+        ItemStack gun = new ItemStack(ModItems.SISIGOU_SHOTGUN.get());
+        kairi.getInventory().add(new ItemStack(ModItems.FINGER_SHELL.get(), 3));
+        h.assertTrue(com.fatemagecraft.mysticcode.SisigouShotgunItem.reload(kairi, gun) && com.fatemagecraft.mysticcode.SisigouShotgunItem.loaded(gun) == 2, "two shells");
+        var zombie = ahead(h, kairi, net.minecraft.world.entity.EntityTypes.ZOMBIE, 5);
+        zombie.snapTo(zombie.getX() + 1.5, zombie.getY(), zombie.getZ(), 0, 0);   // off the line of aim: it seeks anyway
+        float hp = zombie.getHealth();
+        com.fatemagecraft.mysticcode.SisigouShotgunItem.fire(kairi, gun);
+        h.assertTrue(zombie.getHealth() < hp && zombie.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "the shot finds the body and bursts as a curse");
+        h.assertTrue(com.fatemagecraft.mysticcode.SisigouShotgunItem.loaded(gun) == 1, "one shell left");
+        var husk = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(6, 1, 6));
+        var grenade = new com.fatemagecraft.mysticcode.SisigouGrenade(h.getLevel(), kairi, new ItemStack(ModItems.HEART_GRENADE.get()));
+        grenade.snapTo(husk.getX(), husk.getY(), husk.getZ(), 0, 0);
+        float hh = husk.getHealth();
+        grenade.burst(h.getLevel());
+        h.assertTrue(husk.getHealth() < hh && husk.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "the heart bursts, as if by poison");
+        h.succeed();
+    }
+
+    private static void istariDog(GameTestHelper h) {
+        ServerPlayer heine = magus(h, 1.5, 0.5);
+        var dog = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ISTARI_DOG.get(), new net.minecraft.core.BlockPos(2, 1, 1));
+        dog.tame(heine);
+        h.assertTrue(dog.sniff(heine) == null, "no magic about, no scent");
+        h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.HERETIC_MAGUS.get(), new net.minecraft.core.BlockPos(10, 1, 10));
+        h.assertTrue(dog.sniff(heine) != null, "it scents a heretic magus");
         h.succeed();
     }
 }

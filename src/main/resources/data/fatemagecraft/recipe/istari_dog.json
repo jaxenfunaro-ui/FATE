@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "IGI",
+    "I I"
+  ],
+  "key": {
+    "R": "minecraft:redstone_block",
+    "I": "minecraft:iron_block",
+    "G": "fatemagecraft:jade"
+  },
+  "result": {
+    "id": "fatemagecraft:istari_dog",
+    "count": 1
+  }
+}

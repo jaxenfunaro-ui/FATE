@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "fatemagecraft:animal_eyeball",
+    "fatemagecraft:animal_eyeball",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "fatemagecraft:eyeball_grenade",
+    "count": 1
+  }
+}

@@ -72,6 +72,10 @@ public class HereticMagus extends Monster implements RangedAttackMob, com.geckol
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        // Sisigou's materials: a necromancer takes what he needs from a dead magus [gap-fill: these drops]
+        spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MAGUS_FINGER.get(), 1 + getRandom().nextInt(3)));
+        spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MAGUS_HEART.get()));
+        spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.TEETH_AND_NAILS.get()));
         spawnAtLocation(level, MagicCrestItem.of(new MagicCrest(1 + getRandom().nextInt(MAX_CREST_TIER), LINEAGE, List.of(), 0)));
     }
 

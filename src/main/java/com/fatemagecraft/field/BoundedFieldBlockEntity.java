@@ -191,8 +191,10 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         if (!tending) { ritualSeconds = 0; return; }
         ritualSeconds++;
         MagicFx.motes(sl, c, 6 + ritualSeconds * 2, 0.8, 0.02, RITUAL_COLOR);
-        if (ritualSeconds < anchor().ritualSeconds()) {
-            p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_ritual", ritualSeconds, anchor().ritualSeconds())
+        // Waver's Bounded Field cigar halves the work
+        int needed = p.hasEffect(com.fatemagecraft.registry.ModEffects.FIELD_BLEND) ? Math.max(1, anchor().ritualSeconds() / 2) : anchor().ritualSeconds();
+        if (ritualSeconds < needed) {
+            p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_ritual", ritualSeconds, needed)
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
             return;
         }

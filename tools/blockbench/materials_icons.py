@@ -440,6 +440,200 @@ def energy_reactor(size=32) -> Canvas:
             c.set(x + h, y + h, mix("#22242A", "#3A3E46", (x % 3) / 3))
     return c
 
+# ---- Case Files and Apocrypha codes (step 6) ----
+
+def add_cage(size=32) -> Canvas:
+    """Add: a cube in a bird cage [wiki: a cube kept in a bird cage]."""
+    c = Canvas(size, size)
+    for y in range(12, 22):
+        for x in range(12, 21):
+            c.set(x, y, mix("#3A4A6A", "#8AA0C8", ((x - 12) + (21 - y)) / 18))
+    c.set(15, 15, "#E8F0FF"); c.set(16, 16, "#E8F0FF")
+    for x in range(7, 26, 3):
+        for y in range(9, 27):
+            c.set(x, y, "#C8A040")
+    for t in range(0, 30):
+        a = math.pi * t / 29
+        c.set(16 - 9 * math.cos(a), 9 - 5 * math.sin(a), "#C8A040")
+    for x in range(6, 27):
+        c.set(x, 27, "#8A6A20"); c.set(x, 9, "#C8A040")
+    c.set(16, 2, "#C8A040"); c.set(16, 3, "#C8A040")
+    c.outline(OUTLINE)
+    return c
+
+
+def primeval_battery(size=32) -> Canvas:
+    """A clay jar with a copper sleeve and an iron rod, after the Baghdad Battery."""
+    c = Canvas(size, size)
+    for y in range(9, 29):
+        w = 7 - abs(y - 20) * 0.25
+        for x in range(int(16 - w), int(16 + w)):
+            c.set(x, y, mix("#8A5A3A", "#C88A5A", (x - 16 + w) / (2 * w)))
+    for y in range(13, 24):
+        for x in (10, 11, 20, 21):
+            c.set(x, y, "#D8884A")
+    for y in range(3, 10):
+        c.set(16, y, "#8A92A0"); c.set(15, y, "#5A6270")
+    c.outline(OUTLINE)
+    for p in c.line((20, 3), (24, 7)) | c.line((24, 7), (22, 8)) | c.line((22, 8), (27, 12)):
+        c.set(*p, "#EAF4FF")
+    return c
+
+
+def _cigar(band):
+    c = Canvas(32, 32)
+    for p in c.line((5, 25), (25, 7), width=4):
+        c.set(*p, mix("#5A3418", "#8A5A30", ((p[0] + p[1]) % 4) / 4))
+    for p in c.line((13, 18), (16, 15), width=4):
+        c.set(*p, band)
+    for p in c.line((24, 8), (26, 6), width=4):
+        c.set(*p, "#C8C4BC")
+    c.outline(OUTLINE)
+    c.set(27, 4, "#C8C4BC", 160); c.set(28, 2, "#C8C4BC", 110)
+    return c
+
+
+def cigar_defence(size=32) -> Canvas: return _cigar("#8A92A0")
+def cigar_field(size=32) -> Canvas: return _cigar("#9C7CFF")
+def cigar_calm(size=32) -> Canvas: return _cigar("#4A9A6A")
+def cigar_circuits(size=32) -> Canvas: return _cigar("#E8C040")
+
+
+def tuning_set(size=32) -> Canvas:
+    """A tuning fork beside a little bottle of medicine [wiki: the fork and the medicine]."""
+    c = Canvas(size, size)
+    for p in c.line((8, 27), (8, 16), width=2) | c.line((5, 16), (5, 5), width=2) | c.line((11, 16), (11, 5), width=2) | c.line((5, 16), (11, 16), width=2):
+        c.set(*p, "#C8CCD4")
+    for y in range(14, 28):
+        for x in range(17, 26):
+            c.set(x, y, "#CFE4EA", 120 if y < 18 else 255)
+            if y >= 18: c.set(x, y, mix("#3A8A6A", "#1A5A3A", (x - 17) / 9))
+    for y in range(11, 14):
+        for x in range(19, 24): c.set(x, y, "#8A6236")
+    c.outline(OUTLINE)
+    return c
+
+
+def _arms(c: Canvas, bright: bool):
+    """Four jointed arms fanning out from a back plate [wiki: four spider-like arms]."""
+    metal = ("#B08A4A", "#E8C878") if bright else ("#7A6A4A", "#A8987A")
+    for y in range(12, 21):
+        for x in range(12, 21): c.set(x, y, mix(metal[0], metal[1], (x - 12) / 9))
+    for (a, b, d) in [((13, 13), (6, 6), (3, 12)), ((19, 13), (26, 6), (29, 12)), ((13, 19), (6, 24), (4, 29)), ((19, 19), (26, 24), (28, 29))]:
+        for p in c.line(a, b, width=2) | c.line(b, d, width=2):
+            c.set(*p, metal[1])
+    c.outline(OUTLINE)
+
+
+def bronze_link(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _arms(c, True)
+    c.set(16, 16, "#9CE8FF"); c.sparkle(16, 16, "#9CE8FF")
+    return c
+
+
+def unbound_bronze_link(size=32) -> Canvas:
+    c = Canvas(size, size)
+    _arms(c, False)
+    return c
+
+
+def sisigou_shotgun(size=32) -> Canvas:
+    """A sawed-off side-by-side: two short barrels and a cut-down stock."""
+    c = Canvas(size, size)
+    for x in range(12, 29):
+        for y in range(10, 12): c.set(x, y, mix("#2A2E36", "#6A7080", (11 - y)))
+        for y in range(12, 14): c.set(x, y, mix("#3A3E46", "#7A808A", (13 - y)))
+    stock = c.poly([(4, 11), (13, 10), (13, 15), (8, 18), (3, 20)])
+    for (x, y) in stock: c.set(x, y, mix("#4A2A16", "#7A4A28", ((x + y) % 5) / 5))
+    for p in c.line((12, 15), (14, 17)): c.set(*p, "#2A2E36")
+    c.outline(OUTLINE)
+    return c
+
+
+def finger_shell(size=32) -> Canvas:
+    """A red shotgun shell, its brass head, a finger's pale tip showing at the crimp."""
+    c = Canvas(size, size)
+    for y in range(6, 27):
+        for x in range(12, 20):
+            c.set(x, y, "#C8A040" if y > 21 else mix("#8A1A1A", "#C83A3A", (x - 12) / 8))
+    for x in range(13, 19): c.set(x, 5, "#E8D0B8"); c.set(x, 6, "#D8B8A0")
+    c.outline(OUTLINE)
+    return c
+
+
+def magus_finger(size=32) -> Canvas:
+    c = Canvas(size, size)
+    for p in c.line((8, 24), (22, 10), width=5):
+        c.set(*p, mix("#C8A890", "#E8D0B8", ((p[0] - p[1]) % 6) / 6))
+    for p in c.line((20, 12), (23, 9), width=3):
+        c.set(*p, "#F0E0D0")
+    for p in c.line((14, 18), (16, 16), width=5):
+        c.set(*p, "#A88870")
+    for p in c.line((7, 25), (8, 24), width=5):
+        c.set(*p, "#8A1A1A")
+    c.outline(OUTLINE)
+    return c
+
+
+def magus_heart(size=32) -> Canvas:
+    """A dark-red, shrivelled heart [wiki: a dark-red shrivelled mass]."""
+    c = Canvas(size, size)
+    _disc(c, 12, 14, 7, lambda dx, dy, d: mix("#5A0A12", "#9A1A24", 1 - d))
+    _disc(c, 20, 14, 7, lambda dx, dy, d: mix("#5A0A12", "#9A1A24", 1 - d))
+    for (x, y) in c.poly([(5, 16), (27, 16), (16, 29)]):
+        c.set(x, y, mix("#4A0810", "#8A1620", 1 - (y - 16) / 13))
+    for x in range(14, 19): c.set(x, 6, "#7A3A3A"); c.set(x, 7, "#7A3A3A")
+    for p in c.line((10, 13), (14, 20)) | c.line((20, 11), (18, 19)):
+        c.set(*p, "#3A060C")
+    c.outline(OUTLINE)
+    return c
+
+
+def teeth_and_nails(size=32) -> Canvas:
+    c = Canvas(size, size)
+    rnd = random.Random(12)
+    for i in range(7):
+        x, y = 6 + rnd.randint(0, 18), 8 + rnd.randint(0, 16)
+        if i % 2:
+            for dy in range(4):
+                for dx in range(3): c.set(x + dx, y + dy, "#F0EADC" if dy < 3 else "#C8B8A0")
+        else:
+            for dx in range(4): c.set(x + dx, y, "#E8C8B8"); c.set(x + dx, y + 1, "#D0A898")
+    c.outline(OUTLINE)
+    return c
+
+
+def heart_grenade(size=32) -> Canvas:
+    c = magus_heart(size)
+    for x in range(14, 19):
+        for y in range(2, 6): c.set(x, y, "#5A5C62")
+    c.set(16, 1, "#C83A3A")
+    return c
+
+
+def eyeball_grenade(size=32) -> Canvas:
+    c = animal_eyeball(size)
+    for x in range(14, 19):
+        for y in range(3, 6): c.set(x, y, "#5A5C62")
+    c.set(16, 2, "#C83A3A")
+    return c
+
+
+def istari_dog(size=32) -> Canvas:
+    """A metal dog seen side-on [wiki: a metallic, dog-shaped robot; no more is said]."""
+    c = Canvas(size, size)
+    steel = lambda x, y: mix("#5A6270", "#B8C0CC", ((x * 2 + y) % 9) / 9)
+    for (x, y) in c.poly([(6, 12), (22, 12), (22, 19), (6, 19)]): c.set(x, y, steel(x, y))
+    for (x, y) in c.poly([(20, 7), (28, 8), (29, 12), (22, 14)]): c.set(x, y, steel(x, y))
+    for lx in (7, 10, 18, 21):
+        for y in range(19, 27): c.set(lx, y, "#6A7280"); c.set(lx + 1, y, "#8A92A0")
+    for p in c.line((6, 13), (2, 8), width=2): c.set(*p, "#8A92A0")
+    c.set(21, 6, "#6A7280"); c.set(22, 5, "#6A7280")
+    c.set(26, 9, "#9CE8FF")
+    c.outline(OUTLINE)
+    return c
+
 
 def cinnabar_ore(deepslate=False) -> Canvas:
     from bb_client import vanilla_texture
@@ -468,6 +662,23 @@ ICONS = {
     "item/unworked_fragarach": unworked_fragarach,
     "item/gemini": gemini,
     "block/energy_reactor": energy_reactor,
+    "item/add": add_cage,
+    "item/primeval_battery": primeval_battery,
+    "item/cigar_defence": cigar_defence,
+    "item/cigar_field": cigar_field,
+    "item/cigar_calm": cigar_calm,
+    "item/cigar_circuits": cigar_circuits,
+    "item/tuning_set": tuning_set,
+    "item/bronze_link": bronze_link,
+    "item/unbound_bronze_link": unbound_bronze_link,
+    "item/sisigou_shotgun": sisigou_shotgun,
+    "item/finger_shell": finger_shell,
+    "item/magus_finger": magus_finger,
+    "item/magus_heart": magus_heart,
+    "item/teeth_and_nails": teeth_and_nails,
+    "item/heart_grenade": heart_grenade,
+    "item/eyeball_grenade": eyeball_grenade,
+    "item/istari_dog": istari_dog,
     "block/dragon_bone_side": dragon_bone_side,
     "block/dragon_bone_top": dragon_bone_top,
     "block/dragon_bone_bricks": dragon_bone_bricks,

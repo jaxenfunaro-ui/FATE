@@ -21,6 +21,8 @@ public final class CodeEvents {
         if (event.getEntity() instanceof ServerPlayer p && event.getSource().getEntity() instanceof LivingEntity attacker
                 && FragarachItem.answer(p, attacker, event.getAmount()))
             event.setCanceled(true);
+        else if (event.getEntity() instanceof ServerPlayer p && BronzeLinkItem.deflect(p, event.getSource(), event.getAmount()))
+            event.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "II ",
+    "TW ",
+    " W "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:tripwire_hook",
+    "W": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "fatemagecraft:sisigou_shotgun",
+    "count": 1
+  }
+}
