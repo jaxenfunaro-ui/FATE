@@ -306,7 +306,7 @@ public final class MatouGameTests {
                         o.getX() + 48, level.getMaxY(), o.getZ() + 48),
                 net.minecraft.world.level.ChunkPos.containing(o), o);
         var bb = piece.getBoundingBox();
-        int pits = 0, fullPits = 0, cocoons = 0, shelves = 0, ladders = 0, chests = 0;   // ladders: the steps down
+        int pits = 0, fullPits = 0, cocoons = 0, shelves = 0, ladders = 0, chests = 0, gold = 0;   // ladders: the steps down
         for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY() - MatouHousePiece.DEPTH, bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var b = level.getBlockState(pos);
             if (b.is(ModBlocks.WORM_PIT.get())) {
@@ -314,6 +314,7 @@ public final class MatouGameTests {
                 if (level.getBlockEntity(pos) instanceof WormNestBlockEntity n && n.worms() >= MatouEvents.PIT_DOSE) fullPits++;
             }
             if (b.is(ModBlocks.GIANT_WORM_COCOON.get())) cocoons++;
+            if (b.is(net.minecraft.world.level.block.Blocks.YELLOW_POPLAR_LEAVES)) gold++;
             if (b.is(net.minecraft.world.level.block.Blocks.BOOKSHELF)) shelves++;
             if (b.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICK_STAIRS)) ladders++;
             if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
@@ -323,6 +324,11 @@ public final class MatouGameTests {
         h.assertTrue(cocoons >= 3, "Giant Worms are cocooned in the pit");
         h.assertTrue(shelves > 20 && chests == 1, "a library, with a chest of the family's books");
         h.assertTrue(ladders >= MatouHousePiece.DEPTH - 1, "a stone stair leads down the wall to the pit: " + ladders);
+        h.assertTrue(gold > 40, "golden trees stand in the garden: " + gold);
+        var worms = level.getEntitiesOfClass(com.fatemagecraft.familiar.FamiliarEntity.class,
+                net.minecraft.world.phys.AABB.of(bb).inflate(0, MatouHousePiece.DEPTH, 0), com.fatemagecraft.familiar.FamiliarEntity::nest);
+        h.assertTrue(worms.size() == MatouHousePiece.WORMS.length && worms.stream().allMatch(w -> w.kind().worm() && w.ownerId() == null),
+                "the pit's own worms live in it, masterless: " + worms.size());
 
         var loot = level.getServer().reloadableRegistries().getLootTable(MatouHousePiece.LIBRARY);
         var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)

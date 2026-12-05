@@ -132,6 +132,63 @@ public class MatouHousePiece extends GroundedPiece {
         conservatory(l, bb);
         rooms(l, bb, random);
         stairDown(l, bb);
+        garden(l, bb);
+        worms(l, bb);
+    }
+
+    /** The pit worms' spots on its floor: three Crest Worms and a Blade Wing Worm (aloft over the middle). */
+    public static final int[][] WORMS = {{PX0 + 3, PZ0 + 3}, {PX1 - 3, PZ1 - 2}, {PX0 + 6, PZ1 - 1}, {(PX0 + PX1) / 2, (PZ0 + PZ1) / 2}};
+
+    /** A few of the pit's worms living on its floor, masterless (see {@link com.fatemagecraft.familiar.FamiliarEntity#makeNest}). */
+    private void worms(WorldGenLevel l, BoundingBox bb) {
+        for (int i = 0; i < WORMS.length; i++) {
+            boolean wing = i == WORMS.length - 1;
+            BlockPos at = getWorldPos(WORMS[i][0], -DEPTH + (wing ? 4 : 1), WORMS[i][1]);
+            if (!bb.isInside(at)) continue;
+            var type = wing ? com.fatemagecraft.familiar.FamiliarTypes.BLADE_WING_WORM.get() : com.fatemagecraft.familiar.FamiliarTypes.CREST_WORM.get();
+            var worm = type.create(l.getLevel(), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+            if (worm == null) continue;
+            var home = net.minecraft.world.phys.Vec3.atBottomCenterOf(at);
+            worm.snapTo(home.x, home.y, home.z, 0, 0);
+            worm.makeNest(home);
+            l.addFreshEntity(worm);
+        }
+    }
+
+    /**
+     * The garden, after the anime still of the house ("Matou Mansion.png"): golden-leaved trees and
+     * yellowed hedges against the dark walls, a pale lawn strewn with leaves, a paved terrace before
+     * the steps. Gap-fills: where the trees stand and their shapes.
+     */
+    private void garden(WorldGenLevel l, BoundingBox bb) {
+        // the terrace: grey flags across the front, the path to the steps
+        for (int x = 7; x <= X1; x++)
+            for (int z = 0; z <= 1; z++) placeBlock(l, b((x + z) % 2 == 0 ? Blocks.STONE_BRICKS : Blocks.POLISHED_ANDESITE), x, 0, z, bb);
+        box(l, bb, 9, 0, 2, 13, 0, 2, b(Blocks.STONE_BRICKS));
+        // yellowed hedges along the front wall either side of the porch
+        BlockState hedge = b(Blocks.ORANGE_POPLAR_LEAVES).setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        box(l, bb, 7, 1, 2, 8, 1, 2, hedge);
+        box(l, bb, 14, 1, 2, X1, 1, 2, hedge);
+        // golden trees at the corners and down the west side
+        for (int[] t : new int[][]{{22, 2}, {22, 18}, {1, 18}, {1, 10}}) tree(l, bb, t[0], t[1]);
+        // the pale lawn, strewn with fallen leaves
+        for (int x = 0; x < WIDTH; x++)
+            for (int z = 0; z < LENGTH; z++)
+                if (worn(x, 1, z, 3) && getBlock(l, x, 0, z, bb).is(Blocks.GRASS_BLOCK) && getBlock(l, x, 1, z, bb).isAir())
+                    placeBlock(l, b(Blocks.LEAF_LITTER), x, 1, z, bb);
+    }
+
+    /** A poplar in its autumn gold: a trunk and a round crown, the leaves only where nothing else stands. */
+    private void tree(WorldGenLevel l, BoundingBox bb, int x, int z) {
+        BlockState leaves = b(Blocks.YELLOW_POPLAR_LEAVES).setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dy = 3; dy <= 7; dy++)
+                for (int dz = -2; dz <= 2; dz++) {
+                    int r = dx * dx + (dy - 5) * (dy - 5) + dz * dz;
+                    if (r > 6 || x + dx < 0 || x + dx >= WIDTH || z + dz < 0 || z + dz >= LENGTH) continue;
+                    if (getBlock(l, x + dx, dy, z + dz, bb).isAir()) placeBlock(l, leaves, x + dx, dy, z + dz, bb);
+                }
+        box(l, bb, x, 1, z, x, 5, z, b(Blocks.POPLAR_LOG));
     }
 
     /** The mansion: two storeys of dark stone, banded, under a hipped slate roof with dormers and chimneys; ivy on the front. */

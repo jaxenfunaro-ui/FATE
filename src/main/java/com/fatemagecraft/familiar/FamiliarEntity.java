@@ -176,6 +176,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         age++;
         if (attackCooldown > 0) attackCooldown--;
         Player owner = owner();
+        if (nest && owner == null) { nestTick(sl); return; }
         if (kind.temporary() && age > kind.lifetime) { unravel(sl, false); return; }
         if (owner == null || !owner.isAlive() || owner.level() != level() || distanceToSqr(owner) > LEASH * LEASH * 4) {
             // A worn Trimmau steps off first: worn, she has no physics and would fall through the world.
@@ -206,6 +207,36 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     }
 
     private int starve;
+    /** A worm of the Matou pit: masterless, it lives off the pit and keeps to it (see {@link #makeNest}). */
+    private boolean nest;
+    /** How far a pit worm strays from its spot. */
+    public static final int NEST_RADIUS = 4;
+
+    /**
+     * Makes this a worm of the Matou house's pit, living there with no master (a gap-fill: canon's
+     * pit swarms with Zouken's worms, and Zouken is left out). It crawls about its spot and bites
+     * back only at whoever strikes it, so the pit's implantation can still be borne.
+     */
+    public void makeNest(Vec3 home) {
+        nest = true;
+        setOrder(Order.STAY, home);
+        setPersistenceRequired();
+    }
+
+    public boolean nest() {
+        return nest;
+    }
+
+    private void nestTick(ServerLevel sl) {
+        LivingEntity foe = getLastHurtByMob();
+        prey = foe != null && foe.isAlive() && foe.distanceToSqr(post) < NEST_RADIUS * NEST_RADIUS * 9 ? foe : null;
+        double a = getId() * 1.3 + age * 0.01;
+        Vec3 goal = prey != null ? prey.position().add(0, prey.getBbHeight() * 0.5, 0)
+                : post.add(Math.cos(a) * NEST_RADIUS * 0.6, kind.flying ? 2 : 0, Math.sin(a) * NEST_RADIUS * 0.6);
+        if (kind.flying) steer(goal);
+        else if (distanceToSqr(goal) > 2.5) getNavigation().moveTo(goal.x, goal.y, goal.z, prey != null ? 1.3 : 0.6);
+        if (prey != null) attack(sl, prey);
+    }
 
     /** The master's attacker, then the master's target, then the nearest monster near the master. */
     private @Nullable LivingEntity pickPrey(ServerLevel sl, Player owner) {
@@ -411,6 +442,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         output.putInt("familiar_age", age);
         output.putBoolean("worn", isWorn());
         output.putString("cat_mode", catMode.name());
+        output.putBoolean("nest", nest);
     }
 
     @Override
@@ -420,6 +452,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         entityData.set(ORDER, input.getIntOr("order", 0));
         post = new Vec3(input.getDoubleOr("post_x", 0), input.getDoubleOr("post_y", 0), input.getDoubleOr("post_z", 0));
         age = input.getIntOr("familiar_age", 0);
+        nest = input.getBooleanOr("nest", false);
         catMode = input.getString("cat_mode").map(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode::valueOf)
                 .orElse(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.RUN);
         if (input.getBooleanOr("worn", false)) { setWorn(true); noPhysics = true; setPermanentlyInvulnerable(true); }
