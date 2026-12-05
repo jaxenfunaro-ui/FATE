@@ -611,6 +611,8 @@
   "message.fatemagecraft.patent_filed": "The Department of Policies licenses %s to you; royalties will follow",
   "message.fatemagecraft.royalties": "Royalties on your %2$s patent(s): %1$s emeralds",
   "message.fatemagecraft.patent_offer": "[File a patent on %s for %s emeralds]",
+  "message.fatemagecraft.luxcarta_observed": "A branch chapter's sphere observes your %s: its holder is owed a royalty",
+  "message.fatemagecraft.luxcarta_report": "The Association reports: %s chanted your %s near the branch at %s, %s. A royalty is owed",
   "entity.fatemagecraft.enforcer": "Enforcer",
   "entity.fatemagecraft.heretic_magus": "Heretic Magus",
   "message.fatemagecraft.designated": "Far below London, in the Carillon Observatory, a great bell rings: you are under Sealing Designation. Stay in your Workshop as a Hermit, or be hunted as a Philosopher",

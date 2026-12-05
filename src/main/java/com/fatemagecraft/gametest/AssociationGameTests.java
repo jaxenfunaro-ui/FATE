@@ -183,6 +183,13 @@ public final class AssociationGameTests {
         com.fatemagecraft.association.Patents.onUse(b, jewel);
         h.assertTrue(com.fatemagecraft.association.Patents.collect(a) == 2, "others' chants pay royalties, the holder's own do not");
         h.assertTrue(com.fatemagecraft.association.Patents.collect(a) == 0, "paid once");
+        // the spheres: a chant a branch observes is owed, one no sphere sees is not; the holder's own never
+        var branch = java.util.Optional.of(b.blockPosition());
+        h.assertTrue(com.fatemagecraft.association.Luxcarta.onChant(b, jewel, branch), "a branch's sphere observes the chant");
+        h.assertTrue(!com.fatemagecraft.association.Luxcarta.onChant(b, jewel, java.util.Optional.empty()), "unseen, nothing is owed");
+        h.assertTrue(!com.fatemagecraft.association.Luxcarta.onChant(a, jewel, branch), "nor for the holder's own chant");
+        h.assertTrue(com.fatemagecraft.association.Luxcarta.observer(h.getLevel(), b.blockPosition()).isEmpty(), "no branch stands near the test");
+        h.assertTrue(com.fatemagecraft.association.Patents.collect(a) == 1, "the observed chant pays its royalty");
         a.setData(ModAttachments.ASSOCIATION, Admission.state(a).withRoyaltyDay(Admission.state(a).royaltyDay() - 30));
         h.assertTrue(com.fatemagecraft.association.Patents.collect(a) == com.fatemagecraft.association.Patents.MAX_DAYS,
                 "a day's royalty for each day, a week at most");
