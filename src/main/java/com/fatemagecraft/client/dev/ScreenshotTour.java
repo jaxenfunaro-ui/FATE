@@ -863,16 +863,22 @@ public final class ScreenshotTour {
         s.add(new Step(60, () -> {
             cmd("time set noon");
             // the flat world is too shallow for the pit beneath the house: raise the ground first
-            cmd("fill 780 -60 -16 834 -52 34 minecraft:stone");
-            cmd("fill 780 -51 -16 834 -51 34 minecraft:grass_block");
-            cmd("place structure fatemagecraft:matou_house 800 -50 0");
-            cmd("tp @p 826 -43 -16 facing 807 -46 6");
+            for (int y = -60; y <= -46; y += 5)   // in slabs: one fill may set at most 32768 blocks
+                cmd("fill 780 " + y + " -16 846 " + Math.min(y + 4, -46) + " 46 minecraft:stone");
+            cmd("fill 780 -45 -16 846 -45 46 minecraft:grass_block");
+            cmd("place structure fatemagecraft:matou_house 800 -44 0");
+            cmd("tp @p 845 -28 -22 facing 812 -38 12");
+            onServer(sp -> {   // hold the camera up, off the raised ground
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+            });
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         }));
+        s.add(new Step(20, () -> onServer(ScreenshotTour::viewMatouHouse)));
         s.add(shot(60, "50_matou_house"));
         s.add(new Step(2, () -> {
             cmd("effect give @p minecraft:night_vision 60 0 true");
-            cmd("tp @p 803.5 -57 2.5 facing 809 -58.5 8");
+            onServer(ScreenshotTour::viewWormPit);
         }));
         s.add(shot(40, "50_matou_worm_pit"));
         section("worms");
@@ -1030,6 +1036,7 @@ public final class ScreenshotTour {
     private static Step stage(String area, String at) {
         return new Step(2, () -> {
             cmd("forceload add " + area);
+            cmd("time set noon");   // daylight whatever an earlier stop left
             cmd("tp @p " + at);
             onServer(sp -> {   // hold the camera where each step puts it, as in the full tour
                 sp.getAbilities().flying = true;
@@ -1087,6 +1094,50 @@ public final class ScreenshotTour {
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+    }
+
+    /** Before the Matou house's front, a little above it (found by its front door and the worm pits under its middle). */
+    private static void viewMatouHouse(net.minecraft.server.level.ServerPlayer sp) {
+        var level = sp.level();
+        net.minecraft.core.BlockPos door = null;
+        double px = 0, pz = 0;
+        int n = 0;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(790, -62, -10, 836, -40, 36)) {
+            var st = level.getBlockState(p);
+            if (st.is(net.minecraft.world.level.block.Blocks.DARK_OAK_DOOR)) door = p.immutable();
+            if (st.is(com.fatemagecraft.registry.ModBlocks.WORM_PIT.get())) { px += p.getX(); pz += p.getZ(); n++; }
+        }
+        if (door == null || n == 0) return;
+        var front = new net.minecraft.world.phys.Vec3(door.getX() + 0.5 - px / n - 0.5, 0, door.getZ() + 0.5 - pz / n - 0.5).normalize();
+        var at = net.minecraft.world.phys.Vec3.atBottomCenterOf(door);
+        var eye = at.add(front.scale(22)).add(0, 9, 0);
+        var d = at.add(0, 6, 0).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
+    }
+
+    /** From the head of the stair down into the Matou worm pit, looking over the worms (found by the stair and the pits). */
+    private static void viewWormPit(net.minecraft.server.level.ServerPlayer sp) {
+        var level = sp.level();
+        net.minecraft.core.BlockPos top = null;
+        double px = 0, py = 0, pz = 0;
+        int n = 0;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(790, -62, -10, 836, -40, 36)) {
+            var st = level.getBlockState(p);
+            if (st.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICK_STAIRS) && (top == null || p.getY() > top.getY())) top = p.immutable();
+            if (st.is(com.fatemagecraft.registry.ModBlocks.WORM_PIT.get())) { px += p.getX(); py = p.getY(); pz += p.getZ(); n++; }
+        }
+        if (top == null || n == 0) return;
+        var eye = net.minecraft.world.phys.Vec3.atCenterOf(top).add(0, -1.5, 0);
+        var d = new net.minecraft.world.phys.Vec3(px / n + 0.5, py + 1, pz / n + 0.5).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
     }
 
     private static void cmd(String command) {

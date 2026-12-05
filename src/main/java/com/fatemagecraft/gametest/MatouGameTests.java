@@ -306,7 +306,7 @@ public final class MatouGameTests {
                         o.getX() + 48, level.getMaxY(), o.getZ() + 48),
                 net.minecraft.world.level.ChunkPos.containing(o), o);
         var bb = piece.getBoundingBox();
-        int pits = 0, fullPits = 0, cocoons = 0, shelves = 0, ladders = 0, chests = 0;
+        int pits = 0, fullPits = 0, cocoons = 0, shelves = 0, ladders = 0, chests = 0;   // ladders: the steps down
         for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY() - MatouHousePiece.DEPTH, bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var b = level.getBlockState(pos);
             if (b.is(ModBlocks.WORM_PIT.get())) {
@@ -315,14 +315,14 @@ public final class MatouGameTests {
             }
             if (b.is(ModBlocks.GIANT_WORM_COCOON.get())) cocoons++;
             if (b.is(net.minecraft.world.level.block.Blocks.BOOKSHELF)) shelves++;
-            if (b.is(net.minecraft.world.level.block.Blocks.LADDER)) ladders++;
+            if (b.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICK_STAIRS)) ladders++;
             if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
                     && MatouHousePiece.LIBRARY.equals(c.getLootTable())) chests++;
         }
         h.assertTrue(pits > 20 && fullPits == pits, "the pit beneath is floored with worm pits full enough to implant");
         h.assertTrue(cocoons >= 3, "Giant Worms are cocooned in the pit");
         h.assertTrue(shelves > 20 && chests == 1, "a library, with a chest of the family's books");
-        h.assertTrue(ladders >= MatouHousePiece.DEPTH, "a ladder leads down to the pit");
+        h.assertTrue(ladders >= MatouHousePiece.DEPTH - 1, "a stone stair leads down the wall to the pit: " + ladders);
 
         var loot = level.getServer().reloadableRegistries().getLootTable(MatouHousePiece.LIBRARY);
         var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)

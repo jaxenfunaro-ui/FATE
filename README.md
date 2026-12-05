@@ -495,9 +495,9 @@ After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Mato
 
 ### The Matou house
 
-- **The Matou residence** (rare, in forests, dark forests, plains and taigas; look is a gap-fill): a gloomy two-storey Western mansion of deepslate brick and dark oak under a stepped slate roof, with grey windows, soul lanterns and cobwebs.
-- **The library** on the ground floor: bookshelves, a lectern and a chest of the family's books. It always holds the Shadow Tendril and Crest Worms grimoires and the **Matou Alchemy Notes**, plus Crest Worms, healing worms and paper.
-- **The worm pit** beneath, down a ladder in the back corner: a stone cellar floored with Worm Pits of 20 worms each, enough to be implanted the Matou way, and Giant Worm cocoons in three corners.
+- **The Matou residence** (rare, in forests, dark forests, plains and taigas), after the wiki's "Matou residence" stills: a dark slate-blue two-storey Western mansion under a hipped slate roof with dormers and tall chimneys. A round tower with a conical roof stands at its front corner, a glass conservatory against its side, and ivy grows up its front. Inside are a hall with a stair up, a drawing room by a soul-fire hearth, bedrooms and Zouken's study upstairs, soul lanterns and cobwebs. The rooms and furniture are gap-fills.
+- **The library** on the ground floor: shelves round the walls, a lectern and a chest of the family's books. It always holds the Shadow Tendril and Crest Worms grimoires and the **Matou Alchemy Notes**, plus Crest Worms, healing worms and paper.
+- **The worm pit** beneath, as in the concept art: a tall square chamber, its walls a grid of small niches (some holding worm jars or soul lamps), a skylight above, and a straight stone stair running from the drawing room's floor down the wall. Its floor is Worm Pits of 20 worms each, enough to be implanted the Matou way, with Giant Worm cocoons by the walls.
 - **Matou Alchemy Notes** (Shinji's alchemy, which needs no magical energy): hold them with a material in the other hand and use them to work one item of it the way a furnace would (raw iron to iron, sand to glass). No prana and no circuits needed, so anyone can use them. What the alchemy does is a gap-fill.
 
 ### Worm puppets

@@ -2,7 +2,7 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
-## In progress: the structure pass (2026-12-03)
+## Done: the structure pass (2026-12-03 to 2026-12-04)
 
 Every structure reworked toward its canon location, one per step: Rail Zeppelin, Hill of Swords and UBW, the Church, the Dead Apostle lair, the Clock Tower campus, the branch chapter, Albion, the Matou house.
 
@@ -13,6 +13,8 @@ Every structure reworked toward its canon location, one per step: Rail Zeppelin,
 - **Clock Tower campus: done, revised twice (2026-12-04).** Now a college town about 125 blocks across, in eleven pieces on one ground level (`CampusStructure.layout`). Mystile is taller and slimmer, after Big Ben, with a spiral stair to the clock room. The quad has a gatehouse, dormitory, fountain, trees and richer facades. Round the ring road stand shops, laboratories, a contemporary office building, the library, the dining hall with the twelve Departments' banners, and college houses. New `clock_tower_town` test. Left out: the rest of the town (40 dormitories and 100 research buildings in canon) and the faculty towns round London. Gap-fills: the plan, every building but Mystile, the banner colours.
 - **Branch chapter: done.** A grey stone Association office with porch, pediment and hipped roof; reception, manager's office and patent registry; behind it a tower with a dark observation sphere after canon's Luxcarta. New `branch` tour section. Gap-fills: the building and the sphere. Left out: Luxcarta's working (observing patent use over a radius), which would be a Mystic Code feature rather than part of the building.
 - **Albion: done.** Magisfair is a mining city under the dragon's ribs: a ring of houses, mine mouths, the Management office and a bigger Criegula. The Ancient Heart is the dragon's red heart on its hearth. The Carillon Observatory is the skull with fangs, slit-pupilled eyes and a council ring. The shaft runs through a vein-lit Od Vena corridor, sealed against the cave world's water, and bubbles have bone ribs. The `albion_tomb` test now loads the places' chunks before counting clerks (it was flaky). New `albion` tour section with Magisfair and Od Vena stops. Existing worlds keep the Albion they built (it is built once). Gap-fills: the layout, the buildings, the heart's form, the council ring. Still left out: Albion's Magical Beasts.
+- **Matou house: done.** The mansion follows the wiki's stills: a round tower under a cone, a glass conservatory, dormers, chimneys and ivy. Inside are a hall, a library, a drawing room, bedrooms and Zouken's study. The pit follows the concept art (`DEPTH` 14): niche-gridded walls, a skylight and the stone stair down the wall to the Worm Pits. The `matou_house` test counts the stair instead of a ladder. Gap-fills: the rooms, the niche contents.
+- **Shared with the whole pass:** the screenshot tour plays chosen sections (`run_tour.py <section>`). Every structure has tests and tour stops. The asset audit still owes canon checks on every gap-fill listed above.
 
 ## In progress: Mystic Codes, materials and blocks (2026-12-04)
 
