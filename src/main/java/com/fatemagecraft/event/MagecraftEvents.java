@@ -34,6 +34,12 @@ public final class MagecraftEvents {
             event.setCanceled(true);
             return;
         }
+        if (com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())) {   // the heel ward
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getSource().getEntity() instanceof LivingEntity striker)
+            com.fatemagecraft.magecraft.craft.Runes.LookAway.struck(striker);   // striking breaks the look-away rune
         float amount = event.getAmount();
         // Melee with a reinforced weapon: the attacker is also the direct source.
         if (event.getSource().getEntity() instanceof LivingEntity attacker && com.fatemagecraft.util.Damage.isMelee(event.getSource())) {

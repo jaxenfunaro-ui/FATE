@@ -38,6 +38,8 @@ public final class RuneGameTests {
         TESTS.register("runes_futhark_rights", () -> TestArena.arena(RuneGameTests::futharkRights));
         TESTS.register("runes_carved", () -> TestArena.arena(RuneGameTests::carved));
         TESTS.register("runes_quick", () -> TestArena.arena(RuneGameTests::quick));
+        TESTS.register("runes_unnamed", () -> TestArena.arena(RuneGameTests::unnamed));
+        TESTS.register("runes_resurrection", () -> TestArena.arena(RuneGameTests::resurrection));
     }
 
     public static void register(IEventBus modBus) {
@@ -111,6 +113,47 @@ public final class RuneGameTests {
         h.assertTrue(AriaChant.start(p, ModMagecraft.ANSUZ.get(), AriaTier.FULL_ARIA), "Ansuz is carved");
         h.assertTrue(d.ariaTier() == AriaTier.SINGLE_LINE, "a rune takes one verse at most, whatever Aria is chosen");
         AriaChant.cancel(p, d, "message.fatemagecraft.chant_cancelled");
+        h.succeed();
+    }
+
+    private static void unnamed(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+        var z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 5));
+
+        ModMagecraft.LEG_RUNE.get().perform(p, level, d, 1f);
+        h.assertTrue(p.hasEffect(MobEffects.SPEED), "the leg rune quickens the legs");
+
+        p.setHealth(5f);
+        ModMagecraft.HEALING_RUNE.get().perform(p, level, d, 1f);
+        h.assertTrue(p.getHealth() > 5f, "the healing rune mends");
+
+        ModMagecraft.HEEL_WARD.get().perform(p, level, d, 1f);
+        var blow = level.damageSources().mobAttack(z);
+        h.assertTrue(Runes.HeelWard.stops(p, blow), "the heel ward stops a blow");
+        h.assertFalse(Runes.HeelWard.stops(p, blow), "but only one");
+
+        ModMagecraft.LOOK_AWAY.get().perform(p, level, d, 1f);
+        h.assertTrue(Runes.LookAway.unnoticed(p), "the look-away rune hides the caster from notice");
+        Runes.LookAway.struck(p);
+        h.assertFalse(Runes.LookAway.unnoticed(p), "striking breaks the look-away rune");
+
+        ModMagecraft.ICE_THORNS.get().perform(p, level, d, 1f);
+        h.assertTrue(z.hasEffect(ModEffects.BOUND) && z.getTicksFrozen() >= z.getTicksRequiredToFreeze(), "thorns of ice entrap the zombie");
+        h.succeed();
+    }
+
+    private static void resurrection(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+        h.assertFalse(Runes.futhark().contains(ModMagecraft.RESURRECTION_RUNE.getId()), "the rights do not teach Resurrection");
+        ModMagecraft.RESURRECTION_RUNE.get().perform(p, level, d, 1f);
+        h.assertTrue(Runes.Resurrection.carried(p), "the rune is carved beforehand");
+        p.hurtServer(level, level.damageSources().magic(), 1000f);
+        h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth(), "her heart stops, and the rune raises her whole");
+        h.assertFalse(Runes.Resurrection.carried(p), "the rune is spent");
         h.succeed();
     }
 }

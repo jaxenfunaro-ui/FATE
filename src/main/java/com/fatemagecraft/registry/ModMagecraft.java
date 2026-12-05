@@ -102,6 +102,19 @@ public final class ModMagecraft {
             CRAFTS.register("berkanan", com.fatemagecraft.magecraft.craft.Runes.Berkanan::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Eihwaz> EIHWAZ =
             CRAFTS.register("eihwaz", com.fatemagecraft.magecraft.craft.Runes.Eihwaz::new);
+    // ---- Runes named by what they do (Runes step 2) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.LegRune> LEG_RUNE =
+            CRAFTS.register("leg_rune", com.fatemagecraft.magecraft.craft.Runes.LegRune::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.LookAway> LOOK_AWAY =
+            CRAFTS.register("look_away", com.fatemagecraft.magecraft.craft.Runes.LookAway::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.HeelWard> HEEL_WARD =
+            CRAFTS.register("heel_ward", com.fatemagecraft.magecraft.craft.Runes.HeelWard::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.IceThorns> ICE_THORNS =
+            CRAFTS.register("ice_thorns", com.fatemagecraft.magecraft.craft.Runes.IceThorns::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.HealingRune> HEALING_RUNE =
+            CRAFTS.register("healing_rune", com.fatemagecraft.magecraft.craft.Runes.HealingRune::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.Resurrection> RESURRECTION_RUNE =
+            CRAFTS.register("resurrection_rune", com.fatemagecraft.magecraft.craft.Runes.Resurrection::new);
 
     // ---- The Emiya family's Innate Time Control (Time Alteration) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> DOUBLE_ACCEL =

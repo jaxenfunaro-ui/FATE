@@ -48,6 +48,12 @@ public final class ModEffects {
     /** Eihwaz: fists hardened, as Bazett's gloves. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> EIHWAZ = EFFECTS.register("eihwaz",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0x8A6A3A));
+    /** The look-away rune: creatures cannot fix their attention on the bearer. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> LOOK_AWAY = EFFECTS.register("look_away",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0x9A8A6A));
+    /** The heel ward: the next blow aimed at the bearer is stopped. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> HEEL_WARD = EFFECTS.register("heel_ward",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xFF9A3C));
 
     // ---- Mystic Eyes (Phase 8); behaviour in eye.EyeService / eye.EyeEvents ----
     /** Charm, Illusion, Compulsion: the mob cannot fix its attention on a player. */

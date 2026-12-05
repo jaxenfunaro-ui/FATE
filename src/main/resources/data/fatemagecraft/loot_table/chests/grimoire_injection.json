@@ -487,6 +487,102 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:leg_rune",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:look_away",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:heel_ward",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:ice_thorns",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:healing_rune",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:resurrection_rune",
+                  "ancient": true
+                }
+              }
+            }
+          ]
         }
       ]
     }

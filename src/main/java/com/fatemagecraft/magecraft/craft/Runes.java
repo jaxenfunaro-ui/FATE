@@ -52,7 +52,21 @@ import java.util.Comparator;
  *       components": a stone carved with it marks a creature, seen through walls.</li>
  *   <li>{@link Eihwaz}: Bazett hardens her gloves with it: bare-handed blows strike harder.</li>
  * </ul>
- * Gap-fills: what each rune does in play, the costs, durations and damage, the rights' price.
+ * Runes the wiki names only by what they do:
+ * <ul>
+ *   <li>{@link LegRune}: "speed enhancing Rune that Bazett inscribes into both of her legs".</li>
+ *   <li>{@link LookAway}: "a 'look-away' Rune making even someone as striking as Touko Aozaki go
+ *       unnoticed": creatures cannot fix their attention on the caster until she strikes.</li>
+ *   <li>{@link HeelWard}: "Runes that Bazett inscribes with the heel of her shoes on the floor to stop a
+ *       potential attack": the next blow is stopped.</li>
+ *   <li>{@link IceThorns}: "a Rune that creates Thorns of Ice" to entrap someone.</li>
+ *   <li>{@link HealingRune}: "a Healing Rune used by Bazett".</li>
+ *   <li>{@link Resurrection}: Bazett's Rune of Resurrection, "Noble Phantasm-class magecraft": carved
+ *       beforehand, it raises the bearer "as soon as her heart stops, while simultaneously healing her".
+ *       Not part of the Futhark rights; found only in ancient grimoires.</li>
+ * </ul>
+ * Gap-fills: what each rune does in play, the costs, durations and damage, the rights' price, which
+ * runes the rights teach.
  */
 public final class Runes {
     private Runes() {}
@@ -77,7 +91,9 @@ public final class Runes {
     /** The Futhark runes the rights teach. */
     public static List<Identifier> futhark() {
         return List.of(ModMagecraft.ANSUZ.getId(), ModMagecraft.SOWILO.getId(), ModMagecraft.KENAZ.getId(),
-                ModMagecraft.BERKANAN.getId(), ModMagecraft.EIHWAZ.getId());
+                ModMagecraft.BERKANAN.getId(), ModMagecraft.EIHWAZ.getId(), ModMagecraft.LEG_RUNE.getId(),
+                ModMagecraft.LOOK_AWAY.getId(), ModMagecraft.HEEL_WARD.getId(), ModMagecraft.ICE_THORNS.getId(),
+                ModMagecraft.HEALING_RUNE.getId());
     }
 
     public static boolean hasRights(ServerPlayer p) { return p.getPersistentData().getBooleanOr(RIGHTS_KEY, false); }
@@ -228,6 +244,125 @@ public final class Runes {
             if (attacker == null || !attacker.getMainHandItem().isEmpty()) return 0f;
             MobEffectInstance fx = attacker.getEffect(ModEffects.EIHWAZ);
             return fx == null ? 0f : BLOW * (fx.getAmplifier() + 1);
+        }
+    }
+
+    // ---- runes named by what they do --------------------------------------------------------
+
+    public static final class LegRune extends RuneCraft {
+        public LegRune() { super(8f, Target.SELF); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            carve(level, caster.position().add(0, 0.4, 0));
+            caster.addEffect(new MobEffectInstance(MobEffects.SPEED, (int) (600 * mystery), Math.max(1, Math.round(mystery)), false, false, true));
+        }
+    }
+
+    public static final class LookAway extends RuneCraft {
+        public LookAway() { super(10f, Target.SELF); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            carve(level, caster.position().add(0, 1, 0));
+            caster.addEffect(new MobEffectInstance(ModEffects.LOOK_AWAY, (int) (600 * mystery), 0, false, false, true));
+            for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, caster.getBoundingBox().inflate(32), m -> m.getTarget() == caster))
+                m.setTarget(null);
+        }
+
+        /** Whether a creature fails to notice this target. */
+        public static boolean unnoticed(LivingEntity target) { return target.hasEffect(ModEffects.LOOK_AWAY); }
+
+        /** Striking someone draws every eye: the rune breaks. */
+        public static void struck(@Nullable LivingEntity attacker) {
+            if (attacker != null) attacker.removeEffect(ModEffects.LOOK_AWAY);
+        }
+    }
+
+    public static final class HeelWard extends RuneCraft {
+        public HeelWard() { super(10f, Target.SELF); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            carve(level, caster.position().add(0, 0.1, 0));
+            MagicFx.shockwave(level, caster.position().add(0, 0.05, 0), 1.2f, RUNE_COLOR);
+            caster.addEffect(new MobEffectInstance(ModEffects.HEEL_WARD, (int) (400 * mystery), 0, false, false, true));
+        }
+
+        /** The ward stops one blow a creature aims at the bearer, and is spent. */
+        public static boolean stops(LivingEntity victim, DamageSource src) {
+            if (src.getEntity() == null || !victim.hasEffect(ModEffects.HEEL_WARD)) return false;
+            victim.removeEffect(ModEffects.HEEL_WARD);
+            if (victim.level() instanceof ServerLevel level) {
+                MagicFx.shockwave(level, victim.position().add(0, 0.05, 0), 1.5f, RUNE_COLOR);
+                level.playSound(null, victim.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1f, 1.2f);
+            }
+            return true;
+        }
+    }
+
+    public static final class IceThorns extends RuneCraft {
+        public static final int ICE_COLOR = 0xBEEBFF;
+
+        public IceThorns() { super(12f, Target.AIMED); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            LivingEntity target = aimed(caster, 16);
+            if (target == null) return;
+            Vec3 at = target.position();
+            carve(level, at.add(0, 0.1, 0));
+            MagicFx.shards(level, at.add(0, 0.5, 0), 30, 0.25, ICE_COLOR);
+            MagicFx.shockwave(level, at.add(0, 0.05, 0), 1.5f, ICE_COLOR);
+            level.playSound(null, target.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 0.7f);
+            int ticks = (int) (60 * mystery);
+            target.addEffect(new MobEffectInstance(ModEffects.BOUND, ticks, 0, false, true, true), caster);
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 5, false, true, true), caster);
+            target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + ticks));
+            target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), 3f * mystery);
+        }
+    }
+
+    public static final class HealingRune extends RuneCraft {
+        public HealingRune() { super(12f, Target.SELF); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            carve(level, caster.position().add(0, 1, 0));
+            MagicFx.motes(level, caster.position().add(0, 1, 0), 16, 0.4, 0.03, RUNE_COLOR);
+            caster.heal(6f * mystery);
+        }
+    }
+
+    public static final class Resurrection extends RuneCraft {
+        private static final String KEY = "fatemagecraft:resurrection_rune";
+
+        public Resurrection() { super(60f, Target.SELF); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            carve(level, caster.position().add(0, 1.2, 0));
+            MagicFx.shockwave(level, caster.position().add(0, 0.1, 0), 2f, RUNE_COLOR);
+            boolean had = carried(caster);
+            caster.getPersistentData().putBoolean(KEY, true);
+            caster.sendSystemMessage(Component.translatable(had ? "message.fatemagecraft.resurrection_already"
+                    : "message.fatemagecraft.resurrection_carved").withStyle(ChatFormatting.GOLD));
+        }
+
+        public static boolean carried(ServerPlayer p) { return p.getPersistentData().getBooleanOr(KEY, false); }
+
+        /** The heart stops: the rune is spent, and the bearer rises healed. Returns whether it did. */
+        public static boolean rise(ServerPlayer p) {
+            if (!carried(p)) return false;
+            p.getPersistentData().remove(KEY);
+            p.setHealth(p.getMaxHealth());
+            p.clearFire();
+            ServerLevel level = p.level();
+            carve(level, p.position().add(0, 1, 0));
+            MagicFx.shockwave(level, p.position().add(0, 0.1, 0), 3f, RUNE_COLOR);
+            level.playSound(null, p, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 0.9f);
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.resurrection_rose").withStyle(ChatFormatting.GOLD));
+            return true;
         }
     }
 }
