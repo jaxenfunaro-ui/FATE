@@ -1584,7 +1584,7 @@ public final class ModGameTests {
     /** Every mob has a spawn egg, and each egg brings out its own mob. */
     private static void spawnEggs(net.minecraft.gametest.framework.GameTestHelper h) {
         var level = h.getLevel();
-        h.assertTrue(com.fatemagecraft.registry.ModItems.SPAWN_EGGS.size() == 21, "21 spawn eggs");
+        h.assertTrue(com.fatemagecraft.registry.ModItems.SPAWN_EGGS.size() == 22, "22 spawn eggs");
         int x = 0;
         for (var e : com.fatemagecraft.registry.ModItems.SPAWN_EGGS.entrySet()) {
             var stack = new net.minecraft.world.item.ItemStack(e.getValue().get());

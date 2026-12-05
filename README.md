@@ -569,7 +569,7 @@ After the wiki's "Thompson Contender" (Origin Bullet redirects there) and "Kirit
 - **Origin Bullets:** Kiritsugu's first and second ribs on both sides were ground to dust, condensed with a craft that preserves his soul, and sealed as the cores of 66 bullets. In the mod a magus whose Origin is **Severing and Binding** (the user's gap-fill: no one else can) sneak-uses a Vial of Blood standing in a Ritual Circle with open circuits. The ribs are gone for good (4 max health, permanently), and the 66 bullets are all there will ever be; the rite cannot be done twice.
 - Fired from the Contender, an Origin Bullet strikes as the Origin's own craft: a magus defending with magecraft has their circuits "severed" and "bound" back useless (the more prana in them, the worse), and anything else takes a Severed wound that will not heal. The Origin's signature craft stays as it was.
 
-Gap-fills: the trigger and health cost of the rite, every number, the loading order, both recipes. Kiritsugu's Time Alteration (Double Accel) still waits with Time Alteration.
+Gap-fills: the trigger and health cost of the rite, every number, the loading order, both recipes. Kiritsugu's Double Accel pairs with it: see Time Alteration.
 
 ### Church and Association codes
 
@@ -646,6 +646,42 @@ After the TYPE-MOON wiki's "Alchemy", "Einzbern", "Homunculus", "Atlas" and "Tou
 - The screenshot tour's `alchemy` section shows the blocks, the homunculus and the puppets, the case in hand, and the icons.
 
 Left for the asset audit: the cultivation tank and the puppet body are simple hand-written block models (canon shows neither), the eye automaton's eyes read dark at a distance, and the maid's axe is not drawn on the rig. Left out, as approved: the Grail-tied pieces, Atlas's Seven Superweapons and Etherlite, the Six Sources bloodline traits, the Sealed Box and the Aoko Puppet.
+
+## Time Alteration (done)
+
+After the TYPE-MOON wiki's "Time Manipulation", "Kiritsugu Emiya", "Norikata Emiya" and "Doctor Heartless" pages. Code in `.emiya` (`TimeAlter`, `Avalon`, `NorikataRemainsItem`, `Heartless`); game tests in `EmiyaGameTests` (`time_alter_*`).
+
+Canon: the Emiya family's Time Manipulation is a Bounded Field "that can be regarded as a type of Reality Marble". It can only stagnate or accelerate time, never reverse it. Norikata used it at great size, by ritual. Kiritsugu shrank it to his own body (Innate Time Control), so it needs no ritual. When the field drops, "the world's own adjustment" forcibly corrects the incorrect time inside the flesh.
+
+### Innate Time Control
+
+Four chanted crafts, "Time alter" and the degree. Studying any of them in a grimoire teaches all four.
+- **Double Accel** (20 prana): for 3 s × Mystery you move and swing twice as fast, trailing gold afterimages.
+- **Triple Accel** (35) and **Square Accel** (50): three and four times as fast. Canon: without Avalon "Double Accel is his limit". In the mod you can force them, but the correction usually kills you [gap-fill].
+- **Triple Stagnate** (15): for 10 s × Mystery the body runs at a third of its speed. You are slowed and your breath lasts three times as long. Your eyes take in three times the light (Night Vision). Nothing more than 4 blocks away can find you (Volumen could not pick out his heartbeat).
+- **Release alter**: chanting a Time Alter craft again while the field is up ends it, at no cost.
+- **The World's correction**: when the field ends, a `world_correction` hit that armour does not stop: 1.5 / 4 / 8 health per second spent at Double / Triple / Square Accel, 0.5 after stagnating. Then Slowness and Weakness (torn vessels, fractured limbs) for as long again, longer after higher degrees.
+- **The Contender**: under Time Alter it breaks open and reloads at your body's speed (20 ticks ÷ the degree), so you can dodge, reload and fire an Origin Bullet in one burst, as Kiritsugu did against Kayneth [gap-fill].
+- **Learning**: an ancient grimoire of the Emiya research turns up in chests, rarely (1 in the family-secret weight) [gap-fill: canon passes it through the Emiya Magic Crest, which the Association took with Norikata's body].
+
+### Avalon
+
+Only as far as Innate Time Control needs it. Use it to seal it in your body, as Kiritsugu did. The World's correction can no longer take you below 1 health: the rest is healed at once, with Regeneration II, and the pain (Slowness, Weakness) stays. A killing blow is undone once while 40% of your Od remains, and that Od burns. It leaves the body only when you die, falling where you fell. It turns up very rarely in Albion's bubbles.
+Gap-fills: canon Avalon runs on King Arthur's magical energy through a Servant's contract. The mod has no Holy Grail War, so it burns its holder's Od (2 per health mended). Where it is found is also a gap-fill. Left for the Grail War: Avalon as Artoria's catalyst, its Noble Phantasm, blocking the five Magics.
+
+### Norikata's remains and Doctor Heartless
+
+- **Norikata Emiya's Remains**: "his brain, eyes, nervous system, and Magic Circuits in a jar". Whoever holds it works Innate Time Control through Norikata's own circuits, without knowing the craft. Use raises the chosen degree at Single-Action Mystery and pays its prana. Sneak-use picks the degree, and use while altered is Release alter. The correction still lands on your body [gap-fill: that anyone can use it, and how].
+- **Doctor Heartless**, the former Dean of Modern Magecraft Theory: tall, fiery red hair, pale skin, a suit "as blue as the sea", a congenial smile. He is found at most once a world, digging in one of Albion's bubbles (1 in 12), smuggling out what he finds. When the bubble closes he withdraws through it. His Fairy-given eyes steal a foe's sight for 3 s, every 12 s. Through the jar he Double-Accels when a foe closes in, and the World corrects him for it. Below half health he drinks a mana potion. He fires Gandr. Slain, he leaves the jar.
+- Gap-fills: where and how often he is found, every number, the Gandr (canon names no attack craft for him), the potion's healing. Left out (a Servant, with the Holy Grail War): Faker, the Shadow Ascension, and accelerating a Heroic Spirit into a Divine Spirit with the jar. Also left out: his life as Kurou Adashino and his apprentices.
+
+### Models and icons
+
+- **3D held models** (OBJ meshes, flat icons in inventories) for Avalon (the Fate/stay night scabbard: pale gold, blue bands interlaced down it, a gold throat) and Norikata's jar (glass, preserving fluid, a brass lid), from `tools/blockbench/emiya_meshes.py`. Icons and the two effect icons come from `tools/blockbench/emiya_icons.py`.
+- **Heartless's GeckoLib rig** (82 cubes) is the Association clerk's suit rig with his hair, colours and smile (`tools/blockbench/phase11_mobs.js`, `heartless_rig.bbmodel`).
+- The screenshot tour's `time_alter` section shows Double Accel's afterimages with Avalon and the jar in hand, Heartless, and the icons.
+
+Left for the asset audit: the jar's contents are only half seen through the glass in Blockbench's viewport, and the held models are small in third person.
 
 ## Mechanics
 

@@ -2,6 +2,15 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## Done: Time Alteration (2026-12-05)
+
+The design was approved on 2026-12-05, with Triple and Square Accel, Avalon and Heartless added at the user's request (only as far as Time Alteration needs them); see the README's section of the same name.
+- **Step 1, Innate Time Control: done.** Double, Triple and Square Accel and Triple Stagnate, Release alter by chanting again, the World's correction as its own damage type. Avalon sealed in the body keeps the correction from killing and revives once, burning Od. The Contender reloads at the body's speed. The Emiya grimoire drops in chests.
+- **Step 2, Norikata's remains and Heartless: done.** The jar works Innate Time Control for whoever holds it. Heartless is found once a world in an Albion bubble (stolen sight, Double Accel, mana potions) and leaves the jar.
+- **Step 3, assets: done.** 3D held models for Avalon and the jar, icons, effect icons, Heartless's rig, the tour's `time_alter` section.
+- Still to come: Norikata's large-scale field (a ritual Bounded Field that accelerates or stagnates an area; the hundred flowers that never wither), the optional fourth step of the design.
+- Waiting for the Grail War: Avalon as a catalyst and Noble Phantasm, Faker and the Shadow Ascension.
+
 ## Done: improving the structures (2026-12-05)
 
 The follow-up to the structure pass, one item per step, all done: real terrain, variants, the Rail Zeppelin's missing cars, the lair's settlement, the church courtyard, a working Luxcarta sphere, the Od Vena labyrinth, the hill's large swords, the Matou garden and pit worms.
@@ -36,7 +45,7 @@ The design was approved on 2026-12-04 and built in seven steps; see the README's
 - **Step 1, materials: done.** Cinnabar ore and mercury (Volumen now needs it), the Vial of Blood (drawn, dripped on gems, drunk), Bone Chalk, Dragon Bone in Albion, Ether Clump fragments, animal eyeballs. Left out: dragon fossils and monkey hands.
 - **Step 2, blocks: done.** The Bone-Chalk Circle (Sisigou's circle; a Ritual Circle worked in 3 s), the Tohsaka Jewel Pendulum (letters written out at a linked pendulum), Dragon Bone Bricks, stairs and slab.
 - **Step 3, Tohsaka Mystic Codes: done.** Tokiomi's Jewel Staff (pays crafts from its jewel, half the verses), Kirei's Azoth Sword (läßt release, draws circles; now the base of the Jeweled Sword), Rin's Pendant (saves one dying life, then spent). Left for the Grail War: the pendant as Archer's catalyst.
-- **Step 4, the Thompson Contender: done.** A break-open single-shot that loads .30-06 rounds or Origin Bullets; the rib rite (Severing and Binding only, once, 4 max health) makes the 66 bullets. Double Accel still waits for Time Alteration.
+- **Step 4, the Thompson Contender: done.** A break-open single-shot that loads .30-06 rounds or Origin Bullets; the rib rite (Severing and Binding only, once, 4 max health) makes the 66 bullets. Double Accel came with Time Alteration.
 - **Step 5, Church and Association codes: done.** The Shrouds of Magdalene (binds men) and Martin (seals harmful effects), sold by priests to Agency members; Fragarach (answers the strongest blow; Enforcers carry it, players make it in a month); the El-Melloi Magical Energy Reactors and Gemini, both for the Grand rank.
 - **Step 6, Case Files and Apocrypha codes: done.** Add (seven forms, bonds to its first wielder), the Primeval Battery, Waver's four cigars, Melvin's Tuning Set, the Bronze-Link Manipulators (bound from four wolves' spirits), Sisigou's shotgun and grenades (heretic magi leave the parts), Heine's dog robot.
 - **Step 7, assets: done.** 3D held models for Tokiomi's staff, the Contender, Sisigou's shotgun and Add's cage; the Istari dog's GeckoLib rig; icons; the tour's `mystic_codes` section. For the asset audit: Add's weapon forms have no models of their own (it shows the cage), the Jewel Pendulum and the reactor are simple block models, the Bronze-Link arms do not show on the body.
@@ -70,7 +79,8 @@ Still to come back to from Phase 12:
 ## Waiting for the Holy Grail War (on hold until the user asks)
 
 - **The War itself**: the Greater Grail of Fuyuki, Lesser Grails, Masters, Servants and their classes, summoning and catalysts, Noble Phantasms as Servant powers, the Overseer.
-- **Catalysts** for specific heroes, as canon names them: the first shed skin of a snake (Tokiomi, for Gilgamesh), a piece of Iskandar's mantle (Waver), **Avalon** (Kiritsugu, for Artoria); Avalon also heals its holder and, with the right Servant, blocks all five Magics.
+- **Catalysts** for specific heroes, as canon names them: the first shed skin of a snake (Tokiomi, for Gilgamesh), a piece of Iskandar's mantle (Waver), **Avalon** (Kiritsugu, for Artoria; the item exists for Time Alteration, healing on its holder's Od); with the right Servant it heals fully and blocks all five Magics.
+- **Faker and Doctor Heartless's Shadow Ascension**: Iskandar's Shadow, accelerated into a Divine Spirit with Norikata's remains in the heart of Albion (Heartless himself and the jar are in the mod).
 - **Places**: the Kotomine Church as the Overseer's base (Phase 10's church is the ground for it); the cave under Ryuudou Temple on Mount Enzou, where the Greater Grail lies; Fuyuki's ley lines.
 - **The extra classes** beyond the seven: Ruler, Avenger, Shielder, Alter Ego, Moon Cancer, Foreigner, Pretender and Beast.
 - **Command Spells** (the Matou created them) and **Shinji's Book of False Attendant**, a stand-in Command Spell made of Crest Worms.
@@ -91,7 +101,6 @@ Still to come back to from Phase 12:
 - **Runes**: Bazett's and Cú Chulainn's Ansuz and Algiz, the Thule Society. Runestones exist only as Bounded Field anchors.
 - **Alchemy** beyond the Alchemy section: the Prague Association, Atlas's Seven Superweapons and Etherlite (left out on purpose).
 - **Puppetry** beyond Touko's dolls: the Sealed Box and the Aoko Puppet (left out on purpose).
-- **Time Alteration**: the Emiya family's Time Alter, Kiritsugu's Double Accel (pairs with Origin Bullet).
 - **Hypnosis, suggestion, memory alteration**: Rin's suggestion, the Association's cover-ups (only the Mystic Eyes of Enchantment now).
 - **Necromancy** outside vampirism.
 - **Spiritual Evocation** crafts (the Department exists with none).
@@ -167,7 +176,7 @@ From the wiki's "Reality Marble" page. A Reality Marble turns the user's Inner W
 | Principles | the Twenty-seven Dead Apostle Ancestors (Remake) | abilities shaped by their holder, many manifesting as Reality Marbles | per Ancestor |
 | (unnamed) | Einnashe | manipulation of memories | with the Ancestors |
 | (unnamed) | the Crimson Moon | holds Millennium Castle Brunestud | with the True Ancestors |
-| Time manipulation | the Emiya family | their inherited Time Alteration is "a type of Reality Marble" deployed in the body | with Time Alteration |
+| Time manipulation | the Emiya family | their inherited Time Alteration is "a type of Reality Marble" deployed in the body | in the mod: Innate Time Control (Time Alteration); Norikata's large-scale field is still to come |
 | Astral Infant | Ziz | his body made of light, astral swordsmen of light; he uses the marble as his body | lore (Lord El-Melloi II); later |
 | Parade | Fina-Vlargay Svelten | unknown | lore only |
 
@@ -191,6 +200,6 @@ Ways a Magic could fit the game without breaking canon (all gap-fill, for discus
 
 ## A suggested order
 
-1. Runes and Time Alteration.
+1. Runes (Time Alteration is done).
 2. The Kaleidoscope (Second Magic) as endgame, with the real Jeweled Sword.
 3. The Holy Grail War, when the user takes it off hold, bringing the Third Magic, Command Spells and every Grail-tied piece above.

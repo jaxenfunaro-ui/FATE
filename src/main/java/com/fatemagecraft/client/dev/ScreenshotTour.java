@@ -1070,6 +1070,32 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "59_alchemy_icons"));
 
+        // ---- Time Alteration: Double Accel's afterimages, Avalon and Norikata's jar in hand, Heartless ----
+        section("time_alter");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1400.5 -60 -6 0 0");
+        }));
+        s.add(new Step(30, () -> {
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("clear @p");
+            cmd("summon fatemagecraft:heartless 1402.5 -60 -9.5 {NoAI:1b,Rotation:[20f,0f]}");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:avalon");
+            cmd("item replace entity @p weapon.offhand with fatemagecraft:norikata_remains");
+            onServer(sp -> com.fatemagecraft.emiya.TimeAlter.alter(sp, 2, 3f));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(20, "60_time_alter"));
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            onServer(com.fatemagecraft.emiya.TimeAlter::release);
+            cmd("clear @p");
+            give("fatemagecraft:avalon", "fatemagecraft:norikata_remains", "fatemagecraft:heartless_spawn_egg",
+                    "fatemagecraft:thompson_contender", "fatemagecraft:origin_bullet 6");
+            cmd("tp @p 1400.5 -60 -6 180 20");
+        }));
+        s.add(shot(30, "60_time_alter_icons"));
+
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {
