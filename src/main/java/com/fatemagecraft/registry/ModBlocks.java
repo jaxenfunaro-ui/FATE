@@ -54,6 +54,11 @@ public final class ModBlocks {
             "mystic_eye_projector", com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 7));
 
+    /** The great swords planted on the hill of swords (a structure prop, no item; see HillSwordBlock). */
+    public static final DeferredBlock<com.fatemagecraft.projection.HillSwordBlock> HILL_SWORD = BLOCKS.registerBlock(
+            "hill_sword", com.fatemagecraft.projection.HillSwordBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(50f, 1200f).noOcclusion());
+
     // ---- The Matou (Phase 12): worm breeding ----
     public static final DeferredBlock<com.fatemagecraft.matou.WormNestBlock> WORM_JAR = BLOCKS.registerBlock(
             "worm_jar", p -> new com.fatemagecraft.matou.WormNestBlock(false, p),

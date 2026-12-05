@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,leaning=false": {
+      "model": "fatemagecraft:block/hill_sword"
+    },
+    "facing=north,leaning=true": {
+      "model": "fatemagecraft:block/hill_sword_leaning"
+    },
+    "facing=east,leaning=false": {
+      "model": "fatemagecraft:block/hill_sword",
+      "y": 90
+    },
+    "facing=east,leaning=true": {
+      "model": "fatemagecraft:block/hill_sword_leaning",
+      "y": 90
+    },
+    "facing=south,leaning=false": {
+      "model": "fatemagecraft:block/hill_sword",
+      "y": 180
+    },
+    "facing=south,leaning=true": {
+      "model": "fatemagecraft:block/hill_sword_leaning",
+      "y": 180
+    },
+    "facing=west,leaning=false": {
+      "model": "fatemagecraft:block/hill_sword",
+      "y": 270
+    },
+    "facing=west,leaning=true": {
+      "model": "fatemagecraft:block/hill_sword_leaning",
+      "y": 270
+    }
+  }
+}

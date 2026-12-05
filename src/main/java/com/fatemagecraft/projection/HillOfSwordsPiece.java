@@ -33,6 +33,8 @@ import java.util.List;
  */
 public class HillOfSwordsPiece extends GroundedPiece {
     public static final int SIZE = 23, HEIGHT = 9, RADIUS = 11, BLADES = 72, PULLABLE = 3;
+    /** Great swords ({@link HillSwordBlock}) planted on the slopes among the blades, two blocks tall. */
+    public static final int GREAT_SWORDS = 8;
     private static final List<Item> ORDINARY = List.of(Items.IRON_SWORD, Items.IRON_SWORD, Items.STONE_SWORD, Items.STONE_SWORD,
             Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.IRON_AXE, Items.STONE_AXE, Items.WOODEN_SWORD);
     private static final List<Block> EARTH = List.of(Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT,
@@ -131,5 +133,15 @@ public class HillOfSwordsPiece extends GroundedPiece {
             l.addFreshEntity(EmbeddedBlade.plant(l.getLevel(), new Vec3(pos.getX() + 0.5, pos.getY() + (h2 % 2) * 0.5, pos.getZ() + 0.5),
                     new ItemStack(blade), yaw, tilt, pullable));
         }
+        // the great swords, on the slopes in a ring round the summit, upright or leaning (gap-fills)
+        net.minecraft.core.Direction[] faces = {net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST};
+        for (int i = 0; i < GREAT_SWORDS; i++) {
+            float ang = (i + r.nextFloat() * 0.6f) * Mth.TWO_PI / GREAT_SWORDS, dist = 3.5f + r.nextFloat() * (RADIUS - 6.5f);
+            int x = Mth.floor(RADIUS + 0.5f + Mth.cos(ang) * dist), z = Mth.floor(RADIUS + 0.5f + Mth.sin(ang) * dist);
+            BlockState sword = com.fatemagecraft.registry.ModBlocks.HILL_SWORD.get().defaultBlockState().setValue(HillSwordBlock.FACING, faces[r.nextInt(4)]).setValue(HillSwordBlock.LEANING, r.nextBoolean());
+            placeBlock(l, sword, x, Math.max(0, rise[x][z]) / 2, z, bb);
+        }
     }
+
 }

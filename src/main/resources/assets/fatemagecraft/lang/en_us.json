@@ -471,6 +471,7 @@
   "entity.fatemagecraft.eye_merchant": "Rodin, Conductor of the Rail Zeppelin",
   "entity.fatemagecraft.zeppelin_guard": "Rail Zeppelin Guard",
   "block.fatemagecraft.mystic_eye_projector": "Mystic Eye Projector",
+  "block.fatemagecraft.hill_sword": "Great Sword of the Hill",
   "message.fatemagecraft.projector_empty": "The Roseeye lens is dark. Set a Mystic Eye in it to burn it for its power.",
   "message.fatemagecraft.transplant_price": "Rodin transplants an eye for %s emeralds.",
   "message.fatemagecraft.transplanted": "Rodin transplants the %s. No rejection.",
