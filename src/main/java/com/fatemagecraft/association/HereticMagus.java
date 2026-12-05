@@ -34,6 +34,14 @@ public class HereticMagus extends Monster implements RangedAttackMob, com.geckol
     /** The lineage written on a heretic's crest, by which clerks know a bounty. */
     public static final String LINEAGE = "Heretic";
     public static final int MAX_CREST_TIER = 3;
+    /** Chance a slain heretic carries an Atlas text (Thought Acceleration or Memory Partition). */
+    public static final float ATLAS_TEXT_CHANCE = 0.1f;
+
+    /** A grimoire of Atlas thought magecraft. Canon: what Atlas makes "must never leave"; this one did. */
+    public static net.minecraft.world.item.ItemStack atlasText(boolean partition) {
+        var craft = partition ? com.fatemagecraft.registry.ModMagecraft.MEMORY_PARTITION : com.fatemagecraft.registry.ModMagecraft.THOUGHT_ACCELERATION;
+        return com.fatemagecraft.lineage.GrimoireItem.written(craft.getId(), "Atlas", true);
+    }
 
     private final com.geckolib.animatable.instance.AnimatableInstanceCache geoCache = com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
     private static final com.geckolib.animation.RawAnimation IDLE = com.geckolib.animation.RawAnimation.begin().thenLoop("animation.idle");
@@ -76,6 +84,8 @@ public class HereticMagus extends Monster implements RangedAttackMob, com.geckol
         spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MAGUS_FINGER.get(), 1 + getRandom().nextInt(3)));
         spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MAGUS_HEART.get()));
         spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.TEETH_AND_NAILS.get()));
+        // a renegade alchemist of Atlas among them carries the Institute's thought magecraft [gap-fill]
+        if (getRandom().nextFloat() < ATLAS_TEXT_CHANCE) spawnAtLocation(level, atlasText(getRandom().nextBoolean()));
         spawnAtLocation(level, MagicCrestItem.of(new MagicCrest(1 + getRandom().nextInt(MAX_CREST_TIER), LINEAGE, List.of(), 0)));
     }
 

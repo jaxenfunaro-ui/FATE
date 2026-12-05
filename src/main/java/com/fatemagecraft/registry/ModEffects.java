@@ -31,6 +31,12 @@ public final class ModEffects {
     /** Melvin's tuning: a crest's output raised by 20%. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> CREST_TUNED = EFFECTS.register("crest_tuned",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xE8D8A0));
+    /** Atlas: Thought Acceleration's foresight; the amplifier counts the blows still to be read. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.magecraft.craft.AtlasCrafts.Foresight> THOUGHT_ACCELERATION =
+            EFFECTS.register("thought_acceleration", com.fatemagecraft.magecraft.craft.AtlasCrafts.Foresight::new);
+    /** Atlas: the mind divided into rooms by Memory Partition. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> MEMORY_PARTITION = EFFECTS.register("memory_partition",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0x7FC8E8));
     /** Prohibition's Taboo: attacks do nothing; circuits stay shut. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> TABOO = EFFECTS.register("taboo",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x5A2A8A));

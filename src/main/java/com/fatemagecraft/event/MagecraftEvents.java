@@ -30,6 +30,10 @@ public final class MagecraftEvents {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (com.fatemagecraft.magecraft.craft.AtlasCrafts.sidestep(event.getEntity(), event.getSource())) {   // Thought Acceleration
+            event.setCanceled(true);
+            return;
+        }
         float amount = event.getAmount();
         // Melee with a reinforced weapon: the attacker is also the direct source.
         if (event.getSource().getEntity() instanceof LivingEntity attacker && com.fatemagecraft.util.Damage.isMelee(event.getSource())) {

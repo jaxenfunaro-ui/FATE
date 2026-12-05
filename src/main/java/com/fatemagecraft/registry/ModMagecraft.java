@@ -86,6 +86,10 @@ public final class ModMagecraft {
     // ---- Alchemy (Alchemy and puppetry step 1) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Transmutation> TRANSMUTATION =
             CRAFTS.register("transmutation", com.fatemagecraft.magecraft.craft.Transmutation::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.AtlasCrafts.ThoughtAcceleration> THOUGHT_ACCELERATION =
+            CRAFTS.register("thought_acceleration", com.fatemagecraft.magecraft.craft.AtlasCrafts.ThoughtAcceleration::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.AtlasCrafts.MemoryPartition> MEMORY_PARTITION =
+            CRAFTS.register("memory_partition", com.fatemagecraft.magecraft.craft.AtlasCrafts.MemoryPartition::new);
 
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {

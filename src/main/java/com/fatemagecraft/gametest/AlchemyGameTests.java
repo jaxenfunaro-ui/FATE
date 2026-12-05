@@ -5,6 +5,7 @@ import com.fatemagecraft.alchemy.Homunculus;
 import com.fatemagecraft.alchemy.HomunculusTankBlockEntity;
 import com.fatemagecraft.jewel.GemItem;
 import com.fatemagecraft.magecraft.CastContext;
+import com.fatemagecraft.magecraft.craft.AtlasCrafts;
 import com.fatemagecraft.magecraft.craft.Transmutation;
 import com.fatemagecraft.magus.AriaTier;
 import com.fatemagecraft.magus.MagusData;
@@ -40,6 +41,8 @@ public final class AlchemyGameTests {
         TESTS.register("alchemy_transmute_states", () -> TestArena.arena(AlchemyGameTests::states));
         TESTS.register("alchemy_homunculus_tank", () -> TestArena.arena(AlchemyGameTests::homunculusTank));
         TESTS.register("alchemy_homunculus_einzbern", () -> TestArena.arena(AlchemyGameTests::homunculusEinzbern));
+        TESTS.register("atlas_thought_acceleration", () -> TestArena.arena(AlchemyGameTests::thoughtAcceleration));
+        TESTS.register("atlas_memory_partition", () -> TestArena.arena(AlchemyGameTests::memoryPartition));
     }
 
     public static void register(IEventBus modBus) {
@@ -158,6 +161,51 @@ public final class AlchemyGameTests {
             h.assertTrue(hom.getMainHandItem().is(Items.IRON_AXE), "a maid bears arms");
             h.assertTrue(hom.lifeLeft() == -1 || hom.defect() == Homunculus.Defect.SHORT_LIFESPAN, "and lives on unless short-lived by defect");
         }).thenSucceed();
+    }
+
+    private static void thoughtAcceleration(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var z = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(3, 1, 1));
+        ModMagecraft.THOUGHT_ACCELERATION.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(p.hasEffect(com.fatemagecraft.registry.ModEffects.THOUGHT_ACCELERATION), "the magus foresees");
+        float hp = p.getHealth();
+        p.hurtServer(h.getLevel(), p.damageSources().mobAttack(z), 5f);
+        h.assertTrue(p.getHealth() == hp, "a foreseen blow is sidestepped");
+        h.assertFalse(p.hasEffect(com.fatemagecraft.registry.ModEffects.THOUGHT_ACCELERATION), "one blow foreseen at mystery 1");
+        h.assertFalse(AtlasCrafts.sidestep(p, p.damageSources().mobAttack(z)), "the next is not");
+        ModMagecraft.THOUGHT_ACCELERATION.get().perform(p, h.getLevel(), d, 1f);
+        h.assertFalse(AtlasCrafts.sidestep(p, p.damageSources().magic()), "nor is magic dodged by reading a body");
+        h.assertTrue(com.fatemagecraft.lineage.GrimoireItem.content(com.fatemagecraft.association.HereticMagus.atlasText(true)).craft()
+                .equals(ModMagecraft.MEMORY_PARTITION.getId()), "a renegade's Atlas text teaches partition");
+        h.succeed();
+    }
+
+    private static void memoryPartition(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(p);
+        var reinforcement = ModMagecraft.REINFORCEMENT.get();
+        d.learn(reinforcement.id());
+        ModMagecraft.MEMORY_PARTITION.get().perform(p, h.getLevel(), d, 1f);
+        h.assertTrue(AtlasCrafts.partitioned(p) && AtlasCrafts.rooms(p) == AtlasCrafts.FIRST_ROOMS, "two rooms to begin with");
+
+        h.assertTrue(com.fatemagecraft.magecraft.AriaChant.start(p, reinforcement, AriaTier.SINGLE_ACTION), "a chant begins");
+        com.fatemagecraft.magecraft.AriaChant.onHurt(p, 5f);
+        h.assertTrue(d.isChanting(), "a blow does not break it: another room holds the formula");
+        com.fatemagecraft.magecraft.AriaChant.cancel(p, d, "message.fatemagecraft.chant_cancelled");
+
+        AtlasCrafts.keep(p, reinforcement.id(), AriaTier.SINGLE_ACTION);
+        AtlasCrafts.keep(p, reinforcement.id(), AriaTier.SINGLE_ACTION);
+        h.assertTrue(AtlasCrafts.heldCount(p) == 1, "with two rooms, one formula is kept");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        com.fatemagecraft.magecraft.AriaChant.toggle(p);
+        h.assertTrue(AtlasCrafts.heldCount(p) == 0 && p.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH),
+                "the chant key releases it with no aria");
+        h.assertFalse(d.isChanting(), "and starts no new chant");
+
+        AtlasCrafts.practise(p, AtlasCrafts.PRACTICE_PER_ROOM * 20);
+        h.assertTrue(AtlasCrafts.rooms(p) == AtlasCrafts.MAX_ROOMS, "practice reaches Sion's seven, no more");
+        h.succeed();
     }
 
     private static void look(ServerPlayer p, Vec3 at) {
