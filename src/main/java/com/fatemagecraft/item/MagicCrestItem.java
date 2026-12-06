@@ -34,6 +34,13 @@ public class MagicCrestItem extends Item {
         return stack;
     }
 
+    /** The crest leaving {@code bearer}; their Workshop goes with it to the heir. */
+    public static ItemStack of(MagicCrest crest, ServerPlayer bearer) {
+        ItemStack stack = of(crest);
+        stack.set(ModDataComponents.CREST_WORKSHOP.get(), com.fatemagecraft.field.WorkshopService.Heirloom.of(bearer));
+        return stack;
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -50,11 +57,13 @@ public class MagicCrestItem extends Item {
             sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.crest_occupied").withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
+        var heirloom = stack.get(ModDataComponents.CREST_WORKSHOP.get());
         com.fatemagecraft.lineage.LineageService.graft(sp, data, crest);
         stack.consume(1, sp);
         sp.level().playSound(null, sp, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 0.6f);
         sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.crest_grafted", crest.lineage(), crest.tier())
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (heirloom != null) com.fatemagecraft.field.WorkshopService.inherit(sp, heirloom);
         MagusSync.sendNow(sp);
         return InteractionResult.SUCCESS_SERVER;
     }

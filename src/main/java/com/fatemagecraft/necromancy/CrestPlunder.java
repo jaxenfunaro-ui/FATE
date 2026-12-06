@@ -85,17 +85,20 @@ public final class CrestPlunder {
         public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
             Body b = take(level, caster.position());
             if (b == null) { say(caster, "message.fatemagecraft.plunder_none"); return; }
+            ServerPlayer bearer = null;
             if (b.player != null) {
                 ServerPlayer victim = level.getServer().getPlayerList().getPlayer(b.player);
                 MagusData vd = victim == null ? null : ModAttachments.get(victim);
                 if (vd == null || !Objects.equals(vd.crest().orElse(null), b.crest)) { say(caster, "message.fatemagecraft.plunder_gone", b.name); return; }
                 if (!caster.canHarmPlayer(victim)) { say(caster, "message.fatemagecraft.plunder_forbidden", b.name); return; }
                 vd.setCrest(null);
+                bearer = victim;
                 MagusSync.sendNow(victim);
                 victim.sendSystemMessage(Component.translatable("message.fatemagecraft.plunder_victim", caster.getName(), b.crest.lineage())
                         .withStyle(ChatFormatting.DARK_RED));
             }
-            if (!caster.getInventory().add(MagicCrestItem.of(b.crest))) caster.spawnAtLocation(level, MagicCrestItem.of(b.crest));
+            var loot = bearer != null ? MagicCrestItem.of(b.crest, bearer) : MagicCrestItem.of(b.crest);
+            if (!caster.getInventory().add(loot)) caster.spawnAtLocation(level, loot);
             MagicFx.puff(level, net.minecraft.core.particles.ParticleTypes.SOUL, b.pos.add(0, 0.5, 0), 10, 0.3, 0.02);
             MagicFx.stream(level, MagicFx.mote(0xB06CF0), b.pos.add(0, 0.6, 0), caster.getEyePosition(), 1);
             level.playSound(null, caster.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 0.5f);

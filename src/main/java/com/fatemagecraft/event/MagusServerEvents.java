@@ -94,7 +94,7 @@ public final class MagusServerEvents {
         if (player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
         MagusData data = ModAttachments.get(player);
         data.crest().ifPresent(crest -> {
-            var item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), MagicCrestItem.of(crest));
+            var item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), MagicCrestItem.of(crest, player));
             item.setDefaultPickUpDelay();
             event.getDrops().add(item);
             data.setCrest(null);

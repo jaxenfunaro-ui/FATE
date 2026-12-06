@@ -24,6 +24,12 @@ public final class ModDataComponents {
                     .persistent(MagicCrest.CODEC)
                     .networkSynchronized(MagicCrest.STREAM_CODEC));
 
+    /** The Workshop a removed Magic Crest carries to its heir. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.fatemagecraft.field.WorkshopService.Heirloom>> CREST_WORKSHOP =
+            COMPONENTS.registerComponentType("crest_workshop", b -> b
+                    .persistent(com.fatemagecraft.field.WorkshopService.Heirloom.CODEC)
+                    .networkSynchronized(com.fatemagecraft.field.WorkshopService.Heirloom.STREAM_CODEC));
+
     /** Armour carved with runic protections (Runes.RuneArmour). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> RUNE_CARVED =
             COMPONENTS.registerComponentType("rune_carved", b -> b

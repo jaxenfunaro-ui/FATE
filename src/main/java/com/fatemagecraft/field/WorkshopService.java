@@ -35,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Workshop wins where two overlap; and invitations for ordinary magi (canon names them only for a
  * Dead Apostle's lair, "accessible only by those who are invited in"), given with
  * {@code /magus workshop invite <player>}.
+ * Each age tier ({@link WorkshopBlockEntity#tier()}) adds a little to all of these, both ways
+ * (gap-fill: canon only says a Workshop is built over "years, decades, generations").
  * Whether a player is in their Workshop is re-checked every second (with the Mana sample) and
  * cached here, so the per-tick hooks stay cheap.
  */
@@ -47,6 +49,40 @@ public final class WorkshopService {
     public static final float COST = 0.85f;
     public static final float INTRUDER_COST = 1.5f;
     public static final float INTRUDER_MYSTERY = 0.6f;
+    /** Added per age tier (gap-fill). */
+    public static final float TIER_DENSITY = 0.05f, TIER_OD_REGEN = 0.1f, TIER_COST = 0.03f,
+            TIER_INTRUDER_COST = 0.1f, TIER_INTRUDER_MYSTERY = 0.05f;
+
+    /**
+     * A Workshop passing with its family's Magic Crest: stamped on the crest item when the crest
+     * leaves its bearer, handed to whoever grafts it. Canon: a Workshop is the labour of
+     * "generations", "designed to suit... a family's magecraft", and the Crest is what the family
+     * passes down. Gap-fill: that the two pass together, and only while the bearer still owns it.
+     */
+    public record Heirloom(GlobalPos workshop, UUID bearer) {
+        public static final com.mojang.serialization.Codec<Heirloom> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                GlobalPos.CODEC.fieldOf("workshop").forGetter(Heirloom::workshop),
+                net.minecraft.core.UUIDUtil.CODEC.fieldOf("bearer").forGetter(Heirloom::bearer)
+        ).apply(i, Heirloom::new));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Heirloom> STREAM_CODEC =
+                net.minecraft.network.codec.StreamCodec.composite(GlobalPos.STREAM_CODEC, Heirloom::workshop,
+                        net.minecraft.core.UUIDUtil.STREAM_CODEC, Heirloom::bearer, Heirloom::new);
+
+        public static @Nullable Heirloom of(ServerPlayer bearer) {
+            return ModAttachments.get(bearer).workshop().map(w -> new Heirloom(w, bearer.getUUID())).orElse(null);
+        }
+    }
+
+    /** {@code heir} grafted a crest carrying {@code h}: the Workshop, its age and guests, is theirs. */
+    public static void inherit(ServerPlayer heir, Heirloom h) {
+        ServerLevel level = heir.level().getServer().getLevel(h.workshop().dimension());
+        if (level == null || !(level.getChunkAt(h.workshop().pos()).getBlockEntity(h.workshop().pos()) instanceof WorkshopBlockEntity w)
+                || !h.bearer().equals(w.owner()) || heir.getUUID().equals(w.owner())) return;
+        long age = w.age();
+        claim(heir, w);
+        w.setAge(age);
+        heir.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_inherited").withStyle(ChatFormatting.LIGHT_PURPLE));
+    }
 
     /** Player → the Workshop they currently stand in (their own, active). */
     private static final Map<UUID, WorkshopBlockEntity> INSIDE = new ConcurrentHashMap<>();
@@ -87,7 +123,8 @@ public final class WorkshopService {
             if (!f.isRemoved() && be.owner().equals(f.owner()) && be.contains(f.getBlockPos())) fields++;
         player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_status", be.ownerName(),
                 Component.translatable(be.onSpiritualGround() ? "field.fatemagecraft.spiritual_ground" : "field.fatemagecraft.ordinary_ground"),
-                Math.round(be.leyline() * 100), fields).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                Math.round(be.leyline() * 100), Component.translatable("field.fatemagecraft.workshop_age_" + be.tier()),
+                be.age() / WorkshopBlockEntity.DAY, fields).withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
     /** Re-checks whether {@code player} stands in their own Workshop; announces entering and leaving. */
@@ -138,7 +175,8 @@ public final class WorkshopService {
 
     /** Read where a chant's Mystery is made ({@code AriaChant#castNow}). */
     public static float mysteryFactor(Player player) {
-        return intruding(player) != null ? INTRUDER_MYSTERY : 1f;
+        WorkshopBlockEntity w = intruding(player);
+        return w != null ? INTRUDER_MYSTERY - TIER_INTRUDER_MYSTERY * w.tier() : 1f;
     }
 
     public static @Nullable WorkshopBlockEntity inside(Player player) {
@@ -148,15 +186,17 @@ public final class WorkshopService {
 
     public static float densityBonus(Player player) {
         WorkshopBlockEntity w = inside(player);
-        return w == null ? 0f : DENSITY_BONUS + (w.onSpiritualGround() ? SPIRITUAL_BONUS : 0f);
+        return w == null ? 0f : DENSITY_BONUS + TIER_DENSITY * w.tier() + (w.onSpiritualGround() ? SPIRITUAL_BONUS : 0f);
     }
 
     public static float odRegenMultiplier(Player player) {
-        return inside(player) != null ? OD_REGEN : 1f;
+        WorkshopBlockEntity w = inside(player);
+        return w != null ? OD_REGEN + TIER_OD_REGEN * w.tier() : 1f;
     }
 
     public static float costMultiplier(Player player) {
-        return inside(player) != null ? COST : intruding(player) != null ? INTRUDER_COST : 1f;
+        WorkshopBlockEntity w = inside(player), x = w == null ? intruding(player) : null;
+        return w != null ? COST - TIER_COST * w.tier() : x != null ? INTRUDER_COST + TIER_INTRUDER_COST * x.tier() : 1f;
     }
 
     public static void forget(Player player) {

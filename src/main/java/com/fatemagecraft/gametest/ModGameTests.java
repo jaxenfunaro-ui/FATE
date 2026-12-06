@@ -111,6 +111,8 @@ public final class ModGameTests {
         TESTS.register("field_anchors", () -> arena(ModGameTests::fieldAnchors));
         TESTS.register("workshop_bonus", () -> arena(ModGameTests::workshopBonus));
         TESTS.register("workshop_intruder", () -> arena(ModGameTests::workshopIntruder));
+        TESTS.register("workshop_age", () -> arena(ModGameTests::workshopAge));
+        TESTS.register("workshop_inheritance", () -> arena(ModGameTests::workshopInheritance));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
         TESTS.register("origin_craft_gate", () -> arena(ModGameTests::originCraftGate));
@@ -878,6 +880,50 @@ public final class ModGameTests {
 
             WorkshopService.invite(owner, guest, false);
             h.assertTrue(WorkshopService.mysteryFactor(guest) < 1f, "uninvited, the land turns on them too");
+        }).thenSucceed();
+    }
+
+    /** Workshop age: an old Workshop gives its owner more and weighs harder on intruders; abandoning loses it. */
+    private static void workshopAge(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            h.assertTrue(ws.tier() == 0 && !ws.isHistorical(), "a new Workshop");
+            float cost = PranaService.costMultiplier(owner), od = WorkshopService.odRegenMultiplier(owner), dens = WorkshopService.densityBonus(owner);
+            float iCost = PranaService.costMultiplier(intruder), iMys = WorkshopService.mysteryFactor(intruder);
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[3] * WorkshopBlockEntity.DAY);
+            h.assertTrue(ws.isHistorical(), "thirty days on, a historical Workshop");
+            h.assertTrue(PranaService.costMultiplier(owner) < cost && WorkshopService.odRegenMultiplier(owner) > od
+                    && WorkshopService.densityBonus(owner) > dens, "its owner draws on more");
+            h.assertTrue(PranaService.costMultiplier(intruder) > iCost && WorkshopService.mysteryFactor(intruder) < iMys, "it weighs harder on intruders");
+            h.assertTrue(ws.saveWithoutMetadata(h.getLevel().registryAccess()).contains("claimed_at"), "its age is saved");
+            ws.abandon();
+            h.assertTrue(ws.age() == 0, "abandoned, the age is lost");
+        }).thenSucceed();
+    }
+
+    /** A Workshop goes with its family's Magic Crest: the heir who grafts it owns it, age and guests kept. */
+    private static void workshopInheritance(GameTestHelper h) {
+        ServerPlayer elder = magus(h), heir = magus(h), guest = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(elder, ws);
+            WorkshopService.invite(elder, guest, true);
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[2] * WorkshopBlockEntity.DAY);
+            ItemStack crest = com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(2, "Archibald", List.of()), elder);
+            h.assertTrue(crest.get(ModDataComponents.CREST_WORKSHOP.get()) != null, "the crest carries the Workshop");
+            heir.setItemInHand(InteractionHand.MAIN_HAND, crest);
+            ModItems.MAGIC_CREST.get().use(h.getLevel(), heir, InteractionHand.MAIN_HAND);
+            h.assertTrue(heir.getUUID().equals(ws.owner()), "the heir owns the Workshop");
+            h.assertTrue(ws.tier() == 2, "its age kept, tier " + ws.tier());
+            h.assertTrue(ws.invited(guest.getUUID()), "and its guests");
+            h.assertTrue(ModAttachments.get(heir).workshop().map(g -> g.pos().equals(ws.getBlockPos())).orElse(false), "the heir remembers it");
         }).thenSucceed();
     }
 

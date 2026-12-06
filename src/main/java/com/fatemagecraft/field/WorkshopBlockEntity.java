@@ -29,17 +29,29 @@ import java.util.UUID;
  * its owner draws more Mana, regenerates Od faster and casts for less (see {@link WorkshopService});
  * the owner's Bounded Fields inside it reach further and feed better. Each magus keeps one Workshop:
  * claiming a new core abandons the old one.
+ *
+ * <p>Age. Lord El-Melloi II Case Files: a Workshop "is something a magus created after years,
+ * decades, generations of labour. If a Magic Crest is an artificial organ, then a Magical Workshop
+ * is like an artificial world." Its age counts from the claim (game time, so it grows while the
+ * chunk is unloaded too) and passes to an heir with the Crest; abandoning it loses it. Gap-fills:
+ * the tiers and their thresholds ({@link #TIER_DAYS}, in Minecraft days), and what a tier raises
+ * (see {@link WorkshopService}).
  */
 public class WorkshopBlockEntity extends BlockEntity {
     public static final int RADIUS = 16;
     public static final int HEIGHT = 10;
     /** Ley strength at the core above which the Workshop counts as built on a Spiritual Ground. */
     public static final float SPIRITUAL_GROUND = 0.15f;
+    public static final long DAY = 24000;
+    /** Days old at which a Workshop becomes new, established, old, historical (gap-fill). */
+    public static final long[] TIER_DAYS = {0, 3, 10, 30};
 
     private @Nullable UUID owner;
     private String ownerName = "";
     /** Guests the owner invited in; the Workshop does not turn against them. */
     private final Set<UUID> invited = new HashSet<>();
+    /** Game time the Workshop was claimed; its age counts from here. */
+    private long claimedAt;
 
     public WorkshopBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WORKSHOP.get(), pos, state);
@@ -51,6 +63,7 @@ public class WorkshopBlockEntity extends BlockEntity {
     public void claim(ServerPlayer player) {
         owner = player.getUUID();
         ownerName = player.getName().getString();
+        claimedAt = level.getGameTime();
         setChanged();
     }
 
@@ -58,10 +71,30 @@ public class WorkshopBlockEntity extends BlockEntity {
         owner = null;
         ownerName = "";
         invited.clear();
+        claimedAt = 0;
         setChanged();
     }
 
     public boolean invited(UUID who) { return invited.contains(who); }
+
+    /** Ticks since the claim; 0 while unclaimed. */
+    public long age() { return owner == null || level == null ? 0 : level.getGameTime() - claimedAt; }
+
+    /** Sets the age: kept through inheritance (and set by tests). */
+    public void setAge(long ticks) {
+        claimedAt = level.getGameTime() - ticks;
+        setChanged();
+    }
+
+    /** 0 new, 1 established, 2 old, 3 historical. */
+    public int tier() {
+        int t = 0;
+        while (t + 1 < TIER_DAYS.length && age() >= TIER_DAYS[t + 1] * DAY) t++;
+        return t;
+    }
+
+    /** A historical Workshop (read by step 3: no magical communication reaches in or out). */
+    public boolean isHistorical() { return tier() == TIER_DAYS.length - 1; }
 
     public void setInvited(UUID who, boolean in) {
         if (in ? invited.add(who) : invited.remove(who)) setChanged();
@@ -123,6 +156,7 @@ public class WorkshopBlockEntity extends BlockEntity {
         ownerName = input.getStringOr("owner_name", "");
         invited.clear();
         input.read("invited", UUIDUtil.CODEC.listOf()).ifPresent(invited::addAll);
+        claimedAt = input.getLongOr("claimed_at", 0L);
     }
 
     @Override
@@ -131,5 +165,6 @@ public class WorkshopBlockEntity extends BlockEntity {
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
         output.putString("owner_name", ownerName);
         output.store("invited", UUIDUtil.CODEC.listOf(), java.util.List.copyOf(invited));
+        output.putLong("claimed_at", claimedAt);
     }
 }
