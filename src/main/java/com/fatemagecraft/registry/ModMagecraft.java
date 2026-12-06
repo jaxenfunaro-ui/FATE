@@ -161,6 +161,10 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.association.Archaeology.JewelFlight> JEWEL_FLIGHT =
             CRAFTS.register("jewel_flight", com.fatemagecraft.association.Archaeology.JewelFlight::new);
 
+    // ---- Witchcraft (Witchcraft step 1) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.Sacrifice.Rite> SACRIFICE =
+            CRAFTS.register("sacrifice", com.fatemagecraft.witchcraft.Sacrifice.Rite::new);
+
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =
             CRAFTS.register("rune_armour", com.fatemagecraft.magecraft.craft.Runes.RuneArmour::new);

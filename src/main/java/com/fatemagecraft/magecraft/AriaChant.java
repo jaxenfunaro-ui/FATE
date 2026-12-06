@@ -233,7 +233,8 @@ public final class AriaChant {
             return false;
         }
         craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier) * com.fatemagecraft.mysticcode.TuningSetItem.boost(player)
-                * com.fatemagecraft.association.Archaeology.mysteryFactor(player), result.paid()));
+                * com.fatemagecraft.association.Archaeology.mysteryFactor(player)
+                * com.fatemagecraft.witchcraft.Sacrifice.mysteryFactor(player), result.paid()));
         com.fatemagecraft.lineage.LineageService.onCast(player, data, craft.id());
         com.fatemagecraft.association.Luxcarta.onChant(player, craft.id());   // royalties where a sphere sees it
         com.fatemagecraft.association.ModernTheory.witness(player, craft.id());   // seen cast, to be deciphered

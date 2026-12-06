@@ -161,6 +161,13 @@ public final class ModAttachments {
                     .serialize(com.fatemagecraft.grail.ServantBond.MAP_CODEC)
                     .build());
 
+    /** A witch's sacrificial power and the curse thread round their bloodline (Witchcraft step 1); kept through death. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.witchcraft.Sacrifice.State>> WITCH = ATTACHMENTS.register("witch",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.witchcraft.Sacrifice.State.NONE)
+                    .serialize(com.fatemagecraft.witchcraft.Sacrifice.State.MAP_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }
