@@ -42,6 +42,8 @@ public final class GrailGameTests {
         TESTS.register("grail_caster", () -> TestArena.arena(GrailGameTests::caster));
         TESTS.register("grail_kojirou_summoning", () -> TestArena.arena(GrailGameTests::kojirouSummoning));
         TESTS.register("grail_partial_access_rule_breaker", () -> TestArena.arena(GrailGameTests::partialAccessRuleBreaker));
+        TESTS.register("grail_assassin", () -> TestArena.arena(GrailGameTests::assassin));
+        TESTS.register("grail_partial_access_tsubame_gaeshi", () -> TestArena.arena(GrailGameTests::partialAccessTsubameGaeshi));
     }
 
     public static void register(IEventBus modBus) {
@@ -491,7 +493,7 @@ public final class GrailGameTests {
         h.assertTrue(Summoning.summon(kuzuki, circle, net.minecraft.world.item.ItemStack.EMPTY).isEmpty(), "Caster must stand there to call him");
         Servants.materialize(kuzuki);
         h.assertTrue(Summoning.summon(kuzuki, circle, net.minecraft.world.item.ItemStack.EMPTY).equals(java.util.Optional.of(ServantKind.SASAKI_KOJIROU)), "Assassin answers Caster");
-        ServantEntity kojirou = h.getLevel().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == ServantKind.SASAKI_KOJIROU).getFirst();
+        ServantEntity kojirou = h.getLevel().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == ServantKind.SASAKI_KOJIROU && k.master().equals(java.util.Optional.of(kuzuki.getUUID()))).getFirst();
         h.assertTrue(kojirou.held() && circle.equals(kojirou.gate()) && kojirou.master().equals(java.util.Optional.of(kuzuki.getUUID())), "bound to the gate, Caster his Master");
         h.assertTrue(Servants.bond(kuzuki).kind().equals(java.util.Optional.of(ServantKind.MEDEA)), "Kuzuki's contract is still with Caster");
         d.setOd(d.odMax());
@@ -538,6 +540,85 @@ public final class GrailGameTests {
         h.assertFalse(saber.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "the magecraft on her undone");
         h.assertFalse(Servants.bond(other).bound(), "her contract severed");
         h.assertTrue(saber.master().isEmpty(), "and no one's now: only Caster's own takes a Servant");
+        h.succeed();
+    }
+
+    /** Kojirou at his gate: Tsubame Gaeshi's cuts land at once, past a moment's invulnerability, for nothing; then the long blade. */
+    private static void assassin(GameTestHelper h) {
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        ServerPlayer kuzuki = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(kuzuki, ServantKind.MEDEA);
+        MagusData d = ModAttachments.get(kuzuki);
+        d.setOd(d.odMax());
+        h.assertTrue(Summoning.summon(kuzuki, circle, net.minecraft.world.item.ItemStack.EMPTY).isPresent(), "Caster calls him to the gate");
+        ServantEntity kojirou = h.getLevel().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == ServantKind.SASAKI_KOJIROU && k.master().equals(java.util.Optional.of(kuzuki.getUUID()))).getFirst();
+        h.assertTrue(com.fatemagecraft.grail.NoblePhantasm.primary(ServantKind.SASAKI_KOJIROU) == com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI, "his technique is his Noble Phantasm");
+
+        ServerPlayer rin = MysticCodeGameTests.magus(h, 8.5, 1.5);
+        h.assertTrue(Summoning.summon(rin, circle, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MOUNTAIN_GATE_STONE.get())).isEmpty(),
+                "the gate's stone draws him to no magus's circle");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 7));
+        golem.setNoGravity(true);
+        kojirou.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 4.5)));
+        kojirou.setTarget(golem);
+        d.setOd(d.odMax());
+        float paid = d.mana() + d.od();
+        kojirou.airReady = 0; kojirou.npReady = 0;
+        Servants.combatTick(kojirou);
+        float lost = golem.getMaxHealth() - golem.getHealth();
+        h.assertTrue(lost >= 2 * com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI_CUT - 0.01f, "Tsubame Gaeshi: the cuts land as one (" + lost + ")");
+        h.assertTrue(d.mana() + d.od() == paid, "pure technique: his Master pays nothing");
+        h.assertTrue(kojirou.npReady > h.getLevel().getGameTime(), "and it comes again later");
+        float struck = golem.getHealth();
+        golem.damageCooldownTime = 20;   // just struck: a plain blow would be lost
+        com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI.release(kojirou, golem.getBoundingBox().getCenter().subtract(kojirou.getEyePosition()), x -> x == kuzuki);
+        h.assertTrue(golem.getHealth() < struck, "the simultaneous cuts pass its moment of invulnerability");
+        kojirou.setTarget(golem);
+        float before = golem.getHealth();
+        golem.damageCooldownTime = 0;
+        kojirou.airReady = 0;
+        Servants.combatTick(kojirou);
+        h.assertTrue(golem.getHealth() < before, "between, the Monohoshi Zao reaches from where he stands");
+        h.succeed();
+    }
+
+    /** Partial Access to Tsubame Gaeshi on the gate's stone: the borrowed Monohoshi Zao cuts again and again, not spent. */
+    private static void partialAccessTsubameGaeshi(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(4, 1, 6), new BlockPos(6, 1, 6)};
+        net.minecraft.world.item.ItemStack[] laid = {new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MOUNTAIN_GATE_STONE.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER, 3)};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]))).setItem(laid[i]);
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(magus);
+        d.setOd(d.odMax());
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI)), "Partial Access: Tsubame Gaeshi");
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : magus.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BORROWED_MONOHOSHI_ZAO.get())) stack = it;
+        h.assertFalse(stack.isEmpty(), "borrowed");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 4));
+        golem.setNoGravity(true);
+        golem.damageCooldownTime = 20;
+        magus.snapTo(magus.getX(), magus.getY(), magus.getZ(), 0, 0);   // facing it
+        magus.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy());
+        stack.setCount(0);
+        magus.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
+        float lost = golem.getMaxHealth() - golem.getHealth();
+        h.assertTrue(lost >= 2 * com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI_CUT - 0.01f, "the borrowed cuts land as one (" + lost + ")");
+        h.assertFalse(magus.getMainHandItem().isEmpty(), "a technique: not spent by its release");
+        h.assertTrue(magus.getCooldowns().isOnCooldown(magus.getMainHandItem()), "but it must be drawn again");
         h.succeed();
     }
 }

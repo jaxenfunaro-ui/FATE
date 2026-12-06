@@ -197,8 +197,11 @@ public final class Servants {
      * thrusts Gáe Bolg at the heart (canon: cheap enough for seven before he needs more; every 30 s a gap-fill);
      * Rider raises Blood Fort Andromeda among three foes or more, takes off Breaker Gorgon up close so her Mystic
      * Eyes see, and beyond that hurls her nail-dagger on its chain ({@link #chainDagger}); Caster, at range,
-     * looses High-Speed Divine Words' Rain of Light ({@link #rainOfLight}). Gap-fills: when each comes, how
-     * often. Public for tests.
+     * looses High-Speed Divine Words' Rain of Light ({@link #rainOfLight}); Assassin, within the Monohoshi Zao's
+     * reach, cuts with it from where he stands (canon: "he does not have to move if he does not wish", slashing
+     * "even while standing idly, without assuming any stances") and, when it is ready, looses Tsubame Gaeshi,
+     * which costs his Master nothing. Gap-fills: when each comes, how often, the long cut as his ordinary blow
+     * at a distance. Public for tests.
      */
     public static void combatTick(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
@@ -226,6 +229,16 @@ public final class Servants {
                 rainOfLight(e, foe, side(m));
                 e.airReady = e.level().getGameTime() + 4 * 20L;
                 return;
+            }
+            case SASAKI_KOJIROU -> {
+                if (d2 > NoblePhantasm.TSUBAME_GAESHI_REACH * NoblePhantasm.TSUBAME_GAESHI_REACH) return;
+                if (e.level().getGameTime() < e.npReady) {   // the long blade, from where he stands
+                    e.doHurtTarget((ServerLevel) e.level(), foe);
+                    e.airReady = e.level().getGameTime() + 20L;
+                    return;
+                }
+                move = NoblePhantasm.TSUBAME_GAESHI; every = 1;
+                e.npReady = e.level().getGameTime() + 10 * 20L;
             }
             default -> { return; }
         }

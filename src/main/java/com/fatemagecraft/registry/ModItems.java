@@ -73,6 +73,8 @@ public final class ModItems {
     public static final DeferredItem<Item> ETRURIAN_MIRROR = ITEMS.registerSimpleItem("etrurian_mirror", p -> p.stacksTo(1).rarity(Rarity.EPIC));
     /** Literature from Colchis with ties to her: Medea's catalyst (wiki "Medea"). */
     public static final DeferredItem<Item> COLCHIAN_TEXT = ITEMS.registerSimpleItem("colchian_text", p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    /** A stone of Ryuudou Temple's mountain gate, Kojirou's anchor [gap-fill: catalyst for Partial Access only]. */
+    public static final DeferredItem<Item> MOUNTAIN_GATE_STONE = ITEMS.registerSimpleItem("mountain_gate_stone", p -> p.stacksTo(1).rarity(Rarity.EPIC));
     /** Noble Phantasms borrowed by Spiritual Evocation (Grail War step 4). */
     public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_EXCALIBUR = ITEMS.registerItem("borrowed_excalibur",
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR));
@@ -86,6 +88,8 @@ public final class ModItems {
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.BELLEROPHON));
     public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_RULE_BREAKER = ITEMS.registerItem("borrowed_rule_breaker",
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.RULE_BREAKER));
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_MONOHOSHI_ZAO = ITEMS.registerItem("borrowed_monohoshi_zao",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
             BlackKeyItem::new, p -> p.stacksTo(16));
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",
@@ -338,7 +342,7 @@ public final class ModItems {
 
     public static List<DeferredItem<?>> all() {
         var list = new java.util.ArrayList<DeferredItem<?>>(List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
-                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, JEWELED_SWORD_KISCHUR, TREASURE_CHEST, MAGICAL_RUBY, MAGICAL_SAPPHIRE, ETHER_CLUMP, AOZAKI_TESTAMENT, JEWELED_SWORD_BLUEPRINTS, SUMMONING_CIRCLE, CU_EARRING, HERACLES_SLAB, ETRURIAN_MIRROR, COLCHIAN_TEXT, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
+                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, JEWELED_SWORD_KISCHUR, TREASURE_CHEST, MAGICAL_RUBY, MAGICAL_SAPPHIRE, ETHER_CLUMP, AOZAKI_TESTAMENT, JEWELED_SWORD_BLUEPRINTS, SUMMONING_CIRCLE, CU_EARRING, HERACLES_SLAB, ETRURIAN_MIRROR, COLCHIAN_TEXT, MOUNTAIN_GATE_STONE, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
                 MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN));
         list.add(RITUAL_PEDESTAL);
         list.add(MYSTIC_EYE_PROJECTOR);

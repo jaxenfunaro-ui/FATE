@@ -209,6 +209,11 @@
           "type": "minecraft:item",
           "name": "fatemagecraft:colchian_text",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mountain_gate_stone",
+          "weight": 1
         }
       ]
     }

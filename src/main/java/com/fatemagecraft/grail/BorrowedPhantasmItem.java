@@ -18,7 +18,8 @@ import net.minecraft.world.level.Level;
 /**
  * A Noble Phantasm borrowed by Spiritual Evocation ({@link SpiritualEvocation}): a sword while it lasts, gone
  * when its time runs out. Excalibur, Unlimited Blade Works, Gáe Bolg, Bellerophon and Rule Breaker are released once and are spent; Invisible Air's wind can be let loose again
- * and again (Strike Air, every 3 s). Gap-fills: the swords' strength, the cooldown.
+ * and again (Strike Air, every 3 s), and Tsubame Gaeshi, a technique, comes again every 8 s while the
+ * borrowed Monohoshi Zao lasts. Gap-fills: the swords' strength, the cooldowns.
  */
 public class BorrowedPhantasmItem extends Item {
     public final NoblePhantasm np;
@@ -37,7 +38,7 @@ public class BorrowedPhantasmItem extends Item {
         if (np.spentOnRelease()) {
             stack.shrink(1);
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.borrowed_spent", Component.translatable(np.key())).withStyle(ChatFormatting.GOLD));
-        } else p.getCooldowns().addCooldown(stack, 60);
+        } else p.getCooldowns().addCooldown(stack, np == NoblePhantasm.TSUBAME_GAESHI ? 160 : 60);
         return InteractionResult.SUCCESS_SERVER;
     }
 

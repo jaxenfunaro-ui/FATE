@@ -1545,6 +1545,50 @@ public final class ScreenshotTour {
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access_rule_breaker"));
+        s.add(new Step(10, () -> {   // Assassin: Caster calls Kojirou back to his gate, and stands aside unseen
+            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            cmd("setblock 1700 -60 -2 fatemagecraft:summoning_circle");
+            cmd("tp @p 1700.5 -59 -6.5 0 8");
+            mc.player.getInventory().setSelectedSlot(8);
+            onServer(sp -> {
+                sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());   // strays from earlier shots
+                com.fatemagecraft.grail.Servants.materialize(sp);
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                d.setOd(d.odMax());
+                com.fatemagecraft.grail.Summoning.summon(sp, new net.minecraft.core.BlockPos(1700, -60, -2), net.minecraft.world.item.ItemStack.EMPTY);
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == com.fatemagecraft.grail.ServantKind.SASAKI_KOJIROU)
+                        .forEach(k -> { k.setNoAi(true); k.snapTo(1700.5, -60, -1.5, 180, 0); k.setYHeadRot(180); });
+            });
+        }));
+        s.add(shot(20, "63_assassin"));
+        s.add(new Step(10, () -> {   // a golem comes up to the gate; seen from the side
+            cmd("summon minecraft:iron_golem 1700.5 -60 1.5 {NoAI:1b}");
+            cmd("tp @p 1706.5 -58.5 0 90 12");
+        }));
+        s.add(new Step(12, () -> onServer(sp -> {
+            var foe = sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(60), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM)
+                    .stream().min(java.util.Comparator.comparingDouble(g -> g.distanceToSqr(1700.5, -60, 1.5))).orElse(null);
+            sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == com.fatemagecraft.grail.ServantKind.SASAKI_KOJIROU).forEach(k -> {
+                if (foe == null) return;
+                k.snapTo(1700.5, -60, -1.5, 0, 0); k.setYHeadRot(0); k.setYBodyRot(0); k.setTarget(foe); k.npReady = 0; k.airReady = 0;
+                com.fatemagecraft.grail.Servants.combatTick(k);
+            });
+        })));
+        s.add(shot(1, "63_tsubame_gaeshi"));
+        s.add(new Step(10, () -> {   // a magus's borrowed Monohoshi Zao
+            onServer(sp -> {
+                sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == com.fatemagecraft.grail.ServantKind.SASAKI_KOJIROU).forEach(k -> k.discard());
+                sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());
+                var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_MONOHOSHI_ZAO.get());
+                st.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), sp.level().getGameTime() + 6000);
+                sp.getInventory().setItem(2, st);
+            });
+            mc.player.getInventory().setSelectedSlot(2);
+            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            cmd("tp @p 1700.5 -60 -6 0 0");
+        }));
+        s.add(shot(20, "63_partial_access_tsubame_gaeshi"));
         s.add(new Step(2, () -> onServer(sp -> {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);

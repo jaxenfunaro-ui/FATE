@@ -57,7 +57,10 @@ public final class SpiritualEvocation {
                 // the golden bridle, and Pegasus called "using her own blood as a catalyst": gold, blood, feathers for the wings
                 new Rite(NoblePhantasm.BELLEROPHON, Map.of(Items.GOLD_INGOT, 4, ModItems.BLOOD_VIAL.get(), 1, Items.FEATHER, 4), 160f, 60),
                 // "Destroyer of All Talismans", an iridescent jagged dagger: shards for the blade, paper for the talismans it breaks
-                new Rite(NoblePhantasm.RULE_BREAKER, Map.of(Items.AMETHYST_SHARD, 4, Items.PAPER, 4), 100f, 60));
+                new Rite(NoblePhantasm.RULE_BREAKER, Map.of(Items.AMETHYST_SHARD, 4, Items.PAPER, 4), 100f, 60),
+                // a technique, not a mystery, so the hardest to borrow: a long blade for the Monohoshi Zao, feathers
+                // for the swallow he spent his life trying to cut down; it lasts half a minute
+                new Rite(NoblePhantasm.TSUBAME_GAESHI, Map.of(Items.IRON_SWORD, 1, Items.FEATHER, 3), 140f, 30));
     }
 
     /** Chance the rite takes, from circuit quality [gap-fill]. */
@@ -103,6 +106,7 @@ public final class SpiritualEvocation {
             case GAE_BOLG -> ModItems.BORROWED_GAE_BOLG.get();
             case BELLEROPHON -> ModItems.BORROWED_BELLEROPHON.get();
             case RULE_BREAKER -> ModItems.BORROWED_RULE_BREAKER.get();
+            case TSUBAME_GAESHI -> ModItems.BORROWED_MONOHOSHI_ZAO.get();
             default -> ModItems.BORROWED_INVISIBLE_AIR.get();
         });
         borrowed.set(ModDataComponents.BORROWED_UNTIL.get(), level.getGameTime() + rite.seconds() * 20L);

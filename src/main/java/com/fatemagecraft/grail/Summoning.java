@@ -31,7 +31,8 @@ import java.util.Optional;
  * gate, she is his Master, and he cannot go far from it ({@link ServantEntity#GATE_RADIUS}).
  * <p>Gap-fills: the mirror's look and the Colchian text's; the circle standing in for the mountain gate, the
  * Master paying Kojirou's summoning as their own and receiving no Command Spells for him (canon: Nasu leaves
- * whether Caster had any open), one Kojirou per Caster.
+ * whether Caster had any open), one Kojirou per Caster; a stone of that gate (its look, and its turning up in
+ * Albion) as the catalyst for Partial Access to Tsubame Gaeshi only, never drawing him to a magus's circle.
  * <p>Gap-fills: an awakened magus with open circuits, {@value #OD_SHARE}% of their Od, the three Command
  * Spells appearing at the summoning outside a War, affinity being fixed per magus.
  */
@@ -51,6 +52,7 @@ public final class Summoning {
         if (s.is(ModItems.HERACLES_SLAB.get())) return Optional.of(ServantKind.HERACLES);
         if (s.is(ModItems.ETRURIAN_MIRROR.get())) return Optional.of(ServantKind.MEDUSA);
         if (s.is(ModItems.COLCHIAN_TEXT.get())) return Optional.of(ServantKind.MEDEA);
+        if (s.is(ModItems.MOUNTAIN_GATE_STONE.get())) return Optional.of(ServantKind.SASAKI_KOJIROU);   // Partial Access only
         return Optional.empty();
     }
 
@@ -67,6 +69,7 @@ public final class Summoning {
         if (Servants.bond(p).bound()) return fail(p, "summon_bound");
         float cost = d.odMax() * OD_SHARE / 100f;
         if (d.od() < cost) return fail(p, "summon_od");
+        if (catalyst(held).orElse(null) == ServantKind.SASAKI_KOJIROU) return fail(p, "summon_gate_only");
         ServantKind kind = catalyst(held).orElseGet(() -> affinity(p));
         d.setOd(d.od() - cost);
         ServerLevel level = p.level();

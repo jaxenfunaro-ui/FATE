@@ -54,6 +54,12 @@ import java.util.function.Predicate;
  *       touches to its state "before [it was] made": enchantments, contracts, and life made and kept by magical
  *       energy. Stabbed into a Servant it severs its contract, and in Caster's hand the Servant and its
  *       Master's Command Spells become hers. Noble Phantasms are beyond it.</li>
+ *   <li><b>Hiken: Tsubame Gaeshi</b> (Sasaki Kojirou): Anti-Unit Mystic Sword, ranked "Skill" (Fate/stay
+ *       night), range 3, one person. No Noble Phantasm, no magical phenomenon: a swordsman's technique that
+ *       treads into the Second Magic, one flash from this world and two "absolutely simultaneous" flashes
+ *       beside it (Zelretch's Multi-Dimensional Refraction Phenomenon), three arcs from three directions at
+ *       once, "allowing no chance for defense or evasion"; "if one of the slashes is blocked, the other two will
+ *       hit". Without level footing only the first two come. It needs no magical energy beyond his own.</li>
  * </ul>
  * Gap-fills: every number; Excalibur breaking no blocks; a Servant's Unlimited Blade Works loosing its swords
  * without drawing the marble round the field (a magus's own Reality Marble is {@code projection}'s); the
@@ -69,7 +75,10 @@ import java.util.function.Predicate;
  * canon range 1), its stab's damage, Caster stepping to her foe by spatial transfer when it is out of reach, every
  * status effect but a Noble Phantasm's curse (Gáe Bolg's wound) counting as magecraft to undo, familiars
  * as the life it unmakes, the stolen Command Spells capped at three (the rest go back to the Grail), a magus's
- * borrowed one severing a contract without taking the Servant (Caster's own severs and takes).
+ * borrowed one severing a contract without taking the Servant (Caster's own severs and takes); Tsubame
+ * Gaeshi's reach ({@value #TSUBAME_GAESHI_REACH} blocks for the Monohoshi Zao, canon range 3) and each cut's
+ * damage, the three landing as one blow past the target's moment of invulnerability (the cuts are
+ * simultaneous), a raised shield taking one cut and lowered by it, "level footing" as standing on the ground.
  */
 public enum NoblePhantasm {
     EXCALIBUR(ServantKind.ARTORIA, 120f, 0xFFC428),
@@ -81,7 +90,8 @@ public enum NoblePhantasm {
     BELLEROPHON(ServantKind.MEDUSA, 160f, 0xF4F8FF),
     BREAKER_GORGON(ServantKind.MEDUSA, 10f, 0xC8B8F0),
     BLOOD_FORT_ANDROMEDA(ServantKind.MEDUSA, 120f, 0xB0102A),
-    RULE_BREAKER(ServantKind.MEDEA, 40f, 0xC89CFF);
+    RULE_BREAKER(ServantKind.MEDEA, 40f, 0xC89CFF),
+    TSUBAME_GAESHI(ServantKind.SASAKI_KOJIROU, 0f, 0xA8C8FF);   // pure technique: the Master pays nothing
 
     public static final double EXCALIBUR_RANGE = 64;
     public static final float EXCALIBUR_DAMAGE = 60f;
@@ -97,6 +107,8 @@ public enum NoblePhantasm {
     public static final int BELLEROPHON_MAX = 300, BLOOD_FORT_MAX = 500, HEAVY_PRESSURE_TICKS = 200;
     public static final double RULE_BREAKER_REACH = 3, SPATIAL_TRANSFER = 24;
     public static final float RULE_BREAKER_DAMAGE = 4f;
+    public static final double TSUBAME_GAESHI_REACH = 4.5;
+    public static final float TSUBAME_GAESHI_CUT = 10f;
 
     public final ServantKind owner;
     /** Magical energy the Master pays for the Servant to release it. */
@@ -119,12 +131,13 @@ public enum NoblePhantasm {
             case CU_CHULAINN -> GAE_BOLG_SOARING;
             case MEDUSA -> BELLEROPHON;
             case MEDEA -> RULE_BREAKER;
+            case SASAKI_KOJIROU -> TSUBAME_GAESHI;
             default -> null;
         };
     }
 
     /** Whether a borrowed one is spent by its release (the great ones are; a sword's own trick is not). */
-    public boolean spentOnRelease() { return this != INVISIBLE_AIR; }
+    public boolean spentOnRelease() { return this != INVISIBLE_AIR && this != TSUBAME_GAESHI; }
 
     /** Who drinks what Cybele and Blood Fort take: the user if a magus, else a Servant's Master. */
     private static net.minecraft.server.level.ServerPlayer drinker(LivingEntity user) {
@@ -377,6 +390,40 @@ public enum NoblePhantasm {
                 if (t instanceof ServantEntity servant)
                     Servants.severContract(servant, user instanceof ServantEntity s && s.kind() == ServantKind.MEDEA ? s.masterPlayer() : null);
             }
+            case TSUBAME_GAESHI -> {   // one flash from this world, two beside it, all three at once
+                Vec3 eye = user.getEyePosition();
+                LivingEntity t = null;
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(TSUBAME_GAESHI_REACH + 1),
+                        e -> e != user && e.isAlive() && !spare.test(e) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+                    Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+                    if (to.length() > TSUBAME_GAESHI_REACH + e.getBbWidth() || to.normalize().dot(look) < 0.4) continue;
+                    if (t == null || e.distanceToSqr(user) < t.distanceToSqr(user)) t = e;
+                }
+                Vec3 at = t != null ? t.getBoundingBox().getCenter() : eye.add(look.scale(TSUBAME_GAESHI_REACH * 0.7));
+                int cuts = user.onGround() ? 3 : 2;   // without level footing only the first two come
+                Vec3 side = new Vec3(-look.z, 0, look.x).normalize();
+                Vec3 up = side.cross(look).normalize();
+                slash(level, at, side, look, color);                                  // the horizontal circle round the foe
+                slash(level, at, up, look, color);                                    // the vertical, closing off above
+                if (cuts == 3) slash(level, at, side.add(up).normalize(), look, 0xE8F0FF);   // and the third, closing off the side
+                level.playSound(null, user, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 1.6f);
+                level.playSound(null, user, SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.HOSTILE, 1f, 2f);
+                if (t == null) return;
+                if (t.isBlocking()) { cuts--; t.stopUsingItem(); }   // a cut blocked; the others land
+                t.damageCooldownTime = 0;
+                t.hurtServer(level, user instanceof net.minecraft.world.entity.player.Player p ? level.damageSources().playerAttack(p)
+                        : level.damageSources().mobAttack(user), TSUBAME_GAESHI_CUT * cuts);
+                MagicFx.sparks(level, at, 16, 0.3, 0.3, 0.3, 0xFFFFFF);
+            }
+        }
+    }
+
+    /** One arc of a sword's flash round {@code at}, in the plane of {@code a} and {@code b}. */
+    private static void slash(ServerLevel level, Vec3 at, Vec3 a, Vec3 b, int rgb) {
+        for (int i = 0; i <= 32; i++) {
+            double th = Math.PI * (i / 32.0 - 0.5) * 1.2;
+            Vec3 p = at.add(a.scale(1.8 * Math.sin(th))).add(b.scale(-1.8 * Math.cos(th) + 0.6));
+            MagicFx.sparks(level, p, 4, 0.03, 0.03, 0.03, rgb);
         }
     }
 }

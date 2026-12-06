@@ -266,7 +266,50 @@ def borrowed_rule_breaker() -> Canvas:
     return c
 
 
-ICONS = {"item/colchian_text": colchian_text, "item/borrowed_rule_breaker": borrowed_rule_breaker, "item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def mountain_gate_stone() -> Canvas:
+    """A stone of Ryuudou Temple's mountain gate, the catalyst Medea used for Kojirou (wiki "Sasaki Kojirou":
+    summoning catalyst). The fragment is a gap-fill: a weathered grey block, moss on it, a scrap of the gate's
+    vermilion lacquer on one face."""
+    c = Canvas(32, 32)
+    for (x, y) in c.poly([(6, 12), (14, 7), (26, 10), (27, 22), (18, 27), (5, 23)]):
+        c.set(x, y, mix("#A8A49A", "#5E5A52", ((x - 5) * 0.4 + (y - 7)) / 26))      # the stone, lit from above
+    for (x, y) in c.poly([(6, 12), (14, 7), (26, 10), (17, 14)]):
+        c.set(x, y, mix("#C4C0B4", "#8E8A80", (y - 7) / 7))                        # its top face
+    for (x, y) in c.poly([(18, 15), (25, 12), (26, 20), (19, 23)]):
+        c.set(x, y, mix("#C8402A", "#7A2014", (y - 12) / 11))                      # the gate's vermilion
+    for (x, y) in [(8, 12), (9, 11), (10, 12), (12, 10), (13, 9), (15, 9), (16, 10), (11, 11), (20, 10), (22, 11)]:
+        c.set(x, y, "#5A7A3A")                                                     # moss
+    for (x, y) in c.line((9, 17), (14, 23), width=1):
+        c.set(x, y, "#4A463E")                                                     # a crack
+    c.outline("#2A2620")
+    return c
+
+
+def borrowed_monohoshi_zao() -> Canvas:
+    """The Monohoshi Zao: a nodachi "over five shaku long, 150 centimeter", the Bitchu Aoe blade, thin and
+    gently curved, a long dark-wrapped hilt, a small round guard; the three crossing flashes of Tsubame
+    Gaeshi beside it."""
+    c = Canvas(32, 32)
+    for k in range(27):                                                            # the long blade, a gentle curve
+        t = k / 26
+        x, y = 8 + 22 * t, 23 - 22 * t + 2.2 * math.sin(math.pi * t)
+        c.set(round(x), round(y), mix("#F4F8FF", "#9AA8C0", t * 0.4))
+        c.set(round(x), round(y) + 1, mix("#B8C4D8", "#6A7890", t * 0.4))          # the back and its shade
+    for (x, y) in c.line((3, 29), (7, 25), width=2):
+        c.set(x, y, "#2A2440")                                                     # the long hilt, dark wrapped
+    for (x, y) in [(4, 27), (6, 25)]:
+        c.set(x, y, "#8A7AB8")                                                     # its diamond wrapping
+    for (x, y) in [(7, 23), (8, 24), (6, 24), (7, 25), (9, 25), (8, 26)]:
+        c.set(x, y, "#C8A040")                                                     # the round tsuba
+    c.outline("#3A4458", alpha=170)                                                # a light outline: the blade is thin
+    for (a, b) in [((12, 4), (28, 14)), ((14, 2), (16, 18)), ((22, 3), (11, 13))]:   # the three flashes
+        for (x, y) in c.line(a, b, width=1):
+            c.set(x, y, "#D8E8FF", 150)
+    c.sparkle(26, 4, "#FFFFFF")
+    return c
+
+
+ICONS = {"item/mountain_gate_stone": mountain_gate_stone, "item/borrowed_monohoshi_zao": borrowed_monohoshi_zao, "item/colchian_text": colchian_text, "item/borrowed_rule_breaker": borrowed_rule_breaker, "item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:
