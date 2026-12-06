@@ -60,6 +60,13 @@ import java.util.function.Predicate;
  *       beside it (Zelretch's Multi-Dimensional Refraction Phenomenon), three arcs from three directions at
  *       once, "allowing no chance for defense or evasion"; "if one of the slashes is blocked, the other two will
  *       hit". Without level footing only the first two come. It needs no magical energy beyond his own.</li>
+ *   <li><b>God Hand: The Twelve Labours</b> (Heracles): B, Anti-Unit (Self). The immortality he won by the
+ *       Twelve Labours: his body "turns into a tough suit of armour and nullifies all attacks Ranked B or lower,
+ *       regardless of the type or power of the attack", and he resurrects after death eleven times, so he
+ *       "cannot perish unless killed 12 times"; "Regardless of how powerful the Noble Phantasm that defeated
+ *       Heracles is, it would be completely nullified after he resurrects". Powerful attacks "can take multiple
+ *       of his lives with a single strike". Always at work: there is nothing to release (his Nine Lives "cannot
+ *       be used in the Berserker class ... due to a lack of motor skills"). Worked in {@link ServantEntity}.</li>
  * </ul>
  * Gap-fills: every number; Excalibur breaking no blocks; a Servant's Unlimited Blade Works loosing its swords
  * without drawing the marble round the field (a magus's own Reality Marble is {@code projection}'s); the
@@ -78,7 +85,13 @@ import java.util.function.Predicate;
  * borrowed one severing a contract without taking the Servant (Caster's own severs and takes); Tsubame
  * Gaeshi's reach ({@value #TSUBAME_GAESHI_REACH} blocks for the Monohoshi Zao, canon range 3) and each cut's
  * damage, the three landing as one blow past the target's moment of invulnerability (the cuts are
- * simultaneous), a raised shield taking one cut and lowered by it, "level footing" as standing on the ground.
+ * simultaneous), a raised shield taking one cut and lowered by it, "level footing" as standing on the ground;
+ * God Hand's "Ranked B or lower" as a blow under {@value #GOD_HAND_RANK_A} damage (a plain mob's, a magus's
+ * sword, a Servant's ordinary blow: canon ranks attacks, Minecraft only weighs them), what passes it whatever
+ * its rank (falling out of the world, a command's kill), "the attack that killed him" as its damage type and
+ * who dealt it (a Servant by its kind, a player by the item in hand, anything else by its kind of creature),
+ * each further {@code max health} of a killing blow's overflow taking another life, his lives and what he is
+ * proof against kept through spirit form (canon: Illya's supply even restores lives over time; left out).
  */
 public enum NoblePhantasm {
     EXCALIBUR(ServantKind.ARTORIA, 120f, 0xFFC428),
@@ -91,7 +104,8 @@ public enum NoblePhantasm {
     BREAKER_GORGON(ServantKind.MEDUSA, 10f, 0xC8B8F0),
     BLOOD_FORT_ANDROMEDA(ServantKind.MEDUSA, 120f, 0xB0102A),
     RULE_BREAKER(ServantKind.MEDEA, 40f, 0xC89CFF),
-    TSUBAME_GAESHI(ServantKind.SASAKI_KOJIROU, 0f, 0xA8C8FF);   // pure technique: the Master pays nothing
+    TSUBAME_GAESHI(ServantKind.SASAKI_KOJIROU, 0f, 0xA8C8FF),   // pure technique: the Master pays nothing
+    GOD_HAND(ServantKind.HERACLES, 0f, 0xD8A84A);   // always at work: nothing to release
 
     public static final double EXCALIBUR_RANGE = 64;
     public static final float EXCALIBUR_DAMAGE = 60f;
@@ -109,6 +123,8 @@ public enum NoblePhantasm {
     public static final float RULE_BREAKER_DAMAGE = 4f;
     public static final double TSUBAME_GAESHI_REACH = 4.5;
     public static final float TSUBAME_GAESHI_CUT = 10f;
+    public static final int GOD_HAND_LIVES = 12;
+    public static final float GOD_HAND_RANK_A = 24f;
 
     public final ServantKind owner;
     /** Magical energy the Master pays for the Servant to release it. */
@@ -137,7 +153,7 @@ public enum NoblePhantasm {
     }
 
     /** Whether a borrowed one is spent by its release (the great ones are; a sword's own trick is not). */
-    public boolean spentOnRelease() { return this != INVISIBLE_AIR && this != TSUBAME_GAESHI; }
+    public boolean spentOnRelease() { return this != INVISIBLE_AIR && this != TSUBAME_GAESHI && this != GOD_HAND; }
 
     /** Who drinks what Cybele and Blood Fort take: the user if a magus, else a Servant's Master. */
     private static net.minecraft.server.level.ServerPlayer drinker(LivingEntity user) {

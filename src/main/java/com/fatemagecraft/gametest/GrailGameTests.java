@@ -44,6 +44,8 @@ public final class GrailGameTests {
         TESTS.register("grail_partial_access_rule_breaker", () -> TestArena.arena(GrailGameTests::partialAccessRuleBreaker));
         TESTS.register("grail_assassin", () -> TestArena.arena(GrailGameTests::assassin));
         TESTS.register("grail_partial_access_tsubame_gaeshi", () -> TestArena.arena(GrailGameTests::partialAccessTsubameGaeshi));
+        TESTS.register("grail_berserker", () -> TestArena.arena(GrailGameTests::berserker));
+        TESTS.register("grail_partial_access_god_hand", () -> TestArena.arena(GrailGameTests::partialAccessGodHand));
     }
 
     public static void register(IEventBus modBus) {
@@ -619,6 +621,90 @@ public final class GrailGameTests {
         h.assertTrue(lost >= 2 * com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI_CUT - 0.01f, "the borrowed cuts land as one (" + lost + ")");
         h.assertFalse(magus.getMainHandItem().isEmpty(), "a technique: not spent by its release");
         h.assertTrue(magus.getCooldowns().isOnCooldown(magus.getMainHandItem()), "but it must be drawn again");
+        h.succeed();
+    }
+
+    /** Heracles: God Hand's twelve lives, proof against what killed him, deaf to lesser blows; the axe-sword; Mad Enhancement. */
+    private static void berserker(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer illya = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(illya);
+        d.setOd(d.odMax());
+        Servants.contract(illya, ServantKind.HERACLES);
+        ServantEntity b = Servants.body(illya);
+        h.assertTrue(b != null && b.lives == com.fatemagecraft.grail.NoblePhantasm.GOD_HAND_LIVES, "twelve lives");
+        h.assertTrue(b.getBbHeight() > 2.4f, "a black giant, 253 cm (" + b.getBbHeight() + ")");
+        h.assertTrue(com.fatemagecraft.grail.NoblePhantasm.primary(ServantKind.HERACLES) == null && !Servants.releaseNoblePhantasm(illya),
+                "God Hand is always at work; Nine Lives is beyond a Berserker");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 6));
+        golem.setNoGravity(true);
+        LivingEntity zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 6));
+        zombie.setNoGravity(true);
+        float max = b.getMaxHealth();
+        b.damageCooldownTime = 0;
+        b.hurtServer(level, level.damageSources().mobAttack(golem), 20f);
+        h.assertTrue(b.getHealth() == max, "a blow of B rank or lower does nothing");
+
+        b.damageCooldownTime = 0;
+        b.hurtServer(level, level.damageSources().mobAttack(golem), max * 1.3f);
+        h.assertTrue(b.isAlive() && b.lives == 11 && b.getHealth() == max, "killed once, he rises again (" + b.lives + ")");
+        b.damageCooldownTime = 0;
+        b.hurtServer(level, level.damageSources().mobAttack(golem), max * 1.3f);
+        h.assertTrue(b.lives == 11 && b.getHealth() == max, "what killed him once no longer works");
+        b.damageCooldownTime = 0;
+        b.hurtServer(level, level.damageSources().mobAttack(zombie), max * 3.3f);
+        h.assertTrue(b.isAlive() && b.lives == 8, "a great blow takes several lives (" + b.lives + ")");
+
+        b.setTarget(golem);
+        Servants.toggleForm(illya);
+        h.assertTrue(Servants.body(illya) == b, "Mad Enhancement: in a fight he will not go to spirit form");
+        b.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 3.5)));
+        b.airReady = 0;
+        float before = golem.getHealth();
+        Servants.combatTick(b);
+        h.assertTrue(golem.getHealth() < before, "the axe-sword sweeps it");
+        h.assertTrue(d.od() > 0 && b.airReady > level.getGameTime(), "and sweeps again later");
+
+        CommandSpells.grant(illya);
+        h.assertTrue(CommandSpells.spend(illya, CommandSpells.Order.STAND_DOWN) && b.getTarget() == null, "a Command Spell reaches him");
+        Servants.toggleForm(illya);
+        h.assertTrue(Servants.body(illya) == null, "calmed, he goes to spirit form");
+        ServantEntity again = Servants.materialize(illya);
+        h.assertTrue(again.lives == 8 && again.godHandProof.size() == 2, "spirit form keeps his lives and what he is proof against");
+
+        again.lives = 1;
+        again.damageCooldownTime = 0;
+        again.hurtServer(level, level.damageSources().magic(), max * 2f);
+        h.assertFalse(again.isAlive(), "the twelfth death is his last");
+        h.assertFalse(Servants.bond(illya).bound(), "and the contract ends");
+        h.succeed();
+    }
+
+    /** Partial Access to God Hand on the axe-sword: one of the twelve lives, borrowed, spent at a magus's death. */
+    private static void partialAccessGodHand(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(4, 1, 6), new BlockPos(6, 1, 6)};
+        net.minecraft.world.item.ItemStack[] laid = {new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.HERACLES_SLAB.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER, 4),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE)};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]))).setItem(laid[i]);
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(magus);
+        d.setOd(d.odMax());
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.GOD_HAND)), "Partial Access: God Hand");
+        h.assertTrue(magus.getInventory().contains(s -> s.is(com.fatemagecraft.registry.ModItems.BORROWED_GOD_HAND.get())), "borrowed");
+
+        magus.hurtServer(level, level.damageSources().generic(), 1000f);
+        h.assertTrue(magus.isAlive() && magus.getHealth() == magus.getMaxHealth(), "a death, and the magus rises again");
+        h.assertFalse(magus.getInventory().contains(s -> s.is(com.fatemagecraft.registry.ModItems.BORROWED_GOD_HAND.get())), "one life: spent");
         h.succeed();
     }
 }

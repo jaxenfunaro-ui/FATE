@@ -60,7 +60,10 @@ public final class SpiritualEvocation {
                 new Rite(NoblePhantasm.RULE_BREAKER, Map.of(Items.AMETHYST_SHARD, 4, Items.PAPER, 4), 100f, 60),
                 // a technique, not a mystery, so the hardest to borrow: a long blade for the Monohoshi Zao, feathers
                 // for the swallow he spent his life trying to cut down; it lasts half a minute
-                new Rite(NoblePhantasm.TSUBAME_GAESHI, Map.of(Items.IRON_SWORD, 1, Items.FEATHER, 3), 140f, 30));
+                new Rite(NoblePhantasm.TSUBAME_GAESHI, Map.of(Items.IRON_SWORD, 1, Items.FEATHER, 3), 140f, 30),
+                // the Twelve Labours: the Nemean lion's hide (the first) and an apple of the Hesperides (the
+                // eleventh); one life of his twelve, held for five minutes
+                new Rite(NoblePhantasm.GOD_HAND, Map.of(Items.LEATHER, 4, Items.GOLDEN_APPLE, 1), 160f, 300));
     }
 
     /** Chance the rite takes, from circuit quality [gap-fill]. */
@@ -107,6 +110,7 @@ public final class SpiritualEvocation {
             case BELLEROPHON -> ModItems.BORROWED_BELLEROPHON.get();
             case RULE_BREAKER -> ModItems.BORROWED_RULE_BREAKER.get();
             case TSUBAME_GAESHI -> ModItems.BORROWED_MONOHOSHI_ZAO.get();
+            case GOD_HAND -> ModItems.BORROWED_GOD_HAND.get();
             default -> ModItems.BORROWED_INVISIBLE_AIR.get();
         });
         borrowed.set(ModDataComponents.BORROWED_UNTIL.get(), level.getGameTime() + rite.seconds() * 20L);

@@ -44,6 +44,13 @@ public class ServantRenderer extends GeoEntityRenderer<ServantEntity, ServantRen
         s.addGeckolibData(KIND, e.kind());
     }
 
+    /** Heracles, 253 cm, drawn {@link ServantEntity#HERACLES_SCALE} times a player's size like his hitbox [gap-fill: one scale]. */
+    @Override
+    public void scaleModelForRender(com.geckolib.renderer.base.RenderPassInfo<State> info, float widthScale, float heightScale) {
+        float k = info.getGeckolibData(KIND) == ServantKind.HERACLES ? ServantEntity.HERACLES_SCALE : 1f;
+        super.scaleModelForRender(info, widthScale * k, heightScale * k);
+    }
+
     static Identifier skin(ServantKind k) {
         return SKINS.computeIfAbsent(k, kind -> {
             Identifier own = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/servant/" + kind.id() + ".png");

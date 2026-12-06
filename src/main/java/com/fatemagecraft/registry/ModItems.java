@@ -90,6 +90,8 @@ public final class ModItems {
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.RULE_BREAKER));
     public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_MONOHOSHI_ZAO = ITEMS.registerItem("borrowed_monohoshi_zao",
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI));
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_GOD_HAND = ITEMS.registerItem("borrowed_god_hand",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.GOD_HAND));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
             BlackKeyItem::new, p -> p.stacksTo(16));
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",

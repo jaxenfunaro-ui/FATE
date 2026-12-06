@@ -32,6 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 import java.util.Optional;
@@ -68,6 +69,12 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
     public static final double GATE_RADIUS = 8;
     /** Game times when its Noble Phantasm and its own move in a fight ({@link Servants#combatTick}) are ready again. */
     public long npReady, airReady;
+    /** God Hand (Heracles): lives left, this one included, and the attacks that have killed him once ({@link #attackKind}). */
+    public int lives;
+    public final java.util.Set<String> godHandProof = new java.util.HashSet<>();
+    private float overkill;
+    /** Heracles stands 253 cm, the others about a player's height [gap-fill: one scale for his body and hitbox]. */
+    public static final float HERACLES_SCALE = 1.4f;
 
     public ServantEntity(EntityType<? extends ServantEntity> type, Level level) {
         super(type, level);
@@ -99,6 +106,41 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(kind.speed());
         getAttribute(Attributes.ARMOR).setBaseValue(kind.armor());
         setHealth(getMaxHealth());
+        lives = kind == ServantKind.HERACLES ? NoblePhantasm.GOD_HAND_LIVES : 0;
+        godHandProof.clear();
+    }
+
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var d = super.getDefaultDimensions(pose);
+        return kind() == ServantKind.HERACLES ? d.scale(HERACLES_SCALE) : d;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (KIND.equals(key)) refreshDimensions();
+    }
+
+    /** God Hand as one string, lives then what he is proof against (kept through spirit form and saves). */
+    String godHand() { return lives + ";" + String.join(",", godHandProof); }
+
+    void godHand(String saved) {
+        if (saved.isEmpty()) return;
+        String[] p = saved.split(";", 2);
+        lives = Integer.parseInt(p[0]);
+        godHandProof.clear();
+        if (p.length > 1 && !p[1].isEmpty()) godHandProof.addAll(java.util.List.of(p[1].split(",")));
+    }
+
+    /** "The attack": its damage type and who dealt it (a Servant by kind, a player by the item in hand, else by creature). */
+    public static String attackKind(DamageSource source) {
+        String type = source.typeHolder().unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+        Entity by = source.getEntity();
+        String who = by == null ? "-" : by instanceof ServantEntity s ? s.kind().id()
+                : by instanceof Player p ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()).toString()
+                : EntityType.getKey(by.getType()).toString();
+        return type + "/" + who;
     }
 
     public ServerPlayer masterPlayer() {
@@ -168,6 +210,14 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
      */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (lives > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && (amount < NoblePhantasm.GOD_HAND_RANK_A || godHandProof.contains(attackKind(source)))) {
+            // God Hand: "B or lower", or what killed him once, does nothing to him
+            com.fatemagecraft.vfx.MagicFx.sparks(level, getBoundingBox().getCenter(), 6, 0.4, 0.6, 0.4, NoblePhantasm.GOD_HAND.color);
+            level.playSound(null, this, net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.HOSTILE, 0.4f, 0.6f);
+            return false;
+        }
+        overkill = amount - getHealth();
         if (kind() == ServantKind.CU_CHULAINN && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile
                 && !source.is(DamageTypeTags.IS_EXPLOSION)) {
             com.fatemagecraft.vfx.MagicFx.sparks(level, source.getDirectEntity().position(), 10, 0.2, 0.2, 0.2, 0xD8E0F0);
@@ -199,6 +249,21 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void die(DamageSource source) {
+        if (lives > 0 && level() instanceof ServerLevel sl) {
+            lives -= 1 + (int) (Math.max(0, overkill) / getMaxHealth());   // a great blow takes more than one life
+            if (lives > 0) {   // God Hand: he rises again, proof against what killed him
+                godHandProof.add(attackKind(source));
+                setHealth(getMaxHealth());
+                Vec3 c = getBoundingBox().getCenter();
+                com.fatemagecraft.vfx.MagicFx.shockwave(sl, position().add(0, 0.1, 0), 4f, NoblePhantasm.GOD_HAND.color);
+                com.fatemagecraft.vfx.MagicFx.glyphs(sl, c, 24, 1.0, NoblePhantasm.GOD_HAND.color);
+                com.fatemagecraft.vfx.MagicFx.motes(sl, c, 40, 0.8, 0.1, 0xFFE8B0);
+                sl.playSound(null, this, net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, net.minecraft.sounds.SoundSource.HOSTILE, 2f, 0.6f);
+                play("noble_phantasm");
+                return;
+            }
+            lives = 0;
+        }
         super.die(source);
         if (level() instanceof ServerLevel) Servants.fallen(this);
     }
@@ -211,6 +276,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         output.putInt("masterless", masterless);
         output.putBoolean("held", held);
         if (gate != null) output.putLong("gate", gate.asLong());
+        if (kind() == ServantKind.HERACLES) output.putString("god_hand", godHand());
     }
 
     @Override
@@ -223,6 +289,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         held = input.getBooleanOr("held", false);
         long g = input.getLongOr("gate", Long.MIN_VALUE);
         gate = g == Long.MIN_VALUE ? null : net.minecraft.core.BlockPos.of(g);
+        godHand(input.getStringOr("god_hand", ""));
     }
 
     @Override

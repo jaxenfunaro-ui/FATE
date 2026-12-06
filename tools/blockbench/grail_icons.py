@@ -309,7 +309,34 @@ def borrowed_monohoshi_zao() -> Canvas:
     return c
 
 
-ICONS = {"item/mountain_gate_stone": mountain_gate_stone, "item/borrowed_monohoshi_zao": borrowed_monohoshi_zao, "item/colchian_text": colchian_text, "item/borrowed_rule_breaker": borrowed_rule_breaker, "item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def borrowed_god_hand() -> Canvas:
+    """God Hand, The Twelve Labours (wiki "Heracles (Berserker)"): no weapon but his body, made "a tough suit of
+    armour", and twelve lives. The look is a gap-fill: his dark grey-bronze fist in a golden ring of twelve
+    marks, one for each labour, one of them lit (the life a magus borrows)."""
+    c = Canvas(32, 32)
+    for k in range(12):                                                            # the twelve, round the fist
+        a = 2 * math.pi * k / 12 - math.pi / 2
+        x, y = 16 + 12.5 * math.cos(a), 16 + 12.5 * math.sin(a)
+        lit = k == 0
+        for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)]:
+            c.set(round(x - 0.5) + dx, round(y - 0.5) + dy, ("#FFF0B0" if lit else mix("#E8C060", "#8A6420", (y - 4) / 24)))
+    for (x, y) in c.poly([(10, 11), (21, 10), (23, 14), (23, 21), (19, 24), (11, 24), (9, 19)]):
+        c.set(x, y, mix("#7A6A58", "#2E2822", ((x - 9) * 0.3 + (y - 10)) / 16))  # the fist, lit from above left
+    for (x, y) in c.poly([(10, 11), (21, 10), (21, 13), (10, 14)]):
+        c.set(x, y, mix("#8E7E68", "#5A4C3E", (x - 10) / 11))                   # the knuckles' row
+    for x0 in (13, 16, 19):
+        for (x, y) in c.line((x0, 11), (x0, 14), width=1):
+            c.set(x, y, "#2A221C")                                                 # between the fingers
+    for (x, y) in c.line((9, 16), (14, 18), width=1):
+        c.set(x, y, "#4A3E32")                                                     # the folded thumb
+    for (x, y) in c.poly([(11, 22), (19, 22), (19, 25), (11, 25)]):
+        c.set(x, y, mix("#6A6A72", "#3A3A42", (y - 22) / 3))                    # the bracer's edge
+    c.outline("#120E0C")
+    c.sparkle(16, 3, "#FFFFFF")
+    return c
+
+
+ICONS = {"item/borrowed_god_hand": borrowed_god_hand, "item/mountain_gate_stone": mountain_gate_stone, "item/borrowed_monohoshi_zao": borrowed_monohoshi_zao, "item/colchian_text": colchian_text, "item/borrowed_rule_breaker": borrowed_rule_breaker, "item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:

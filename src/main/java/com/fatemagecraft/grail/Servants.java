@@ -44,6 +44,8 @@ public final class Servants {
     public static final int STRENGTHEN_TICKS = 60 * 20;
     public static final int STAND_DOWN_TICKS = 60 * 20;
     private static final String STARVED = "fatemagecraft:servant_starved";
+    /** Heracles' God Hand while he is in spirit form: lives left and what he is proof against. */
+    private static final String GOD_HAND = "fatemagecraft:god_hand";
 
     public static ServantBond bond(ServerPlayer p) { return p.getData(ModAttachments.SERVANT); }
 
@@ -78,6 +80,7 @@ public final class Servants {
         Vec3 at = p.position().add(p.getLookAngle().multiply(1.5, 0, 1.5));
         e.snapTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0);
         if (b.health() > 0) e.setHealth(Math.min(e.getMaxHealth(), b.health()));
+        e.godHand(p.getPersistentData().getStringOr(GOD_HAND, ""));
         level.addFreshEntity(e);
         setBond(p, b.withBody(Optional.of(e.getUUID()), e.getHealth()));
         MagicFx.motes(level, e.position().add(0, 1, 0), 40, 0.5, 0.05, kind.color);
@@ -93,12 +96,23 @@ public final class Servants {
         if (e == null) { if (b.body().isPresent()) setBond(p, b.withBody(Optional.empty(), b.health())); return; }
         MagicFx.motes(p.level(), e.position().add(0, 1, 0), 30, 0.5, 0.08, e.kind().color);
         setBond(p, b.withBody(Optional.empty(), e.getHealth()));
+        if (e.lives > 0) p.getPersistentData().putString(GOD_HAND, e.godHand());
         e.discard();
     }
 
-    /** Spirit form and back. */
+    /**
+     * Spirit form and back. A Berserker in a fight will not go: Mad Enhancement leaves him "completely void of
+     * thought", and Illya lowered its rank "to better control him outside of combat" (wiki), so in combat only
+     * a Command Spell reaches him [gap-fill: the refusal, Stand Down as the way to calm him].
+     */
     public static void toggleForm(ServerPlayer p) {
         if (!bond(p).bound()) return;
+        ServantEntity e = body(p);
+        if (e != null && e.getTarget() != null && e.kind().skill("mad_enhancement") != null) {
+            // Mad Enhancement: in a fight he hears no plain word; only a Command Spell's Stand Down reaches him
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_berserk").withStyle(ChatFormatting.RED));
+            return;
+        }
         if (bond(p).spirit()) materialize(p); else astralize(p);
     }
 
@@ -108,6 +122,7 @@ public final class Servants {
         if (!b.bound()) return;
         setBond(p, ServantBond.NONE);
         p.getPersistentData().remove(STARVED);
+        p.getPersistentData().remove(GOD_HAND);
         CommandSpells.lose(p);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.servant_" + why).withStyle(ChatFormatting.GRAY));
     }
@@ -178,7 +193,7 @@ public final class Servants {
         ServantEntity e = body(p);
         if (e == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_none").withStyle(ChatFormatting.GRAY)); return false; }
         NoblePhantasm np = NoblePhantasm.primary(e.kind());
-        if (np == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_unknown").withStyle(ChatFormatting.GRAY)); return false; }
+        if (np == null) { p.sendOverlayMessage(Component.translatable(e.kind() == ServantKind.HERACLES ? "message.fatemagecraft.np_god_hand" : "message.fatemagecraft.np_unknown").withStyle(ChatFormatting.GRAY)); return false; }
         if (e.level().getGameTime() < e.npReady) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_recovering").withStyle(ChatFormatting.GRAY)); return false; }
         if (!pay(p, np.cost)) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_energy").withStyle(ChatFormatting.RED)); return false; }
         net.minecraft.world.entity.LivingEntity foe = e.getTarget();
@@ -200,8 +215,9 @@ public final class Servants {
      * looses High-Speed Divine Words' Rain of Light ({@link #rainOfLight}); Assassin, within the Monohoshi Zao's
      * reach, cuts with it from where he stands (canon: "he does not have to move if he does not wish", slashing
      * "even while standing idly, without assuming any stances") and, when it is ready, looses Tsubame Gaeshi,
-     * which costs his Master nothing. Gap-fills: when each comes, how often, the long cut as his ordinary blow
-     * at a distance. Public for tests.
+     * which costs his Master nothing; Berserker, within the axe-sword's reach, sweeps it through everything
+     * before him with a roar ({@link #axeSword}). Gap-fills: when each comes, how often, the long cut as his
+     * ordinary blow at a distance. Public for tests.
      */
     public static void combatTick(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
@@ -240,12 +256,46 @@ public final class Servants {
                 move = NoblePhantasm.TSUBAME_GAESHI; every = 1;
                 e.npReady = e.level().getGameTime() + 10 * 20L;
             }
+            case HERACLES -> {
+                if (d2 > AXE_REACH * AXE_REACH) return;
+                axeSword(e, foe, side(m));
+                e.airReady = e.level().getGameTime() + 3 * 20L;
+                return;
+            }
             default -> { return; }
         }
         if (!pay(m, move.cost)) return;
         e.play("attack");
         move.release(e, foe.getBoundingBox().getCenter().subtract(e.getEyePosition()), side(m));
         e.airReady = e.level().getGameTime() + every * 20L;
+    }
+
+    public static final double AXE_REACH = 4;
+    public static final float AXE_SWEEP = 1.5f;
+
+    /**
+     * Berserker's axe-sword, a slab of stone "carved from the foundation of a temple": with "power and speed" he
+     * overwhelms even Saber, rushing in without a thought for defence. Not a Noble Phantasm, so the Master pays
+     * nothing (Mad Enhancement already doubles his upkeep). One sweep strikes all before him within reach,
+     * {@value #AXE_SWEEP} times his blow, and throws them back. Gap-fills: the sweep, its reach, its strength,
+     * the throw, the roar.
+     */
+    static void axeSword(ServantEntity e, net.minecraft.world.entity.LivingEntity foe, java.util.function.Predicate<net.minecraft.world.entity.Entity> spare) {
+        var level = (ServerLevel) e.level();
+        e.play("attack");
+        Vec3 look = foe.position().subtract(e.position()).multiply(1, 0, 1).normalize();
+        float blow = (float) e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * AXE_SWEEP;
+        for (var t : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, e.getBoundingBox().inflate(AXE_REACH),
+                x -> x != e && x.isAlive() && !spare.test(x) && (x == foe || x.position().subtract(e.position()).multiply(1, 0, 1).normalize().dot(look) > 0.2)
+                        && x.distanceToSqr(e) <= AXE_REACH * AXE_REACH)) {
+            t.hurtServer(level, level.damageSources().mobAttack(e), blow);
+            com.fatemagecraft.magecraft.craft.SignatureCraft.shove(t, e.position(), 1.2, 0.4);
+        }
+        Vec3 at = e.position().add(look.scale(2)).add(0, 0.1, 0);
+        MagicFx.shockwave(level, at, 3f, 0x5A4A3A);
+        MagicFx.sparks(level, at.add(0, 1, 0), 14, 0.8, 0.4, 0.8, 0xB8A890);
+        level.playSound(null, e, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.6f, 0.7f);
+        level.playSound(null, e, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5f, 0.5f);
     }
 
     public static final double CHAIN_RANGE = 16;
@@ -355,6 +405,12 @@ public final class Servants {
         }
 
         /** Out of the world, or to another level: the Servant goes with its Master in spirit form. */
+        /** A borrowed God Hand: its magus does not die this time. */
+        @SubscribeEvent
+        public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+            if (event.getEntity() instanceof ServerPlayer p && BorrowedPhantasmItem.godHand(p)) event.setCanceled(true);
+        }
+
         @SubscribeEvent
         public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             if (event.getEntity() instanceof ServerPlayer p) astralize(p);

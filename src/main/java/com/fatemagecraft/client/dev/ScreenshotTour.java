@@ -1638,6 +1638,45 @@ public final class ScreenshotTour {
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access_tsubame_gaeshi"));
+        s.add(new Step(10, () -> {   // Berserker: Heracles with the axe-sword, a head taller than the rest
+            mc.player.getInventory().setSelectedSlot(8);
+            cmd("tp @p 1700.5 -59 -9.5 0 4");
+            onServer(sp -> {
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+                sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());
+                com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.HERACLES);
+                var e = com.fatemagecraft.grail.Servants.body(sp);
+                if (e != null) { e.setNoAi(true); e.snapTo(1700.5, -60, -3.5, 180, 0); e.setYHeadRot(180); e.setYBodyRot(180); }
+            });
+        }));
+        s.add(shot(30, "63_berserker"));
+        s.add(new Step(10, () -> {   // God Hand: struck down by a great blow, he rises again; seen from the side
+            cmd("summon minecraft:iron_golem 1700.5 -60 0.5 {NoAI:1b}");
+            cmd("tp @p 1708 -58.5 -2 90 10");
+        }));
+        s.add(new Step(6, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            var foe = sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(60), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).stream().findFirst().orElse(null);
+            if (e == null || foe == null) return;
+            e.snapTo(1700.5, -60, -3.5, 0, 0); e.setYHeadRot(0); e.setYBodyRot(0);
+            e.damageCooldownTime = 0;
+            e.hurtServer(sp.level(), sp.level().damageSources().mobAttack(foe), e.getHealth() + 40);
+        })));
+        s.add(shot(1, "63_god_hand"));
+        s.add(new Step(10, () -> {   // a magus's borrowed God Hand
+            onServer(sp -> {
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+                sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());
+                var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_GOD_HAND.get());
+                st.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), sp.level().getGameTime() + 6000);
+                sp.getInventory().setItem(2, st);
+            });
+            mc.player.getInventory().setSelectedSlot(2);
+            cmd("tp @p 1700.5 -60 -6 0 0");
+        }));
+        s.add(shot(20, "63_partial_access_god_hand"));
         s.add(new Step(2, () -> onServer(sp -> {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
