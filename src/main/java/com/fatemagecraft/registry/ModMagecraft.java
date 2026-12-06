@@ -125,6 +125,10 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.AthNGabla> ATH_NGABLA =
             CRAFTS.register("ath_ngabla", com.fatemagecraft.magecraft.craft.Runes.AthNGabla::new);
 
+    // ---- Necromancy (Necromancy step 2) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.necromancy.RaisedDead.RaiseCorpse> RAISE_CORPSE =
+            CRAFTS.register("raise_corpse", com.fatemagecraft.necromancy.RaisedDead.RaiseCorpse::new);
+
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =
             CRAFTS.register("rune_armour", com.fatemagecraft.magecraft.craft.Runes.RuneArmour::new);

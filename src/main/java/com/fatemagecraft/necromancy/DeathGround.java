@@ -99,7 +99,9 @@ public record DeathGround(Map<String, Soak> areas) {
         // shortcut: LOWEST like the other death-cancellers (Avalon, the Puppet Body), so one of them may still cancel after this records
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onDeath(LivingDeathEvent event) {
-            if (event.getEntity().level() instanceof ServerLevel level) record(level, event.getEntity(), event.getSource());
+            if (!(event.getEntity().level() instanceof ServerLevel level)) return;
+            record(level, event.getEntity(), event.getSource());
+            RaisedDead.remember(level, event.getEntity());
         }
     }
 }
