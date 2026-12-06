@@ -102,6 +102,7 @@ public record DeathGround(Map<String, Soak> areas) {
             if (!(event.getEntity().level() instanceof ServerLevel level)) return;
             record(level, event.getEntity(), event.getSource());
             RaisedDead.remember(level, event.getEntity());
+            Psychoscopy.leave(level, event.getEntity(), event.getSource());
         }
     }
 }

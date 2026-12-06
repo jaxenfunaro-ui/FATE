@@ -137,6 +137,12 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** On each level: the residual thoughts each death left where it fell (Necromancy; see Psychoscopy). */
+    public static final Supplier<AttachmentType<com.fatemagecraft.necromancy.Psychoscopy>> RESIDUES = ATTACHMENTS.register("residues",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.necromancy.Psychoscopy.NONE)
+                    .serialize(com.fatemagecraft.necromancy.Psychoscopy.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

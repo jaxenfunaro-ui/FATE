@@ -130,6 +130,10 @@ public final class ModMagecraft {
             CRAFTS.register("raise_corpse", com.fatemagecraft.necromancy.RaisedDead.RaiseCorpse::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.necromancy.CobbledMonster.Stitch> COBBLE_THE_DEAD =
             CRAFTS.register("cobble_the_dead", com.fatemagecraft.necromancy.CobbledMonster.Stitch::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.necromancy.Psychoscopy.Read> PSYCHOSCOPY =
+            CRAFTS.register("psychoscopy", com.fatemagecraft.necromancy.Psychoscopy.Read::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.necromancy.Psychoscopy.Erase> ERASE_TRACES =
+            CRAFTS.register("erase_traces", com.fatemagecraft.necromancy.Psychoscopy.Erase::new);
 
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =

@@ -679,6 +679,38 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:psychoscopy",
+                  "ancient": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:grimoire",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "fatemagecraft:grimoire": {
+                  "craft": "fatemagecraft:erase_traces",
+                  "ancient": true
+                }
+              }
+            }
+          ]
         }
       ]
     }

@@ -23,6 +23,7 @@ public final class NecromancyGameTests {
         TESTS.register("necromancy_death_ground", () -> TestArena.arena(NecromancyGameTests::deathGround));
         TESTS.register("necromancy_raise_corpse", () -> TestArena.arena(NecromancyGameTests::raiseCorpse));
         TESTS.register("necromancy_cobbled_monster", () -> TestArena.arena(NecromancyGameTests::cobbledMonster));
+        TESTS.register("necromancy_psychoscopy", () -> TestArena.arena(NecromancyGameTests::psychoscopy));
     }
 
     public static void register(IEventBus modBus) {
@@ -117,6 +118,32 @@ public final class NecromancyGameTests {
         h.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(4, 1, 2)).kill(level);
         craft.perform(p, level, d, 2f);
         h.assertTrue(RaisedDead.raisedBy(p).size() == 1, "one body is not enough");
+        h.succeed();
+    }
+
+    private static void psychoscopy(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var d = com.fatemagecraft.registry.ModAttachments.get(p);
+        var level = h.getLevel();
+        var near = com.fatemagecraft.necromancy.Psychoscopy.near(level, p.position()).size();
+
+        var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(4, 1, 2));
+        var skeleton = h.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(6, 1, 2));
+        villager.hurtServer(level, level.damageSources().mobAttack(skeleton), 1000f);
+        var found = com.fatemagecraft.necromancy.Psychoscopy.near(level, p.position());
+        h.assertTrue(found.size() == near + 1, "the death leaves its residual thoughts where it fell");
+        var r = found.get(found.size() - 1);
+        h.assertTrue(r.violent() && r.human() && r.killer().isPresent() && r.moment().contains("Skeleton"),
+                "a murder: who died, and who killed them");
+        h.assertTrue(com.fatemagecraft.necromancy.Psychoscopy.lifetime(true, true) > com.fatemagecraft.necromancy.Psychoscopy.lifetime(false, false),
+                "the more violent the death, the longer it lingers");
+        h.assertFalse(r.faded(level.getGameTime() + com.fatemagecraft.necromancy.Psychoscopy.lifetime(false, false)), "a murder outlasts a quiet death");
+        h.assertTrue(r.faded(level.getGameTime() + com.fatemagecraft.necromancy.Psychoscopy.lifetime(true, true) + 1), "but it too fades");
+
+        com.fatemagecraft.registry.ModMagecraft.PSYCHOSCOPY.get().perform(p, level, d, 1f);
+        h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "synchronizing with a murder leaves a weak reader reeling");
+        com.fatemagecraft.registry.ModMagecraft.ERASE_TRACES.get().perform(p, level, d, 1f);
+        h.assertTrue(com.fatemagecraft.necromancy.Psychoscopy.near(level, p.position()).isEmpty(), "a fellow necromancer wipes them away");
         h.succeed();
     }
 }
