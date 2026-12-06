@@ -338,6 +338,12 @@
   "message.fatemagecraft.raise_corpse_full": "You already hold %s of the dead; no more will answer",
   "message.fatemagecraft.raise_corpse_risen": "The corpse rises, and serves you",
   "message.fatemagecraft.raise_corpse_rampant": "The corpse rises, but answers to no one",
+  "magecraft.fatemagecraft.cobble_the_dead": "Cobble the Dead",
+  "entity.fatemagecraft.cobbled_monster": "Cobbled Monster",
+  "message.fatemagecraft.cobble_circle": "Stand on a drawn circle to sew the dead together",
+  "message.fatemagecraft.cobble_bodies": "At least %s fresh bodies must lie near to sew into one",
+  "message.fatemagecraft.cobble_risen": "%s bodies are sewn into one, and it serves you",
+  "message.fatemagecraft.cobble_rampant": "%s bodies are sewn into one, but it answers to no one",
   "message.fatemagecraft.death_ground": "This ground is drenched by death to %s (Necromancy here: Mystery ×%s)",
   "magecraft.fatemagecraft.rune_armour": "Runic Armour",
   "lore.fatemagecraft.rune_carved": "Carved with runic protections",
@@ -885,5 +891,13 @@
   "magecraft.fatemagecraft.observation_room": "Kaleidoscope: Observation Room",
   "message.fatemagecraft.magic_not_yours": "Only the Magician of the Second can work this",
   "message.fatemagecraft.kaleidoscope_no_parallel": "No parallel world answers from here",
-  "message.fatemagecraft.kaleidoscope_jewels": "Too few jewels to take your shape in the other world (8 cut gems)"
+  "message.fatemagecraft.kaleidoscope_jewels": "Too few jewels to take your shape in the other world (8 cut gems)",
+  "magecraft.fatemagecraft.bullet_snap": "Magic Bullet: Snap",
+  "magecraft.fatemagecraft.bullet_draw": "Magic Bullet: Draw",
+  "magecraft.fatemagecraft.starmine": "Starmine: Convergent Launch",
+  "magecraft.fatemagecraft.redshift": "Unfinished Blue: Retrogalaxy - Redshift",
+  "magecraft.fatemagecraft.retrograde_canal": "Magic Blue: Retrograde Canal",
+  "message.fatemagecraft.blue_not_yours": "Only the Magician of the Fifth can work this",
+  "message.fatemagecraft.redshift_no_time": "No one near to lend you their time, and too little of your own (10 levels)",
+  "message.fatemagecraft.redshift": "Your future self arrives: Redshift"
 }

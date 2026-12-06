@@ -128,6 +128,8 @@ public final class ModMagecraft {
     // ---- Necromancy (Necromancy step 2) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.necromancy.RaisedDead.RaiseCorpse> RAISE_CORPSE =
             CRAFTS.register("raise_corpse", com.fatemagecraft.necromancy.RaisedDead.RaiseCorpse::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.necromancy.CobbledMonster.Stitch> COBBLE_THE_DEAD =
+            CRAFTS.register("cobble_the_dead", com.fatemagecraft.necromancy.CobbledMonster.Stitch::new);
 
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =
@@ -148,6 +150,18 @@ public final class ModMagecraft {
             CRAFTS.register("parallel_transfer", com.fatemagecraft.magic.second.Kaleidoscope.Transfer::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.second.Kaleidoscope.Observe> OBSERVATION_ROOM =
             CRAFTS.register("observation_room", com.fatemagecraft.magic.second.Kaleidoscope.Observe::new);
+
+    // ---- Magic Blue and Aoko's magic bullets, only for the Fifth's Magician (True Magics step 5) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.fifth.MagicBlue.Snap> BULLET_SNAP =
+            CRAFTS.register("bullet_snap", com.fatemagecraft.magic.fifth.MagicBlue.Snap::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.fifth.MagicBlue.Draw> BULLET_DRAW =
+            CRAFTS.register("bullet_draw", com.fatemagecraft.magic.fifth.MagicBlue.Draw::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.fifth.MagicBlue.Starmine> STARMINE =
+            CRAFTS.register("starmine", com.fatemagecraft.magic.fifth.MagicBlue.Starmine::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.fifth.MagicBlue.Redshift> REDSHIFT =
+            CRAFTS.register("redshift", com.fatemagecraft.magic.fifth.MagicBlue.Redshift::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.fifth.MagicBlue.Retrograde> RETROGRADE_CANAL =
+            CRAFTS.register("retrograde_canal", com.fatemagecraft.magic.fifth.MagicBlue.Retrograde::new);
 
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {

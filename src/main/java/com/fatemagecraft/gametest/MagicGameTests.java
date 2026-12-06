@@ -5,6 +5,7 @@ import com.fatemagecraft.emiya.Avalon;
 import com.fatemagecraft.magic.MagicService;
 import com.fatemagecraft.magic.Magicians;
 import com.fatemagecraft.magic.TrueMagic;
+import com.fatemagecraft.magic.fifth.MagicBlue;
 import com.fatemagecraft.magic.second.Kaleidoscope;
 import com.fatemagecraft.magic.second.KaleidostickItem;
 import com.fatemagecraft.registry.ModMagecraft;
@@ -41,6 +42,7 @@ public final class MagicGameTests {
         TESTS.register("magic_jeweled_sword", () -> TestArena.arena(MagicGameTests::jeweledSword));
         TESTS.register("magic_kaleidostick", () -> TestArena.arena(MagicGameTests::kaleidostick));
         TESTS.register("magic_kaleidoscope", () -> TestArena.arena(MagicGameTests::kaleidoscope));
+        TESTS.register("magic_blue", () -> TestArena.arena(MagicGameTests::magicBlue));
     }
 
     public static void register(IEventBus modBus) {
@@ -187,6 +189,50 @@ public final class MagicGameTests {
             if (st.is(net.minecraft.world.level.block.Blocks.CONCRETE.black())) black++;
         }
         h.assertTrue(black > 500 && stars > 10 && stars < black / 10, "a jet-black sphere dotted with stars: " + black + " black, " + stars + " stars");
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        h.succeed();
+    }
+
+    /** Aoko's bullets, Redshift on borrowed time, and the Retrograde Canal returning a player as they were. */
+    private static void magicBlue(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        ServerPlayer aoko = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        ServerPlayer touko = MysticCodeGameTests.magus(h, 12.5, 1.5);
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 8));
+        var snap = ModMagecraft.BULLET_SNAP.get();
+
+        touko.lookAt(EntityAnchorArgument.Anchor.EYES, golem.position().add(0, 1, 0));
+        snap.perform(touko, h.getLevel(), ModAttachments.get(touko), 1f);
+        h.assertTrue(golem.getHealth() == golem.getMaxHealth(), "only Aoko's circuits fire magic bullets");
+
+        MagicService.grant(aoko, TrueMagic.FIFTH);
+        h.assertTrue(ModAttachments.get(aoko).knows(ModMagecraft.RETROGRADE_CANAL.getId()), "the Magic brings its workings");
+        aoko.lookAt(EntityAnchorArgument.Anchor.EYES, golem.position().add(0, 1, 0));
+        snap.perform(aoko, h.getLevel(), ModAttachments.get(aoko), 1f);
+        float one = golem.getMaxHealth() - golem.getHealth();
+        h.assertTrue(one > 0, "Snap");
+
+        aoko.setExperienceLevels(0);
+        h.assertFalse(MagicBlue.enterRedshift(aoko), "no time to borrow");
+        var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 3));
+        h.assertTrue(MagicBlue.enterRedshift(aoko) && MagicBlue.redshift(aoko), "Redshift on borrowed time");
+        h.assertTrue(villager.hasEffect(MobEffects.NAUSEA), "the lender's memories are jumbled");
+        golem.setHealth(golem.getMaxHealth());
+        snap.perform(aoko, h.getLevel(), ModAttachments.get(aoko), 1f);
+        h.assertTrue(Math.abs(golem.getMaxHealth() - golem.getHealth() - one * 2) < 0.01f, "the future self fires twice as hard");
+
+        var before = aoko.position();
+        aoko.setHealth(aoko.getMaxHealth());
+        MagicBlue.remember(aoko);
+        aoko.teleportTo(before.x + 6, before.y, before.z);
+        aoko.setHealth(4f);
+        h.assertTrue(MagicBlue.retrograde(aoko, aoko), "the Retrograde Canal");
+        h.assertTrue(aoko.position().distanceTo(before) < 0.01 && aoko.getHealth() == aoko.getMaxHealth(), "returned as she was: " + aoko.position() + " " + aoko.getHealth());
+
+        Avalon.seal(touko);
+        MagicBlue.remember(touko);
+        h.assertFalse(MagicBlue.retrograde(aoko, touko), "Avalon turns it away");
         server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
         h.succeed();
     }
