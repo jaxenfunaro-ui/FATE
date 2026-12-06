@@ -163,6 +163,10 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.fifth.MagicBlue.Retrograde> RETROGRADE_CANAL =
             CRAFTS.register("retrograde_canal", com.fatemagecraft.magic.fifth.MagicBlue.Retrograde::new);
 
+    // ---- The First Magic's working (True Magics step 6) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.first.EtherClumpItem.Denial> DENIAL_OF_NOTHINGNESS =
+            CRAFTS.register("denial_of_nothingness", com.fatemagecraft.magic.first.EtherClumpItem.Denial::new);
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

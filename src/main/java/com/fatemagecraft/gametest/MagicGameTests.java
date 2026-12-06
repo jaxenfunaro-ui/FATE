@@ -6,6 +6,7 @@ import com.fatemagecraft.magic.MagicService;
 import com.fatemagecraft.magic.Magicians;
 import com.fatemagecraft.magic.TrueMagic;
 import com.fatemagecraft.magic.fifth.MagicBlue;
+import com.fatemagecraft.magic.first.EtherClumpItem;
 import com.fatemagecraft.magic.second.Kaleidoscope;
 import com.fatemagecraft.magic.second.KaleidostickItem;
 import com.fatemagecraft.registry.ModMagecraft;
@@ -43,6 +44,7 @@ public final class MagicGameTests {
         TESTS.register("magic_kaleidostick", () -> TestArena.arena(MagicGameTests::kaleidostick));
         TESTS.register("magic_kaleidoscope", () -> TestArena.arena(MagicGameTests::kaleidoscope));
         TESTS.register("magic_blue", () -> TestArena.arena(MagicGameTests::magicBlue));
+        TESTS.register("magic_first", () -> TestArena.arena(MagicGameTests::first));
     }
 
     public static void register(IEventBus modBus) {
@@ -233,6 +235,33 @@ public final class MagicGameTests {
         Avalon.seal(touko);
         MagicBlue.remember(touko);
         h.assertFalse(MagicBlue.retrograde(aoko, touko), "Avalon turns it away");
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        h.succeed();
+    }
+
+    /** The First's Magician makes Ether Clumps from nothing and gives them matter; for anyone else they stay clay. */
+    private static void first(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        ServerPlayer yumina = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        ServerPlayer other = MysticCodeGameTests.magus(h, 3.5, 1.5);
+        h.assertFalse(EtherClumpItem.deny(other), "only the First's Magician");
+        MagicService.grant(yumina, TrueMagic.FIRST);
+        h.assertTrue(ModAttachments.get(yumina).knows(ModMagecraft.DENIAL_OF_NOTHINGNESS.getId()), "the Magic brings its working");
+        h.assertTrue(EtherClumpItem.deny(yumina), "Denial of Nothingness");
+        h.assertTrue(yumina.getInventory().countItem(ModItems.ETHER_CLUMP.get()) == EtherClumpItem.MADE, "clumps out of nothing");
+
+        BlockPos stone = new BlockPos(1, 1, 5), chest = new BlockPos(2, 1, 5);
+        h.setBlock(stone, net.minecraft.world.level.block.Blocks.STONE);
+        h.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST);
+        ItemStack clump = new ItemStack(ModItems.ETHER_CLUMP.get(), 2);
+        h.assertFalse(EtherClumpItem.materialize(other, h.getLevel(), h.absolutePos(stone), clump), "for others it stays clay");
+        MagusData d = ModAttachments.get(yumina);
+        d.setMana(d.manaCapacity());
+        h.assertTrue(EtherClumpItem.materialize(yumina, h.getLevel(), h.absolutePos(stone), clump), "matter where there was nothing");
+        h.assertTrue(clump.getCount() == 1 && yumina.getInventory().countItem(net.minecraft.world.item.Items.STONE) == 1, "a clump became stone");
+        h.assertTrue(d.mana() < d.manaCapacity(), "it costs mana");
+        h.assertFalse(EtherClumpItem.materialize(yumina, h.getLevel(), h.absolutePos(chest), clump), "nothing that holds contents");
         server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
         h.succeed();
     }

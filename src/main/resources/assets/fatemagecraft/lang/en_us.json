@@ -899,5 +899,11 @@
   "magecraft.fatemagecraft.retrograde_canal": "Magic Blue: Retrograde Canal",
   "message.fatemagecraft.blue_not_yours": "Only the Magician of the Fifth can work this",
   "message.fatemagecraft.redshift_no_time": "No one near to lend you their time, and too little of your own (10 levels)",
-  "message.fatemagecraft.redshift": "Your future self arrives: Redshift"
+  "message.fatemagecraft.redshift": "Your future self arrives: Redshift",
+  "item.fatemagecraft.ether_clump": "Ether Clump",
+  "magecraft.fatemagecraft.denial_of_nothingness": "First Magic: Denial of Nothingness",
+  "message.fatemagecraft.first_not_yours": "Only the Magician of the First can work this",
+  "message.fatemagecraft.ether_clump_clay": "Clay-like and inert: it only carries magical energy",
+  "message.fatemagecraft.ether_clump_mana": "Too little mana to give the clump that matter",
+  "message.fatemagecraft.yumina_told": "Now that you are a Cause, the Clock Tower tells you of a Magician named Yumina, a Witch born the night before the calendar began, founder of the Department of Botany, the only one of the five Magicians held to be dead, and of the true nature of the First Magic, which those who know speak of together with the Denial of Nothingness and the Ether Clumps."
 }

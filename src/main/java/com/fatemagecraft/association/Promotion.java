@@ -143,6 +143,9 @@ public final class Promotion {
         com.fatemagecraft.vfx.MagicFx.glyphs(p.level(), p.position().add(0, 1.2, 0), 24, 0.9, 0xE7C15C);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.promoted", Component.translatable(rank.translationKey()))
                 .withStyle(ChatFormatting.GOLD));
+        // TYPE-MOON wiki ("First Magic"): "For Clock Tower magi of Cause rank and above, they are told of
+        // a Magician named Yumina and the true nature of the First Magic" (True Magics step 6).
+        if (rank == MagusRank.CAUSE) p.sendSystemMessage(Component.translatable("message.fatemagecraft.yumina_told").withStyle(ChatFormatting.LIGHT_PURPLE));
         if (title != null) p.sendSystemMessage(Component.translatable("message.fatemagecraft.color_granted",
                 Component.translatable("color_rank.fatemagecraft." + title)).withStyle(ChatFormatting.LIGHT_PURPLE));
     }

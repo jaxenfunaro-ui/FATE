@@ -68,6 +68,7 @@ public final class MagicService {
         return switch (m) {
             case SECOND -> java.util.List.of(com.fatemagecraft.registry.ModMagecraft.PARALLEL_TRANSFER.getId(),
                     com.fatemagecraft.registry.ModMagecraft.OBSERVATION_ROOM.getId());
+            case FIRST -> java.util.List.of(com.fatemagecraft.registry.ModMagecraft.DENIAL_OF_NOTHINGNESS.getId());
             case FIFTH -> java.util.stream.Stream.of(com.fatemagecraft.registry.ModMagecraft.BULLET_SNAP, com.fatemagecraft.registry.ModMagecraft.BULLET_DRAW,
                     com.fatemagecraft.registry.ModMagecraft.STARMINE, com.fatemagecraft.registry.ModMagecraft.REDSHIFT,
                     com.fatemagecraft.registry.ModMagecraft.RETROGRADE_CANAL).map(h -> h.getId()).toList();
