@@ -132,6 +132,7 @@ public final class Servants {
         ServerPlayer m = e.masterPlayer();
         MagicFx.motes((ServerLevel) e.level(), e.position().add(0, 1, 0), 60, 0.6, 0.12, 0xF2D675);
         if (m != null && !e.held() && e.contracted()) release(m, "fallen");
+        if (e.masterEntity() instanceof NpcMaster n && !e.held() && e.contracted()) n.lostServant();
     }
 
     /** A Servant with no Master to anchor it returns to the Throne of Heroes. */
@@ -167,8 +168,10 @@ public final class Servants {
         if (e != null) setBond(p, bond(p).withBody(Optional.of(e.getUUID()), e.getHealth()));
     }
 
-    /** Pays {@code cost} from Mana and then Od, all or nothing. */
-    static boolean pay(ServerPlayer p, float cost) {
+    /** Pays {@code cost} from Mana and then Od (an NPC Master from its own store), all or nothing. */
+    static boolean pay(net.minecraft.world.entity.LivingEntity master, float cost) {
+        if (master instanceof NpcMaster n) return n.pay(cost);
+        if (!(master instanceof ServerPlayer p)) return false;
         MagusData d = ModAttachments.get(p);
         if (d.mana() + d.od() < cost) return false;
         float fromMana = Math.min(d.mana(), cost);
@@ -178,7 +181,7 @@ public final class Servants {
     }
 
     /** Whether {@code e} is the Master's side: the Master or a Servant of theirs. */
-    static java.util.function.Predicate<net.minecraft.world.entity.Entity> side(ServerPlayer p) {
+    static java.util.function.Predicate<net.minecraft.world.entity.Entity> side(net.minecraft.world.entity.LivingEntity p) {
         return e -> e == p || e instanceof ServantEntity s && s.master().map(p.getUUID()::equals).orElse(false);
     }
 
@@ -221,7 +224,7 @@ public final class Servants {
      * ordinary blow at a distance. Public for tests.
      */
     public static void combatTick(ServantEntity e) {
-        ServerPlayer m = e.masterPlayer();
+        net.minecraft.world.entity.LivingEntity m = e.masterEntity();
         net.minecraft.world.entity.LivingEntity foe = e.getTarget();
         if (m == null || foe == null || e.level().getGameTime() < e.airReady) return;
         double d2 = e.distanceToSqr(foe);
@@ -359,6 +362,7 @@ public final class Servants {
     static void severContract(ServantEntity s, ServerPlayer taker) {
         ServerPlayer was = s.masterPlayer();
         if (was != null && was == taker) return;
+        if (s.masterEntity() instanceof NpcMaster n && !s.held() && s.contracted()) n.lostServant();
         if (was != null && !s.held() && s.contracted()) {
             if (taker != null) CommandSpells.seize(was, taker);
             release(was, "severed");

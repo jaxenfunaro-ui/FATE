@@ -117,6 +117,14 @@ public final class CommandSpells {
         setPool(p, pool(p).withReclaimed(pool(p).reclaimed() + left));
     }
 
+    /** {@code n} seals of a Master who is no player (an {@link NpcMaster}) go back to the Grail. */
+    public static void reclaim(ServerLevel level, int n) {
+        if (n <= 0) return;
+        ServerLevel o = level.getServer().overworld();
+        GrailSpells g = o.getData(ModAttachments.GRAIL_SPELLS);
+        o.setData(ModAttachments.GRAIL_SPELLS, g.withReclaimed(g.reclaimed() + n));
+    }
+
     /** The War is over: whatever the Grail took back passes to the Overseer. Public for the War. */
     public static void toOverseer(ServerPlayer anyone) {
         GrailSpells g = pool(anyone);

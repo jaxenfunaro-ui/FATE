@@ -103,38 +103,42 @@ public class Enforcer extends PathfinderMob implements RangedAttackMob, com.geck
     }
 
     /** Carves the next rune of the fight, as Bazett would. */
-    public void runeTurn(LivingEntity target) {
-        if (!(level() instanceof ServerLevel level)) return;
-        int ticks = (int) (600 * MYSTERY);
-        if (!healed && getHealth() < getMaxHealth() / 2) {   // the Healing Rune, once
+    public void runeTurn(LivingEntity target) { healed = runeTurn(this, target, MYSTERY, healed); }
+
+    /** The next rune of {@code self}'s fight (an Enforcer, or Bazett as an NPC Master); returns whether the Healing Rune is spent. */
+    public static boolean runeTurn(Mob self, LivingEntity target, float mystery, boolean healed) {
+        if (!(self.level() instanceof ServerLevel level)) return healed;
+        int ticks = (int) (600 * mystery);
+        if (!healed && self.getHealth() < self.getMaxHealth() / 2) {   // the Healing Rune, once
             healed = true;
-            Runes.RuneCraft.carve(level, position().add(0, 1, 0));
-            heal(6f * MYSTERY * 2);
-        } else if (!hasEffect(ModEffects.EIHWAZ)) {   // legs, gloves and heel, carved before closing in
-            Runes.RuneCraft.carve(level, position().add(0, 0.4, 0));
-            addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 1, false, false, true));
-            addEffect(new MobEffectInstance(ModEffects.EIHWAZ, ticks, 0, false, false, true));
-            addEffect(new MobEffectInstance(ModEffects.HEEL_WARD, ticks, 0, false, false, true));
-        } else if (!hasEffect(ModEffects.HEEL_WARD)) {
-            Runes.RuneCraft.carve(level, position().add(0, 0.1, 0));
-            addEffect(new MobEffectInstance(ModEffects.HEEL_WARD, ticks, 0, false, false, true));
-        } else if (distanceToSqr(target) < 16 * 16 && hasLineOfSight(target)) {
+            Runes.RuneCraft.carve(level, self.position().add(0, 1, 0));
+            self.heal(6f * mystery * 2);
+        } else if (!self.hasEffect(ModEffects.EIHWAZ)) {   // legs, gloves and heel, carved before closing in
+            Runes.RuneCraft.carve(level, self.position().add(0, 0.4, 0));
+            self.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 1, false, false, true));
+            self.addEffect(new MobEffectInstance(ModEffects.EIHWAZ, ticks, 0, false, false, true));
+            self.addEffect(new MobEffectInstance(ModEffects.HEEL_WARD, ticks, 0, false, false, true));
+        } else if (!self.hasEffect(ModEffects.HEEL_WARD)) {
+            Runes.RuneCraft.carve(level, self.position().add(0, 0.1, 0));
+            self.addEffect(new MobEffectInstance(ModEffects.HEEL_WARD, ticks, 0, false, false, true));
+        } else if (self.distanceToSqr(target) < 16 * 16 && self.hasLineOfSight(target)) {
             Runes.RuneCraft.carve(level, target.getBoundingBox().getCenter());
-            DamageSource src = level.damageSources().indirectMagic(this, this);
-            boolean ansuz = getRandom().nextBoolean();
-            ModernTheory.witness(this, (ansuz ? com.fatemagecraft.registry.ModMagecraft.ANSUZ : com.fatemagecraft.registry.ModMagecraft.ICE_THORNS).getId());
+            DamageSource src = level.damageSources().indirectMagic(self, self);
+            boolean ansuz = self.getRandom().nextBoolean();
+            ModernTheory.witness(self, (ansuz ? com.fatemagecraft.registry.ModMagecraft.ANSUZ : com.fatemagecraft.registry.ModMagecraft.ICE_THORNS).getId());
             if (ansuz) {   // Ansuz
                 MagicFx.sparks(level, target.getBoundingBox().getCenter(), 30, 1, 0.6, 1, 0xFF6A1E);
-                target.hurtServer(level, src, 4f * MYSTERY);
+                target.hurtServer(level, src, 4f * mystery);
                 target.igniteForSeconds(4);
             } else {   // Ice Thorns
                 MagicFx.shards(level, target.position().add(0, 0.5, 0), 24, 0.25, Runes.IceThorns.ICE_COLOR);
-                int t = (int) (60 * MYSTERY);
-                target.addEffect(new MobEffectInstance(ModEffects.BOUND, t, 0, false, true, true), this);
-                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, t, 5, false, true, true), this);
-                target.hurtServer(level, src, 3f * MYSTERY);
+                int t = (int) (60 * mystery);
+                target.addEffect(new MobEffectInstance(ModEffects.BOUND, t, 0, false, true, true), self);
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, t, 5, false, true, true), self);
+                target.hurtServer(level, src, 3f * mystery);
             }
         }
+        return healed;
     }
 
     @Override

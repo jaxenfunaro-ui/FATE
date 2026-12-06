@@ -126,6 +126,11 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.grail.ServantEntity>of(com.fatemagecraft.grail.ServantEntity::new, MobCategory.MISC)
                     .sized(0.6f, 1.8f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** NPC Masters (Grail War step 12). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.grail.NpcMaster>> NPC_MASTER = ENTITIES.register("npc_master",
+            id -> EntityType.Builder.<com.fatemagecraft.grail.NpcMaster>of(com.fatemagecraft.grail.NpcMaster::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.Enforcer>> ENFORCER = ENTITIES.register("enforcer",
             id -> EntityType.Builder.<com.fatemagecraft.association.Enforcer>of(com.fatemagecraft.association.Enforcer::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
@@ -155,6 +160,7 @@ public final class ModEntities {
             e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
             e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
             e.put(SERVANT.get(), com.fatemagecraft.grail.ServantEntity.attributes().build());
+            e.put(NPC_MASTER.get(), com.fatemagecraft.grail.NpcMaster.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(HEARTLESS.get(), com.fatemagecraft.emiya.Heartless.attributes().build());
             e.put(ISTARI_DOG.get(), net.minecraft.world.entity.animal.wolf.Wolf.createAttributes().build());

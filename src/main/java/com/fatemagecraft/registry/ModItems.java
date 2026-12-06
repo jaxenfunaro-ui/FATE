@@ -339,6 +339,7 @@ public final class ModItems {
         egg.accept("enforcer", ModEntities.ENFORCER);
         egg.accept("heretic_magus", ModEntities.HERETIC_MAGUS);
         egg.accept("heartless", ModEntities.HEARTLESS);
+        egg.accept("npc_master", ModEntities.NPC_MASTER);
         return map;
     }
 

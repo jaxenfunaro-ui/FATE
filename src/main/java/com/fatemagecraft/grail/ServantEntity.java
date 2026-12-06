@@ -147,10 +147,18 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         return master != null && level() instanceof ServerLevel sl ? sl.getServer().getPlayerList().getPlayer(master) : null;
     }
 
+    /** The Master, player or NPC ({@link NpcMaster}), if it is in this level. */
+    public LivingEntity masterEntity() {
+        ServerPlayer p = masterPlayer();
+        if (p != null || master == null) return p;
+        return level().getEntity(master) instanceof NpcMaster n && n.isAlive() ? n : null;
+    }
+
     /** Whether the Master's contract still names this body (or, held by a Caster, still names her). */
-    boolean contracted() {
+    public boolean contracted() {
         ServerPlayer m = masterPlayer();
-        if (m == null) return false;
+        if (m == null) return masterEntity() instanceof NpcMaster n
+                && (held ? n.servantKind() == ServantKind.MEDEA : getUUID().equals(n.servant()));
         ServantBond b = m.getData(ModAttachments.SERVANT);
         return held ? b.kind().map(ServantKind.MEDEA::equals).orElse(false) : b.body().map(getUUID()::equals).orElse(false);
     }
@@ -316,13 +324,13 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            ServerPlayer m = masterPlayer();
+            LivingEntity m = masterEntity();
             return m != null && gate == null && getTarget() == null && m.level() == level() && distanceToSqr(m) > 36;
         }
 
         @Override
         public void tick() {
-            ServerPlayer m = masterPlayer();
+            LivingEntity m = masterEntity();
             if (m == null) return;
             if (distanceToSqr(m) > 24 * 24) teleportTo(m.getX(), m.getY(), m.getZ());
             else getNavigation().moveTo(m, 1.1);
@@ -340,7 +348,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            ServerPlayer m = masterPlayer();
+            LivingEntity m = masterEntity();
             if (m == null) return false;
             LivingEntity hit = m.getLastHurtByMob() != null ? m.getLastHurtByMob() : m.getLastHurtMob();
             found = hit != null && hit.isAlive() && hit != ServantEntity.this && ServantEntity.this.canAttack(hit) ? hit : null;

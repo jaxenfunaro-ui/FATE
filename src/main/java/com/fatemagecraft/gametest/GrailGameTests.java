@@ -47,6 +47,7 @@ public final class GrailGameTests {
         TESTS.register("grail_berserker", () -> TestArena.arena(GrailGameTests::berserker));
         TESTS.register("grail_partial_access_god_hand", () -> TestArena.arena(GrailGameTests::partialAccessGodHand));
         TESTS.register("grail_trance_mediumship", () -> TestArena.arena(GrailGameTests::tranceMediumship));
+        TESTS.register("grail_npc_master", () -> TestArena.arena(GrailGameTests::npcMaster));
     }
 
     public static void register(IEventBus modBus) {
@@ -771,5 +772,67 @@ public final class GrailGameTests {
         h.assertTrue(d.circuitHeat() >= com.fatemagecraft.grail.TranceMediumship.FAIL_HEAT && ped.apply(1).item().isEmpty()
                 && com.fatemagecraft.grail.TranceMediumship.hero(magus) == null, "the trance tears through the circuits, the offerings lost");
         h.succeed();
+    }
+
+    /**
+     * NPC Masters: each spawns with its Servant bound (a canon Master's own, a magus's by affinity, Caster's
+     * Kojirou held at her Master's gate); the Servant defends its Master; the Master pays its upkeep from its own
+     * store, orders its Noble Phantasm in a fight and calls its Servant with a Command Spell when hurt; its Servant
+     * fallen, it has no seals and no Servant; slain, its seals go back to the Grail and its Servant is unanchored.
+     */
+    private static void npcMaster(GameTestHelper h) {
+        var level = h.getLevel();
+        java.util.function.IntSupplier reclaimed = () -> level.getServer().overworld().getData(ModAttachments.GRAIL_SPELLS).reclaimed();
+
+        com.fatemagecraft.grail.NpcMaster bazett = com.fatemagecraft.grail.NpcMasters.spawn(level, h.absolutePos(new BlockPos(1, 1, 1)), com.fatemagecraft.grail.MasterProfile.BAZETT);
+        ServantEntity lancer = bazett.servantEntity();
+        h.assertTrue(lancer != null && lancer.kind() == ServantKind.CU_CHULAINN && lancer.masterEntity() == bazett && lancer.contracted(), "Bazett's Lancer, bound to her");
+        h.assertTrue(bazett.seals == CommandSpells.MAX, "three seals");
+
+        bazett.prana = 100;
+        bazett.second(level);
+        h.assertTrue(bazett.prana < 100 + com.fatemagecraft.grail.MasterProfile.BAZETT.regen - 0.01f, "she pays his upkeep: " + bazett.prana);
+
+        lancer.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 3.5)));
+        LivingEntity a = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 20));
+        a.setNoGravity(true);   // the arena has no floor out there
+        lancer.setTarget(a);
+        bazett.prana = 300;
+        h.assertTrue(bazett.orderNoblePhantasm(lancer, a), "in a fight she orders Gáe Bolg");
+        h.assertTrue(Math.abs(300 - bazett.prana - com.fatemagecraft.grail.NoblePhantasm.GAE_BOLG_SOARING.cost) < 0.01f, "paid from her store");
+        h.assertTrue(a.getHealth() < a.getMaxHealth() && lancer.npReady > level.getGameTime(), "it strikes, and needs time again");
+        h.assertFalse(bazett.orderNoblePhantasm(lancer, a), "not again at once");
+
+        lancer.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 12.5)));
+        lancer.setNoGravity(true);
+        bazett.setHealth(bazett.getMaxHealth() / 3);
+        bazett.setLastHurtByMob(a);
+        bazett.second(level);
+        h.assertTrue(bazett.seals == CommandSpells.MAX - 1 && lancer.distanceToSqr(bazett) < 4, "hurt, she calls him with a Command Spell");
+        lancer.setNoGravity(false);
+
+        int before = reclaimed.getAsInt();
+        bazett.kill(level);
+        h.assertTrue(reclaimed.getAsInt() == before + CommandSpells.MAX - 1, "slain, her seals go back to the Grail");
+        h.assertFalse(lancer.contracted(), "and Lancer has no Master to anchor him");
+
+        com.fatemagecraft.grail.NpcMaster magus = com.fatemagecraft.grail.NpcMasters.spawn(level, h.absolutePos(new BlockPos(6, 1, 1)), com.fatemagecraft.grail.MasterProfile.MAGUS);
+        ServantEntity drawn = magus.servantEntity();
+        h.assertTrue(drawn != null && drawn.kind() != ServantKind.SASAKI_KOJIROU, "a magus draws a Servant by affinity: " + (drawn == null ? null : drawn.kind()));
+        before = reclaimed.getAsInt();
+        drawn.lives = 0;
+        drawn.kill(level);
+        h.assertTrue(magus.servant() == null && magus.seals == 0 && reclaimed.getAsInt() == before + CommandSpells.MAX, "its Servant fallen, no Master any more");
+
+        com.fatemagecraft.grail.NpcMaster kuzuki = com.fatemagecraft.grail.NpcMasters.spawn(level, h.absolutePos(new BlockPos(10, 1, 1)), com.fatemagecraft.grail.MasterProfile.KUZUKI);
+        h.assertTrue(kuzuki.servantEntity().kind() == ServantKind.MEDEA && kuzuki.seals == 0, "Kuzuki: Caster, and no seals of his own");
+        h.assertTrue(!level.getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == ServantKind.SASAKI_KOJIROU && k.held()
+                && k.masterEntity() == kuzuki && k.contracted()).isEmpty(), "and Kojirou, Caster's, at the gate");
+
+        com.fatemagecraft.grail.NpcMaster rin = com.fatemagecraft.grail.NpcMasters.spawn(level, h.absolutePos(new BlockPos(4, 1, 6)), com.fatemagecraft.grail.MasterProfile.RIN);
+        ServantEntity archer = rin.servantEntity();
+        LivingEntity zombie = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 8));
+        rin.hurtServer(level, level.damageSources().mobAttack(zombie), 2f);
+        h.succeedWhen(() -> h.assertTrue(archer.getTarget() == zombie, "Archer turns on whoever strikes Rin"));
     }
 }
