@@ -121,6 +121,10 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneBarrier> RUNE_BARRIER =
             CRAFTS.register("rune_barrier", com.fatemagecraft.magecraft.craft.Runes.RuneBarrier::new);
 
+    // ---- Ath nGabla (Runes step 4) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.AthNGabla> ATH_NGABLA =
+            CRAFTS.register("ath_ngabla", com.fatemagecraft.magecraft.craft.Runes.AthNGabla::new);
+
     // ---- The Emiya family's Innate Time Control (Time Alteration) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> DOUBLE_ACCEL =
             CRAFTS.register("double_accel", () -> new com.fatemagecraft.emiya.TimeAlter(2, 20f));

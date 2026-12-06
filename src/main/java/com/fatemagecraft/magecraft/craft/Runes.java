@@ -75,6 +75,12 @@ import java.util.Comparator;
  *       holds; the Matou Shadow passes it.</li>
  *   <li>A powered runestone (Tiwaz engraved) keeps the Dead out of its field [gap-fill].</li>
  * </ul>
+ * {@link AthNGabla} ("Ford of the Forked Branch"): "a spell for death-matches; a curse of one-on-one combat
+ * amongst the Knights of the Red Branch. Once it is cast by inscribing Algiz, Nauthiz, Ansuz and Inguz in
+ * successive order, the caster becomes forbidden from retreating and the target cannot refuse combat."
+ * It carries no magical energy of its own, so it costs no prana. Gap-fills: the ring's size and length,
+ * that neither duellist can leave it, that a creature bound by it fights the caster, that no one else's
+ * blows reach the duellists, and that it needs Ansuz known.
  * Gap-fills: what each rune does in play, the costs, durations and damage, the rights' price, which
  * runes the rights teach, how much a barrier holds and that it pushes hostile creatures out.
  */
@@ -479,6 +485,87 @@ public final class Runes {
         }
     }
 
+    // ---- Ath nGabla ---------------------------------------------------------------------------
+
+    /** A duel bound by Ath nGabla: two fighters inside a ring of four runes. */
+    public static final class Duel {
+        final LivingEntity caster, target;
+        final Vec3 center;
+        final double radius;
+        final long until;
+
+        Duel(LivingEntity caster, LivingEntity target, Vec3 center, double radius, long until) {
+            this.caster = caster; this.target = target; this.center = center; this.radius = radius; this.until = until;
+        }
+
+        public boolean involves(net.minecraft.world.entity.@Nullable Entity e) { return e == caster || e == target; }
+        public Vec3 center() { return center; }
+        public double radius() { return radius; }
+    }
+
+    // shortcut: duels live in memory only, like barriers; a restart ends them
+    private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, List<Duel>> DUELS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The duels standing in a level; one ends when its time runs out or a duellist falls or leaves. */
+    public static List<Duel> duels(ServerLevel level) {
+        List<Duel> l = DUELS.get(level.dimension());
+        if (l == null) return List.of();
+        long now = level.getGameTime();
+        l.removeIf(d -> d.until <= now || !d.caster.isAlive() || !d.target.isAlive() || d.caster.level() != level || d.target.level() != level);
+        return l;
+    }
+
+    /** "One-on-one combat": a blow from anyone outside the duel does not reach a duellist. */
+    public static boolean outsideTheDuel(LivingEntity victim, DamageSource src) {
+        if (src.getEntity() == null || !(victim.level() instanceof ServerLevel level)) return false;
+        for (Duel d : duels(level)) {
+            if (!d.involves(victim) || d.involves(src.getEntity())) continue;
+            MagicFx.glyphs(level, victim.getBoundingBox().getCenter(), 4, 0.4, RUNE_COLOR);
+            return true;
+        }
+        return false;
+    }
+
+    public static final class AthNGabla extends RuneCraft {
+        public static final double RANGE = 16;
+        public static final double MIN_RADIUS = 6;
+
+        /** "Algiz, Nauthiz, Ansuz and Inguz in successive order": no magical energy of its own, no prana. */
+        public AthNGabla() { super(0f, Target.AIMED); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            if (!data.knows(ModMagecraft.ANSUZ.getId())) {
+                caster.sendSystemMessage(Component.translatable("message.fatemagecraft.ath_ngabla_runes").withStyle(ChatFormatting.GRAY), true);
+                return;
+            }
+            LivingEntity target = aimed(caster, RANGE);
+            if (target == null) {
+                caster.sendSystemMessage(Component.translatable("message.fatemagecraft.ath_ngabla_none").withStyle(ChatFormatting.GRAY), true);
+                return;
+            }
+            bind(level, caster, target, (int) (1200 * mystery));
+            caster.sendSystemMessage(Component.translatable("message.fatemagecraft.ath_ngabla_bound", target.getDisplayName()).withStyle(ChatFormatting.GOLD), true);
+        }
+
+        /** Carves the four runes round the two fighters and binds them to fight it out. */
+        public static Duel bind(ServerLevel level, LivingEntity caster, LivingEntity target, int ticks) {
+            Vec3 center = caster.position().add(target.position()).scale(0.5);
+            double radius = Math.max(MIN_RADIUS, Math.sqrt(caster.distanceToSqr(target)) / 2 + 3);
+            for (int i = 0; i < 4; i++) {   // Algiz, Nauthiz, Ansuz, Inguz, one at each corner in turn
+                double a = Math.PI / 4 + Math.PI / 2 * i;
+                carve(level, center.add(Math.cos(a) * radius * 0.7, 0.1, Math.sin(a) * radius * 0.7));
+            }
+            MagicFx.shockwave(level, center.add(0, 0.1, 0), (float) radius, 0xD8402A);
+            level.playSound(null, center.x, center.y, center.z, SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 0.6f, 1.3f);
+            Duel d = new Duel(caster, target, center, radius, level.getGameTime() + ticks);
+            DUELS.computeIfAbsent(level.dimension(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(d);
+            Wards.hold(level, d);
+            return d;
+        }
+    }
+
     @net.neoforged.fml.common.EventBusSubscriber(modid = com.fatemagecraft.FateMagecraft.MOD_ID)
     public static final class Wards {
         private Wards() {}
@@ -494,6 +581,25 @@ public final class Runes {
                 if (second) MagicFx.glyphs(level, b.center.add(0, 0.2, 0), 6, b.radius * 0.6, RUNE_COLOR);
             }
             if (second) keepOutTheDead(level);
+            for (Duel d : duels(level)) {
+                hold(level, d);
+                if (second) MagicFx.glyphs(level, d.center.add(0, 0.2, 0), 4, d.radius * 0.7, 0xD8402A);
+            }
+        }
+
+        /** Neither duellist may leave the ring, and a creature bound by it fights its foe. */
+        public static void hold(ServerLevel level, Duel d) {
+            for (LivingEntity e : List.of(d.caster, d.target)) {
+                LivingEntity foe = e == d.caster ? d.target : d.caster;
+                if (e.position().distanceToSqr(d.center) > d.radius * d.radius) {
+                    Vec3 in = d.center.subtract(e.position());
+                    Vec3 h = new Vec3(in.x, 0, in.z).normalize();
+                    e.push(h.x * 0.9, 0.2, h.z * 0.9);
+                    if (e instanceof ServerPlayer sp) sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
+                    MagicFx.sparks(level, e.position().add(0, e.getBbHeight() * 0.5, 0), 4, 0.3, 0.4, 0.3, 0xD8402A);
+                }
+                if (e instanceof net.minecraft.world.entity.Mob m && m.getTarget() != foe) m.setTarget(foe);
+            }
         }
 
         /** A powered runestone, Tiwaz engraved, lets none of the Dead into its field. */

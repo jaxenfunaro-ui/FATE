@@ -42,6 +42,7 @@ public final class RuneGameTests {
         TESTS.register("runes_resurrection", () -> TestArena.arena(RuneGameTests::resurrection));
         TESTS.register("runes_barrier", () -> TestArena.arena(RuneGameTests::barrier));
         TESTS.register("runes_ward_the_dead", () -> TestArena.arena(RuneGameTests::wardTheDead));
+        TESTS.register("runes_ath_ngabla", () -> TestArena.arena(RuneGameTests::athNGabla));
     }
 
     public static void register(IEventBus modBus) {
@@ -205,5 +206,33 @@ public final class RuneGameTests {
             h.assertTrue(zombie.getDeltaMovement().horizontalDistanceSqr() < 0.01, "an ordinary zombie is left alone");
             h.succeed();
         });
+    }
+
+    private static void athNGabla(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+        var foe = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 1, 2));
+        var other = h.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(2, 1, 9));
+
+        ModMagecraft.ATH_NGABLA.get().perform(p, level, d, 1f);
+        h.assertTrue(Runes.duels(level).isEmpty(), "Ath nGabla is carved in runes the caster must know");
+        var duel = Runes.AthNGabla.bind(level, p, foe, 200);
+        h.assertTrue(Runes.duels(level).size() == 1, "the four runes bind the two to a duel");
+
+        h.assertTrue(Runes.outsideTheDuel(foe, level.damageSources().mobAttack(other)), "no one else's blow reaches a duellist");
+        h.assertTrue(Runes.outsideTheDuel(p, level.damageSources().mobAttack(other)), "nor the caster");
+        h.assertFalse(Runes.outsideTheDuel(foe, level.damageSources().playerAttack(p)), "the duellists fight each other freely");
+        h.assertFalse(Runes.outsideTheDuel(other, level.damageSources().playerAttack(p)), "outsiders are not shielded");
+
+        var c = duel.center();
+        foe.teleportTo(c.x + duel.radius() + 3, c.y, c.z);
+        foe.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        Runes.Wards.hold(level, duel);
+        h.assertTrue(foe.getDeltaMovement().x < -0.5, "the target cannot refuse combat: it is drawn back into the ring");
+
+        foe.kill(level);
+        h.assertTrue(Runes.duels(level).isEmpty(), "the duel ends when one falls");
+        h.succeed();
     }
 }

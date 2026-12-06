@@ -35,7 +35,8 @@ public final class MagecraftEvents {
             return;
         }
         if (com.fatemagecraft.magecraft.craft.Runes.blocks(event.getEntity(), event.getSource(), event.getAmount())
-                || com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())) {   // rune barriers, the heel ward
+                || com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())
+                || com.fatemagecraft.magecraft.craft.Runes.outsideTheDuel(event.getEntity(), event.getSource())) {   // rune barriers, the heel ward, Ath nGabla
             event.setCanceled(true);
             return;
         }
