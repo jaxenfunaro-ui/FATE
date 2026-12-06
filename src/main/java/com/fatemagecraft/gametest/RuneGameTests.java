@@ -44,6 +44,7 @@ public final class RuneGameTests {
         TESTS.register("runes_ward_the_dead", () -> TestArena.arena(RuneGameTests::wardTheDead));
         TESTS.register("runes_ath_ngabla", () -> TestArena.arena(RuneGameTests::athNGabla));
         TESTS.register("runes_lens_and_armour", () -> TestArena.arena(RuneGameTests::lensAndArmour));
+        TESTS.register("runes_enforcer", () -> TestArena.arena(RuneGameTests::enforcer));
     }
 
     public static void register(IEventBus modBus) {
@@ -264,6 +265,29 @@ public final class RuneGameTests {
         var stone = com.fatemagecraft.eye.MysticEyeType.PETRIFICATION;
         h.assertFalse(com.fatemagecraft.eye.EyeService.reaches(p, warded, stone), "runes counter even the Mystic Eyes of Petrification");
         h.assertTrue(com.fatemagecraft.eye.EyeService.reaches(p, bare, stone), "an uncarved creature is still seen");
+        h.succeed();
+    }
+
+    private static void enforcer(GameTestHelper h) {
+        var level = h.getLevel();
+        var e = h.spawnWithNoFreeWill(ModEntities.ENFORCER.get(), new BlockPos(2, 1, 2));
+        var quarry = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 1, 2));
+
+        e.runeTurn(quarry);
+        h.assertTrue(e.hasEffect(MobEffects.SPEED) && e.hasEffect(ModEffects.EIHWAZ) && e.hasEffect(ModEffects.HEEL_WARD),
+                "legs, gloves and heel are carved first, as Bazett does");
+        h.assertTrue(Runes.Eihwaz.hardened(e) > 0, "the hardened gloves strike harder");
+        h.assertTrue(Runes.HeelWard.stops(e, level.damageSources().mobAttack(quarry)), "the heel ward stops a blow");
+        e.runeTurn(quarry);
+        h.assertTrue(e.hasEffect(ModEffects.HEEL_WARD), "and is carved again");
+
+        float hp = quarry.getHealth();
+        e.runeTurn(quarry);
+        h.assertTrue(quarry.getHealth() < hp, "then Ansuz or Ice Thorns at the quarry");
+
+        e.setHealth(10f);
+        e.runeTurn(quarry);
+        h.assertTrue(e.getHealth() > 10f, "a Healing Rune when badly hurt");
         h.succeed();
     }
 }

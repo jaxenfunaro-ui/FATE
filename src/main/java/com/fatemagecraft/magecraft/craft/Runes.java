@@ -114,7 +114,7 @@ public final class Runes {
         }
 
         /** The rune's mark, drawn where it is carved. */
-        protected static void carve(ServerLevel level, Vec3 at) {
+        public static void carve(ServerLevel level, Vec3 at) {
             MagicFx.glyphs(level, at, 8, 0.25, RUNE_COLOR);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.5f, 1.8f);
         }
