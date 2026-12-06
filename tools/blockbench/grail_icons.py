@@ -89,7 +89,50 @@ def heracles_slab() -> Canvas:
     return c
 
 
-ICONS = {"gui/command_spell_1": centre, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def _blade(c: Canvas, col_fn):
+    """A sword on the sprite diagonal, point at the upper right, hilt at the lower left."""
+    for t in range(0, 101):
+        u = t / 100
+        x, y = 9 + 18 * u, 23 - 18 * u
+        hw = 1.6 * (1 - u) + 0.4
+        for k in range(-3, 4):
+            d = k / 3 * hw
+            c.set(round(x + d * 0.7071), round(y + d * 0.7071), col_fn(u, d / max(hw, 0.01)))
+
+
+def borrowed_excalibur() -> Canvas:
+    """Excalibur: the holy sword, its blade gold-white with light, the hilt blue and gold (canon art)."""
+    c = Canvas(32, 32)
+    _blade(c, lambda u, v: mix("#FFFFFF", "#F2D675", abs(v)) if u < 0.97 else "#FFF6C8")
+    for (x, y) in c.line((5, 21), (11, 27), width=2):
+        c.set(x, y, mix("#F6D36A", "#B8862C", (x - 5) / 6))   # the guard
+    for (x, y) in c.line((4, 28), (8, 24), width=2):
+        c.set(x, y, "#2A4AA8")   # the grip, bound in blue
+    c.set(3, 29, "#F6D36A")
+    c.outline("#1A1014")
+    for (x, y) in ((24, 5), (18, 10), (13, 16)):
+        c.sparkle(x, y, "#FFFFFF")
+    return c
+
+
+def borrowed_invisible_air() -> Canvas:
+    """Invisible Air: the blade unseen, only the wind's swirl round where it is; the hilt shows."""
+    c = Canvas(32, 32)
+    for t in range(0, 101, 4):
+        u = t / 100
+        x, y = 9 + 18 * u, 23 - 18 * u
+        for side in (-1, 1):
+            a = u * 18 + side
+            d = side * (2.2 + 0.6 * math.sin(a))
+            c.set(round(x + d * 0.7071), round(y + d * 0.7071), "#D8F0FF", 150 if t % 8 else 210)
+    for (x, y) in c.line((5, 21), (11, 27), width=2):
+        c.set(x, y, "#C8D8E8", 140)   # the guard, half lost in the wind
+    for (x, y) in c.line((4, 28), (8, 24), width=2):
+        c.set(x, y, "#2A4AA8")
+    return c
+
+
+ICONS = {"gui/command_spell_1": centre, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:

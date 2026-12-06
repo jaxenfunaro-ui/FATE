@@ -1001,5 +1001,22 @@
   "item.fatemagecraft.heracles_slab": "Axe-Sword (Temple Slab)",
   "message.fatemagecraft.summon_circuits": "Open your Magic Circuits to perform the Summoning Ritual",
   "message.fatemagecraft.summon_bound": "You already have a Servant",
-  "message.fatemagecraft.summon_od": "The Summoning Ritual needs more than half your Od"
+  "message.fatemagecraft.summon_od": "The Summoning Ritual needs more than half your Od",
+  "noble_phantasm.fatemagecraft.excalibur": "Excalibur: Sword of Promised Victory",
+  "noble_phantasm.fatemagecraft.invisible_air": "Invisible Air: Barrier of the Wind King",
+  "item.fatemagecraft.borrowed_excalibur": "Excalibur (Partial Access)",
+  "item.fatemagecraft.borrowed_invisible_air": "Invisible Air (Partial Access)",
+  "screen.fatemagecraft.release_np": "Release your Noble Phantasm",
+  "screen.fatemagecraft.release_np.tip": "Your Servant calls its true name and releases its Noble Phantasm at its foe, or where you look. You pay its magical energy. Not a Command Spell.",
+  "message.fatemagecraft.np_unknown": "Your Servant's Noble Phantasm has not been revealed yet",
+  "message.fatemagecraft.np_recovering": "Your Servant has not recovered from its last Noble Phantasm",
+  "message.fatemagecraft.np_energy": "You cannot supply the magical energy for its Noble Phantasm",
+  "message.fatemagecraft.np_released": "Its true name is called: %s!",
+  "message.fatemagecraft.evocation_catalyst": "Spiritual Evocation needs the hero's catalyst on a Ritual Pedestal near the circle",
+  "message.fatemagecraft.evocation_offering": "The offerings on the pedestals match no rite of that hero",
+  "message.fatemagecraft.evocation_energy": "Too little magical energy for this rite",
+  "message.fatemagecraft.evocation_failed": "The rite fails, and the half-made formula turns on you",
+  "message.fatemagecraft.evocation_done": "Partial Access: %s is yours for %s seconds",
+  "message.fatemagecraft.borrowed_spent": "%s is released, and gone",
+  "message.fatemagecraft.borrowed_gone": "The borrowed %s fades back to its hero"
 }

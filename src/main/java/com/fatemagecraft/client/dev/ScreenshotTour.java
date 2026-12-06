@@ -1334,6 +1334,33 @@ public final class ScreenshotTour {
             if (e != null) { e.setNoAi(false); e.triggerAnim("action", "attack"); }
         })));
         s.add(shot(6, "63_servant_attack"));
+        s.add(new Step(10, () -> {   // a golem down the field, then Excalibur at it, the Master paying
+            cmd("summon minecraft:iron_golem 1718.5 -60 3.5 {NoAI:1b}");
+            cmd("tp @p 1694.5 -56.5 -9 -20 18");   // above her, so the beam crosses the grass and not the horizon
+        }));
+        s.add(new Step(10, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            var golem = sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(30), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).stream().findFirst();
+            if (e != null && golem.isPresent()) { e.snapTo(1700.5, -60, -1.5, 0, 0); e.setNoAi(true); e.setTarget(golem.get()); }
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            d.setOd(d.odMax());
+            com.fatemagecraft.grail.Servants.releaseNoblePhantasm(sp);
+        })));
+        s.add(shot(4, "63_excalibur"));
+        s.add(new Step(10, () -> {   // a magus's borrowed Noble Phantasms (Partial Access)
+            cmd("kill @e[type=minecraft:iron_golem,distance=..40]");
+            cmd("clear @p");
+            onServer(sp -> {
+                for (var it : java.util.List.of(com.fatemagecraft.registry.ModItems.BORROWED_INVISIBLE_AIR.get(), com.fatemagecraft.registry.ModItems.BORROWED_EXCALIBUR.get())) {
+                    var st = new net.minecraft.world.item.ItemStack(it);
+                    st.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), sp.level().getGameTime() + 6000);
+                    sp.getInventory().add(st);
+                }
+            });
+            mc.player.getInventory().setSelectedSlot(1);
+            cmd("tp @p 1700.5 -60 -6 0 0");
+        }));
+        s.add(shot(20, "63_partial_access"));
         s.add(new Step(2, () -> onServer(sp -> {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);

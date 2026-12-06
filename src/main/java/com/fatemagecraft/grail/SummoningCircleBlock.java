@@ -17,7 +17,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The summoning circle, drawn on the ground: "a ring of purification carved around a ring of four purging
  * circles, surrounding a ward of summoning" (TYPE-MOON wiki "Servant"). Use it, a catalyst in hand or none,
- * to perform the Summoning Ritual ({@link Summoning}). It is drawn three blocks across around its block.
+ * to perform the Summoning Ritual ({@link Summoning}); sneak with an empty hand to work Spiritual Evocation
+ * ({@link SpiritualEvocation}). It is drawn three blocks across around its block.
  */
 public class SummoningCircleBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 0.5, 16);
@@ -42,6 +43,8 @@ public class SummoningCircleBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
+        if (sp.isShiftKeyDown())   // empty-handed and sneaking: Spiritual Evocation, not a summoning
+            return SpiritualEvocation.perform(sp, pos, sp.getRandom().nextFloat()).isPresent() ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
         return Summoning.summon(sp, pos, ItemStack.EMPTY).isPresent() ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
     }
 }

@@ -93,6 +93,12 @@ public final class ModDataComponents {
                     .persistent(net.minecraft.core.UUIDUtil.CODEC)
                     .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
 
+    /** When a Noble Phantasm borrowed by Spiritual Evocation is gone (game time; Grail War step 4). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> BORROWED_UNTIL =
+            COMPONENTS.registerComponentType("borrowed_until", b -> b
+                    .persistent(com.mojang.serialization.Codec.LONG)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

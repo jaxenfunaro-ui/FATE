@@ -14,9 +14,10 @@ public class ServantOrderScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = width / 2 - 80, y = height / 2 - 60;
+        int x = width / 2 - 80, y = height / 2 - 72;
         add("spirit", x, y, CommandSpellPayload.TOGGLE_FORM);
-        int i = 1;
+        add("release_np", x, y + 24, CommandSpellPayload.RELEASE_NP);
+        int i = 2;
         for (CommandSpells.Order o : CommandSpells.Order.values())
             add("order_" + o.name().toLowerCase(java.util.Locale.ROOT), x, y + 24 * i++, o.ordinal());
     }

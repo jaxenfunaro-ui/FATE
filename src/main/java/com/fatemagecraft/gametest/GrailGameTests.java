@@ -31,6 +31,8 @@ public final class GrailGameTests {
         TESTS.register("grail_command_spells", () -> TestArena.arena(GrailGameTests::commandSpells));
         TESTS.register("grail_servant_contract", () -> TestArena.arena(GrailGameTests::servantContract));
         TESTS.register("grail_summoning", () -> TestArena.arena(GrailGameTests::summoning));
+        TESTS.register("grail_saber", () -> TestArena.arena(GrailGameTests::saber));
+        TESTS.register("grail_partial_access", () -> TestArena.arena(GrailGameTests::partialAccess));
     }
 
     public static void register(IEventBus modBus) {
@@ -145,6 +147,75 @@ public final class GrailGameTests {
         ServerPlayer tired = MysticCodeGameTests.magus(h, 12.5, 1.5);
         ModAttachments.get(tired).setOd(1);
         h.assertTrue(Summoning.summon(tired, circle, avalon).isEmpty(), "too little Od");
+        h.succeed();
+    }
+
+    /** Excalibur at the Master's order and cost, recovery between releases, and Strike Air in a fight. */
+    private static void saber(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer shirou = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(shirou, ServantKind.ARTORIA);
+        ServantEntity saber = Servants.body(shirou);
+        saber.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 3.5)));
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 14));
+        saber.setTarget(golem);
+        MagusData d = ModAttachments.get(shirou);
+        d.setOd(d.odMax());
+        float before = d.od() + d.mana();
+        h.assertTrue(Servants.releaseNoblePhantasm(shirou), "Excalibur!");
+        h.assertTrue(golem.getMaxHealth() - golem.getHealth() >= com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR_DAMAGE - 0.01f, "the beam strikes: " + golem.getHealth());
+        h.assertTrue(Math.abs(before - d.od() - d.mana() - com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR.cost) < 0.01f, "the Master pays");
+        h.assertFalse(Servants.releaseNoblePhantasm(shirou), "not again until she recovers");
+        saber.npReady = 0;
+        d.setOd(0);
+        d.setMana(0);
+        h.assertFalse(Servants.releaseNoblePhantasm(shirou), "a Master who cannot supply it");
+
+        d.setOd(d.odMax());
+        LivingEntity near = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 6));
+        saber.setTarget(near);
+        Servants.combatTick(saber);
+        h.assertTrue(near.getHealth() < near.getMaxHealth(), "Strike Air: the wind round her blade let loose");
+        h.succeed();
+    }
+
+    /** Partial Access: catalyst and offerings on pedestals, a borrowed Excalibur that fades; a wrong rite; a failed rite. */
+    private static void partialAccess(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(2, 1, 4), new BlockPos(4, 1, 6)};
+        net.minecraft.world.item.Item[] items = {com.fatemagecraft.registry.ModItems.AVALON.get(), net.minecraft.world.item.Items.DIAMOND, net.minecraft.world.item.Items.GLOWSTONE_DUST};
+        int[] counts = {1, 4, 4};
+        java.util.function.IntFunction<com.fatemagecraft.eye.RitualPedestalBlockEntity> ped = i ->
+                (com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]));
+        for (int i = 0; i < 3; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ped.apply(i).setItem(new net.minecraft.world.item.ItemStack(items[i], counts[i]));
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR)), "Partial Access: Excalibur");
+        h.assertTrue(magus.getInventory().countItem(com.fatemagecraft.registry.ModItems.BORROWED_EXCALIBUR.get()) == 1, "borrowed");
+        h.assertTrue(ped.apply(1).item().isEmpty() && ped.apply(0).item().is(items[0]), "offerings spent, the catalyst kept");
+
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : magus.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BORROWED_EXCALIBUR.get())) stack = it;
+        stack.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), 0L);
+        stack.getItem().inventoryTick(stack, level, magus, null);
+        h.assertTrue(stack.isEmpty(), "it fades back to its hero when its time is up");
+
+        ped.apply(1).setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 4));
+        h.assertTrue(com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f).isEmpty(), "offerings that match no rite");
+
+        ped.apply(1).setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREEZE_ROD, 4));
+        ped.apply(2).setItem(net.minecraft.world.item.ItemStack.EMPTY);
+        MagusData d = ModAttachments.get(magus);
+        d.setOd(d.odMax());
+        d.setCircuitHeat(0);
+        h.assertTrue(com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0.999f).isEmpty(), "the rite can fail");
+        h.assertTrue(d.circuitHeat() > 0 && ped.apply(1).item().isEmpty(), "the formula turns on the magus, the offerings lost");
         h.succeed();
     }
 }

@@ -70,6 +70,11 @@ public final class ModItems {
     public static final DeferredItem<Item> CU_EARRING = ITEMS.registerSimpleItem("cu_earring", p -> p.stacksTo(1).rarity(Rarity.EPIC));
     /** The axe-sword: a slab of rock from a temple of Heracles, the Einzbern's catalyst. */
     public static final DeferredItem<Item> HERACLES_SLAB = ITEMS.registerSimpleItem("heracles_slab", p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    /** Noble Phantasms borrowed by Spiritual Evocation (Grail War step 4). */
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_EXCALIBUR = ITEMS.registerItem("borrowed_excalibur",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR));
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_INVISIBLE_AIR = ITEMS.registerItem("borrowed_invisible_air",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.INVISIBLE_AIR));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
             BlackKeyItem::new, p -> p.stacksTo(16));
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",

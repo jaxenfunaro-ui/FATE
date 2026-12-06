@@ -49,12 +49,15 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("animation.run");
     private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("animation.attack");
+    private static final RawAnimation NOBLE_PHANTASM = RawAnimation.begin().thenPlay("animation.noble_phantasm");
     /** Ticks a Servant with no Master to supply it lasts, before Independent Action [gap-fill]. */
     public static final int MASTERLESS_TICKS = 60 * 20;
 
     private final AnimatableInstanceCache geo = GeckoLibUtil.createInstanceCache(this);
     private UUID master;
     private int masterless;
+    /** Game times when its Noble Phantasm and Saber's Strike Air are ready again. */
+    public long npReady, airReady;
 
     public ServantEntity(EntityType<? extends ServantEntity> type, Level level) {
         super(type, level);
@@ -135,7 +138,9 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel) || tickCount % 20 != 0) return;
+        if (!(level() instanceof ServerLevel)) return;
+        if (tickCount % 5 == 0) Servants.combatTick(this);
+        if (tickCount % 20 != 0) return;
         if (contracted()) { masterless = 0; return; }
         // No Master to supply it: it lasts a while, Independent Action longer, then returns to the Throne.
         masterless += 20;
@@ -177,7 +182,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<ServantEntity>("main", 4,
                 test -> test.setAndContinue(!test.isMoving() ? IDLE : getDeltaMovement().horizontalDistanceSqr() > 0.02 ? RUN : WALK)));
         controllers.add(new AnimationController<ServantEntity>("action", 0, test -> com.geckolib.animation.object.PlayState.STOP)
-                .triggerableAnim("attack", ATTACK));
+                .triggerableAnim("attack", ATTACK).triggerableAnim("noble_phantasm", NOBLE_PHANTASM));
     }
 
     @Override

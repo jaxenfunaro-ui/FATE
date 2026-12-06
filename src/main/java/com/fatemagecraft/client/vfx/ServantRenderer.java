@@ -17,8 +17,9 @@ import java.util.Map;
 
 /**
  * Servants with GeckoLib: one player-shaped rig and animation set for all of them
- * ({@code geckolib/models|animations/entity/servant}) and a skin per Servant
- * ({@code textures/entity/servant/<kind>.png}); a Servant whose skin is not painted yet wears the base skin.
+ * ({@code geckolib/models|animations/entity/servant}); a Servant may have its own body on those same bones
+ * ({@code geckolib/models/entity/servant_<kind>}) and its own skin ({@code textures/entity/servant/<kind>.png}).
+ * Until they are made it wears the shared body and the base skin.
  */
 public class ServantRenderer extends GeoEntityRenderer<ServantEntity, ServantRenderer.State> {
     public static class State extends LivingEntityRenderState implements GeoRenderState {}
@@ -26,6 +27,7 @@ public class ServantRenderer extends GeoEntityRenderer<ServantEntity, ServantRen
     static final DataTicket<ServantKind> KIND = DataTicket.create("fatemagecraft_servant_kind", ServantKind.class);
     private static final Identifier RIG = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/servant");
     private static final Map<ServantKind, Identifier> SKINS = new EnumMap<>(ServantKind.class);
+    private static final Map<ServantKind, Identifier> RIGS = new EnumMap<>(ServantKind.class);
 
     public ServantRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());
@@ -50,8 +52,17 @@ public class ServantRenderer extends GeoEntityRenderer<ServantEntity, ServantRen
         });
     }
 
+    /** A Servant's own body ({@code entity/servant_<kind>}: the shared bones plus its hair, armour, cloth), or the shared one. */
+    static Identifier rig(ServantKind k) {
+        return RIGS.computeIfAbsent(k, kind -> {
+            Identifier own = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/servant_" + kind.id());
+            return Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID,
+                    "geckolib/models/entity/servant_" + kind.id() + ".geo.json")).isPresent() ? own : RIG;
+        });
+    }
+
     static final class Model extends GeoModel<ServantEntity> {
-        @Override public Identifier getModelResource(GeoRenderState s) { return RIG; }
+        @Override public Identifier getModelResource(GeoRenderState s) { return rig(s.getOrDefaultGeckolibData(KIND, ServantKind.ARTORIA)); }
 
         @Override
         public Identifier getTextureResource(GeoRenderState s) {

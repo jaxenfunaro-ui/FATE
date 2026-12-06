@@ -118,6 +118,7 @@ public final class VfxRenderer {
             switch (e.p().kind()) {
                 case CIRCLE -> circle(event, pose, cam, e, t, pt);
                 case BEAM -> beam(event, pose, cam, camRot, e, t, pt);
+                case HOLY_BEAM -> holyBeam(event, pose, cam, e, t, pt);
                 case SHOCKWAVE -> shockwave(event, pose, cam, camRot, e, t);
                 case FLAME_SIGN -> flameSign(event, pose, cam, camRot, e, t, pt);
                 case DISTORTION -> distortion(event, pose, cam, camRot, e, t, pt);
@@ -167,6 +168,19 @@ public final class VfxRenderer {
         float scroll = t * 0.12f;
         float w = e.p().size() > 0 ? e.p().size() : 1f;
         ribbon(ev, pose, BEAM, from, to, 0.34f * w, scroll, e.p().color(), 0.85f * fade);
+        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, 0xFFFFFFFF, fade);
+    }
+
+    /** Excalibur: a torrent of light in the given colour round a white-hot core, from the caster's sword arm. */
+    private static void holyBeam(SubmitCustomGeometryEvent ev, PoseStack pose, Vec3 cam, Effect e, float t, float pt) {
+        Entity caster = Minecraft.getInstance().level.getEntity(e.p().entity());
+        if (!(caster instanceof LivingEntity living)) return;
+        Vec3 to = e.p().b().subtract(cam);
+        Vec3 from = living.getPosition(pt).add(0, living.getBbHeight() * 0.75, 0).subtract(cam);
+        float fade = 1f - Mth.clamp(t / (e.p().duration() + 1f), 0f, 1f);
+        float w = e.p().size() > 0 ? e.p().size() : 1f;
+        float swell = 0.85f + 0.15f * Mth.sin(t * 0.9f);
+        ribbon(ev, pose, GLOW, from, to, 0.34f * w * swell, 0f, e.p().color(), 0.75f * fade);
         ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, 0xFFFFFFFF, fade);
     }
 

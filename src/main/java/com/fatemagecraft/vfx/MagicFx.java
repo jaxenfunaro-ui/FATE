@@ -117,8 +117,16 @@ public final class MagicFx {
     }
 
     /** A tinted beam; {@code width} scales the Jeweled Sword's ribbon (1 = full width). */
-    public static void beam(ServerPlayer caster, Vec3 end, int ticks, int rgb, float width) {
-        send(caster.level(), caster.position(), new VfxPayload(VfxPayload.Kind.BEAM, caster.getId(), caster.position(),
+    public static void beam(net.minecraft.world.entity.LivingEntity caster, Vec3 end, int ticks, int rgb, float width) {
+        if (!(caster.level() instanceof ServerLevel level)) return;
+        send(level, caster.position(), new VfxPayload(VfxPayload.Kind.BEAM, caster.getId(), caster.position(),
+                end, 0xFF000000 | rgb, width, ticks));
+    }
+
+    /** A holy sword's torrent of light from {@code caster} to {@code end}, {@code width} times the Jeweled Sword's. */
+    public static void holyBeam(net.minecraft.world.entity.LivingEntity caster, Vec3 end, int ticks, int rgb, float width) {
+        if (!(caster.level() instanceof ServerLevel level)) return;
+        send(level, caster.position(), new VfxPayload(VfxPayload.Kind.HOLY_BEAM, caster.getId(), caster.position(),
                 end, 0xFF000000 | rgb, width, ticks));
     }
 

@@ -1,0 +1,52 @@
+package com.fatemagecraft.grail;
+
+import com.fatemagecraft.registry.ModDataComponents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.level.Level;
+
+/**
+ * A Noble Phantasm borrowed by Spiritual Evocation ({@link SpiritualEvocation}): a sword while it lasts, gone
+ * when its time runs out. Excalibur is released once and is spent; Invisible Air's wind can be let loose again
+ * and again (Strike Air, every 3 s). Gap-fills: the swords' strength, the cooldown.
+ */
+public class BorrowedPhantasmItem extends Item {
+    public final NoblePhantasm np;
+
+    public BorrowedPhantasmItem(Properties p, NoblePhantasm np) {
+        super(p.sword(ToolMaterial.NETHERITE, np == NoblePhantasm.EXCALIBUR ? 6f : 4f, -2.4f).stacksTo(1));
+        this.np = np;
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+        ItemStack stack = player.getItemInHand(hand);
+        if (p.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
+        np.release(p, p.getLookAngle(), e -> e == p || e instanceof ServantEntity s && s.master().map(p.getUUID()::equals).orElse(false));
+        if (np == NoblePhantasm.EXCALIBUR) {
+            stack.shrink(1);
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.borrowed_spent", Component.translatable(np.key())).withStyle(ChatFormatting.GOLD));
+        } else p.getCooldowns().addCooldown(stack, 60);
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @org.jspecify.annotations.Nullable EquipmentSlot slot) {
+        Long until = stack.get(ModDataComponents.BORROWED_UNTIL.get());
+        if (until != null && level.getGameTime() < until) return;
+        stack.setCount(0);
+        if (owner instanceof ServerPlayer p)
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.borrowed_gone", Component.translatable(np.key())).withStyle(ChatFormatting.GRAY));
+    }
+}

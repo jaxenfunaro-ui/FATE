@@ -152,6 +152,56 @@ public final class Servants {
         if (e != null) setBond(p, bond(p).withBody(Optional.of(e.getUUID()), e.getHealth()));
     }
 
+    /** Pays {@code cost} from Mana and then Od, all or nothing. */
+    static boolean pay(ServerPlayer p, float cost) {
+        MagusData d = ModAttachments.get(p);
+        if (d.mana() + d.od() < cost) return false;
+        float fromMana = Math.min(d.mana(), cost);
+        d.setMana(d.mana() - fromMana);
+        d.setOd(d.od() - (cost - fromMana));
+        return true;
+    }
+
+    /** Whether {@code e} is the Master's side: the Master or a Servant of theirs. */
+    static java.util.function.Predicate<net.minecraft.world.entity.Entity> side(ServerPlayer p) {
+        return e -> e == p || e instanceof ServantEntity s && s.master().map(p.getUUID()::equals).orElse(false);
+    }
+
+    public static final int NP_COOLDOWN = 60 * 20;
+
+    /**
+     * The Master orders the true name released: the Servant's Noble Phantasm at its foe, or where the Master
+     * looks, the Master paying its magical energy (canon: a Master who cannot supply it, as Shirou could not,
+     * leaves the Servant unable to). Public for tests.
+     */
+    public static boolean releaseNoblePhantasm(ServerPlayer p) {
+        ServantEntity e = body(p);
+        if (e == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_none").withStyle(ChatFormatting.GRAY)); return false; }
+        NoblePhantasm np = NoblePhantasm.primary(e.kind());
+        if (np == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_unknown").withStyle(ChatFormatting.GRAY)); return false; }
+        if (e.level().getGameTime() < e.npReady) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_recovering").withStyle(ChatFormatting.GRAY)); return false; }
+        if (!pay(p, np.cost)) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_energy").withStyle(ChatFormatting.RED)); return false; }
+        net.minecraft.world.entity.LivingEntity foe = e.getTarget();
+        Vec3 dir = foe != null ? foe.getBoundingBox().getCenter().subtract(e.getEyePosition()) : p.getLookAngle();
+        e.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, e.getEyePosition().add(dir));
+        e.triggerAnim("action", "noble_phantasm");
+        np.release(e, dir, side(p));
+        e.npReady = e.level().getGameTime() + NP_COOLDOWN;
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.np_released", Component.translatable(np.key())).withStyle(s -> s.withColor(np.color)));
+        return true;
+    }
+
+    /** Saber in a fight: every so often the wind round her blade is let loose (Strike Air), the Master paying. */
+    public static void combatTick(ServantEntity e) {
+        ServerPlayer m = e.masterPlayer();
+        net.minecraft.world.entity.LivingEntity foe = e.getTarget();
+        if (m == null || foe == null || e.kind() != ServantKind.ARTORIA) return;
+        if (e.level().getGameTime() < e.airReady || e.distanceToSqr(foe) > 36) return;
+        if (!pay(m, NoblePhantasm.INVISIBLE_AIR.cost)) return;
+        NoblePhantasm.INVISIBLE_AIR.release(e, foe.getBoundingBox().getCenter().subtract(e.getEyePosition()), side(m));
+        e.airReady = e.level().getGameTime() + 12 * 20;
+    }
+
     /** A Command Spell's order to the Servant; false if there is no Servant to obey it. */
     static boolean order(ServerPlayer p, CommandSpells.Order order) {
         if (!bond(p).bound()) return false;
