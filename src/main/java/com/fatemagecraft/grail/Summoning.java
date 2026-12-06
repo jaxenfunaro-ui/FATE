@@ -23,7 +23,8 @@ import java.util.Optional;
  * lack a catalyst entirely, then the summoner acts as the catalyst themselves", and a hero of good affinity
  * comes. The Fifth War's catalysts: Avalon (Artoria), Rin's Pendant (EMIYA, whose own is the one Rin spent
  * on him), a jewel earring engraved with Cú Chulainn's rune, and the axe-sword, a slab of rock from a
- * temple of Heracles. Medusa and Medea have no canon catalyst; Sasaki Kojirou is summoned by Medea.
+ * temple of Heracles, and a mirror dug up from a temple in Etruria (Medusa, wiki "Medusa (Rider)": summoning
+ * catalyst). Medea has no canon catalyst; Sasaki Kojirou is summoned by Medea. The mirror's look is a gap-fill.
  * <p>Gap-fills: an awakened magus with open circuits, {@value #OD_SHARE}% of their Od, the three Command
  * Spells appearing at the summoning outside a War, affinity being fixed per magus.
  */
@@ -41,6 +42,7 @@ public final class Summoning {
         if (s.is(ModItems.RINS_PENDANT.get()) || s.is(ModItems.SPENT_PENDANT.get())) return Optional.of(ServantKind.EMIYA);
         if (s.is(ModItems.CU_EARRING.get())) return Optional.of(ServantKind.CU_CHULAINN);
         if (s.is(ModItems.HERACLES_SLAB.get())) return Optional.of(ServantKind.HERACLES);
+        if (s.is(ModItems.ETRURIAN_MIRROR.get())) return Optional.of(ServantKind.MEDUSA);
         return Optional.empty();
     }
 

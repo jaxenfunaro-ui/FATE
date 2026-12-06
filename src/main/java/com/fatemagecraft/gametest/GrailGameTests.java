@@ -37,6 +37,8 @@ public final class GrailGameTests {
         TESTS.register("grail_partial_access_ubw", () -> TestArena.arena(GrailGameTests::partialAccessUbw));
         TESTS.register("grail_lancer", () -> TestArena.arena(GrailGameTests::lancer));
         TESTS.register("grail_partial_access_gae_bolg", () -> TestArena.arena(GrailGameTests::partialAccessGaeBolg));
+        TESTS.register("grail_rider", () -> TestArena.arena(GrailGameTests::rider));
+        TESTS.register("grail_partial_access_bellerophon", () -> TestArena.arena(GrailGameTests::partialAccessBellerophon));
     }
 
     public static void register(IEventBus modBus) {
@@ -354,6 +356,90 @@ public final class GrailGameTests {
         magus.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
         h.assertTrue(magus.getMainHandItem().isEmpty(), "released once, and spent");
         h.assertTrue(golem.isDeadOrDying(), "the heart pierced");
+        h.succeed();
+    }
+
+    /** Bellerophon charges down its line; up close the blindfold comes off and Cybele stones; the chain draws a foe in; Blood Fort drains a crowd. */
+    private static void rider(GameTestHelper h) {
+        ServerPlayer sakura = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(sakura, ServantKind.MEDUSA);
+        ServantEntity rider = Servants.body(sakura);
+        var home = h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 3.5));
+        rider.snapTo(home);
+        LivingEntity a = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 20));
+        LivingEntity b = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(2, 1, 30));
+        a.setNoGravity(true);   // the arena has no floor out there
+        b.setNoGravity(true);
+        rider.setTarget(a);
+        MagusData d = ModAttachments.get(sakura);
+        d.setOd(d.odMax());
+        float before = d.od() + d.mana();
+        h.assertTrue(Servants.releaseNoblePhantasm(sakura), "Bellerophon!");
+        h.assertTrue(Math.abs(before - d.od() - d.mana() - com.fatemagecraft.grail.NoblePhantasm.BELLEROPHON.cost) < 0.01f, "the Master pays");
+        h.assertTrue(a.getHealth() < a.getMaxHealth() && b.getHealth() < b.getMaxHealth(), "the comet strikes all down its line");
+        h.assertTrue(rider.getZ() > home.z + 20, "and carries her with it");
+        h.assertTrue(sakura.getHealth() == sakura.getMaxHealth(), "sparing the Master");
+
+        rider.snapTo(home);
+        rider.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        LivingEntity near = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 6));
+        rider.setTarget(near);
+        d.setOd(d.odMax());
+        Servants.combatTick(rider);
+        h.assertTrue(near.isDeadOrDying(), "the blindfold off, Cybele stones the golem through");
+
+        rider.airReady = 0;
+        LivingEntity far = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 13));
+        far.setNoGravity(true);
+        rider.setTarget(far);
+        Servants.combatTick(rider);
+        h.assertTrue(far.getHealth() < far.getMaxHealth() && far.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "the nail-dagger pierces and the chain binds");
+
+        rider.airReady = 0;
+        java.util.List<LivingEntity> crowd = java.util.List.of(h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 1, 2)),
+                h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(0, 1, 5)), h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(4, 1, 5)));
+        rider.setTarget(crowd.get(0));
+        d.setOd(d.odMax());
+        Servants.combatTick(rider);
+        h.assertTrue(crowd.stream().allMatch(LivingEntity::isDeadOrDying), "Blood Fort Andromeda dissolves them");
+        h.assertTrue(sakura.getHealth() == sakura.getMaxHealth(), "but not her Master");
+        h.succeed();
+    }
+
+    /** Partial Access to Bellerophon on the Etrurian mirror: a borrowed charge of light, released once. */
+    private static void partialAccessBellerophon(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(4, 1, 6), new BlockPos(6, 1, 6), new BlockPos(6, 1, 2)};
+        net.minecraft.world.item.ItemStack[] laid = {new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.ETRURIAN_MIRROR.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 4),
+                new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BLOOD_VIAL.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER, 4)};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]))).setItem(laid[i]);
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(magus);
+        d.setOd(d.odMax());
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.BELLEROPHON)), "Partial Access: Bellerophon");
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : magus.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BORROWED_BELLEROPHON.get())) stack = it;
+        h.assertFalse(stack.isEmpty(), "borrowed");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 9));
+        golem.setNoGravity(true);
+        magus.snapTo(magus.getX(), magus.getY(), magus.getZ(), 0, 0);   // facing the golem
+        double z0 = magus.getZ();
+        magus.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy());
+        stack.setCount(0);
+        magus.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(magus.getMainHandItem().isEmpty(), "released once, and spent");
+        h.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the charge strikes");
+        h.assertTrue(magus.getZ() > z0 + 10, "and carries the magus down its line");
         h.succeed();
     }
 }

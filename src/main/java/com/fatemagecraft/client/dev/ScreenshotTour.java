@@ -1432,6 +1432,64 @@ public final class ScreenshotTour {
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access_gae_bolg"));
+        s.add(new Step(10, () -> onServer(sp -> {   // Rider: Medusa is called in Lancer's place
+            sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(200), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());   // strays from earlier shots
+            com.fatemagecraft.grail.Servants.astralize(sp);
+            sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+            com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.MEDUSA);
+            sp.getInventory().setSelectedSlot(8);
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
+        })));
+        s.add(shot(30, "63_rider"));
+        s.add(new Step(10, () -> {   // three golems down the field, then Bellerophon's charge through them
+            cmd("summon minecraft:iron_golem 1700.5 -60 16.5 {NoAI:1b}");
+            cmd("summon minecraft:iron_golem 1703.5 -60 22.5 {NoAI:1b}");
+            cmd("summon minecraft:iron_golem 1698.5 -60 28.5 {NoAI:1b}");
+            cmd("tp @p 1722.5 -56 12 90 10");   // beside her line, to see the comet cross the field
+        }));
+        s.add(new Step(12, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            var foe = sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(60), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM)
+                    .stream().min(java.util.Comparator.comparingDouble(g -> g.distanceToSqr(1700.5, -60, 16.5))).orElse(null);
+            if (e != null) { e.snapTo(1700.5, -60, -4.5, 0, 0); e.setNoAi(true); e.setTarget(foe); }
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            d.setOd(d.odMax());
+            com.fatemagecraft.grail.Servants.releaseNoblePhantasm(sp);
+        })));
+        s.add(shot(4, "63_bellerophon"));
+        s.add(new Step(10, () -> {   // a crowd round her: Blood Fort Andromeda
+            cmd("kill @e[type=minecraft:iron_golem,distance=..120]");
+            cmd("summon minecraft:iron_golem 1704.5 -60 3.5 {NoAI:1b}");   // the tour is on Peaceful: golems, set on her, stand in for a crowd
+            cmd("summon minecraft:iron_golem 1696.5 -60 4.5 {NoAI:1b}");
+            cmd("summon minecraft:iron_golem 1700.5 -60 8.5 {NoAI:1b}");
+            cmd("tp @p 1700.5 -55 -10 0 25");
+        }));
+        s.add(new Step(12, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            var crowd = sp.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(40), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM);
+            if (e != null) {
+                e.snapTo(1700.5, -60, 3.5, 180, 0); e.setNoAi(true); e.airReady = 0;
+                crowd.forEach(g -> g.setTarget(e));
+                if (!crowd.isEmpty()) e.setTarget(crowd.get(0));
+            }
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            d.setOd(d.odMax());
+            if (e != null) com.fatemagecraft.grail.Servants.combatTick(e);
+        })));
+        s.add(shot(4, "63_blood_fort_andromeda"));
+        s.add(new Step(10, () -> {   // a magus's borrowed Bellerophon
+            cmd("kill @e[type=minecraft:iron_golem,distance=..120]");
+            onServer(sp -> {
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_BELLEROPHON.get());
+                st.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), sp.level().getGameTime() + 6000);
+                sp.getInventory().setItem(2, st);
+            });
+            mc.player.getInventory().setSelectedSlot(2);
+            cmd("tp @p 1700.5 -60 -6 0 0");
+        }));
+        s.add(shot(20, "63_partial_access_bellerophon"));
         s.add(new Step(2, () -> onServer(sp -> {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);

@@ -194,8 +194,10 @@ public final class Servants {
     /**
      * A Servant's own moves in a fight, the Master paying: Saber lets the wind round her blade loose (Strike
      * Air) up close; Archer, at range, looses Caladbolg II from his bow; Lancer, within the spear's reach,
-     * thrusts Gáe Bolg at the heart (canon: cheap enough for seven before he needs more; every 30 s a gap-fill).
-     * Public for tests.
+     * thrusts Gáe Bolg at the heart (canon: cheap enough for seven before he needs more; every 30 s a gap-fill);
+     * Rider raises Blood Fort Andromeda among three foes or more, takes off Breaker Gorgon up close so her Mystic
+     * Eyes see, and beyond that hurls her nail-dagger on its chain ({@link #chainDagger}). Gap-fills: when each
+     * comes, how often. Public for tests.
      */
     public static void combatTick(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
@@ -208,12 +210,41 @@ public final class Servants {
             case ARTORIA -> { if (d2 > 36) return; move = NoblePhantasm.INVISIBLE_AIR; every = 12; }
             case EMIYA -> { if (d2 < 64 || d2 > 48 * 48 || !e.hasLineOfSight(foe)) return; move = NoblePhantasm.CALADBOLG_II; every = 15; }
             case CU_CHULAINN -> { if (d2 > NoblePhantasm.GAE_BOLG_RANGE * NoblePhantasm.GAE_BOLG_RANGE) return; move = NoblePhantasm.GAE_BOLG; every = 30; }
+            case MEDUSA -> {
+                if (e.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, e.getBoundingBox().inflate(NoblePhantasm.BLOOD_FORT_RADIUS),
+                        x -> x == foe || x.isAlive() && !side(m).test(x) && (x instanceof net.minecraft.world.entity.monster.Enemy
+                                || x instanceof net.minecraft.world.entity.Mob mob && (mob.getTarget() == e || mob.getTarget() == m))).size() >= 3) {
+                    move = NoblePhantasm.BLOOD_FORT_ANDROMEDA; every = 120;   // a crowd of foes: the Blood Temple
+                }
+                else if (d2 <= 16) { move = NoblePhantasm.BREAKER_GORGON; every = 20; }
+                else if (d2 <= CHAIN_RANGE * CHAIN_RANGE && e.hasLineOfSight(foe)) { chainDagger(e, foe); e.airReady = e.level().getGameTime() + 5 * 20L; return; }
+                else return;
+            }
             default -> { return; }
         }
         if (!pay(m, move.cost)) return;
         e.play("attack");
         move.release(e, foe.getBoundingBox().getCenter().subtract(e.getEyePosition()), side(m));
         e.airReady = e.level().getGameTime() + every * 20L;
+    }
+
+    public static final double CHAIN_RANGE = 16;
+    public static final float CHAIN_DAMAGE = 6f;
+
+    /**
+     * Rider's weapon, "more likely to be called a nail than a dagger", on a long chain that restrains whom it
+     * pierces; best thrown from a distance (wiki). Not a Noble Phantasm, so the Master pays nothing. It pierces,
+     * binds a moment, and the chain draws the foe in. Gap-fills: its damage, the binding, the pull.
+     */
+    static void chainDagger(ServantEntity e, net.minecraft.world.entity.LivingEntity foe) {
+        e.play("attack");
+        foe.hurtServer((net.minecraft.server.level.ServerLevel) e.level(), e.level().damageSources().mobAttack(e), CHAIN_DAMAGE);
+        foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 3));
+        com.fatemagecraft.magecraft.craft.SignatureCraft.shove(foe, e.position(), -1.4, 0.3);   // the chain draws them in
+        var level = (net.minecraft.server.level.ServerLevel) e.level();
+        MagicFx.stream(level, MagicFx.mote(0x9A9AA8), e.getEyePosition(), foe.getBoundingBox().getCenter(), 3);   // the chain
+        MagicFx.sparks(level, foe.getBoundingBox().getCenter(), 8, 0.2, 0.2, 0.2, 0xD8D8E0);
+        level.playSound(null, foe, net.minecraft.sounds.SoundEvents.CHAIN_HIT, net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 0.8f);
     }
 
     /** A Command Spell's order to the Servant; false if there is no Servant to obey it. */

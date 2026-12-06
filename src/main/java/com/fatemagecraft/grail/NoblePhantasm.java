@@ -39,13 +39,28 @@ import java.util.function.Predicate;
  *   <li><b>Gáe Bolg: Soaring Spear that Strikes with Death</b> (Cú Chulainn; Fate/stay night's "Soul-Snatching
  *       Flying Spear"): B+, Anti-Army, range 5~40, up to 50 targets. Hurled with all his magical energy, it
  *       splits into countless spearheads that pour down and detonate; it cannot be dodged or blocked.</li>
+ *   <li><b>Bellerophon: Bridle of Chivalry</b> (Medusa): A+, Anti-Army, range 2~50, up to 300 targets. The
+ *       golden bridle on Pegasus, called from her own blood: its limits gone, the beast's charge is "a white
+ *       comet" that cuts down all in its path.</li>
+ *   <li><b>Breaker Gorgon: Self-Seal, Dark Temple</b> (Medusa): C-, Anti-Unit, the blindfold that seals her
+ *       Mystic Eyes. Taken off, Cybele (Mystic Eyes of Petrification, A+) sees: those of Mana C or lower are
+ *       petrified unconditionally, those of B by a saving throw, those of A not, but they suffer a rank down
+ *       and a "heavy pressure". It sees all in her field of vision.</li>
+ *   <li><b>Blood Fort Andromeda: Other-Seal, Blood Temple</b> (Medusa): B, Anti-Army, range 10~40, up to 500
+ *       targets. A crimson dome of a bounded field that dissolves those inside without Magic Resistance into
+ *       blood and gives their magical energy to her or her Master; magi and Servants resist it a while.</li>
  * </ul>
  * Gap-fills: every number; Excalibur breaking no blocks; a Servant's Unlimited Blade Works loosing its swords
  * without drawing the marble round the field (a magus's own Reality Marble is {@code projection}'s); the
  * thrust's luck (a Servant's Luck rank, anyone else's luck attribute, a tenth each), its spear damage, its
  * wound lasting {@value #GAE_BOLG_CURSE_TICKS} ticks (canon: until Cú Chulainn dies or the spear is gone) and
  * shown as Severed, Protection enchantments still blunting it; the Soaring Spear landing at once, its blast
- * radius and damage, breaking no blocks.
+ * radius and damage, breaking no blocks; Bellerophon as a straight charge of light along its line that carries
+ * the user to its end, Pegasus unseen (the steed's model is left for the asset audit), its corridor width and
+ * damage; Cybele petrifying all but Servants outright (canon ranks only Servants' Mana), a Mana B Servant's
+ * saving throw at even odds, the heavy pressure as Slowness and Weakness, the gaze's reach and cone; Blood
+ * Fort raised at once (canon: ten days of blood circles before it can be), its radius, the drain's
+ * damage and the share of it that heals the user.
  */
 public enum NoblePhantasm {
     EXCALIBUR(ServantKind.ARTORIA, 120f, 0xFFC428),
@@ -53,7 +68,10 @@ public enum NoblePhantasm {
     UNLIMITED_BLADE_WORKS(ServantKind.EMIYA, 100f, 0xFF8A3A),
     CALADBOLG_II(ServantKind.EMIYA, 20f, 0xC8E0FF),
     GAE_BOLG(ServantKind.CU_CHULAINN, 15f, 0xC8102E),
-    GAE_BOLG_SOARING(ServantKind.CU_CHULAINN, 150f, 0xE0203A);
+    GAE_BOLG_SOARING(ServantKind.CU_CHULAINN, 150f, 0xE0203A),
+    BELLEROPHON(ServantKind.MEDUSA, 160f, 0xF4F8FF),
+    BREAKER_GORGON(ServantKind.MEDUSA, 10f, 0xC8B8F0),
+    BLOOD_FORT_ANDROMEDA(ServantKind.MEDUSA, 120f, 0xB0102A);
 
     public static final double EXCALIBUR_RANGE = 64;
     public static final float EXCALIBUR_DAMAGE = 60f;
@@ -64,6 +82,9 @@ public enum NoblePhantasm {
     public static final double GAE_BOLG_RANGE = 4, SOARING_RANGE = 40, SOARING_RADIUS = 6;
     public static final float GAE_BOLG_DAMAGE = 12f, SOARING_DAMAGE = 40f;
     public static final int SOARING_MAX = 50, GAE_BOLG_CURSE_TICKS = 6000;
+    public static final double BELLEROPHON_RANGE = 50, BELLEROPHON_WIDTH = 3, GAZE_RANGE = 16, BLOOD_FORT_RADIUS = 20;
+    public static final float BELLEROPHON_DAMAGE = 50f, BLOOD_FORT_DAMAGE = 30f, BLOOD_FORT_RESISTED = 4f;
+    public static final int BELLEROPHON_MAX = 300, BLOOD_FORT_MAX = 500, HEAVY_PRESSURE_TICKS = 200;
 
     public final ServantKind owner;
     /** Magical energy the Master pays for the Servant to release it. */
@@ -84,12 +105,24 @@ public enum NoblePhantasm {
             case ARTORIA -> EXCALIBUR;
             case EMIYA -> UNLIMITED_BLADE_WORKS;
             case CU_CHULAINN -> GAE_BOLG_SOARING;
+            case MEDUSA -> BELLEROPHON;
             default -> null;
         };
     }
 
     /** Whether a borrowed one is spent by its release (the great ones are; a sword's own trick is not). */
     public boolean spentOnRelease() { return this != INVISIBLE_AIR; }
+
+    /** Who drinks what Cybele and Blood Fort take: the user if a magus, else a Servant's Master. */
+    private static net.minecraft.server.level.ServerPlayer drinker(LivingEntity user) {
+        return user instanceof net.minecraft.server.level.ServerPlayer p ? p : user instanceof ServantEntity s ? s.masterPlayer() : null;
+    }
+
+    /** "Heavy pressure": every ability a rank down. */
+    private static void heavyPressure(LivingEntity t) {
+        t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, HEAVY_PRESSURE_TICKS, 1));
+        t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, HEAVY_PRESSURE_TICKS, 0));
+    }
 
     /** Whether great luck turns the thrust's fate aside from {@code t}'s heart. */
     static boolean luckSaves(LivingEntity t) {
@@ -224,6 +257,77 @@ public enum NoblePhantasm {
                 MagicFx.shards(level, at.add(0, 0.5, 0), 60, 0.6, color);
                 level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3f, 0.7f);
                 level.playSound(null, user, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 2f, 0.8f);
+            }
+            case BELLEROPHON -> {   // the bridled Pegasus charges: a white comet down the line, the rider carried with it
+                Vec3 eye = user.getEyePosition();
+                var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(look.scale(BELLEROPHON_RANGE)),
+                        net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, user));
+                double reach = hit.getLocation().distanceTo(eye);
+                List<LivingEntity> path = level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, hit.getLocation()).inflate(BELLEROPHON_WIDTH),
+                        e -> e != user && e.isAlive() && !spare.test(e));
+                int struck = 0;
+                for (LivingEntity t : path) {
+                    Vec3 c = t.getBoundingBox().getCenter();
+                    double along = c.subtract(eye).dot(look);
+                    if (along < 0 || along > reach + 1 || eye.add(look.scale(along)).distanceTo(c) > BELLEROPHON_WIDTH) continue;
+                    t.hurtServer(level, level.damageSources().indirectMagic(user, user), BELLEROPHON_DAMAGE);
+                    com.fatemagecraft.magecraft.craft.SignatureCraft.shove(t, eye, 1.8, 0.7);
+                    if (++struck >= BELLEROPHON_MAX) break;
+                }
+                Vec3 end = eye.add(look.scale(Math.max(0, reach - 1.5)));
+                MagicFx.shockwave(level, user.position().add(0, 0.2, 0), 4f, color);
+                for (int k = 1; k <= 10; k++) MagicFx.sparks(level, eye.add(look.scale(reach * k / 10)), 12, 0.8, 0.8, 0.8, color);
+                user.teleportTo(end.x, end.y - user.getEyeHeight(), end.z);
+                user.resetFallDistance();
+                MagicFx.holyBeam(user, eye, 30, color, 8f);   // the comet's trail, from where the rider landed back to where she set out
+                MagicFx.shockwave(level, user.position().add(0, 0.2, 0), 6f, color);
+                level.playSound(null, user, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 2f, 1.2f);
+                level.playSound(null, user, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 2f, 1.6f);
+            }
+            case BREAKER_GORGON -> {   // the blindfold off: Cybele sees
+                var drinker = drinker(user);
+                Vec3 eye = user.getEyePosition();
+                for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(GAZE_RANGE),
+                        e -> e != user && e.isAlive() && !spare.test(e))) {
+                    Vec3 to = t.getEyePosition().subtract(eye);
+                    if (to.length() > GAZE_RANGE || to.normalize().dot(look) < 0.5 || !user.hasLineOfSight(t)) continue;
+                    float mana = t instanceof ServantEntity s ? s.kind().mana.value() : 0;
+                    boolean stone = mana <= 3 || mana < 5 && t.getRandom().nextBoolean();   // B: the saving throw
+                    if (mana >= 4) heavyPressure(t);
+                    if (stone && drinker != null) {
+                        int stages = mana <= 3 ? com.fatemagecraft.eye.EyeService.PETRIFY_STAGES : 1;   // a Servant of B stiffens by degrees
+                        for (int i = 0; i < stages && t.isAlive(); i++) com.fatemagecraft.eye.EyeService.petrify(drinker, level, t);
+                    }
+                    MagicFx.stream(level, MagicFx.mote(color), eye, t.getEyePosition(), 2);
+                }
+                MagicFx.sparks(level, eye.add(look.scale(0.4)), 10, 0.15, 0.08, 0.15, color);   // the square pupils' light
+                level.playSound(null, user, SoundEvents.BASALT_PLACE, SoundSource.HOSTILE, 1.5f, 0.6f);
+            }
+            case BLOOD_FORT_ANDROMEDA -> {   // the crimson dome: those inside dissolve, their energy hers
+                var drinker = drinker(user);
+                Vec3 at = user.position();
+                List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(BLOOD_FORT_RADIUS),
+                        e -> e != user && e.isAlive() && !spare.test(e) && e.position().distanceTo(at) <= BLOOD_FORT_RADIUS);
+                float drunk = 0;
+                for (int i = 0; i < Math.min(inside.size(), BLOOD_FORT_MAX); i++) {
+                    LivingEntity t = inside.get(i);
+                    // a magus or a Servant resists for a while; the rest are drained at once
+                    boolean resists = t instanceof net.minecraft.world.entity.player.Player || t instanceof ServantEntity;
+                    float before = t.getHealth();
+                    t.hurtServer(level, level.damageSources().indirectMagic(user, user), resists ? BLOOD_FORT_RESISTED : BLOOD_FORT_DAMAGE);
+                    drunk += Math.max(0, before - t.getHealth());
+                    MagicFx.stream(level, MagicFx.mote(color), t.getBoundingBox().getCenter(), user.getEyePosition(), 1.5);
+                }
+                user.heal(drunk * 0.25f);
+                if (drinker != null) {
+                    var d = com.fatemagecraft.registry.ModAttachments.get(drinker);
+                    d.setOd(Math.min(d.odMax(), d.od() + drunk * 0.25f));
+                }
+                MagicFx.shockwave(level, at.add(0, 0.2, 0), (float) BLOOD_FORT_RADIUS, color);
+                MagicFx.curse(level, at.add(0, 2, 0), 80, BLOOD_FORT_RADIUS / 3, 0.05);
+                MagicFx.motes(level, at.add(0, BLOOD_FORT_RADIUS / 2, 0), 120, BLOOD_FORT_RADIUS / 2, 0.02, color);
+                level.playSound(null, user, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 3f, 0.5f);
+                level.playSound(null, user, SoundEvents.HONEY_DRINK.value(), SoundSource.HOSTILE, 1.5f, 0.5f);
             }
         }
     }

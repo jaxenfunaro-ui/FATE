@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * A Noble Phantasm borrowed by Spiritual Evocation ({@link SpiritualEvocation}): a sword while it lasts, gone
- * when its time runs out. Excalibur, Unlimited Blade Works and Gáe Bolg are released once and are spent; Invisible Air's wind can be let loose again
+ * when its time runs out. Excalibur, Unlimited Blade Works, Gáe Bolg and Bellerophon are released once and are spent; Invisible Air's wind can be let loose again
  * and again (Strike Air, every 3 s). Gap-fills: the swords' strength, the cooldown.
  */
 public class BorrowedPhantasmItem extends Item {

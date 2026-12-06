@@ -11,7 +11,7 @@ public enum ServantKind {
     ARTORIA(ServantClass.SABER, "B C C B B C", 0xF2D675, "magic_resistance:A", "riding:B"),
     EMIYA(ServantClass.ARCHER, "D C C B E ?", 0xC8302A, "independent_action:B", "magic_resistance:D"),
     CU_CHULAINN(ServantClass.LANCER, "B C A C E B", 0x2A4A9A, "magic_resistance:C"),
-    MEDUSA(ServantClass.RIDER, "C E B B D A+", 0x8A4ABF, "riding:A+", "magic_resistance:B"),
+    MEDUSA(ServantClass.RIDER, "C E B B D A+", 0x8A4ABF, "riding:A+", "magic_resistance:B", "independent_action:C"),
     MEDEA(ServantClass.CASTER, "E D C A+ B C", 0x6A3AAF, "item_construction:A", "territory_creation:A"),
     SASAKI_KOJIROU(ServantClass.ASSASSIN, "C E A+ E A ?", 0x4A5AAF, "presence_concealment:D"),
     HERACLES(ServantClass.BERSERKER, "A+ A A A B A", 0x5A4A3A, "mad_enhancement:B");

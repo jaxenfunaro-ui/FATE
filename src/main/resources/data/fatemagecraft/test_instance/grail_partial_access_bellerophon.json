@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:grail_partial_access_bellerophon",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 1000,
+  "padding": 32
+}

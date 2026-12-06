@@ -42,7 +42,7 @@ EXPECTED = [
     "48_branch_chapter", "48_branch_chapter_reception", "50_matou_house", "50_matou_worm_pit", "51_matou_worms", "52_shadow_tendril", "53_phase12_icons",
     "54_mystic_codes_blocks", "55_mystic_codes_held", "56_mystic_codes_held_2", "57_primeval_battery_bolt", "58_mystic_codes_icons",
     "59_alchemy_creatures", "59_alchemy_held", "59_alchemy_icons",
-    "62_true_magic_items", "62_kaleidostick_held", "62_observation_room", "62_mirror_world", "63_command_spells", "63_command_spells_spent", "63_summoning_circle", "63_summoning", "63_servant", "63_servant_attack", "63_excalibur", "63_partial_access", "63_archer", "63_unlimited_blade_works", "63_partial_access_ubw", "63_lancer", "63_gae_bolg", "63_partial_access_gae_bolg",
+    "62_true_magic_items", "62_kaleidostick_held", "62_observation_room", "62_mirror_world", "63_command_spells", "63_command_spells_spent", "63_summoning_circle", "63_summoning", "63_servant", "63_servant_attack", "63_excalibur", "63_partial_access", "63_archer", "63_unlimited_blade_works", "63_partial_access_ubw", "63_lancer", "63_gae_bolg", "63_partial_access_gae_bolg", "63_rider", "63_bellerophon", "63_blood_fort_andromeda", "63_partial_access_bellerophon",
 ]
 
 

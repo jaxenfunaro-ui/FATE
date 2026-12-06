@@ -186,7 +186,48 @@ def borrowed_gae_bolg() -> Canvas:
     return c
 
 
-ICONS = {"gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def etrurian_mirror() -> Canvas:
+    """The mirror dug up from a temple in Etruria (Medusa's catalyst, wiki "Medusa (Rider)"). Its look is a
+    gap-fill after real Etruscan mirrors: a round hand mirror of bronze on a short tang, green with age at
+    the rim, the polished face still bright."""
+    c = Canvas(32, 32)
+    for (x, y) in c.poly([(14, 21), (18, 21), (17, 30), (15, 30)]):
+        c.set(x, y, mix("#C89A5A", "#6A4A22", (y - 21) / 9))   # the tang
+    for (x, y) in c.mask(lambda d: d.ellipse([5, 2, 27, 23], fill=1)):
+        r = math.hypot(x - 16, y - 12.5) / 11
+        col = mix("#F4E2B0", "#B07A3A", min(1, ((x - 5) + (y - 2)) / 36))   # the polished bronze
+        c.set(x, y, mix(col, "#4A8A6A", 0.7) if r > 0.86 else col)          # verdigris at the rim
+    for (x, y) in c.line((10, 7), (14, 5)) | c.line((11, 10), (17, 6)):
+        c.set(x, y, "#FFF6DA")   # light across the face
+    c.outline("#2A1A0A")
+    c.sparkle(11, 7, "#FFFFFF")
+    return c
+
+
+def borrowed_bellerophon() -> Canvas:
+    """Bellerophon: "a shining golden bridle and whip" (wiki), its rein trailing into the white comet of the
+    charge. The bridle's shape is a gap-fill: a gold headstall loop with its bit rings."""
+    c = Canvas(32, 32)
+    for k in range(14):   # the white comet's tail, fading to the lower left
+        x, y = 4 + k, 28 - k
+        for (px, py) in c.mask(lambda d, x=x, y=y, w=0.6 + k * 0.12: d.ellipse([x - w, y - w, x + w, y + w], fill=1)):
+            c.set(px, py, mix("#7AA8FF", "#FFFFFF", k / 13))
+    for (x, y) in c.poly([(25, 6), (31, 1), (30, 5), (31, 7), (27, 9)]):
+        c.set(x, y, mix("#FFFFFF", "#B8C8E8", (y - 1) / 9))   # a wing feather: Pegasus answering the bridle
+    straps = (c.line((15, 4), (24, 4), width=1) | c.line((15, 4), (12, 16), width=1) | c.line((24, 4), (26, 13), width=1)
+              | c.line((14, 8), (25, 8), width=1) | c.line((12, 13), (26, 12), width=1))
+    for (x, y) in straps:
+        c.set(x, y, mix("#FFF0A0", "#B8862C", y / 16))   # crown, cheeks, browband and noseband
+    for (x, y) in c.mask(lambda d: d.ellipse([10, 15, 15, 20], outline=1, width=1)):
+        c.set(x, y, "#FFE28A")   # the bit ring
+    for (x, y) in c.line((11, 20), (6, 27), width=1):
+        c.set(x, y, "#D8A83A")   # the rein
+    c.outline("#2A1A06")
+    c.sparkle(18, 4, "#FFFFFF")
+    return c
+
+
+ICONS = {"item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:

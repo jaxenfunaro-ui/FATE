@@ -199,6 +199,11 @@
           "type": "minecraft:item",
           "name": "fatemagecraft:heracles_slab",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:etrurian_mirror",
+          "weight": 1
         }
       ]
     }

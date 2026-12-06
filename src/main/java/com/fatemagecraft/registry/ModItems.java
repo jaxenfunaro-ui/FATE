@@ -70,6 +70,7 @@ public final class ModItems {
     public static final DeferredItem<Item> CU_EARRING = ITEMS.registerSimpleItem("cu_earring", p -> p.stacksTo(1).rarity(Rarity.EPIC));
     /** The axe-sword: a slab of rock from a temple of Heracles, the Einzbern's catalyst. */
     public static final DeferredItem<Item> HERACLES_SLAB = ITEMS.registerSimpleItem("heracles_slab", p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> ETRURIAN_MIRROR = ITEMS.registerSimpleItem("etrurian_mirror", p -> p.stacksTo(1).rarity(Rarity.EPIC));
     /** Noble Phantasms borrowed by Spiritual Evocation (Grail War step 4). */
     public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_EXCALIBUR = ITEMS.registerItem("borrowed_excalibur",
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR));
@@ -79,6 +80,8 @@ public final class ModItems {
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.UNLIMITED_BLADE_WORKS));
     public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_GAE_BOLG = ITEMS.registerItem("borrowed_gae_bolg",
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.GAE_BOLG));
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_BELLEROPHON = ITEMS.registerItem("borrowed_bellerophon",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.BELLEROPHON));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
             BlackKeyItem::new, p -> p.stacksTo(16));
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",
@@ -313,7 +316,7 @@ public final class ModItems {
 
     public static List<DeferredItem<?>> all() {
         var list = new java.util.ArrayList<DeferredItem<?>>(List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
-                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, JEWELED_SWORD_KISCHUR, TREASURE_CHEST, MAGICAL_RUBY, MAGICAL_SAPPHIRE, ETHER_CLUMP, AOZAKI_TESTAMENT, JEWELED_SWORD_BLUEPRINTS, SUMMONING_CIRCLE, CU_EARRING, HERACLES_SLAB, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
+                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, JEWELED_SWORD_KISCHUR, TREASURE_CHEST, MAGICAL_RUBY, MAGICAL_SAPPHIRE, ETHER_CLUMP, AOZAKI_TESTAMENT, JEWELED_SWORD_BLUEPRINTS, SUMMONING_CIRCLE, CU_EARRING, HERACLES_SLAB, ETRURIAN_MIRROR, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
                 MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN));
         list.add(RITUAL_PEDESTAL);
         list.add(MYSTIC_EYE_PROJECTOR);
