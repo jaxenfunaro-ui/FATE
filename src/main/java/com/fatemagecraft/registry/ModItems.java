@@ -45,6 +45,10 @@ public final class ModItems {
             AzothDaggerItem::new, p -> p.rarity(Rarity.UNCOMMON));
     public static final DeferredItem<ZelretchJeweledSwordItem> JEWELED_SWORD_ZELRETCH = ITEMS.registerItem("jeweled_sword_zelretch",
             ZelretchJeweledSwordItem::new, p -> p.rarity(Rarity.EPIC));
+    /** The original, Zelretch's own (True Magics step 2); no recipe: it is reached only through the Second Magic's paths. */
+    public static final DeferredItem<com.fatemagecraft.mysticcode.KischurJeweledSwordItem> JEWELED_SWORD_KISCHUR = ITEMS.registerItem("jeweled_sword_kischur",
+            com.fatemagecraft.mysticcode.KischurJeweledSwordItem::new,
+            p -> p.rarity(Rarity.EPIC).component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
             BlackKeyItem::new, p -> p.stacksTo(16));
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",
@@ -271,7 +275,7 @@ public final class ModItems {
 
     public static List<DeferredItem<?>> all() {
         var list = new java.util.ArrayList<DeferredItem<?>>(List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
-                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
+                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, JEWELED_SWORD_KISCHUR, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
                 MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN));
         list.add(RITUAL_PEDESTAL);
         list.add(MYSTIC_EYE_PROJECTOR);

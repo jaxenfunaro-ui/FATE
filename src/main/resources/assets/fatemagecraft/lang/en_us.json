@@ -861,5 +861,7 @@
   "message.fatemagecraft.magic_heir_chosen": "%s has named you heir to %s",
   "message.fatemagecraft.magic_inherited": "%s has passed to you. You are a Magician.",
   "message.fatemagecraft.magic_avalon": "Avalon turns the Magic away",
-  "message.fatemagecraft.counter_force": "The Counter Force answers: the world will not suffer this Magic"
+  "message.fatemagecraft.counter_force": "The Counter Force answers: the world will not suffer this Magic",
+  "item.fatemagecraft.jeweled_sword_kischur": "Jeweled Sword Kischur Zelretch Schweinorg",
+  "item.fatemagecraft.jeweled_sword_kischur.desc": "The original. Hold use to draw endless mana from parallel worlds; its Magician sneaks for the Magic Square."
 }

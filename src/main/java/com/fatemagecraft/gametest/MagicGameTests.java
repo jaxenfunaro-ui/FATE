@@ -5,7 +5,16 @@ import com.fatemagecraft.emiya.Avalon;
 import com.fatemagecraft.magic.MagicService;
 import com.fatemagecraft.magic.Magicians;
 import com.fatemagecraft.magic.TrueMagic;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.mysticcode.KischurJeweledSwordItem;
 import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModItems;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +33,7 @@ public final class MagicGameTests {
 
     static {
         TESTS.register("magic_rules", () -> TestArena.arena(MagicGameTests::rules));
+        TESTS.register("magic_jeweled_sword", () -> TestArena.arena(MagicGameTests::jeweledSword));
     }
 
     public static void register(IEventBus modBus) {
@@ -60,6 +70,46 @@ public final class MagicGameTests {
 
         MagicService.pass(heir);
         h.assertTrue(MagicService.magicians(server).of(TrueMagic.FIFTH).isEmpty(), "with no heir it goes back to the Root");
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        h.succeed();
+    }
+
+    private static float pulse(GameTestHelper h, ServerPlayer p, ItemStack sword, LivingEntity target) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.position().add(0, 1, 0));
+        float before = target.getHealth();
+        sword.getItem().onUseTick(h.getLevel(), p, sword, 72000);
+        return before - target.getHealth();
+    }
+
+    /** The original outdoes Shirou's projection and never wears; its Magician alone fires the Magic Square. */
+    private static void jeweledSword(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        ServerPlayer p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 8));
+        MagusData d = ModAttachments.get(p);
+
+        float replica = pulse(h, p, new ItemStack(ModItems.JEWELED_SWORD_ZELRETCH.get()), golem);
+        golem.setHealth(golem.getMaxHealth());
+        d.setCircuitHeat(0);
+        ItemStack original = new ItemStack(ModItems.JEWELED_SWORD_KISCHUR.get());
+        float real = pulse(h, p, original, golem);
+        h.assertTrue(replica > 0 && Math.abs(real - replica * KischurJeweledSwordItem.POWER) < 0.01f, "the original hits harder: " + replica + " vs " + real);
+        h.assertTrue(original.getDamageValue() == 0, "the original never wears");
+        h.assertTrue(d.circuitHeat() > 0, "a magus who is not its Magician bears the strain");
+
+        golem.setHealth(golem.getMaxHealth());
+        p.setShiftKeyDown(true);
+        h.assertTrue(Math.abs(pulse(h, p, original, golem) - real) < 0.01f, "only the Second's Magician fires the Magic Square");
+        MagicService.grant(p, TrueMagic.SECOND);
+        d.setCircuitHeat(0);
+        golem.setHealth(golem.getMaxHealth());
+        float hp = p.getHealth();
+        float square = pulse(h, p, original, golem);
+        h.assertTrue(Math.abs(square - replica * KischurJeweledSwordItem.SQUARE_POWER) < 0.01f, "the Magic Square: " + square);
+        h.assertTrue(p.getHealth() < hp, "the Counter Force answers the Magic Square");
+        h.assertTrue(d.circuitHeat() == 0, "the Magician bears it without strain");
         server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
         h.succeed();
     }
