@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:smooth_stone",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "fatemagecraft:zodiac_stone",
+    "count": 2
+  }
+}

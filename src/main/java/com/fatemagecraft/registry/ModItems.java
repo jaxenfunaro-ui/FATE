@@ -174,6 +174,9 @@ public final class ModItems {
     public static final DeferredItem<Item> ANIMAL_EYEBALL = ITEMS.registerSimpleItem("animal_eyeball");
     /** Singapore's necromancy (SpiritCrafts.BiteAndCurse): a head with its skull taken out, shrunk, sewn shut. */
     public static final DeferredItem<Item> SHRUNKEN_HEAD = ITEMS.registerSimpleItem("shrunken_head", p -> p.stacksTo(1));
+    /** Astromancy: Flueger's twelve knives, the zodiac engraved on them, and Olga's zodiac-engraved stones. */
+    public static final DeferredItem<Item> ZODIAC_KNIVES = ITEMS.registerSimpleItem("zodiac_knives", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> ZODIAC_STONE = ITEMS.registerSimpleItem("zodiac_stone");
     public static final DeferredItem<Item> BLINDFOLDED_HEAD = ITEMS.registerSimpleItem("blindfolded_head", p -> p.stacksTo(1));
     // ---- Tohsaka Mystic Codes ----
     public static final DeferredItem<com.fatemagecraft.mysticcode.JewelStaffItem> TOKIOMI_STAFF = ITEMS.registerItem("tokiomi_staff",

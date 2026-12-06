@@ -54,6 +54,9 @@ public final class ModEffects {
     /** The heel ward: the next blow aimed at the bearer is stopped. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> HEEL_WARD = EFFECTS.register("heel_ward",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xFF9A3C));
+    /** Turn of Fate (Astromancy): the next blow aimed at the bearer misses. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> TURN_OF_FATE = EFFECTS.register("turn_of_fate",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC8D8FF));
 
     // ---- Mystic Eyes (Phase 8); behaviour in eye.EyeService / eye.EyeEvents ----
     /** Charm, Illusion, Compulsion: the mob cannot fix its attention on a player. */

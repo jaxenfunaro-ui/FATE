@@ -141,6 +141,14 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.necromancy.SpiritCrafts.BiteAndCurse> BITE_AND_CURSE =
             CRAFTS.register("bite_and_curse", com.fatemagecraft.necromancy.SpiritCrafts.BiteAndCurse::new);
 
+    // ---- Astromancy (Departments step 2) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.astromancy.Astromancy.Fortune> FORTUNE =
+            CRAFTS.register("fortune", com.fatemagecraft.astromancy.Astromancy.Fortune::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.astromancy.Astromancy.TurnOfFate> TURN_OF_FATE =
+            CRAFTS.register("turn_of_fate", com.fatemagecraft.astromancy.Astromancy.TurnOfFate::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.astromancy.Astromancy.MeteorShower> METEOR_SHOWER =
+            CRAFTS.register("meteor_shower", com.fatemagecraft.astromancy.Astromancy.MeteorShower::new);
+
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =
             CRAFTS.register("rune_armour", com.fatemagecraft.magecraft.craft.Runes.RuneArmour::new);

@@ -33,7 +33,7 @@ public enum Department {
     ZOOLOGY("Chimera", "Gaiuslink", Faction.ARISTOCRATIC, "familiar_binding", "shape_ist_leben", "crest_worms", "engel_lied"),
     LORE("Brishisan", "Brishisan", Faction.NEUTRAL),
     BOTANY("Yumina", "Archelot", Faction.ARISTOCRATIC, "earthen_bind", "torrent"),
-    ASTROMANCY("Animusphere", "Animusphere", Faction.ARISTOCRATIC),
+    ASTROMANCY("Animusphere", "Animusphere", Faction.ARISTOCRATIC, "fortune", "turn_of_fate", "meteor_shower"),
     CREATION("Valuay", "Valualeta", Faction.DEMOCRATIC, "reinforcement", "projection", "unlimited_blade_works"),
     CURSES("Jigmarie", "Jigmarie", Faction.NEUTRAL, "gandr",
             "raise_corpse", "cobble_the_dead", "psychoscopy", "erase_traces", "plunder_crest", "bite_and_curse"),

@@ -36,7 +36,8 @@ public final class MagecraftEvents {
         }
         if (com.fatemagecraft.magecraft.craft.Runes.blocks(event.getEntity(), event.getSource(), event.getAmount())
                 || com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())
-                || com.fatemagecraft.magecraft.craft.Runes.outsideTheDuel(event.getEntity(), event.getSource())) {   // rune barriers, the heel ward, Ath nGabla
+                || com.fatemagecraft.magecraft.craft.Runes.outsideTheDuel(event.getEntity(), event.getSource())   // rune barriers, the heel ward, Ath nGabla
+                || com.fatemagecraft.astromancy.Astromancy.misses(event.getEntity(), event.getSource())) {   // Turn of Fate
             event.setCanceled(true);
             return;
         }
