@@ -72,6 +72,11 @@ public final class RaisedDead {
         l.add(new Corpse(dead.position(), now, DeathGround.human(dead), dead.getName()));
     }
 
+    /** Lays a body taken up but not used back where it was. */
+    public static void remember(ServerLevel level, Corpse c) {
+        CORPSES.computeIfAbsent(level.dimension(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(c);
+    }
+
     /** The freshest body within reach of {@code at}, taken from the ground, or null. */
     public static @Nullable Corpse take(ServerLevel level, Vec3 at) {
         List<Corpse> l = CORPSES.get(level.dimension());
@@ -82,6 +87,13 @@ public final class RaisedDead {
             if (now - c.at <= FRESH && c.pos.distanceToSqr(at) <= REACH * REACH && (best == null || c.at > best.at)) best = c;
         if (best != null) l.remove(best);
         return best;
+    }
+
+    /** Up to {@code max} fresh bodies within reach of {@code at}, freshest first, taken from the ground. */
+    public static List<Corpse> takeAll(ServerLevel level, Vec3 at, int max) {
+        List<Corpse> out = new ArrayList<>();
+        for (Corpse c; out.size() < max && (c = take(level, at)) != null; ) out.add(c);
+        return out;
     }
 
     // ---- the raised -------------------------------------------------------------------------
@@ -106,20 +118,27 @@ public final class RaisedDead {
 
     /** Raises {@code corpse} as a zombie; it serves {@code master} unless {@code rampant}. */
     public static @Nullable Mob raise(ServerLevel level, Corpse corpse, @Nullable ServerPlayer master, float mystery, boolean rampant) {
+        return rise(level, corpse.pos, master, rampant, 20.0 * mystery, 3.0 * mystery,
+                corpse.human ? Component.translatable("entity.fatemagecraft.raised_corpse_of", corpse.name) : null);
+    }
+
+    /** A zombie of the dead at {@code pos}, for good; it serves {@code master} unless {@code rampant}. */
+    public static @Nullable Mob rise(ServerLevel level, Vec3 pos, @Nullable ServerPlayer master, boolean rampant,
+                                     double health, double attack, @Nullable Component name) {
         Mob z = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.MOB_SUMMONED);
         if (z == null) return null;
-        z.snapTo(corpse.pos.x, corpse.pos.y, corpse.pos.z, level.getRandom().nextFloat() * 360f, 0f);
-        z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20.0 * mystery);
-        z.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0 * mystery);
+        z.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360f, 0f);
+        z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+        z.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(attack);
         z.setHealth(z.getMaxHealth());
         z.setPersistenceRequired();
         z.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
-        if (corpse.human) z.setCustomName(Component.translatable("entity.fatemagecraft.raised_corpse_of", corpse.name));
+        if (name != null) z.setCustomName(name);
         if (!rampant && master != null) z.getPersistentData().putString(OWNER, master.getUUID().toString());
         level.addFreshEntity(z);
-        MagicFx.puff(level, net.minecraft.core.particles.ParticleTypes.SOUL, corpse.pos.add(0, 0.5, 0), 12, 0.4, 0.02);
-        MagicFx.shockwave(level, corpse.pos.add(0, 0.05, 0), 1.5f, 0x6A8A5A);
-        level.playSound(null, corpse.pos.x, corpse.pos.y, corpse.pos.z, SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.HOSTILE, 0.6f, 0.6f);
+        MagicFx.puff(level, net.minecraft.core.particles.ParticleTypes.SOUL, pos.add(0, 0.5, 0), 12, 0.4, 0.02);
+        MagicFx.shockwave(level, pos.add(0, 0.05, 0), 1.5f, 0x6A8A5A);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.HOSTILE, 0.6f, 0.6f);
         return z;
     }
 

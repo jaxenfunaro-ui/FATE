@@ -22,6 +22,7 @@ public final class NecromancyGameTests {
     static {
         TESTS.register("necromancy_death_ground", () -> TestArena.arena(NecromancyGameTests::deathGround));
         TESTS.register("necromancy_raise_corpse", () -> TestArena.arena(NecromancyGameTests::raiseCorpse));
+        TESTS.register("necromancy_cobbled_monster", () -> TestArena.arena(NecromancyGameTests::cobbledMonster));
     }
 
     public static void register(IEventBus modBus) {
@@ -82,6 +83,40 @@ public final class NecromancyGameTests {
                 net.minecraft.network.chat.Component.literal("x")), p, 1f, true);
         h.assertTrue(rampant != null && RaisedDead.owner(rampant) == null, "a rampaging corpse answers to no one");
         h.assertTrue(RaisedDead.rampageChance(2f) == 0f && RaisedDead.rampageChance(0.5f) > 0.25f, "weak castings rampage");
+        h.succeed();
+    }
+
+    private static void cobbledMonster(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var d = com.fatemagecraft.registry.ModAttachments.get(p);
+        var level = h.getLevel();
+        var craft = com.fatemagecraft.registry.ModMagecraft.COBBLE_THE_DEAD.get();
+        p.getInventory().clearContent();
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MAGUS_HEART.get()));
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MAGUS_FINGER.get(), 6));
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE, 4));
+        h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 3)).kill(level);
+        h.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(4, 1, 2)).kill(level);
+
+        craft.perform(p, level, d, 2f);
+        h.assertTrue(RaisedDead.raisedBy(p).isEmpty(), "only on a drawn circle");
+        h.setBlock(new BlockPos(2, 1, 2), com.fatemagecraft.registry.ModBlocks.BONE_CHALK_CIRCLE.get().defaultBlockState());
+        craft.perform(p, level, d, 2f);
+        var raised = RaisedDead.raisedBy(p);
+        h.assertTrue(raised.size() == 1, "the bodies are sewn into one that serves its maker");
+        var m = raised.get(0);
+        var parts = new com.fatemagecraft.necromancy.CobbledMonster.Parts(2, 1, 0, 1, 4, 4, 0);
+        float mystery = 2f * DeathGround.mysteryFactor(level, com.fatemagecraft.eye.EyeRitual.circleUnder(p));   // the two deaths drench the ground a little
+        h.assertTrue(Math.abs(m.getMaxHealth() - parts.health(mystery)) < 1e-2 && parts.health(2f) > 150, "a magus's heart and a human body make it hulk");
+        h.assertTrue(m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == 4, "bones for a hide");
+        h.assertTrue(m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) > 1.2, "and it stands taller than a man");
+        int fingers = 0;
+        for (var s : p.getInventory()) if (s.is(com.fatemagecraft.registry.ModItems.MAGUS_FINGER.get())) fingers += s.getCount();
+        h.assertTrue(fingers == 2, "four fingers are sewn in, the rest kept");
+
+        h.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(4, 1, 2)).kill(level);
+        craft.perform(p, level, d, 2f);
+        h.assertTrue(RaisedDead.raisedBy(p).size() == 1, "one body is not enough");
         h.succeed();
     }
 }
