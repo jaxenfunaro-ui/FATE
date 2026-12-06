@@ -114,6 +114,7 @@ public final class ModGameTests {
         TESTS.register("workshop_age", () -> arena(ModGameTests::workshopAge));
         TESTS.register("workshop_cut_off", () -> arena(ModGameTests::workshopCutOff));
         TESTS.register("workshop_inheritance", () -> arena(ModGameTests::workshopInheritance));
+        TESTS.register("workshop_earth_heavens", () -> arena(ModGameTests::workshopEarthHeavens));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
         TESTS.register("origin_craft_gate", () -> arena(ModGameTests::originCraftGate));
@@ -929,6 +930,40 @@ public final class ModGameTests {
             h.assertTrue(!WorkshopService.cutOff(h.getLevel(), in, out, owner.getUUID()), "its owner's own get through");
             WorkshopService.invite(owner, stranger, true);
             h.assertTrue(com.fatemagecraft.witchcraft.GoblinNest.send(stranger, outside, "hello"), "and an invited guest's");
+        }).thenSucceed();
+    }
+
+    /** A buried Workshop draws on the Earth, a high open-sky one on the Heavens, a surface one on neither. */
+    private static void workshopEarthHeavens(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        BlockPos high = new BlockPos(ws.getBlockPos().getX(), WorkshopBlockEntity.HEAVENS_Y + 20, ws.getBlockPos().getZ());
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            h.assertTrue(ws.kind() == WorkshopBlockEntity.Kind.NEITHER, "a surface Workshop is neither: " + ws.kind());
+            float od = WorkshopService.odRegenMultiplier(owner);
+            float iCost = PranaService.costMultiplier(intruder), iMys = WorkshopService.mysteryFactor(intruder);
+            h.assertTrue(WorkshopService.astromancyFactor(owner) == 1f, "no star bonus on the surface");
+            // bury it: a pillar of stone over the core puts it well under the surface
+            for (int y = 1; y <= WorkshopBlockEntity.EARTH_DEPTH + 2; y++) h.setBlock(rel.above(y), net.minecraft.world.level.block.Blocks.STONE);
+            ws.classify();
+            h.assertTrue(ws.kind() == WorkshopBlockEntity.Kind.EARTH, "a buried Workshop draws on the Earth: " + ws.kind());
+            h.assertTrue(WorkshopService.odRegenMultiplier(owner) > od, "Od regenerates faster");
+            h.assertTrue(PranaService.costMultiplier(intruder) > iCost && WorkshopService.mysteryFactor(intruder) < iMys, "the land weighs harder on intruders");
+            for (int y = 1; y <= WorkshopBlockEntity.EARTH_DEPTH + 2; y++) h.setBlock(rel.above(y), net.minecraft.world.level.block.Blocks.AIR);
+            h.getLevel().setBlockAndUpdate(high, ModBlocks.WORKSHOP_CORE.get().defaultBlockState());
+        }).thenExecuteAfter(2, () -> {
+            var top = (WorkshopBlockEntity) h.getLevel().getBlockEntity(high);
+            WorkshopService.claim(owner, top);
+            owner.snapTo(high.getX() + 0.5, high.getY() + 1, high.getZ() + 0.5, 0, 0);
+            WorkshopService.refresh(owner);
+            h.assertTrue(top.kind() == WorkshopBlockEntity.Kind.HEAVENS, "a high open-sky Workshop draws on the Heavens: " + top.kind());
+            h.assertTrue(WorkshopService.densityBonus(owner) >= WorkshopService.DENSITY_BONUS + WorkshopService.HEAVENS_DENSITY, "more ambient Mana");
+            h.assertTrue(WorkshopService.astromancyFactor(owner) > 1f, "the stars answer more strongly");
+            h.getLevel().removeBlock(high, false);
         }).thenSucceed();
     }
 

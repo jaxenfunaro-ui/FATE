@@ -140,7 +140,8 @@ public final class Astromancy {
         int helpers = 0;
         for (ServerPlayer p : level.players())
             if (p != caster && p.distanceToSqr(caster) <= 64 && ModAttachments.get(p).circuitsActive()) helpers++;
-        return mystery * (level.isDarkOutside() ? NIGHT : 1f) * (1f + HELPER * helpers);
+        return mystery * (level.isDarkOutside() ? NIGHT : 1f) * (1f + HELPER * helpers)
+                * com.fatemagecraft.field.WorkshopService.astromancyFactor(caster);
     }
 
     /** A meteor falling: where it lands, when, how hard, and who called it. */

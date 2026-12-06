@@ -40,6 +40,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * Within a historical Workshop ({@link WorkshopBlockEntity#isHistorical()}) magical communication
  * cannot cross its walls: Lord El-Melloi II Case Files vol.2, "any magical means of communication
  * would naturally be cut off within a historical Workshop". See {@link #cutOff}.
+ * Earth or Heavens ({@link WorkshopBlockEntity.Kind}): a Workshop deep underground regenerates Od a
+ * further ×+{@value #EARTH_OD_REGEN} and weighs harder on intruders (×+{@value #EARTH_INTRUDER_COST}
+ * prana, ×−{@value #EARTH_INTRUDER_MYSTERY} Mystery: the land itself is theirs); one at a great height
+ * draws +{@value #HEAVENS_DENSITY} ambient Mana and makes its owner's Astromancy ×{@value #HEAVENS_ASTROMANCY}
+ * ({@link com.fatemagecraft.astromancy.Astromancy#strength}). Gap-fill: canon names only the two
+ * powers, not what each gives; these bonuses and numbers are ours.
  * Whether a player is in their Workshop is re-checked every second (with the Mana sample) and
  * cached here, so the per-tick hooks stay cheap.
  */
@@ -52,6 +58,9 @@ public final class WorkshopService {
     public static final float COST = 0.85f;
     public static final float INTRUDER_COST = 1.5f;
     public static final float INTRUDER_MYSTERY = 0.6f;
+    /** Earth / Heavens bonuses (gap-fill). */
+    public static final float EARTH_OD_REGEN = 0.5f, EARTH_INTRUDER_COST = 0.25f, EARTH_INTRUDER_MYSTERY = 0.1f,
+            HEAVENS_DENSITY = 0.2f, HEAVENS_ASTROMANCY = 1.25f;
     /** Added per age tier (gap-fill). */
     public static final float TIER_DENSITY = 0.05f, TIER_OD_REGEN = 0.1f, TIER_COST = 0.03f,
             TIER_INTRUDER_COST = 0.1f, TIER_INTRUDER_MYSTERY = 0.05f;
@@ -113,6 +122,9 @@ public final class WorkshopService {
         player.sendSystemMessage(Component.translatable(be.onSpiritualGround()
                 ? "message.fatemagecraft.workshop_claimed_ley" : "message.fatemagecraft.workshop_claimed")
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        if (be.kind() != WorkshopBlockEntity.Kind.NEITHER)
+            player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_claimed_" + be.kind().name().toLowerCase(java.util.Locale.ROOT))
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
         refresh(player);
     }
 
@@ -127,7 +139,8 @@ public final class WorkshopService {
         player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_status", be.ownerName(),
                 Component.translatable(be.onSpiritualGround() ? "field.fatemagecraft.spiritual_ground" : "field.fatemagecraft.ordinary_ground"),
                 Math.round(be.leyline() * 100), Component.translatable("field.fatemagecraft.workshop_age_" + be.tier()),
-                be.age() / WorkshopBlockEntity.DAY, fields).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                be.age() / WorkshopBlockEntity.DAY, fields,
+                Component.translatable("field.fatemagecraft.workshop_kind_" + be.kind().name().toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
     /** Re-checks whether {@code player} stands in their own Workshop; announces entering and leaving. */
@@ -179,7 +192,7 @@ public final class WorkshopService {
     /** Read where a chant's Mystery is made ({@code AriaChant#castNow}). */
     public static float mysteryFactor(Player player) {
         WorkshopBlockEntity w = intruding(player);
-        return w != null ? INTRUDER_MYSTERY - TIER_INTRUDER_MYSTERY * w.tier() : 1f;
+        return w != null ? INTRUDER_MYSTERY - TIER_INTRUDER_MYSTERY * w.tier() - (earth(w) ? EARTH_INTRUDER_MYSTERY : 0f) : 1f;
     }
 
     public static @Nullable WorkshopBlockEntity inside(Player player) {
@@ -189,17 +202,27 @@ public final class WorkshopService {
 
     public static float densityBonus(Player player) {
         WorkshopBlockEntity w = inside(player);
-        return w == null ? 0f : DENSITY_BONUS + TIER_DENSITY * w.tier() + (w.onSpiritualGround() ? SPIRITUAL_BONUS : 0f);
+        return w == null ? 0f : DENSITY_BONUS + TIER_DENSITY * w.tier() + (w.onSpiritualGround() ? SPIRITUAL_BONUS : 0f)
+                + (w.kind() == WorkshopBlockEntity.Kind.HEAVENS ? HEAVENS_DENSITY : 0f);
     }
 
     public static float odRegenMultiplier(Player player) {
         WorkshopBlockEntity w = inside(player);
-        return w != null ? OD_REGEN + TIER_OD_REGEN * w.tier() : 1f;
+        return w != null ? OD_REGEN + TIER_OD_REGEN * w.tier() + (earth(w) ? EARTH_OD_REGEN : 0f) : 1f;
     }
 
     public static float costMultiplier(Player player) {
         WorkshopBlockEntity w = inside(player), x = w == null ? intruding(player) : null;
-        return w != null ? COST - TIER_COST * w.tier() : x != null ? INTRUDER_COST + TIER_INTRUDER_COST * x.tier() : 1f;
+        return w != null ? COST - TIER_COST * w.tier()
+                : x != null ? INTRUDER_COST + TIER_INTRUDER_COST * x.tier() + (earth(x) ? EARTH_INTRUDER_COST : 0f) : 1f;
+    }
+
+    private static boolean earth(WorkshopBlockEntity w) { return w.kind() == WorkshopBlockEntity.Kind.EARTH; }
+
+    /** Astromancy multiplier: ×{@value #HEAVENS_ASTROMANCY} in one's own Workshop of the Heavens. */
+    public static float astromancyFactor(Player player) {
+        WorkshopBlockEntity w = inside(player);
+        return w != null && w.kind() == WorkshopBlockEntity.Kind.HEAVENS ? HEAVENS_ASTROMANCY : 1f;
     }
 
     /**

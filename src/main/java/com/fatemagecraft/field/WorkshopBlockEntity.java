@@ -36,6 +36,10 @@ import java.util.UUID;
  * chunk is unloaded too) and passes to an heir with the Crest; abandoning it loses it. Gap-fills:
  * the tiers and their thresholds ({@link #TIER_DAYS}, in Minecraft days), and what a tier raises
  * (see {@link WorkshopService}).
+ *
+ * <p>Earth or Heavens. Lord El-Melloi II Case Files vol.2: "Many magi prefer to have their Magical
+ * Workshops either underground or at the highest possible point. It is a difference on whether you
+ * want to channel the power of the Earth or the power of the Heavens." See {@link Kind}.
  */
 public class WorkshopBlockEntity extends BlockEntity {
     public static final int RADIUS = 16;
@@ -46,7 +50,19 @@ public class WorkshopBlockEntity extends BlockEntity {
     /** Days old at which a Workshop becomes new, established, old, historical (gap-fill). */
     public static final long[] TIER_DAYS = {0, 3, 10, 30};
 
+    /**
+     * Where the core draws from. Gap-fills: EARTH is {@value #EARTH_DEPTH}+ blocks under the surface
+     * at its column (the topmost solid block), or anywhere in Albion (canon: "traditionally the power of
+     * Earth was strong" in England, "even the Clock Tower holds a plethora of underground Magical
+     * Workshops"); HEAVENS is at Y {@value #HEAVENS_Y} or higher with nothing solid above (the Iselma family
+     * Workshop tops the Tower of the Moon); anything else is NEITHER.
+     */
+    public enum Kind { NEITHER, EARTH, HEAVENS }
+    public static final int EARTH_DEPTH = 12, HEAVENS_Y = 150;
+
     private @Nullable UUID owner;
+    /** Recomputed on claim and every 2 s while owned; not saved. */
+    private Kind kind = Kind.NEITHER;
     private String ownerName = "";
     /** Guests the owner invited in; the Workshop does not turn against them. */
     private final Set<UUID> invited = new HashSet<>();
@@ -64,6 +80,7 @@ public class WorkshopBlockEntity extends BlockEntity {
         owner = player.getUUID();
         ownerName = player.getName().getString();
         claimedAt = level.getGameTime();
+        classify();
         setChanged();
     }
 
@@ -120,6 +137,18 @@ public class WorkshopBlockEntity extends BlockEntity {
         return level instanceof ServerLevel sl ? ManaDensity.leyline(sl.getSeed(), getBlockPos().getX(), getBlockPos().getZ()) : 0f;
     }
 
+    public Kind kind() { return kind; }
+
+    /** Re-reads where the core stands (on claim and on the slow tick, never per cast). */
+    public void classify() {
+        BlockPos p = getBlockPos();
+        if (level == null) { kind = Kind.NEITHER; return; }
+        // the heightmap, not sky light: it follows block changes at once
+        int above = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) - p.getY();
+        kind = level.dimension() == com.fatemagecraft.association.AlbionTomb.LEVEL || above > EARTH_DEPTH ? Kind.EARTH
+                : p.getY() >= HEAVENS_Y && above <= 1 ? Kind.HEAVENS : Kind.NEITHER;
+    }
+
     public boolean onSpiritualGround() {
         return leyline() >= SPIRITUAL_GROUND;
     }
@@ -127,6 +156,7 @@ public class WorkshopBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, WorkshopBlockEntity be) {
         if (!(level instanceof ServerLevel sl) || level.getGameTime() % 40 != 0 || be.owner == null) return;
         if (!be.isActive()) { be.abandon(); return; }
+        be.classify();
         Vec3 top = Vec3.atCenterOf(pos).add(0, 0.9, 0);
         MagicFx.glyphs(sl, top, 2, 0.3, be.onSpiritualGround() ? 0x3BE8A0 : 0xE7C15C);
     }
