@@ -225,7 +225,9 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         inside.addAll(now);
         if (first != null && sl.getGameTime() - lastAlarm >= ALARM_COOLDOWN) {
             lastAlarm = sl.getGameTime();
-            notifyOwner(sl, Component.translatable("message.fatemagecraft.field_alarm", first.getDisplayName(), where())
+            ServerPlayer o = owner == null ? null : sl.getServer().getPlayerList().getPlayer(owner);
+            // the bell still rings here; only the report to an owner across a historical Workshop's walls is lost
+            if (o == null || !WorkshopService.cutOff(sl, getBlockPos(), o.level(), o.blockPosition(), owner)) notifyOwner(sl, Component.translatable("message.fatemagecraft.field_alarm", first.getDisplayName(), where())
                     .withStyle(ChatFormatting.GOLD), true);
             MagicFx.shockwave(sl, c.add(0, -0.4, 0), r, BoundedFieldMode.ALARM.color);
         }

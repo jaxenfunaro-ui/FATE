@@ -211,6 +211,7 @@
   "message.fatemagecraft.workshop_leave": "You leave your Workshop.",
   "message.fatemagecraft.workshop_intrude": "Another magus's Workshop: the very land and air are against you.",
   "message.fatemagecraft.workshop_intrude_leave": "You leave the hostile Workshop behind.",
+  "message.fatemagecraft.workshop_cut_off": "The walls of a historical Workshop cut the message off.",
   "message.fatemagecraft.workshop_none": "You have no Workshop to invite anyone into.",
   "message.fatemagecraft.workshop_invited": "%s is now a guest in your Workshop.",
   "message.fatemagecraft.workshop_uninvited": "%s is no longer welcome in your Workshop.",

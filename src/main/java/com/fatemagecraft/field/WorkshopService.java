@@ -37,6 +37,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code /magus workshop invite <player>}.
  * Each age tier ({@link WorkshopBlockEntity#tier()}) adds a little to all of these, both ways
  * (gap-fill: canon only says a Workshop is built over "years, decades, generations").
+ * Within a historical Workshop ({@link WorkshopBlockEntity#isHistorical()}) magical communication
+ * cannot cross its walls: Lord El-Melloi II Case Files vol.2, "any magical means of communication
+ * would naturally be cut off within a historical Workshop". See {@link #cutOff}.
  * Whether a player is in their Workshop is re-checked every second (with the Mana sample) and
  * cached here, so the per-tick hooks stay cheap.
  */
@@ -197,6 +200,36 @@ public final class WorkshopService {
     public static float costMultiplier(Player player) {
         WorkshopBlockEntity w = inside(player), x = w == null ? intruding(player) : null;
         return w != null ? COST - TIER_COST * w.tier() : x != null ? INTRUDER_COST + TIER_INTRUDER_COST * x.tier() : 1f;
+    }
+
+    /**
+     * True when a magical message from {@code a} to {@code b} would cross the walls of a historical
+     * Workshop: one end inside it and the other outside (or in another world). Used by familiar
+     * senses, Bounded Field alarms and the Goblin Nest; public so the Grail War's Master–Servant
+     * link can call it too. Gap-fills: which means count (the mod's magical messages, not chat);
+     * that the Workshop's owner and invited guests are not cut off; and that only a Workshop still
+     * claimed ({@link WorkshopBlockEntity#isActive()}) cuts anything off.
+     */
+    public static boolean cutOff(net.minecraft.world.level.Level la, net.minecraft.core.BlockPos a,
+                                 net.minecraft.world.level.Level lb, net.minecraft.core.BlockPos b, @Nullable UUID sender) {
+        return walls(la, a, lb, b, sender) || la != lb && walls(lb, b, la, a, sender);
+    }
+
+    public static boolean cutOff(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos a, net.minecraft.core.BlockPos b, @Nullable UUID sender) {
+        return cutOff(level, a, level, b, sender);
+    }
+
+    private static boolean walls(net.minecraft.world.level.Level l, net.minecraft.core.BlockPos p,
+                                 net.minecraft.world.level.Level other, net.minecraft.core.BlockPos q, @Nullable UUID sender) {
+        for (WorkshopBlockEntity w : FieldRegistry.workshops(l))
+            if (!w.isRemoved() && w.contains(p) != (l == other && w.contains(q)) && w.isHistorical() && w.isActive()
+                    && (sender == null || !sender.equals(w.owner()) && !w.invited(sender))) return true;
+        return false;
+    }
+
+    /** The sender learns the Workshop's walls cut their message off. */
+    public static void tellCutOff(ServerPlayer sender) {
+        sender.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_cut_off").withStyle(ChatFormatting.DARK_PURPLE), true);
     }
 
     public static void forget(Player player) {

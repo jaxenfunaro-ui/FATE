@@ -59,6 +59,10 @@ public final class GoblinNest {
             from.sendSystemMessage(Component.translatable("message.fatemagecraft.goblin_nest_none").withStyle(ChatFormatting.GRAY), true);
             return false;
         }
+        if (com.fatemagecraft.field.WorkshopService.cutOff(from.level(), from.blockPosition(), to.level(), to.blockPosition(), from.getUUID())) {
+            com.fatemagecraft.field.WorkshopService.tellCutOff(from);
+            return false;
+        }
         to.sendSystemMessage(Component.translatable("message.fatemagecraft.goblin_nest_message", from.getName(), message,
                 from.getBlockX(), from.getBlockY(), from.getBlockZ(), from.level().dimension().identifier().toString())
                 .withStyle(ChatFormatting.GREEN));

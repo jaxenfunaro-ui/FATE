@@ -112,6 +112,7 @@ public final class ModGameTests {
         TESTS.register("workshop_bonus", () -> arena(ModGameTests::workshopBonus));
         TESTS.register("workshop_intruder", () -> arena(ModGameTests::workshopIntruder));
         TESTS.register("workshop_age", () -> arena(ModGameTests::workshopAge));
+        TESTS.register("workshop_cut_off", () -> arena(ModGameTests::workshopCutOff));
         TESTS.register("workshop_inheritance", () -> arena(ModGameTests::workshopInheritance));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
@@ -903,6 +904,31 @@ public final class ModGameTests {
             h.assertTrue(ws.saveWithoutMetadata(h.getLevel().registryAccess()).contains("claimed_at"), "its age is saved");
             ws.abandon();
             h.assertTrue(ws.age() == 0, "abandoned, the age is lost");
+        }).thenSucceed();
+    }
+
+    /** Magical messages cannot cross a historical Workshop's walls; a young one's, or its owner's and guests', get through. */
+    private static void workshopCutOff(GameTestHelper h) {
+        ServerPlayer owner = magus(h), stranger = magus(h), outside = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        BlockPos in = ws.getBlockPos().above(), out = in.east(WorkshopBlockEntity.RADIUS + 4);
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            stranger.snapTo(in.getX() + 0.5, in.getY(), in.getZ() + 0.5, 0, 0);
+            outside.snapTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 0, 0);
+            new com.fatemagecraft.witchcraft.GoblinNest.Ward().perform(stranger, h.getLevel(), ModAttachments.get(stranger), 1f);
+            h.assertTrue(!WorkshopService.cutOff(h.getLevel(), in, out, stranger.getUUID()), "a young Workshop cuts nothing off");
+            h.assertTrue(com.fatemagecraft.witchcraft.GoblinNest.send(stranger, outside, "hello"), "the goblin gets out of a young Workshop");
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[3] * WorkshopBlockEntity.DAY);
+            h.assertTrue(WorkshopService.cutOff(h.getLevel(), in, out, stranger.getUUID())
+                    && WorkshopService.cutOff(h.getLevel(), out, in, stranger.getUUID()), "a historical Workshop cuts it off, both ways");
+            h.assertTrue(!WorkshopService.cutOff(h.getLevel(), in, in.east(3), stranger.getUUID()), "within the walls it gets through");
+            h.assertTrue(!com.fatemagecraft.witchcraft.GoblinNest.send(stranger, outside, "hello"), "the goblin is stopped at the walls");
+            h.assertTrue(!WorkshopService.cutOff(h.getLevel(), in, out, owner.getUUID()), "its owner's own get through");
+            WorkshopService.invite(owner, stranger, true);
+            h.assertTrue(com.fatemagecraft.witchcraft.GoblinNest.send(stranger, outside, "hello"), "and an invited guest's");
         }).thenSucceed();
     }
 
