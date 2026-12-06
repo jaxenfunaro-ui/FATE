@@ -49,6 +49,11 @@ public final class ModBlocks {
             "ritual_pedestal", com.fatemagecraft.eye.RitualPedestalBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).noOcclusion());
 
+    /** The summoning circle (Grail War step 3), drawn on the ground: no collision, broken like a carpet. */
+    public static final DeferredBlock<com.fatemagecraft.grail.SummoningCircleBlock> SUMMONING_CIRCLE = BLOCKS.registerBlock(
+            "summoning_circle", com.fatemagecraft.grail.SummoningCircleBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CARPET.white()).noCollision().noOcclusion().lightLevel(s -> 7));
+
     /** The Rail Zeppelin's Mystic Eye Projector, in the main car Rircapello. */
     public static final DeferredBlock<com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock> MYSTIC_EYE_PROJECTOR = BLOCKS.registerBlock(
             "mystic_eye_projector", com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock::new,

@@ -189,6 +189,16 @@
               ]
             }
           }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:cu_earring",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:heracles_slab",
+          "weight": 1
         }
       ]
     }

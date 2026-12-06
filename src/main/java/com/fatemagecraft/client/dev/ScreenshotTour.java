@@ -1267,8 +1267,17 @@ public final class ScreenshotTour {
         s.add(shot(20, "63_command_spells"));
         s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.grail.CommandSpells.spend(sp, com.fatemagecraft.grail.CommandSpells.Order.PRANA))));
         s.add(shot(20, "63_command_spells_spent"));
-        s.add(new Step(10, () -> onServer(sp -> {   // a Servant (the shared body and base skin until each Servant's own)
-            com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.ARTORIA);
+        s.add(new Step(10, () -> cmd("setblock 1700 -60 -2 fatemagecraft:summoning_circle")));
+        s.add(shot(20, "63_summoning_circle"));
+        s.add(new Step(2, () -> onServer(sp -> {   // the Summoning Ritual, Avalon as catalyst
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            d.setCircuitsActive(true);
+            d.setOd(d.odMax());
+            com.fatemagecraft.grail.Summoning.summon(sp, new net.minecraft.core.BlockPos(1700, -60, -2),
+                    new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.AVALON.get()));
+        })));
+        s.add(shot(4, "63_summoning"));
+        s.add(new Step(30, () -> onServer(sp -> {   // the Servant (the shared body and base skin until each Servant's own)
             var e = com.fatemagecraft.grail.Servants.body(sp);
             if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
         })));

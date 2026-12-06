@@ -54,7 +54,42 @@ def wing(side: int) -> Canvas:
     return c
 
 
-ICONS = {"gui/command_spell_1": centre, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def cu_earring() -> Canvas:
+    """A jewel crafted into an earring, engraved with Cu Chulainn's rune (wiki "Servant": catalysts). The
+    jewel's shape and the rune drawn are gap-fills: an oval red jewel under a gold loop, Ansuz cut in it."""
+    c = Canvas(32, 32)
+    for (x, y) in c.mask(lambda d: d.ellipse([12, 3, 19, 10], outline=1, width=2)):
+        c.set(x, y, mix("#FFE28A", "#B8862C", y / 10))   # the gold loop
+    for (x, y) in c.poly([(15, 10), (17, 10), (17, 13), (15, 13)]):
+        c.set(x, y, "#C89A3A")
+    for (x, y) in c.mask(lambda d: d.ellipse([9, 12, 23, 29], fill=1)):
+        c.set(x, y, mix("#FF5A6A", "#7A0A1A", ((x - 9) + (y - 12)) / 30))   # the jewel
+    for (x, y) in c.line((15, 15), (15, 26)) | c.line((15, 17), (19, 20)) | c.line((15, 21), (19, 24)):
+        c.set(x, y, "#F2E6B0")   # Ansuz
+    c.sparkle(12, 15, "#FFFFFF")
+    c.outline("#1A1014")
+    return c
+
+
+def heracles_slab() -> Canvas:
+    """The axe-sword: "a slab of rock from a temple of Heracles". Its shape is a gap-fill: a rough
+    broken stone, broad at the head like an axe, tapering to a grip."""
+    c = Canvas(32, 32)
+    pts = [(6, 4), (20, 3), (27, 9), (25, 15), (18, 17), (14, 28), (10, 28), (11, 16), (5, 12)]
+    rnd = __import__("random").Random(3)
+    for (x, y) in c.poly(pts):
+        t = (x + y) / 50
+        col = mix("#C8B898", "#6A5E4A", t)
+        if rnd.random() < 0.18:
+            col = mix(col, "#4A4234", 0.4)
+        c.set(x, y, col)
+    for (x, y) in c.line((9, 7), (22, 12)) | c.line((13, 18), (12, 26)):
+        c.set(x, y, "#5A4E3C")   # cracks
+    c.outline("#1A1014")
+    return c
+
+
+ICONS = {"gui/command_spell_1": centre, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:
@@ -70,12 +105,9 @@ def write() -> int:
 if __name__ == "__main__":
     if sys.argv[1:] == ["preview"]:
         from PIL import Image
-        sheet = Image.new("RGBA", (4 * 160, 160), (70, 74, 84, 255))
-        layers = [to_image(fn(), 6) for fn in ICONS.values()]
-        for i, im in enumerate(layers):
-            sheet.alpha_composite(im, (i * 160 + 8, 8))
-        for im in layers:   # all three together, as the HUD shows a full hand
-            sheet.alpha_composite(im, (3 * 160 + 8, 8))
+        sheet = Image.new("RGBA", (len(ICONS) * 200, 200), (70, 74, 84, 255))
+        for i, fn in enumerate(ICONS.values()):
+            sheet.alpha_composite(to_image(fn(), 6), (i * 200 + 4, 4))
         sheet.save(HERE / "grail_icons_preview.png")
     else:
         sys.exit(write())

@@ -995,5 +995,11 @@
   "screen.fatemagecraft.order_stand_down": "Command Spell: Stand down",
   "screen.fatemagecraft.order_stand_down.tip": "For a minute your Servant may not fight.",
   "screen.fatemagecraft.order_prana": "Command Spell: Burn as energy",
-  "screen.fatemagecraft.order_prana.tip": "The seal's store of magical energy: Od and Mana full, circuits cooled."
+  "screen.fatemagecraft.order_prana.tip": "The seal's store of magical energy: Od and Mana full, circuits cooled.",
+  "block.fatemagecraft.summoning_circle": "Summoning Circle",
+  "item.fatemagecraft.cu_earring": "Rune-Engraved Earring",
+  "item.fatemagecraft.heracles_slab": "Axe-Sword (Temple Slab)",
+  "message.fatemagecraft.summon_circuits": "Open your Magic Circuits to perform the Summoning Ritual",
+  "message.fatemagecraft.summon_bound": "You already have a Servant",
+  "message.fatemagecraft.summon_od": "The Summoning Ritual needs more than half your Od"
 }

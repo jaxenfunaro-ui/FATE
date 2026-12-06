@@ -6,6 +6,7 @@ import com.fatemagecraft.grail.GrailSpells;
 import com.fatemagecraft.grail.ServantEntity;
 import com.fatemagecraft.grail.ServantKind;
 import com.fatemagecraft.grail.Servants;
+import com.fatemagecraft.grail.Summoning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +30,7 @@ public final class GrailGameTests {
     static {
         TESTS.register("grail_command_spells", () -> TestArena.arena(GrailGameTests::commandSpells));
         TESTS.register("grail_servant_contract", () -> TestArena.arena(GrailGameTests::servantContract));
+        TESTS.register("grail_summoning", () -> TestArena.arena(GrailGameTests::summoning));
     }
 
     public static void register(IEventBus modBus) {
@@ -108,6 +110,41 @@ public final class GrailGameTests {
         berserker.kill(level);
         h.assertFalse(Servants.bond(shirou).bound(), "a fallen Servant ends the contract");
         level.getServer().overworld().setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
+        h.succeed();
+    }
+
+    /** The Summoning Ritual: a catalyst draws its hero, none draws the summoner's own affinity; Od and Command Spells. */
+    private static void summoning(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+
+        ServerPlayer shirou = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(shirou);
+        float od = d.od();
+        var avalon = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.AVALON.get());
+        h.assertTrue(Summoning.summon(shirou, circle, avalon).equals(java.util.Optional.of(ServantKind.ARTORIA)), "Avalon draws King Arthur");
+        h.assertTrue(Servants.body(shirou) != null && Servants.body(shirou).distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(circle)) < 1, "she stands on the circle");
+        h.assertTrue(CommandSpells.strokes(shirou) == CommandSpells.MAX, "three Command Spells");
+        h.assertTrue(Math.abs(od - d.od() - d.odMax() * Summoning.OD_SHARE / 100f) < 0.01f, "the rite costs Od");
+        h.assertTrue(Summoning.summon(shirou, circle, avalon).isEmpty(), "one Servant to a Master");
+
+        ServantKind[] got = new ServantKind[2];
+        ServerPlayer rin = MysticCodeGameTests.magus(h, 6.5, 1.5);
+        got[0] = Summoning.summon(rin, circle, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.SPENT_PENDANT.get())).orElse(null);
+        h.assertTrue(got[0] == ServantKind.EMIYA, "the pendant Rin spent on him draws EMIYA");
+        ServerPlayer illya = MysticCodeGameTests.magus(h, 8.5, 1.5);
+        h.assertTrue(Summoning.summon(illya, circle, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.HERACLES_SLAB.get()))
+                .equals(java.util.Optional.of(ServantKind.HERACLES)), "the axe-sword draws Heracles");
+
+        ServerPlayer waver = MysticCodeGameTests.magus(h, 10.5, 1.5);
+        got[1] = Summoning.summon(waver, circle, net.minecraft.world.item.ItemStack.EMPTY).orElse(null);
+        h.assertTrue(got[1] == Summoning.affinity(waver) && got[1] != ServantKind.SASAKI_KOJIROU, "no catalyst: the summoner's own affinity");
+
+        ServerPlayer tired = MysticCodeGameTests.magus(h, 12.5, 1.5);
+        ModAttachments.get(tired).setOd(1);
+        h.assertTrue(Summoning.summon(tired, circle, avalon).isEmpty(), "too little Od");
         h.succeed();
     }
 }

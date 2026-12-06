@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "circle": "fatemagecraft:block/summoning_circle",
+    "particle": "#circle"
+  },
+  "elements": [
+    {
+      "name": "circle",
+      "from": [
+        -16,
+        0.05,
+        -16
+      ],
+      "to": [
+        32,
+        0.1,
+        32
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#circle"
+        }
+      },
+      "light_emission": 10
+    }
+  ]
+}
