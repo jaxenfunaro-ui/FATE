@@ -149,6 +149,10 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.astromancy.Astromancy.MeteorShower> METEOR_SHOWER =
             CRAFTS.register("meteor_shower", com.fatemagecraft.astromancy.Astromancy.MeteorShower::new);
 
+    // ---- Modern Magecraft Theory (Departments step 3) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.association.ModernTheory.Decipher> DECIPHER =
+            CRAFTS.register("decipher", com.fatemagecraft.association.ModernTheory.Decipher::new);
+
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =
             CRAFTS.register("rune_armour", com.fatemagecraft.magecraft.craft.Runes.RuneArmour::new);

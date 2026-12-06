@@ -70,6 +70,7 @@ public class HereticMagus extends Monster implements RangedAttackMob, com.geckol
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
         GandrEntity bolt = new GandrEntity(level(), this, 1f);
+        ModernTheory.witness(this, com.fatemagecraft.registry.ModMagecraft.GANDR.getId());
         double dx = target.getX() - getX(), dz = target.getZ() - getZ();
         double dy = target.getY(0.6) - bolt.getY();
         bolt.shoot(dx, dy, dz, 1.6f, 4f);

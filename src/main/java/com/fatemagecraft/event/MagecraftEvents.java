@@ -51,6 +51,7 @@ public final class MagecraftEvents {
         }
         amount *= Reinforcement.incomingMultiplier(event.getEntity());
         amount *= com.fatemagecraft.magecraft.craft.Runes.RuneArmour.magicFactor(event.getEntity(), event.getSource());   // runic protections
+        amount *= com.fatemagecraft.association.ModernTheory.dismantleFactor(event.getEntity(), event.getSource());   // deciphered, undone
         if (amount != event.getAmount()) event.setAmount(amount);
     }
 

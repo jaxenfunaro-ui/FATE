@@ -23,6 +23,7 @@ public final class DepartmentGameTests {
     static {
         TESTS.register("departments_crafts", () -> TestArena.arena(DepartmentGameTests::crafts));
         TESTS.register("departments_astromancy", () -> TestArena.arena(DepartmentGameTests::astromancy));
+        TESTS.register("departments_modern_theory", () -> TestArena.arena(DepartmentGameTests::modernTheory));
     }
 
     public static void register(IEventBus modBus) {
@@ -83,5 +84,31 @@ public final class DepartmentGameTests {
             h.assertTrue(skeleton.isDeadOrDying() || skeleton.getHealth() < hp, "the meteors strike round the mark");
             h.succeed();
         });
+    }
+
+    private static void modernTheory(GameTestHelper h) {
+        var level = h.getLevel();
+        var reader = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var luvia = MysticCodeGameTests.magus(h, 2.5, 6.5);
+        var stranger = MysticCodeGameTests.magus(h, 6.5, 2.5);
+        var gandr = ModMagecraft.GANDR.get();
+        ModAttachments.get(reader).forget(gandr.id());
+
+        h.assertTrue(com.fatemagecraft.association.ModernTheory.decipher(reader, luvia) == null, "nothing seen, nothing to decipher");
+        com.fatemagecraft.association.ModernTheory.witness(luvia, gandr.id());
+        h.assertTrue(com.fatemagecraft.association.ModernTheory.decipher(reader, luvia) == gandr
+                && ModAttachments.get(reader).knows(gandr.id()), "seen once, Gandr is deciphered and learnt");
+        h.assertTrue(com.fatemagecraft.association.ModernTheory.dismantleFactor(reader, level.damageSources().indirectMagic(luvia, luvia)) < 1f,
+                "understood, her magic is undone against him");
+        h.assertTrue(com.fatemagecraft.association.ModernTheory.dismantleFactor(reader, level.damageSources().playerAttack(luvia)) == 1f, "but not her fists");
+        h.assertTrue(com.fatemagecraft.association.ModernTheory.dismantleFactor(reader, level.damageSources().indirectMagic(stranger, stranger)) == 1f,
+                "nor a stranger's magic");
+        com.fatemagecraft.association.ModernTheory.witness(stranger, ModMagecraft.BULLET_SNAP.getId());
+        h.assertTrue(com.fatemagecraft.association.ModernTheory.decipher(reader, stranger) == null, "a Magic is no craft to copy");
+
+        float alone = Department.studyFactor(stranger, false);
+        reader.setData(ModAttachments.ASSOCIATION, Admission.state(reader).withRank(MagusRank.COUNT).withDepartment(Department.MODERN_MAGECRAFT_THEORY));
+        h.assertTrue(Department.studyFactor(stranger, false) > alone, "a student near El-Melloi II's classroom learns faster");
+        h.succeed();
     }
 }

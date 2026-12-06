@@ -38,7 +38,7 @@ public enum Department {
     CURSES("Jigmarie", "Jigmarie", Faction.NEUTRAL, "gandr",
             "raise_corpse", "cobble_the_dead", "psychoscopy", "erase_traces", "plunder_crest", "bite_and_curse"),
     ARCHAEOLOGY("Meluastea", "Meluastea", Faction.NEUTRAL),
-    MODERN_MAGECRAFT_THEORY("Norwich", "El-Melloi", Faction.ARISTOCRATIC);
+    MODERN_MAGECRAFT_THEORY("Norwich", "El-Melloi", Faction.ARISTOCRATIC, "decipher");
 
     public enum Faction {
         ARISTOCRATIC, DEMOCRATIC, NEUTRAL;
@@ -93,9 +93,10 @@ public enum Department {
     /** Multiplier on study speed; Lore also cancels the ancient tome's slowness. */
     public static float studyFactor(ServerPlayer p, boolean ancient) {
         Department d = of(p);
-        if (d == GENERAL_FUNDAMENTALS) return STUDY;
-        if (d == LORE && ancient) return 1f / 0.75f;
-        return 1f;
+        float lecture = d != MODERN_MAGECRAFT_THEORY && ModernTheory.taught(p) ? ModernTheory.TEACHING : 1f;   // El-Melloi II's classroom
+        if (d == GENERAL_FUNDAMENTALS) return STUDY * lecture;
+        if (d == LORE && ancient) return 1f / 0.75f * lecture;
+        return lecture;
     }
 
     /** Levels saved when engraving a crest. */

@@ -75,6 +75,7 @@ public class Enforcer extends PathfinderMob implements RangedAttackMob, com.geck
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
         GandrEntity bolt = new GandrEntity(level(), this, MYSTERY);
+        ModernTheory.witness(this, com.fatemagecraft.registry.ModMagecraft.GANDR.getId());
         double dx = target.getX() - getX(), dz = target.getZ() - getZ();
         double dy = target.getY(0.6) - bolt.getY();
         bolt.shoot(dx, dy, dz, 1.8f, 2f);
@@ -120,7 +121,9 @@ public class Enforcer extends PathfinderMob implements RangedAttackMob, com.geck
         } else if (distanceToSqr(target) < 16 * 16 && hasLineOfSight(target)) {
             Runes.RuneCraft.carve(level, target.getBoundingBox().getCenter());
             DamageSource src = level.damageSources().indirectMagic(this, this);
-            if (getRandom().nextBoolean()) {   // Ansuz
+            boolean ansuz = getRandom().nextBoolean();
+            ModernTheory.witness(this, (ansuz ? com.fatemagecraft.registry.ModMagecraft.ANSUZ : com.fatemagecraft.registry.ModMagecraft.ICE_THORNS).getId());
+            if (ansuz) {   // Ansuz
                 MagicFx.sparks(level, target.getBoundingBox().getCenter(), 30, 1, 0.6, 1, 0xFF6A1E);
                 target.hurtServer(level, src, 4f * MYSTERY);
                 target.igniteForSeconds(4);
