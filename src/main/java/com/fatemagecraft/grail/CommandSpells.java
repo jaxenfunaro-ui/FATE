@@ -100,6 +100,15 @@ public final class CommandSpells {
         return true;
     }
 
+    /** Rule Breaker: {@code from}'s seals pass to {@code to}, as many as fit; the rest go back to the Grail with the contract. */
+    static void seize(ServerPlayer from, ServerPlayer to) {
+        int moved = Math.min(strokes(from), MAX - strokes(to));
+        if (moved <= 0) return;
+        set(from, strokes(from) - moved);
+        set(to, strokes(to) + moved);
+        MagicFx.glyphs(to.level(), hand(to), 14, 0.15, SEAL);
+    }
+
     /** {@code p} is no Master any more: the seals go back to the Grail. Public for tests. */
     public static void lose(ServerPlayer p) {
         int left = strokes(p);

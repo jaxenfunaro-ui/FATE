@@ -1490,6 +1490,61 @@ public final class ScreenshotTour {
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access_bellerophon"));
+        s.add(new Step(10, () -> onServer(sp -> {   // Caster: Medea is called in Rider's place
+            sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());   // strays from earlier shots
+            com.fatemagecraft.grail.Servants.astralize(sp);
+            sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+            com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.MEDEA);
+            sp.getInventory().setSelectedSlot(8);
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
+        })));
+        s.add(shot(30, "63_caster"));
+        s.add(new Step(10, () -> {   // a golem down the field, then High-Speed Divine Words' Rain of Light on it
+            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            cmd("summon minecraft:iron_golem 1700.5 -60 14.5 {NoAI:1b}");
+            cmd("tp @p 1711.5 -56 6 90 15");   // beside her line, to see the beams cross the field
+        }));
+        s.add(new Step(12, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            var foe = sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(60), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM)
+                    .stream().findFirst().orElse(null);
+            if (e != null && foe != null) {
+                e.snapTo(1700.5, -60, 1.5, 0, 0); e.setNoAi(true); e.setTarget(foe); e.airReady = 0;
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                d.setOd(d.odMax());
+                com.fatemagecraft.grail.Servants.combatTick(e);
+            }
+        })));
+        s.add(shot(2, "63_rain_of_light"));
+        s.add(new Step(10, () -> {   // Caster calls Assassin to the circle, his gate
+            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            cmd("setblock 1700 -60 -2 fatemagecraft:summoning_circle");
+            cmd("tp @p 1700.5 -59 -9 0 10");
+            onServer(sp -> {
+                var e = com.fatemagecraft.grail.Servants.body(sp);
+                if (e != null) { e.snapTo(1703, -60, -1.5, 135, 0); e.setYHeadRot(135); }
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                d.setOd(d.odMax());
+                com.fatemagecraft.grail.Summoning.summon(sp, new net.minecraft.core.BlockPos(1700, -60, -2), net.minecraft.world.item.ItemStack.EMPTY);
+                sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == com.fatemagecraft.grail.ServantKind.SASAKI_KOJIROU)
+                        .forEach(k -> { k.setNoAi(true); k.snapTo(1700.5, -60, -1.5, 180, 0); k.setYHeadRot(180); });
+            });
+        }));
+        s.add(shot(20, "63_kojirou_summoned"));
+        s.add(new Step(10, () -> {   // a magus's borrowed Rule Breaker
+            onServer(sp -> {
+                sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == com.fatemagecraft.grail.ServantKind.SASAKI_KOJIROU).forEach(k -> k.discard());
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_RULE_BREAKER.get());
+                st.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), sp.level().getGameTime() + 6000);
+                sp.getInventory().setItem(2, st);
+            });
+            mc.player.getInventory().setSelectedSlot(2);
+            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            cmd("tp @p 1700.5 -60 -6 0 0");
+        }));
+        s.add(shot(20, "63_partial_access_rule_breaker"));
         s.add(new Step(2, () -> onServer(sp -> {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);

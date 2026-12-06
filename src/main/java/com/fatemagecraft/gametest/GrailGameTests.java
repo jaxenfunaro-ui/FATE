@@ -39,6 +39,9 @@ public final class GrailGameTests {
         TESTS.register("grail_partial_access_gae_bolg", () -> TestArena.arena(GrailGameTests::partialAccessGaeBolg));
         TESTS.register("grail_rider", () -> TestArena.arena(GrailGameTests::rider));
         TESTS.register("grail_partial_access_bellerophon", () -> TestArena.arena(GrailGameTests::partialAccessBellerophon));
+        TESTS.register("grail_caster", () -> TestArena.arena(GrailGameTests::caster));
+        TESTS.register("grail_kojirou_summoning", () -> TestArena.arena(GrailGameTests::kojirouSummoning));
+        TESTS.register("grail_partial_access_rule_breaker", () -> TestArena.arena(GrailGameTests::partialAccessRuleBreaker));
     }
 
     public static void register(IEventBus modBus) {
@@ -440,6 +443,101 @@ public final class GrailGameTests {
         h.assertTrue(magus.getMainHandItem().isEmpty(), "released once, and spent");
         h.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the charge strikes");
         h.assertTrue(magus.getZ() > z0 + 10, "and carries the magus down its line");
+        h.succeed();
+    }
+
+    /** Rain of Light at range; Rule Breaker severs Saber's contract and Caster takes her, Command Spells and all. */
+    private static void caster(GameTestHelper h) {
+        ServerPlayer kuzuki = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(kuzuki, ServantKind.MEDEA);
+        ServantEntity caster = Servants.body(kuzuki);
+        caster.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 3.5)));
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 14));
+        golem.setNoGravity(true);   // the arena has no floor out there
+        caster.setTarget(golem);
+        MagusData d = ModAttachments.get(kuzuki);
+        d.setOd(d.odMax());
+        Servants.combatTick(caster);
+        h.assertTrue(golem.getHealth() < golem.getMaxHealth() - Servants.RAIN_DAMAGE, "Rain of Light: beam after beam");
+
+        ServerPlayer shirou = MysticCodeGameTests.magus(h, 6.5, 1.5);
+        Servants.contract(shirou, ServantKind.ARTORIA);
+        CommandSpells.grant(shirou);
+        ServantEntity saber = Servants.body(shirou);
+        saber.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 9.5)));
+        saber.setNoGravity(true);
+        saber.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 600, 1));
+        caster.setTarget(saber);
+        d.setOd(d.odMax());
+        h.assertTrue(Servants.releaseNoblePhantasm(kuzuki), "Rule Breaker!");
+        h.assertTrue(caster.distanceTo(saber) < 3, "she steps to Saber by spatial transfer");
+        h.assertFalse(saber.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "the magecraft on her undone");
+        h.assertFalse(Servants.bond(shirou).bound(), "Shirou's contract severed");
+        h.assertTrue(saber.isAlive() && saber.held() && saber.master().equals(java.util.Optional.of(kuzuki.getUUID())), "Saber is Caster's now");
+        h.assertTrue(CommandSpells.strokes(kuzuki) == CommandSpells.MAX && CommandSpells.strokes(shirou) == 0, "and the Command Spells with her");
+        h.succeed();
+    }
+
+    /** Caster calls Sasaki Kojirou to the circle, his gate, and he cannot leave it. */
+    private static void kojirouSummoning(GameTestHelper h) {
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        ServerPlayer kuzuki = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(kuzuki, ServantKind.MEDEA);
+        MagusData d = ModAttachments.get(kuzuki);
+        Servants.astralize(kuzuki);
+        d.setOd(d.odMax());
+        h.assertTrue(Summoning.summon(kuzuki, circle, net.minecraft.world.item.ItemStack.EMPTY).isEmpty(), "Caster must stand there to call him");
+        Servants.materialize(kuzuki);
+        h.assertTrue(Summoning.summon(kuzuki, circle, net.minecraft.world.item.ItemStack.EMPTY).equals(java.util.Optional.of(ServantKind.SASAKI_KOJIROU)), "Assassin answers Caster");
+        ServantEntity kojirou = h.getLevel().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.kind() == ServantKind.SASAKI_KOJIROU).getFirst();
+        h.assertTrue(kojirou.held() && circle.equals(kojirou.gate()) && kojirou.master().equals(java.util.Optional.of(kuzuki.getUUID())), "bound to the gate, Caster his Master");
+        h.assertTrue(Servants.bond(kuzuki).kind().equals(java.util.Optional.of(ServantKind.MEDEA)), "Kuzuki's contract is still with Caster");
+        d.setOd(d.odMax());
+        h.assertTrue(Summoning.summon(kuzuki, circle, net.minecraft.world.item.ItemStack.EMPTY).isEmpty(), "one gatekeeper only");
+        kojirou.setNoGravity(true);
+        kojirou.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 24.5)));
+        h.succeedWhen(() -> h.assertTrue(kojirou.isAlive() && kojirou.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(circle))
+                <= ServantEntity.GATE_RADIUS * ServantEntity.GATE_RADIUS, "back at the gate"));
+    }
+
+    /** Partial Access to Rule Breaker on the Colchian text: one stab severs a contract and undoes the magecraft on its target. */
+    private static void partialAccessRuleBreaker(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(4, 1, 6), new BlockPos(6, 1, 6)};
+        net.minecraft.world.item.ItemStack[] laid = {new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.COLCHIAN_TEXT.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 4),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER, 4)};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]))).setItem(laid[i]);
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(magus);
+        d.setOd(d.odMax());
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.RULE_BREAKER)), "Partial Access: Rule Breaker");
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : magus.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BORROWED_RULE_BREAKER.get())) stack = it;
+        h.assertFalse(stack.isEmpty(), "borrowed");
+
+        ServerPlayer other = MysticCodeGameTests.magus(h, 7.5, 1.5);
+        Servants.contract(other, ServantKind.ARTORIA);
+        ServantEntity saber = Servants.body(other);
+        saber.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 3.5)));
+        saber.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 600, 1));
+        magus.snapTo(magus.getX(), magus.getY(), magus.getZ(), 0, 0);   // facing her
+        magus.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy());
+        stack.setCount(0);
+        magus.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(magus.getMainHandItem().isEmpty(), "released once, and spent");
+        h.assertFalse(saber.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "the magecraft on her undone");
+        h.assertFalse(Servants.bond(other).bound(), "her contract severed");
+        h.assertTrue(saber.master().isEmpty(), "and no one's now: only Caster's own takes a Servant");
         h.succeed();
     }
 }

@@ -55,7 +55,9 @@ public final class SpiritualEvocation {
                 // the spear Scáthach made from the bones of the sea beast Coinchenn: bone and the sea's own shards
                 new Rite(NoblePhantasm.GAE_BOLG, Map.of(Items.BONE, 4, Items.PRISMARINE_SHARD, 4), 120f, 60),
                 // the golden bridle, and Pegasus called "using her own blood as a catalyst": gold, blood, feathers for the wings
-                new Rite(NoblePhantasm.BELLEROPHON, Map.of(Items.GOLD_INGOT, 4, ModItems.BLOOD_VIAL.get(), 1, Items.FEATHER, 4), 160f, 60));
+                new Rite(NoblePhantasm.BELLEROPHON, Map.of(Items.GOLD_INGOT, 4, ModItems.BLOOD_VIAL.get(), 1, Items.FEATHER, 4), 160f, 60),
+                // "Destroyer of All Talismans", an iridescent jagged dagger: shards for the blade, paper for the talismans it breaks
+                new Rite(NoblePhantasm.RULE_BREAKER, Map.of(Items.AMETHYST_SHARD, 4, Items.PAPER, 4), 100f, 60));
     }
 
     /** Chance the rite takes, from circuit quality [gap-fill]. */
@@ -100,6 +102,7 @@ public final class SpiritualEvocation {
             case UNLIMITED_BLADE_WORKS -> ModItems.BORROWED_UNLIMITED_BLADE_WORKS.get();
             case GAE_BOLG -> ModItems.BORROWED_GAE_BOLG.get();
             case BELLEROPHON -> ModItems.BORROWED_BELLEROPHON.get();
+            case RULE_BREAKER -> ModItems.BORROWED_RULE_BREAKER.get();
             default -> ModItems.BORROWED_INVISIBLE_AIR.get();
         });
         borrowed.set(ModDataComponents.BORROWED_UNTIL.get(), level.getGameTime() + rite.seconds() * 20L);

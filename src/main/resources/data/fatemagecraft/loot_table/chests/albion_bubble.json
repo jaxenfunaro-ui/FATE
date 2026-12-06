@@ -204,6 +204,11 @@
           "type": "minecraft:item",
           "name": "fatemagecraft:etrurian_mirror",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:colchian_text",
+          "weight": 1
         }
       ]
     }

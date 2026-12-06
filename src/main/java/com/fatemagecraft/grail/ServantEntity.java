@@ -56,6 +56,16 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache geo = GeckoLibUtil.createInstanceCache(this);
     private UUID master;
     private int masterless;
+    /**
+     * Held by a Caster, not by its Master's own contract: Medea is the Master of a Servant she summoned
+     * (Sasaki Kojirou) or took with Rule Breaker. It answers to her Master's side and lasts while her Master
+     * holds her. Gap-fill: her Master's contract with her stands in for her own with it.
+     */
+    boolean held;
+    /** The gate a Servant is bound to (Kojirou, summoned with Ryuudou Temple's mountain gate); null if none. */
+    net.minecraft.core.BlockPos gate;
+    /** How far from its gate a bound Servant may go [gap-fill]. */
+    public static final double GATE_RADIUS = 8;
     /** Game times when its Noble Phantasm and its own move in a fight ({@link Servants#combatTick}) are ready again. */
     public long npReady, airReady;
 
@@ -95,10 +105,25 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         return master != null && level() instanceof ServerLevel sl ? sl.getServer().getPlayerList().getPlayer(master) : null;
     }
 
-    /** Whether the Master's contract still names this body. */
+    /** Whether the Master's contract still names this body (or, held by a Caster, still names her). */
     boolean contracted() {
         ServerPlayer m = masterPlayer();
-        return m != null && m.getData(ModAttachments.SERVANT).body().map(getUUID()::equals).orElse(false);
+        if (m == null) return false;
+        ServantBond b = m.getData(ModAttachments.SERVANT);
+        return held ? b.kind().map(ServantKind.MEDEA::equals).orElse(false) : b.body().map(getUUID()::equals).orElse(false);
+    }
+
+    public boolean held() { return held; }
+
+    public net.minecraft.core.BlockPos gate() { return gate; }
+
+    /** Held by the Caster of {@code casterMaster}'s side, bound to {@code gate} if not null. */
+    void holdFor(UUID casterMaster, net.minecraft.core.BlockPos gate) {
+        master = casterMaster;
+        held = casterMaster != null;
+        this.gate = gate;
+        masterless = 0;
+        setTarget(null);
     }
 
     @Override
@@ -160,6 +185,10 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         if (!(level() instanceof ServerLevel)) return;
         if (tickCount % 5 == 0) Servants.combatTick(this);
         if (tickCount % 20 != 0) return;
+        if (gate != null && distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(gate)) > GATE_RADIUS * GATE_RADIUS) {
+            teleportTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5);   // he cannot leave the gate
+            setTarget(null);
+        }
         if (contracted()) { masterless = 0; return; }
         // No Master to supply it: it lasts a while, Independent Action longer, then returns to the Throne.
         masterless += 20;
@@ -180,6 +209,8 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         output.putInt("kind", entityData.get(KIND));
         if (master != null) output.putString("master", master.toString());
         output.putInt("masterless", masterless);
+        output.putBoolean("held", held);
+        if (gate != null) output.putLong("gate", gate.asLong());
     }
 
     @Override
@@ -189,6 +220,9 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         String m = input.getStringOr("master", "");
         master = m.isEmpty() ? null : UUID.fromString(m);
         masterless = input.getIntOr("masterless", 0);
+        held = input.getBooleanOr("held", false);
+        long g = input.getLongOr("gate", Long.MIN_VALUE);
+        gate = g == Long.MIN_VALUE ? null : net.minecraft.core.BlockPos.of(g);
     }
 
     @Override
@@ -216,7 +250,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         @Override
         public boolean canUse() {
             ServerPlayer m = masterPlayer();
-            return m != null && getTarget() == null && m.level() == level() && distanceToSqr(m) > 36;
+            return m != null && gate == null && getTarget() == null && m.level() == level() && distanceToSqr(m) > 36;
         }
 
         @Override

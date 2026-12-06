@@ -227,7 +227,46 @@ def borrowed_bellerophon() -> Canvas:
     return c
 
 
-ICONS = {"item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def colchian_text() -> Canvas:
+    """Literature from Colchis with ties to her (Medea's catalyst, wiki "Medea"). Its look is a gap-fill: an
+    unrolled papyrus between two rods, lines of old Greek script, tied with her purple."""
+    c = Canvas(32, 32)
+    for (x, y) in c.poly([(7, 6), (25, 6), (25, 26), (7, 26)]):
+        c.set(x, y, mix("#EEDCA8", "#B89458", ((x - 7) + (y - 6)) / 38))      # the sheet, browned with age
+    for row in range(9, 25, 3):                                                # lines of script
+        for x in range(9, 24):
+            if (x * 7 + row * 3) % 5 not in (0, 3):
+                c.set(x, row, "#4A3418")
+    for y0 in (4, 26):                                                         # the two rods
+        for (x, y) in c.line((5, y0), (27, y0), width=2):
+            c.set(x, y, mix("#8A5A2A", "#4A2A10", (y - y0 + 1) / 3))
+    for (x, y) in c.line((15, 3), (13, 29), width=1) | c.line((17, 3), (19, 29), width=1):
+        c.set(x, y, "#7A3AB8")                                                 # her purple cord
+    c.outline("#2A1A0A")
+    return c
+
+
+def borrowed_rule_breaker() -> Canvas:
+    """Rule Breaker: "an iridescent and jagged dagger that is thin, brittle, and blunt" (wiki), its blade a
+    zigzag of shifting colours from a dark hilt."""
+    c = Canvas(32, 32)
+    blade = [(13, 19), (17, 13), (14, 12), (20, 6), (18, 5), (27, 2), (22, 9), (24, 10), (19, 15), (21, 16), (15, 21)]
+    for (x, y) in c.poly(blade):
+        t = (x - 13 + 19 - y) / 31
+        c.set(x, y, mix(mix("#E8A0FF", "#8AE0FF", min(1, t * 2)), "#B8FFB0", max(0, t * 2 - 1)))   # iridescence
+    for (x, y) in c.line((14, 18), (25, 3), width=1):
+        c.set(x, y, "#FFFFFF", 180)                                            # the brittle edge's sheen
+    for (x, y) in c.line((10, 17), (17, 24), width=2):
+        c.set(x, y, "#C8A040")                                                 # the guard
+    for (x, y) in c.line((13, 21), (6, 28), width=2):
+        c.set(x, y, mix("#3A2A5A", "#1A102A", (x - 6) / 7))                    # the grip
+    c.set(5, 29, "#C8A040"); c.set(6, 29, "#C8A040"); c.set(5, 28, "#C8A040")  # the pommel
+    c.outline("#1A0A2A")
+    c.sparkle(22, 6, "#FFFFFF")
+    return c
+
+
+ICONS = {"item/colchian_text": colchian_text, "item/borrowed_rule_breaker": borrowed_rule_breaker, "item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:

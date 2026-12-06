@@ -24,7 +24,14 @@ import java.util.Optional;
  * comes. The Fifth War's catalysts: Avalon (Artoria), Rin's Pendant (EMIYA, whose own is the one Rin spent
  * on him), a jewel earring engraved with Cú Chulainn's rune, and the axe-sword, a slab of rock from a
  * temple of Heracles, and a mirror dug up from a temple in Etruria (Medusa, wiki "Medusa (Rider)": summoning
- * catalyst). Medea has no canon catalyst; Sasaki Kojirou is summoned by Medea. The mirror's look is a gap-fill.
+ * catalyst), and literature from Colchis with ties to her (Medea, wiki "Medea": summoning catalyst).
+ * <p>Sasaki Kojirou is no hero a magus can call: Caster herself summoned him, breaking the War's rules, "us[ing]
+ * the mountain gate as a catalyst" of Ryuudou Temple, and he is bound to that gate. Here a Master whose Servant
+ * is Medea, she being materialized, works the rite on a summoning circle and she calls him; the circle is his
+ * gate, she is his Master, and he cannot go far from it ({@link ServantEntity#GATE_RADIUS}).
+ * <p>Gap-fills: the mirror's look and the Colchian text's; the circle standing in for the mountain gate, the
+ * Master paying Kojirou's summoning as their own and receiving no Command Spells for him (canon: Nasu leaves
+ * whether Caster had any open), one Kojirou per Caster.
  * <p>Gap-fills: an awakened magus with open circuits, {@value #OD_SHARE}% of their Od, the three Command
  * Spells appearing at the summoning outside a War, affinity being fixed per magus.
  */
@@ -43,6 +50,7 @@ public final class Summoning {
         if (s.is(ModItems.CU_EARRING.get())) return Optional.of(ServantKind.CU_CHULAINN);
         if (s.is(ModItems.HERACLES_SLAB.get())) return Optional.of(ServantKind.HERACLES);
         if (s.is(ModItems.ETRURIAN_MIRROR.get())) return Optional.of(ServantKind.MEDUSA);
+        if (s.is(ModItems.COLCHIAN_TEXT.get())) return Optional.of(ServantKind.MEDEA);
         return Optional.empty();
     }
 
@@ -55,6 +63,7 @@ public final class Summoning {
     public static Optional<ServantKind> summon(ServerPlayer p, BlockPos circle, ItemStack held) {
         MagusData d = ModAttachments.get(p);
         if (!d.isAwakened() || !d.circuitsActive()) return fail(p, "summon_circuits");
+        if (Servants.bond(p).kind().orElse(null) == ServantKind.MEDEA) return summonAtGate(p, circle);
         if (Servants.bond(p).bound()) return fail(p, "summon_bound");
         float cost = d.odMax() * OD_SHARE / 100f;
         if (d.od() < cost) return fail(p, "summon_od");
@@ -72,6 +81,34 @@ public final class Summoning {
         if (e != null) e.snapTo(c.x, c.y, c.z, p.getYRot() + 180, 0);
         CommandSpells.grant(p);
         return Optional.of(kind);
+    }
+
+    /** Caster calls Sasaki Kojirou to the circle, his gate; the Master pays. */
+    private static Optional<ServantKind> summonAtGate(ServerPlayer p, BlockPos circle) {
+        ServantEntity caster = Servants.body(p);
+        if (caster == null) return fail(p, "summon_caster_absent");
+        ServerLevel level = p.level();
+        if (!level.getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), k -> k.isAlive() && k.held()
+                && k.kind() == ServantKind.SASAKI_KOJIROU && k.master().map(p.getUUID()::equals).orElse(false)).isEmpty())
+            return fail(p, "summon_gate_held");
+        MagusData d = ModAttachments.get(p);
+        float cost = d.odMax() * OD_SHARE / 100f;
+        if (d.od() < cost) return fail(p, "summon_od");
+        ServantEntity k = com.fatemagecraft.registry.ModEntities.SERVANT.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (k == null) return Optional.empty();
+        d.setOd(d.od() - cost);
+        Vec3 c = Vec3.atBottomCenterOf(circle);
+        k.bind(ServantKind.SASAKI_KOJIROU, p.getUUID());
+        k.holdFor(p.getUUID(), circle);
+        k.snapTo(c.x, c.y, c.z, p.getYRot() + 180, 0);
+        level.addFreshEntity(k);
+        caster.play("noble_phantasm");
+        MagicFx.stream(level, MagicFx.mote(ServantKind.MEDEA.color), caster.getEyePosition(), c.add(0, 1, 0), 3);
+        MagicFx.shockwave(level, c.add(0, 0.1, 0), 4f, ServantKind.SASAKI_KOJIROU.color);
+        MagicFx.glyphs(level, c.add(0, 0.5, 0), 60, 1.4, ServantKind.SASAKI_KOJIROU.color);
+        level.playSound(null, circle, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 0.7f);
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.summon_kojirou").withStyle(st -> st.withColor(ServantKind.SASAKI_KOJIROU.color)));
+        return Optional.of(ServantKind.SASAKI_KOJIROU);
     }
 
     private static Optional<ServantKind> fail(ServerPlayer p, String key) {

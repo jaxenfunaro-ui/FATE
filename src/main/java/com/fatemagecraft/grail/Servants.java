@@ -116,7 +116,7 @@ public final class Servants {
     static void fallen(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
         MagicFx.motes((ServerLevel) e.level(), e.position().add(0, 1, 0), 60, 0.6, 0.12, 0xF2D675);
-        if (m != null && e.contracted()) release(m, "fallen");
+        if (m != null && !e.held() && e.contracted()) release(m, "fallen");
     }
 
     /** A Servant with no Master to anchor it returns to the Throne of Heroes. */
@@ -196,8 +196,9 @@ public final class Servants {
      * Air) up close; Archer, at range, looses Caladbolg II from his bow; Lancer, within the spear's reach,
      * thrusts Gáe Bolg at the heart (canon: cheap enough for seven before he needs more; every 30 s a gap-fill);
      * Rider raises Blood Fort Andromeda among three foes or more, takes off Breaker Gorgon up close so her Mystic
-     * Eyes see, and beyond that hurls her nail-dagger on its chain ({@link #chainDagger}). Gap-fills: when each
-     * comes, how often. Public for tests.
+     * Eyes see, and beyond that hurls her nail-dagger on its chain ({@link #chainDagger}); Caster, at range,
+     * looses High-Speed Divine Words' Rain of Light ({@link #rainOfLight}). Gap-fills: when each comes, how
+     * often. Public for tests.
      */
     public static void combatTick(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
@@ -219,6 +220,12 @@ public final class Servants {
                 else if (d2 <= 16) { move = NoblePhantasm.BREAKER_GORGON; every = 20; }
                 else if (d2 <= CHAIN_RANGE * CHAIN_RANGE && e.hasLineOfSight(foe)) { chainDagger(e, foe); e.airReady = e.level().getGameTime() + 5 * 20L; return; }
                 else return;
+            }
+            case MEDEA -> {
+                if (d2 < 9 || d2 > RAIN_RANGE * RAIN_RANGE || !e.hasLineOfSight(foe) || !pay(m, RAIN_COST)) return;
+                rainOfLight(e, foe, side(m));
+                e.airReady = e.level().getGameTime() + 4 * 20L;
+                return;
             }
             default -> { return; }
         }
@@ -245,6 +252,56 @@ public final class Servants {
         MagicFx.stream(level, MagicFx.mote(0x9A9AA8), e.getEyePosition(), foe.getBoundingBox().getCenter(), 3);   // the chain
         MagicFx.sparks(level, foe.getBoundingBox().getCenter(), 8, 0.2, 0.2, 0.2, 0xD8D8E0);
         level.playSound(null, foe, net.minecraft.sounds.SoundEvents.CHAIN_HIT, net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 0.8f);
+    }
+
+    public static final double RAIN_RANGE = 32;
+    public static final float RAIN_COST = 12f, RAIN_DAMAGE = 7f;
+    public static final int RAIN_BEAMS = 5;
+
+    /**
+     * High-Speed Divine Words (A): magecraft of the Age of Gods with a single word. Her main attack, Rain of
+     * Light (Machia Hecatic Graea): "a volley of rapidly fired beams of light", each of A-rank power, fired in
+     * rapid succession "after simply targeting the enemy with her wand", like "a bombing raid that leaves the
+     * ground scorching red" (wiki "Medea"). Magecraft, so Magic Resistance blunts it (canon: hers cannot touch
+     * Saber). Gap-fills: the volley's size, each beam's damage, its splash, the Master paying for it (canon: she
+     * draws on her Temple), its reach.
+     */
+    static void rainOfLight(ServantEntity e, net.minecraft.world.entity.LivingEntity foe, java.util.function.Predicate<net.minecraft.world.entity.Entity> spare) {
+        var level = (ServerLevel) e.level();
+        e.play("noble_phantasm");   // the wand raised
+        Vec3 aim = foe.getBoundingBox().getCenter();
+        Vec3 from = e.getEyePosition().add(0, 0.6, 0);
+        java.util.Map<net.minecraft.world.entity.LivingEntity, Integer> hits = new java.util.HashMap<>();
+        for (int i = 0; i < RAIN_BEAMS; i++) {
+            Vec3 at = aim.add((level.getRandom().nextDouble() - 0.5) * 2.4, (level.getRandom().nextDouble() - 0.5) * 1.2, (level.getRandom().nextDouble() - 0.5) * 2.4);
+            MagicFx.beam(e, at, 6 + 2 * i, 0xB89CFF, 0.6f);
+            for (var t : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(1.5),
+                    x -> x != e && x.isAlive() && !spare.test(x)))
+                hits.merge(t, 1, Integer::sum);
+            MagicFx.sparks(level, at, 10, 0.4, 0.2, 0.4, 0xE0D0FF);
+        }
+        // the beams land as one blow, so no beam is lost to the target's moment of invulnerability
+        hits.forEach((t, n) -> t.hurtServer(level, level.damageSources().indirectMagic(e, e), RAIN_DAMAGE * n));
+        MagicFx.glyphs(level, from, 10, 0.5, 0x8A5AE0);
+        level.playSound(null, e, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.HOSTILE, 1.5f, 1.4f);
+        level.playSound(null, foe, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.HOSTILE, 1.5f, 0.7f);
+    }
+
+    /**
+     * Rule Breaker's betrayal of a contract: {@code s}'s contract is wiped clean, and with {@code taker} (a
+     * Caster's Master) named, she takes it as her own, its Master's Command Spells passing to her side (wiki
+     * "Rule Breaker": "giving full control of the Master's Command Spells to Caster").
+     */
+    static void severContract(ServantEntity s, ServerPlayer taker) {
+        ServerPlayer was = s.masterPlayer();
+        if (was != null && was == taker) return;
+        if (was != null && !s.held() && s.contracted()) {
+            if (taker != null) CommandSpells.seize(was, taker);
+            release(was, "severed");
+        }
+        s.holdFor(taker == null ? null : taker.getUUID(), null);
+        if (taker != null) taker.sendSystemMessage(Component.translatable("message.fatemagecraft.servant_taken",
+                Component.translatable(s.kind().servantClass.key())).withStyle(st -> st.withColor(ServantKind.MEDEA.color)));
     }
 
     /** A Command Spell's order to the Servant; false if there is no Servant to obey it. */

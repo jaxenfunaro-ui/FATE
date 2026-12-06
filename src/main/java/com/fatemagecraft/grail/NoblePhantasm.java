@@ -49,6 +49,11 @@ import java.util.function.Predicate;
  *   <li><b>Blood Fort Andromeda: Other-Seal, Blood Temple</b> (Medusa): B, Anti-Army, range 10~40, up to 500
  *       targets. A crimson dome of a bounded field that dissolves those inside without Magic Resistance into
  *       blood and gives their magical energy to her or her Master; magi and Servants resist it a while.</li>
+ *   <li><b>Rule Breaker: All Spells Must Be Broken</b> (Medea): C, Anti-Thaumaturgy, range 1, one person. An
+ *       iridescent, jagged ritual dagger, no better than a plain one as a weapon, that returns all magecraft it
+ *       touches to its state "before [it was] made": enchantments, contracts, and life made and kept by magical
+ *       energy. Stabbed into a Servant it severs its contract, and in Caster's hand the Servant and its
+ *       Master's Command Spells become hers. Noble Phantasms are beyond it.</li>
  * </ul>
  * Gap-fills: every number; Excalibur breaking no blocks; a Servant's Unlimited Blade Works loosing its swords
  * without drawing the marble round the field (a magus's own Reality Marble is {@code projection}'s); the
@@ -60,7 +65,11 @@ import java.util.function.Predicate;
  * damage; Cybele petrifying all but Servants outright (canon ranks only Servants' Mana), a Mana B Servant's
  * saving throw at even odds, the heavy pressure as Slowness and Weakness, the gaze's reach and cone; Blood
  * Fort raised at once (canon: ten days of blood circles before it can be), its radius, the drain's
- * damage and the share of it that heals the user.
+ * damage and the share of it that heals the user; Rule Breaker's reach ({@value #RULE_BREAKER_REACH} blocks,
+ * canon range 1), its stab's damage, Caster stepping to her foe by spatial transfer when it is out of reach, every
+ * status effect but a Noble Phantasm's curse (Gáe Bolg's wound) counting as magecraft to undo, familiars
+ * as the life it unmakes, the stolen Command Spells capped at three (the rest go back to the Grail), a magus's
+ * borrowed one severing a contract without taking the Servant (Caster's own severs and takes).
  */
 public enum NoblePhantasm {
     EXCALIBUR(ServantKind.ARTORIA, 120f, 0xFFC428),
@@ -71,7 +80,8 @@ public enum NoblePhantasm {
     GAE_BOLG_SOARING(ServantKind.CU_CHULAINN, 150f, 0xE0203A),
     BELLEROPHON(ServantKind.MEDUSA, 160f, 0xF4F8FF),
     BREAKER_GORGON(ServantKind.MEDUSA, 10f, 0xC8B8F0),
-    BLOOD_FORT_ANDROMEDA(ServantKind.MEDUSA, 120f, 0xB0102A);
+    BLOOD_FORT_ANDROMEDA(ServantKind.MEDUSA, 120f, 0xB0102A),
+    RULE_BREAKER(ServantKind.MEDEA, 40f, 0xC89CFF);
 
     public static final double EXCALIBUR_RANGE = 64;
     public static final float EXCALIBUR_DAMAGE = 60f;
@@ -85,6 +95,8 @@ public enum NoblePhantasm {
     public static final double BELLEROPHON_RANGE = 50, BELLEROPHON_WIDTH = 3, GAZE_RANGE = 16, BLOOD_FORT_RADIUS = 20;
     public static final float BELLEROPHON_DAMAGE = 50f, BLOOD_FORT_DAMAGE = 30f, BLOOD_FORT_RESISTED = 4f;
     public static final int BELLEROPHON_MAX = 300, BLOOD_FORT_MAX = 500, HEAVY_PRESSURE_TICKS = 200;
+    public static final double RULE_BREAKER_REACH = 3, SPATIAL_TRANSFER = 24;
+    public static final float RULE_BREAKER_DAMAGE = 4f;
 
     public final ServantKind owner;
     /** Magical energy the Master pays for the Servant to release it. */
@@ -106,6 +118,7 @@ public enum NoblePhantasm {
             case EMIYA -> UNLIMITED_BLADE_WORKS;
             case CU_CHULAINN -> GAE_BOLG_SOARING;
             case MEDUSA -> BELLEROPHON;
+            case MEDEA -> RULE_BREAKER;
             default -> null;
         };
     }
@@ -328,6 +341,41 @@ public enum NoblePhantasm {
                 MagicFx.motes(level, at.add(0, BLOOD_FORT_RADIUS / 2, 0), 120, BLOOD_FORT_RADIUS / 2, 0.02, color);
                 level.playSound(null, user, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 3f, 0.5f);
                 level.playSound(null, user, SoundEvents.HONEY_DRINK.value(), SoundSource.HOSTILE, 1.5f, 0.5f);
+            }
+            case RULE_BREAKER -> {   // the dagger of betrayal: what magecraft made, unmade
+                if (user instanceof ServantEntity s && s.getTarget() != null && s.getTarget().isAlive()
+                        && s.distanceTo(s.getTarget()) > RULE_BREAKER_REACH && s.distanceTo(s.getTarget()) <= SPATIAL_TRANSFER) {
+                    LivingEntity foe = s.getTarget();   // out of reach: she steps beside it by spatial transfer
+                    MagicFx.motes(level, user.position().add(0, 1, 0), 30, 0.4, 0.06, color);
+                    Vec3 by = foe.position().add(user.position().subtract(foe.position()).multiply(1, 0, 1).normalize().scale(1.2));
+                    user.teleportTo(by.x, foe.getY(), by.z);
+                    look = foe.getBoundingBox().getCenter().subtract(user.getEyePosition()).normalize();
+                }
+                Vec3 eye = user.getEyePosition();
+                LivingEntity t = null;
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(RULE_BREAKER_REACH + 1),
+                        e -> e != user && e.isAlive() && !spare.test(e) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+                    Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+                    if (to.length() > RULE_BREAKER_REACH + e.getBbWidth() || to.normalize().dot(look) < 0.4) continue;
+                    if (t == null || e.distanceToSqr(user) < t.distanceToSqr(user)) t = e;
+                }
+                level.playSound(null, user, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.5f, 0.6f);
+                if (t == null) return;
+                Vec3 at = t.getBoundingBox().getCenter();
+                MagicFx.shards(level, at, 24, 0.3, color);   // the iridescent blade
+                MagicFx.glyphs(level, at, 20, 0.6, color);   // the formulae coming apart
+                level.playSound(null, t, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.5f, 1.4f);
+                if (t instanceof com.fatemagecraft.familiar.FamiliarEntity) {   // life made of magical energy ceases
+                    MagicFx.motes(level, at, 30, 0.4, 0.05, color);
+                    t.discard();
+                    return;
+                }
+                for (var fx : List.copyOf(t.getActiveEffects()))
+                    if (!fx.is(com.fatemagecraft.registry.ModEffects.SEVERED)) t.removeEffect(fx.getEffect());
+                t.hurtServer(level, user instanceof net.minecraft.world.entity.player.Player p ? level.damageSources().playerAttack(p)
+                        : level.damageSources().mobAttack(user), RULE_BREAKER_DAMAGE);
+                if (t instanceof ServantEntity servant)
+                    Servants.severContract(servant, user instanceof ServantEntity s && s.kind() == ServantKind.MEDEA ? s.masterPlayer() : null);
             }
         }
     }
