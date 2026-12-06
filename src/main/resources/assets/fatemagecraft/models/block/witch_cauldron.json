@@ -1,3 +1,10 @@
 {
-  "parent": "minecraft:block/cauldron"
+  "parent": "minecraft:block/cauldron",
+  "textures": {
+    "particle": "fatemagecraft:block/witch_cauldron_side",
+    "top": "fatemagecraft:block/witch_cauldron_top",
+    "bottom": "fatemagecraft:block/witch_cauldron_bottom",
+    "side": "fatemagecraft:block/witch_cauldron_side",
+    "inside": "fatemagecraft:block/witch_cauldron_inner"
+  }
 }

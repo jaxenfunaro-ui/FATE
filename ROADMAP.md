@@ -2,6 +2,17 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## Done: Witchcraft (2026-12-06)
+
+Approved on 2026-12-06 (6 steps); see the README's "Witchcraft" section.
+- **Step 1, sacrifice: done.** The daily rite in the Workshop, the curse thread and the family's decline.
+- **Step 2, witch crafts and curses: done.** Raven Feather, Beryl Gut's five, curses rebounding, Curse Return.
+- **Step 3, herbalism: done.** The Witch's Cauldron, mandrake and belladonna, healing and anti-aging medicine (sold to the Association), the witch's ointment.
+- **Step 4, broom flight: done.** Hovering, Jet Method, Ether Sail, Touko Travel and Touko's patent.
+- **Step 5, May's Goblin Nest: done.** The rain ward and the messages that get through.
+- **Step 6, assets and docs: done.** Icons, the cauldron's look, the tour's `witchcraft` section, this entry and the README.
+- Left out: Medea's and Circe's potions and Jekyll's drug (Servants, with the Grail War); the Meinster Ploy Kickshaw; Beryl Gut's shapeshifting and the Fetch; May's spell that fills a city with the undead; malignancy of karma (canon never says what it does).
+
 ## Done: the departments' crafts (2026-12-06)
 
 Approved on 2026-12-06: crafts for the departments with none of their own field; see the README's section of the same name.
@@ -11,7 +22,7 @@ Approved on 2026-12-06: crafts for the departments with none of their own field;
 - **Step 4, Archaeology: done.** Phantasm Overload, the Ether Jewel, Chew a Jewel.
 - **Step 5, Lore: nothing to build.** Canon names no magecraft of its own.
 - **Step 6, assets and docs: done.** Icons, the tour's `departments` section, this entry and the README.
-- Still thin, for later: Botany (two elemental crafts) and Curses (Gandr and necromancy).
+- Still thin then: Botany and Curses, which Witchcraft (above) has since given crafts of their own.
 
 ## Done: the True Magics, but the Third (2026-12-06)
 

@@ -1303,6 +1303,55 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "64_departments_icons"));
 
+        // ---- Witchcraft: the cauldron, the broom in the rain under Goblin Nest, the curse effects ----
+        section("witchcraft");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1700.5 -60 -6 180 25");
+        }));
+        s.add(new Step(60, () -> {
+            cmd("kill @e[type=!minecraft:player,distance=..60]");
+            cmd("clear @p");
+            cmd("time set day");
+            cmd("weather clear");
+            cmd("setblock 1700 -60 -9 minecraft:campfire");
+            cmd("setblock 1700 -59 -9 fatemagecraft:witch_cauldron");
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:broom");
+            give("fatemagecraft:mandrake_root 8", "fatemagecraft:belladonna 8", "fatemagecraft:healing_medicine 2",
+                    "fatemagecraft:anti_aging_medicine", "fatemagecraft:witch_ointment 2");
+        }));
+        s.add(shot(30, "65_witchcraft_cauldron"));
+        s.add(new Step(10, () -> {   // hovering on the broom in the rain, the goblins' canopy overhead
+            cmd("weather rain");
+            cmd("tp @p 1700.5 -54 -6 180 10");
+            onServer(sp -> {
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                d.setCircuitsActive(true);
+                com.fatemagecraft.registry.ModMagecraft.GOBLIN_NEST.get().perform(sp, sp.level(), d, 1f);
+            });
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }));
+        s.add(shot(20, "65_witchcraft_broom"));
+        s.add(new Step(10, () -> {   // Amplified Pain, Curse Return and the ointment, in the inventory
+            cmd("weather clear");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1700.5 -60 -6 180 25");
+            cmd("effect give @p fatemagecraft:amplified_pain 120");
+            cmd("effect give @p fatemagecraft:curse_return 120");
+            cmd("effect give @p fatemagecraft:witch_ointment 120");
+            cmd("gamemode survival @p");
+        }));
+        s.add(new Step(10, () -> mc.gui.setScreen(new InventoryScreen(mc.player))));
+        s.add(shot(10, "65_witchcraft_effects"));
+        s.add(new Step(2, () -> {
+            mc.gui.setScreen(null);
+            cmd("gamemode creative @p");
+            cmd("effect clear @p");
+            cmd("clear @p");
+            cmd("setblock 1700 -59 -9 minecraft:air");
+            cmd("setblock 1700 -60 -9 minecraft:air");
+        }));
+
         // ---- the Holy Grail War: Command Spells on the back of the hand ----
         section("grail");
         s.add(new Step(2, () -> {

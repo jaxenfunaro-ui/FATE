@@ -855,6 +855,45 @@ Icons for the knives, the stone, the Ether Jewel and the Turn of Fate and Phanta
 
 Gap-fills: every number; what a fortune shows and that Turn of Fate spares one blow; the knives' and stones' recipes; the night and helper bonuses; that deciphering teaches the craft outright, the halving and its length; the classroom's reach and speed; what counts as a treasure; that only the Ether element fills a jewel, and one jewel stops one spell; the flight as a leap. What a magus was seen casting, who is deciphered and the meteors still falling are kept in memory and lost on a restart. Left out: Planetary Roar and Planetary Aeon (Lostbelt-scale), and filing patents on deciphered crafts (it would let one player take another's royalties).
 
+## Witchcraft (done)
+
+Black Magic's witchcraft, after the TYPE-MOON wiki's "Black Magic", "Department of Botany" and "May Riddell Archelot" pages: a Magecraft System "that focuses on sacrifices", covering "life, herbalism, medicines, curses, karma ... and pharmaceuticals". Its crafts are taught by Botany and Curses (Phase 11) and turn up in grimoires. Code in `.witchcraft` (`Sacrifice`, `WitchCrafts`, `Herbalism`, `WitchCauldronBlock`, `BroomFlight`, `GoblinNest`); game tests in `WitchcraftGameTests` (`witchcraft_*`).
+
+### Sacrifice
+
+Ayaka Sajyou was told to "perform a ritual sacrifice every morning", and used her own blood when she could not kill the pigeons. **Sacrifice** (4 prana), in your own Workshop once a day: the creature you look at, or your own blood if you look at none, fills the store of power the witch's crafts spend. Every life taken ties a knot in the family's thread of curses; knots loosen with time, but a thick thread weakens all your chants ("sacrificing too many people can cause a magus family to gradually decline"). Your own blood ties no knot.
+
+### Witch crafts and curses
+
+- **Raven Feather** (6 prana): Ayaka's "basic Witchcraft", a magical bullet shot from a feather (Minecraft has no ravens, so any feather).
+- Beryl Gut's list, spending sacrificed power: **Hunt Prey** (the target glows and is slowed), **Concealment** (creatures hunting you lose you), **Lethal Poison**, **Amplify Pain** (the Amplified Pain effect: every hurt worse), **Loan of Misfortune** (your bad luck passed to the victim).
+- Curses rebound: "that curse will eventually rain down upon the curser on a whim", so some minutes after a curse it may come back on you, weaker.
+- **Curse Return** (15 prana), Halri Vorzak's way of "reflecting" curses: while the effect lasts, curses and Gandr aimed at you turn back on whoever cast them.
+
+### Herbalism
+
+- **Mandrake root** and **belladonna** drop from wild grass; with a cauldron they make the **Witch's Cauldron**.
+- A glass bottle used on the cauldron with heat below it (fire, a lit campfire, magma or lava) brews the first medicine whose herbs you carry: **anti-aging medicine** (two mandrake roots, belladonna, a golden apple), **witch's ointment** (two belladonna, a mandrake root, a slime ball), **healing medicine** (a mandrake root, a glistering melon slice; heals and regenerates).
+- Botany's anti-aging medicine "is in high demand": the Association buys every one you carry at your clerk review, 16 emeralds each.
+- The ointment: "gravity can be reduced to about 1/6 of normal by using an ointment of witches". Three minutes of a sixth of gravity, and falls hurt a sixth as much.
+
+### Broom flight
+
+"The broom is an item that enables hovering, and the source of propulsion varies depending on the magi." Hold a **broom** (two sticks, three wheat, string) with circuits open and you hover: you sink slowly, or hold your height under the ointment, and sneak to come down. The propulsions, taught by Botany and Curses:
+- **Jet Method** (12 prana): "maximum air speed transiently", a burst where you look.
+- **Ether Sail** (3 prana): "low-cost", a steady glide where you look for 30 s.
+- **Touko Travel** (6 prana), Touko Aozaki's patented Anchor Attraction Ascension: an anchor planted up to 96 blocks where you look pulls you to it "like being pulled by a retracting elastic band", on your own prana. The patent is Touko's from the start (Phase 11 patents): each flight pays her a one-emerald royalty.
+
+### May's Goblin Nest
+
+May Riddell Archelot's spell "whose exact nature is unknown": she kept dry in the rain, kept a helicopter steady in its turbulence, and got her calls through when every phone line was cut. **Goblin Nest** (5 prana, Botany) raises the ward for a minute: a green canopy shows over you in the rain, and the rain, which buffets broom riders, leaves you steady. While it is up, `/magus goblin <player> <message>` carries your message and coordinates to anyone, in any world.
+
+### Icons and the tour
+
+Icons for the herbs, medicines, ointment, broom and the three effects, and the cauldron's soot-black iron, come from `tools/blockbench/witchcraft_icons.py`. The screenshot tour's `witchcraft` section shows the cauldron over a campfire, a broom hover in the rain under Goblin Nest, and the effects.
+
+Gap-fills: every number; the rite needing the Workshop, once a day, and the decline as weaker chants; what each curse does in game and the rebound chance; the feather; the herbs (mandrake and belladonna, from real flying-ointment recipes), that they grow in grass, every recipe and the heat; the medicines' effects and price; anyone (not only women) hovering, the open circuits, Ether Sail as a glide, Touko's royalty; rain buffeting brooms, the ward's length and the command (Minecraft has no phone lines to cut). Sacrificed power, curse rebounds, flights and wards are kept in memory and lost on a restart. Left out: see the ROADMAP.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
