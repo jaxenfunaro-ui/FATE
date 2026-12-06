@@ -37,7 +37,7 @@ public enum Department {
     CREATION("Valuay", "Valualeta", Faction.DEMOCRATIC, "reinforcement", "projection", "unlimited_blade_works"),
     CURSES("Jigmarie", "Jigmarie", Faction.NEUTRAL, "gandr",
             "raise_corpse", "cobble_the_dead", "psychoscopy", "erase_traces", "plunder_crest", "bite_and_curse"),
-    ARCHAEOLOGY("Meluastea", "Meluastea", Faction.NEUTRAL),
+    ARCHAEOLOGY("Meluastea", "Meluastea", Faction.NEUTRAL, "phantasm_overload", "ether_fill", "jewel_flight"),
     MODERN_MAGECRAFT_THEORY("Norwich", "El-Melloi", Faction.ARISTOCRATIC, "decipher");
 
     public enum Faction {

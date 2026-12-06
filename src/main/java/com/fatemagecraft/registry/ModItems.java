@@ -177,6 +177,8 @@ public final class ModItems {
     /** Astromancy: Flueger's twelve knives, the zodiac engraved on them, and Olga's zodiac-engraved stones. */
     public static final DeferredItem<Item> ZODIAC_KNIVES = ITEMS.registerSimpleItem("zodiac_knives", p -> p.stacksTo(1));
     public static final DeferredItem<Item> ZODIAC_STONE = ITEMS.registerSimpleItem("zodiac_stone");
+    /** Archaeology: a jewel drained of its alignment and filled with colourless Ether; carried, it stops a spell. */
+    public static final DeferredItem<Item> ETHER_JEWEL = ITEMS.registerSimpleItem("ether_jewel", p -> p.stacksTo(16).rarity(Rarity.RARE));
     public static final DeferredItem<Item> BLINDFOLDED_HEAD = ITEMS.registerSimpleItem("blindfolded_head", p -> p.stacksTo(1));
     // ---- Tohsaka Mystic Codes ----
     public static final DeferredItem<com.fatemagecraft.mysticcode.JewelStaffItem> TOKIOMI_STAFF = ITEMS.registerItem("tokiomi_staff",

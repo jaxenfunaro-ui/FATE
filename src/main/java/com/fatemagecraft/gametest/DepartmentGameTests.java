@@ -24,6 +24,7 @@ public final class DepartmentGameTests {
         TESTS.register("departments_crafts", () -> TestArena.arena(DepartmentGameTests::crafts));
         TESTS.register("departments_astromancy", () -> TestArena.arena(DepartmentGameTests::astromancy));
         TESTS.register("departments_modern_theory", () -> TestArena.arena(DepartmentGameTests::modernTheory));
+        TESTS.register("departments_archaeology", () -> TestArena.arena(DepartmentGameTests::archaeology));
     }
 
     public static void register(IEventBus modBus) {
@@ -109,6 +110,43 @@ public final class DepartmentGameTests {
         float alone = Department.studyFactor(stranger, false);
         reader.setData(ModAttachments.ASSOCIATION, Admission.state(reader).withRank(MagusRank.COUNT).withDepartment(Department.MODERN_MAGECRAFT_THEORY));
         h.assertTrue(Department.studyFactor(stranger, false) > alone, "a student near El-Melloi II's classroom learns faster");
+        h.succeed();
+    }
+
+    private static void archaeology(GameTestHelper h) {
+        var level = h.getLevel();
+        var p = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var d = ModAttachments.get(p);
+        p.getInventory().clearContent();
+
+        ModMagecraft.PHANTASM_OVERLOAD.get().perform(p, level, d, 1f);
+        h.assertFalse(p.hasEffect(com.fatemagecraft.registry.ModEffects.PHANTASM_OVERLOAD), "only a treasure can be overloaded");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.AZOTH_DAGGER.get()));
+        ModMagecraft.PHANTASM_OVERLOAD.get().perform(p, level, d, 1f);
+        h.assertTrue(com.fatemagecraft.association.Archaeology.blowFactor(p) > 1f
+                && com.fatemagecraft.association.Archaeology.mysteryFactor(p) > 1f, "the treasure shows Mystery far stronger");
+        com.fatemagecraft.association.Archaeology.burn(p);
+        h.assertFalse(p.getMainHandItem().isEmpty(), "for a moment");
+        h.assertTrue(com.fatemagecraft.association.Archaeology.burntOut(p.getMainHandItem(), level.getGameTime() + com.fatemagecraft.association.Archaeology.OVERLOAD_TICKS),
+                "then it burns to ashes");
+
+        var foe = MysticCodeGameTests.magus(h, 6.5, 2.5);
+        var spell = level.damageSources().indirectMagic(foe, foe);
+        d.setElements(java.util.EnumSet.of(com.fatemagecraft.magus.Element.FIRE));
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.CUT_QUARTZ.get(), 2));
+        ModMagecraft.ETHER_FILL.get().perform(p, level, d, 1f);
+        h.assertTrue(p.getInventory().countItem(com.fatemagecraft.registry.ModItems.ETHER_JEWEL.get()) == 0, "only the Ether element fills a jewel");
+        d.setElements(java.util.EnumSet.of(com.fatemagecraft.magus.Element.ETHER));
+        ModMagecraft.ETHER_FILL.get().perform(p, level, d, 1f);
+        h.assertTrue(p.getInventory().countItem(com.fatemagecraft.registry.ModItems.ETHER_JEWEL.get()) == 1, "a gem drained and filled with Ether");
+        h.assertFalse(com.fatemagecraft.association.Archaeology.etherStops(p, level.damageSources().playerAttack(foe)), "it does not stop a fist");
+        h.assertTrue(com.fatemagecraft.association.Archaeology.etherStops(p, spell), "the Ether jewel sparkles and the spell is undone");
+        h.assertFalse(com.fatemagecraft.association.Archaeology.etherStops(p, spell), "once");
+
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        ModMagecraft.JEWEL_FLIGHT.get().perform(p, level, d, 1f);
+        h.assertTrue(p.getDeltaMovement().y > 0.5 && p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)
+                && p.getInventory().countItem(com.fatemagecraft.registry.ModItems.CUT_QUARTZ.get()) == 0, "a jewel chewed, he flies");
         h.succeed();
     }
 }

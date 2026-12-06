@@ -25,6 +25,9 @@ public final class ModTags {
     /** Human beings, besides players: their deaths drench the ground most for Necromancy. */
     public static final TagKey<EntityType<?>> HUMAN = TagKey.create(Registries.ENTITY_TYPE, id("human"));
 
+    /** Treasures Archaeology's Phantasm Overload can drive past their limit, besides Mystic Codes and Noble Phantasms. */
+    public static final TagKey<net.minecraft.world.item.Item> TREASURES = TagKey.create(Registries.ITEM, id("treasures"));
+
     /**
      * Items that can serve as the Core of a first-generation Magic Crest: a fragment of a lost
      * Phantasmal Species or a Mystic Code (TYPE-MOON wiki, Magic Crest: Creation).

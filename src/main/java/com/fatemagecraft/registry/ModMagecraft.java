@@ -153,6 +153,14 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.association.ModernTheory.Decipher> DECIPHER =
             CRAFTS.register("decipher", com.fatemagecraft.association.ModernTheory.Decipher::new);
 
+    // ---- Archaeology (Departments step 4) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.association.Archaeology.Overload> PHANTASM_OVERLOAD =
+            CRAFTS.register("phantasm_overload", com.fatemagecraft.association.Archaeology.Overload::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.association.Archaeology.EtherFill> ETHER_FILL =
+            CRAFTS.register("ether_fill", com.fatemagecraft.association.Archaeology.EtherFill::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.association.Archaeology.JewelFlight> JEWEL_FLIGHT =
+            CRAFTS.register("jewel_flight", com.fatemagecraft.association.Archaeology.JewelFlight::new);
+
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =
             CRAFTS.register("rune_armour", com.fatemagecraft.magecraft.craft.Runes.RuneArmour::new);

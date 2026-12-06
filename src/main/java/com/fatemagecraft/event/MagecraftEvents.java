@@ -37,7 +37,8 @@ public final class MagecraftEvents {
         if (com.fatemagecraft.magecraft.craft.Runes.blocks(event.getEntity(), event.getSource(), event.getAmount())
                 || com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())
                 || com.fatemagecraft.magecraft.craft.Runes.outsideTheDuel(event.getEntity(), event.getSource())   // rune barriers, the heel ward, Ath nGabla
-                || com.fatemagecraft.astromancy.Astromancy.misses(event.getEntity(), event.getSource())) {   // Turn of Fate
+                || com.fatemagecraft.astromancy.Astromancy.misses(event.getEntity(), event.getSource())   // Turn of Fate
+                || com.fatemagecraft.association.Archaeology.etherStops(event.getEntity(), event.getSource())) {   // an Ether jewel
             event.setCanceled(true);
             return;
         }
@@ -52,6 +53,8 @@ public final class MagecraftEvents {
         amount *= Reinforcement.incomingMultiplier(event.getEntity());
         amount *= com.fatemagecraft.magecraft.craft.Runes.RuneArmour.magicFactor(event.getEntity(), event.getSource());   // runic protections
         amount *= com.fatemagecraft.association.ModernTheory.dismantleFactor(event.getEntity(), event.getSource());   // deciphered, undone
+        if (event.getSource().getEntity() instanceof LivingEntity overloaded)
+            amount *= com.fatemagecraft.association.Archaeology.blowFactor(overloaded);   // Phantasm Overload
         if (amount != event.getAmount()) event.setAmount(amount);
     }
 
