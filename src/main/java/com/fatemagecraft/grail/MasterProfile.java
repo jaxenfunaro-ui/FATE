@@ -35,7 +35,16 @@ public enum MasterProfile {
     /** How an NPC Master fights for itself. */
     public enum Style { NONE, GANDR, FISTS, BLACK_KEYS, RUNES }
 
-    public static final int MAGUS_LOOKS = 3;
+    /**
+     * A common magus's body per look, two or three skins each [gap-fill: generic Association magi, none of them
+     * anyone in canon]: the long coat, a suit, an elder's robe and staff, a gentlewoman's dress.
+     */
+    private static final String[] MAGUS_BODIES = {"magus", "magus", "magus", "magus_suit", "magus_suit", "magus_robe", "magus_robe", "magus_dress", "magus_dress"};
+
+    public static final int MAGUS_LOOKS = MAGUS_BODIES.length;
+
+    /** The rig ({@code master_<body>}) a common magus of this look wears. */
+    public static String magusBody(int look) { return MAGUS_BODIES[Math.floorMod(look, MAGUS_LOOKS)]; }
 
     /** The canon Servant, or null to draw one. */
     public final ServantKind servant;

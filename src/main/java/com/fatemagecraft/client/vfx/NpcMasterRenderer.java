@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * NPC Masters on the Servants' player-shaped rig and animations ({@code entity/servant}): a Master may have its own
  * body on those bones ({@code geckolib/models/entity/master_<profile>}) and wears its skin
- * ({@code textures/entity/master/<profile>.png}; a common magus one coat, {@code master_magus}, in {@code magus_<look>.png}). Illya is drawn at her
+ * ({@code textures/entity/master/<profile>.png}; a common magus one of {@link MasterProfile#magusBody} in {@code magus_<look>.png}). Illya is drawn at her
  * profile's scale, a child's size, like her hitbox [gap-fill: one scale of the shared rig].
  */
 public class NpcMasterRenderer extends GeoEntityRenderer<NpcMaster, NpcMasterRenderer.State> {
@@ -39,13 +39,17 @@ public class NpcMasterRenderer extends GeoEntityRenderer<NpcMaster, NpcMasterRen
         return e.profile() == MasterProfile.MAGUS ? "magus_" + e.look() : e.profile().id();
     }
 
+    static String bodyName(NpcMaster e) {
+        return e.profile() == MasterProfile.MAGUS ? MasterProfile.magusBody(e.look()) : e.profile().id();
+    }
+
     @Override
     public State createRenderState(NpcMaster entity, Void relatedObject) { return new State(); }
 
     @Override
     public void extractRenderState(NpcMaster e, State s, float partialTick) {
         s.addGeckolibData(SKIN, skinName(e));
-        s.addGeckolibData(BODY, e.profile().id());
+        s.addGeckolibData(BODY, bodyName(e));
         s.addGeckolibData(SCALE, e.profile().scale);
         super.extractRenderState(e, s, partialTick);
     }
@@ -79,7 +83,7 @@ public class NpcMasterRenderer extends GeoEntityRenderer<NpcMaster, NpcMasterRen
         @Override
         public void addAdditionalStateData(NpcMaster e, Object relatedObject, GeoRenderState s) {
             s.addGeckolibData(SKIN, skinName(e));
-            s.addGeckolibData(BODY, e.profile().id());
+            s.addGeckolibData(BODY, bodyName(e));
         }
     }
 }

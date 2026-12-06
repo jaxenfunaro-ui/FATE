@@ -1732,14 +1732,15 @@ public final class ScreenshotTour {
             });
         }));
         s.add(shot(20, "63_npc_masters"));
-        s.add(new Step(4, () -> onServer(sp -> {   // a common magus and the Servant it drew
+        s.add(new Step(4, () -> onServer(sp -> {   // the common magi, every look, their Servants sent away
             sp.level().getEntities(com.fatemagecraft.registry.ModEntities.NPC_MASTER.get(), e -> e.distanceToSqr(sp) < 400).forEach(e -> e.discard());
-            var m = com.fatemagecraft.grail.NpcMasters.spawn(sp.level(), new net.minecraft.core.BlockPos(1699, -60, 0), com.fatemagecraft.grail.MasterProfile.MAGUS);
-            if (m == null) return;
-            m.setProfile(com.fatemagecraft.grail.MasterProfile.MAGUS, 1);
-            m.setNoAi(true); m.snapTo(1699.5, -60, 0.5, 200, 0); m.setYHeadRot(200); m.setYBodyRot(200);
-            var s2 = m.servantEntity();
-            if (s2 != null) { s2.setNoAi(true); s2.snapTo(1701.5, -60, 0.5, 160, 0); s2.setYHeadRot(160); s2.setYBodyRot(160); }
+            for (int i = 0; i < com.fatemagecraft.grail.MasterProfile.MAGUS_LOOKS; i++) {
+                var m = com.fatemagecraft.grail.NpcMasters.spawn(sp.level(), new net.minecraft.core.BlockPos(1693, -60, 0), com.fatemagecraft.grail.MasterProfile.MAGUS);
+                if (m == null) continue;
+                m.setProfile(com.fatemagecraft.grail.MasterProfile.MAGUS, i);
+                m.setNoAi(true); m.snapTo(1693.1 + 1.6 * i, -60, 0.5, 180, 0); m.setYHeadRot(180); m.setYBodyRot(180);
+            }
+            sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), e -> e.distanceToSqr(sp) < 400).forEach(e -> e.discard());
         })));
         s.add(shot(20, "63_npc_magus"));
         s.add(new Step(4, () -> {   // Bazett orders Gáe Bolg at a golem; she keeps back behind Lancer
