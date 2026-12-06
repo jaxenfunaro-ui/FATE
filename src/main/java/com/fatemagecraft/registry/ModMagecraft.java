@@ -143,6 +143,12 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.emiya.TimeAlter> TRIPLE_STAGNATE =
             CRAFTS.register("triple_stagnate", () -> new com.fatemagecraft.emiya.TimeAlter(0, 15f));
 
+    // ---- The Second Magic's workings, only for its Magician (True Magics step 4) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.second.Kaleidoscope.Transfer> PARALLEL_TRANSFER =
+            CRAFTS.register("parallel_transfer", com.fatemagecraft.magic.second.Kaleidoscope.Transfer::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.second.Kaleidoscope.Observe> OBSERVATION_ROOM =
+            CRAFTS.register("observation_room", com.fatemagecraft.magic.second.Kaleidoscope.Observe::new);
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

@@ -1157,6 +1157,38 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "61_runes_icons"));
 
+        // ---- the Second Magic: the Observation Room, the mirror world (True Magics step 4) ----
+        section("kaleidoscope");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1600.5 -60 -6 0 0");
+        }));
+        s.add(new Step(20, () -> onServer(sp -> {
+            var server = sp.level().getServer();
+            server.overworld().setData(com.fatemagecraft.registry.ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+            com.fatemagecraft.magic.MagicService.grant(sp, com.fatemagecraft.magic.TrueMagic.SECOND);
+            com.fatemagecraft.magic.MagicService.use(sp, com.fatemagecraft.magic.TrueMagic.SECOND, null);   // the Counter Force's one strike, out of the way
+            sp.setHealth(sp.getMaxHealth());
+            com.fatemagecraft.magic.second.Kaleidoscope.observe(sp);
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            sp.teleportTo(sp.level(), 0.5, 30, -4.5, java.util.Set.of(), 0, -10, false);
+        })));
+        s.add(shot(80, "62_observation_room"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            com.fatemagecraft.magic.second.Kaleidoscope.observe(sp);   // back to where the Magician left
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.RUBY.get(), com.fatemagecraft.magic.second.Kaleidoscope.JEWELS));
+            com.fatemagecraft.magic.second.Kaleidoscope.transfer(sp);
+        })));
+        s.add(shot(300, "62_mirror_world"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.RUBY.get(), com.fatemagecraft.magic.second.Kaleidoscope.JEWELS));
+            boolean back = com.fatemagecraft.magic.second.Kaleidoscope.transfer(sp);
+            com.mojang.logging.LogUtils.getLogger().info("[tour] kaleidoscope: back from the mirror world: {} in {}", back, sp.level().dimension());
+            sp.level().getServer().overworld().setData(com.fatemagecraft.registry.ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+            cmd("execute in minecraft:overworld run tp @p 0 -59 0");
+        })));
+
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {

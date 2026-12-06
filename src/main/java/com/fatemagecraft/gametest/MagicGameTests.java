@@ -5,7 +5,9 @@ import com.fatemagecraft.emiya.Avalon;
 import com.fatemagecraft.magic.MagicService;
 import com.fatemagecraft.magic.Magicians;
 import com.fatemagecraft.magic.TrueMagic;
+import com.fatemagecraft.magic.second.Kaleidoscope;
 import com.fatemagecraft.magic.second.KaleidostickItem;
+import com.fatemagecraft.registry.ModMagecraft;
 import com.fatemagecraft.magic.second.TreasureChestItem;
 import com.fatemagecraft.magus.MagusData;
 import net.minecraft.world.effect.MobEffects;
@@ -38,6 +40,7 @@ public final class MagicGameTests {
         TESTS.register("magic_rules", () -> TestArena.arena(MagicGameTests::rules));
         TESTS.register("magic_jeweled_sword", () -> TestArena.arena(MagicGameTests::jeweledSword));
         TESTS.register("magic_kaleidostick", () -> TestArena.arena(MagicGameTests::kaleidostick));
+        TESTS.register("magic_kaleidoscope", () -> TestArena.arena(MagicGameTests::kaleidoscope));
     }
 
     public static void register(IEventBus modBus) {
@@ -153,6 +156,38 @@ public final class MagicGameTests {
         TreasureChestItem.open(chest).setItem(53, new ItemStack(ModItems.MAGICAL_RUBY.get()));
         h.assertTrue(TreasureChestItem.open(chest).getItem(53).is(ModItems.MAGICAL_RUBY.get()), "the Treasure Chest keeps what is put in it");
         h.assertTrue(TreasureChestItem.open(chest).getContainerSize() == TreasureChestItem.SIZE, "six rows");
+        h.succeed();
+    }
+
+    /** The Second's Magician crosses to the mirror world and back for jewels, and visits the Observation Room. */
+    private static void kaleidoscope(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        ServerPlayer zelretch = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        ServerPlayer other = MysticCodeGameTests.magus(h, 3.5, 1.5);
+        h.assertFalse(Kaleidoscope.observe(other), "the room is hard to enter");
+        MagicService.grant(zelretch, TrueMagic.SECOND);
+        h.assertTrue(ModAttachments.get(zelretch).knows(ModMagecraft.PARALLEL_TRANSFER.getId())
+                && ModAttachments.get(zelretch).knows(ModMagecraft.OBSERVATION_ROOM.getId()), "the Magic brings its workings");
+
+        h.assertFalse(Kaleidoscope.transfer(zelretch), "no jewels, no body in the other world");
+        zelretch.getInventory().add(new ItemStack(ModItems.RUBY.get(), Kaleidoscope.JEWELS));
+        // The game-test world has only the vanilla dimensions, so the crossing itself is checked in play;
+        // here, with no mirror world to go to, nothing is spent.
+        h.assertFalse(Kaleidoscope.transfer(zelretch), "no mirror world in the test server");
+        h.assertTrue(zelretch.getInventory().countItem(ModItems.RUBY.get()) == Kaleidoscope.JEWELS, "and no jewels spent");
+
+        BlockPos c = h.absolutePos(new BlockPos(1, Kaleidoscope.RADIUS + 2, 12));
+        Kaleidoscope.build(h.getLevel(), c);
+        h.assertTrue(h.getLevel().getBlockState(c).is(net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS), "the floating chair");
+        int stars = 0, black = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(c.offset(-Kaleidoscope.RADIUS, -Kaleidoscope.RADIUS, -Kaleidoscope.RADIUS), c.offset(Kaleidoscope.RADIUS, Kaleidoscope.RADIUS, Kaleidoscope.RADIUS))) {
+            var st = h.getLevel().getBlockState(pos);
+            if (st.is(net.minecraft.world.level.block.Blocks.SEA_LANTERN)) stars++;
+            if (st.is(net.minecraft.world.level.block.Blocks.CONCRETE.black())) black++;
+        }
+        h.assertTrue(black > 500 && stars > 10 && stars < black / 10, "a jet-black sphere dotted with stars: " + black + " black, " + stars + " stars");
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
         h.succeed();
     }
 }

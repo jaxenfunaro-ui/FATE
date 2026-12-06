@@ -880,5 +880,10 @@
   "message.fatemagecraft.sapphire_contract": "Sapphire: The contract is sealed. I will serve you, master.",
   "message.fatemagecraft.sapphire_transform": "Sapphire: Kaleido Sapphire, transforming.",
   "message.fatemagecraft.sapphire_refuses": "Sapphire: I already have a master. I decline.",
-  "message.fatemagecraft.kaleido_undone": "Parted from your Kaleidostick too long, the transformation comes undone"
+  "message.fatemagecraft.kaleido_undone": "Parted from your Kaleidostick too long, the transformation comes undone",
+  "magecraft.fatemagecraft.parallel_transfer": "Kaleidoscope: Parallel World Transfer",
+  "magecraft.fatemagecraft.observation_room": "Kaleidoscope: Observation Room",
+  "message.fatemagecraft.magic_not_yours": "Only the Magician of the Second can work this",
+  "message.fatemagecraft.kaleidoscope_no_parallel": "No parallel world answers from here",
+  "message.fatemagecraft.kaleidoscope_jewels": "Too few jewels to take your shape in the other world (8 cut gems)"
 }

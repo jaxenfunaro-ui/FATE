@@ -55,11 +55,26 @@ public final class MagicService {
         Magicians all = magicians(s);
         if (all.of(m).isPresent() || all.heldBy(p.getUUID()).isPresent()) return false;
         set(s, all.with(m, new Magicians.Magician(p.getUUID(), Optional.empty(), false)));
+        teach(p, m);
         MagicFx.shockwave(p.level(), p.position().add(0, 0.1, 0), 4f, m.color);
         MagicFx.glyphs(p.level(), p.position().add(0, 1, 0), 30, 0.8, m.color);
         p.level().playSound(null, p, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 0.6f);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.magic_granted", m.title()).withStyle(ChatFormatting.GOLD));
         return true;
+    }
+
+    /** The workings a Magic brings with it, cast like any craft. */
+    public static java.util.List<net.minecraft.resources.Identifier> crafts(TrueMagic m) {
+        return switch (m) {
+            case SECOND -> java.util.List.of(com.fatemagecraft.registry.ModMagecraft.PARALLEL_TRANSFER.getId(),
+                    com.fatemagecraft.registry.ModMagecraft.OBSERVATION_ROOM.getId());
+            default -> java.util.List.of();
+        };
+    }
+
+    private static void teach(ServerPlayer p, TrueMagic m) {
+        var d = ModAttachments.get(p);
+        crafts(m).forEach(d::learn);
     }
 
     /** The Magician names who inherits their Magic; false if {@code magician} holds none or names themself. */
@@ -120,6 +135,7 @@ public final class MagicService {
         if (heir.isPresent() && all.heldBy(heir.get()).isEmpty()) {
             set(s, all.with(m.get(), new Magicians.Magician(heir.get(), Optional.empty(), false)));
             ServerPlayer h = s.getPlayerList().getPlayer(heir.get());
+            if (h != null) teach(h, m.get());
             if (h != null) h.sendSystemMessage(Component.translatable("message.fatemagecraft.magic_inherited", m.get().title()).withStyle(ChatFormatting.GOLD));
         } else {
             set(s, all.without(m.get()));
@@ -129,6 +145,12 @@ public final class MagicService {
     @EventBusSubscriber(modid = FateMagecraft.MOD_ID)
     public static final class Events {
         private Events() {}
+
+        /** An heir who was away when the Magic passed learns its workings on coming back. */
+        @SubscribeEvent
+        public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+            if (event.getEntity() instanceof ServerPlayer p) magicOf(p).ifPresent(m -> teach(p, m));
+        }
 
         /** Cloned after a real death (Avalon's revive cancels the death, so it never gets here). */
         @SubscribeEvent

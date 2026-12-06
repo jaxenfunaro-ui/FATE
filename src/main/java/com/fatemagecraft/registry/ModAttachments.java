@@ -130,6 +130,13 @@ public final class ModAttachments {
                     .serialize(com.fatemagecraft.necromancy.DeathGround.MAP_CODEC)
                     .build());
 
+    /** Where the Second's Magician left from to enter the Observation Room. */
+    public static final Supplier<AttachmentType<java.util.Optional<net.minecraft.core.GlobalPos>>> KALEIDO_RETURN = ATTACHMENTS.register("kaleido_return",
+            () -> AttachmentType.builder(() -> java.util.Optional.<net.minecraft.core.GlobalPos>empty())
+                    .serialize(net.minecraft.core.GlobalPos.CODEC.optionalFieldOf("pos"))
+                    .copyOnDeath()
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }
