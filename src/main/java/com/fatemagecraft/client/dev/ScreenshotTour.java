@@ -1200,6 +1200,62 @@ public final class ScreenshotTour {
             cmd("execute in minecraft:overworld run tp @p 0 -59 0");
         })));
 
+        // ---- Necromancy: the raised dead, a cobbled monster, a death replayed, the raven's caw, the heads ----
+        section("necromancy");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1600.5 -60 -6 180 10");   // facing north, toward where the dead will lie
+        }));
+        s.add(new Step(80, () -> {   // let the chunks load first: the dead only rise where the world is
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("clear @p");
+            cmd("difficulty easy");   // the tour world is peaceful, where the dead cannot rise
+            cmd("setblock 1600 -60 -6 fatemagecraft:bone_chalk_circle");
+            onServer(sp -> {   // four deaths, a murder among them for Psychoscopy
+                var lvl = sp.level();
+                var src = lvl.damageSources().playerAttack(sp);
+                double[][] at = {{1598.5, -11.5}, {1600.5, -12}, {1602.5, -11.5}, {1601.5, -9.5}};
+                var kinds = java.util.List.of(net.minecraft.world.entity.EntityTypes.VILLAGER, net.minecraft.world.entity.EntityTypes.COW,
+                        net.minecraft.world.entity.EntityTypes.PIG, net.minecraft.world.entity.EntityTypes.COW);
+                for (int k = 0; k < at.length; k++) {
+                    var e = kinds.get(k).create(lvl, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    e.snapTo(at[k][0], -60, at[k][1], 0, 0);
+                    lvl.addFreshEntity(e);
+                    e.hurtServer(lvl, src, 1000f);
+                }
+            });
+        }));
+        s.add(new Step(20, () -> onServer(sp -> {
+            var lvl = sp.level();
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.MAGUS_HEART.get()));
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE, 8));
+            com.fatemagecraft.registry.ModMagecraft.RAISE_CORPSE.get().perform(sp, lvl, d, 2f);
+            com.fatemagecraft.registry.ModMagecraft.COBBLE_THE_DEAD.get().perform(sp, lvl, d, 2f);
+            com.fatemagecraft.registry.ModMagecraft.PSYCHOSCOPY.get().perform(sp, lvl, d, 2f);
+            for (var m : com.fatemagecraft.necromancy.RaisedDead.raisedBy(sp)) m.setNoAi(true);   // hold still for the shot
+        })));
+        s.add(new Step(10, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        s.add(shot(10, "63_necromancy_raised"));
+        s.add(new Step(10, () -> {   // the raven's caw over a skeleton
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            cmd("summon minecraft:skeleton 1603.5 -60 -10.5 {NoAI:1b}");
+        }));
+        s.add(new Step(10, () -> onServer(sp -> com.fatemagecraft.registry.ModMagecraft.QUOTH_THE_RAVEN.get().perform(sp, sp.level(),
+                com.fatemagecraft.registry.ModAttachments.get(sp), 1f))));
+        s.add(shot(3, "63_necromancy_raven"));
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("setblock 1600 -60 -6 air");
+            cmd("difficulty peaceful");
+            cmd("clear @p");
+            give("fatemagecraft:shrunken_head", "fatemagecraft:blindfolded_head", "fatemagecraft:magus_heart",
+                    "fatemagecraft:magus_finger 4", "fatemagecraft:bone_chalk", "fatemagecraft:animal_eyeball 2");
+            cmd("tp @p 1600.5 -60 -6 180 20");
+        }));
+        s.add(shot(30, "63_necromancy_icons"));
+
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {

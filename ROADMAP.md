@@ -15,6 +15,17 @@ The plan was approved on 2026-12-06: all five Magics are reachable, by three way
 - **Step 8, assets, tour and docs: done.** Icons for Ruby, Sapphire, the Treasure Chest, the Ether Clump, the Aozaki Testament and the blueprints (`tools/blockbench/magic_icons.py`); the Kaleidosticks' 3D held models after Silver Link's Prisma Illya sheets (`tools/blockbench/magic_meshes.py`, approved in Blockbench); the original Jeweled Sword shares the projection's model, as canon art does, and shimmers; the tour's `kaleidoscope` section (the items, the Observation Room, the mirror world); the README's True Magics section. Found and fixed on the way: Parallel World Transfer read the landing height before the chunk existed, which could land the traveller at the world's bottom.
 - Next: the Holy Grail War, with the Third.
 
+## Done: Necromancy (2026-12-06)
+
+The design was approved on 2026-12-06 with the raised dead permanent, Psychoscopy, and crest plundering that works on players too; see the README's section of the same name.
+- **Step 1, ground drenched by death: done.** Deaths soak into each chunk (human ×4, violent ×2, halving weekly); necromancy there gains up to double Mystery.
+- **Step 2, Raise Corpse: done.** Fresh bodies rise as husks that serve for good, four at a time; weak castings may rampage.
+- **Step 3, cobbled monsters: done.** Bodies and parts sewn into one on a drawn circle.
+- **Step 4, Psychoscopy: done.** Every death leaves residual thoughts to replay; a necromancer can wipe them.
+- **Step 5, crest plundering: done.** Enforcers' crests, and slain players' where inventories are kept and harm was allowed.
+- **Step 6, the raven and the heads: done.** Quoth the Raven; Bite and Curse! with plain and blindfolded shrunken heads.
+- **Step 7, assets and docs: done.** The heads' icons, the tour's `necromancy` section, this entry and the README.
+
 ## Done: Runes (2026-12-06)
 
 The design was approved on 2026-12-05: the Futhark rights sold by the Association, Bazett's Rune of Resurrection, and Enforcers fighting with runes; see the README's section of the same name.
@@ -127,7 +138,7 @@ Still to come back to from Phase 12:
 - **Alchemy** beyond the Alchemy section: the Prague Association, Atlas's Seven Superweapons and Etherlite (left out on purpose).
 - **Puppetry** beyond Touko's dolls: the Sealed Box and the Aoko Puppet (left out on purpose).
 - **Hypnosis, suggestion, memory alteration**: Rin's suggestion, the Association's cover-ups (only the Mystic Eyes of Enchantment now).
-- **Necromancy**: planned (2026-12-06): ground drenched by death, permanent raised dead, cobbled monsters, Psychoscopy, crest plundering, the gravekeepers' raven and the Singapore shrunken heads. To come back to after it:
+- **Necromancy** beyond the Necromancy section (done 2026-12-06), to come back to:
   - **Kirei raised as Grigori Rasputin** (CHALDEAS in Fate/Grand Order): the closest Necromancy comes to resurrection; a reanimated corpse that runs on supplied magical energy and turns to dust when it runs out.
   - **The Corpse King** (Case Files): the recreated mind of Artoria under Blackmore Cemetery, with skeletal minions; belongs with the Holy Grail War.
   - **Codrington's Black Dogs** (Case Files): artificial fairies made from the essence of the dead in a workshop built round Fairy Eyes; belongs with the Mystic Eyes leftovers.

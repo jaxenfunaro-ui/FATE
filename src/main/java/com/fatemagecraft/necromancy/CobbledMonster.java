@@ -89,7 +89,9 @@ public final class CobbledMonster {
                     takeParts(caster, s -> s.is(ModItems.ANIMAL_EYEBALL.get()), 2));
             float m = mystery * DeathGround.mysteryFactor(level, circle);
             boolean rampant = level.getRandom().nextFloat() < RaisedDead.rampageChance(m);
-            sew(level, caster.position(), caster, parts, m, rampant);
+            Vec3 look = caster.getViewVector(1f);   // it rises before its maker, not on top of them
+            Vec3 h = new Vec3(look.x, 0, look.z).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : new Vec3(look.x, 0, look.z).normalize();
+            sew(level, caster.position().add(h.scale(2)), caster, parts, m, rampant);
             say(caster, rampant ? "message.fatemagecraft.cobble_rampant" : "message.fatemagecraft.cobble_risen", bodies.size());
         }
 

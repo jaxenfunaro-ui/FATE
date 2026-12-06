@@ -784,6 +784,43 @@ Icons for Ruby, Sapphire, the Treasure Chest, the Ether Clump, the Aozaki Testam
 
 Gap-fills: every number; the form of each way in (the Testament and its duel, the assignment's pulses, the ritual's rank, hour and offering), the loot; one mirror world; the Magic Square as a sneak-use; the Kaleidosticks' consent and "parted" meaning out of the inventory; the lender of Redshift's time; the rewind's span; both First workings; clumps from broken chants; the Testament's and blueprints' looks; every spoken line. Left out: the Third (with the Holy Grail War), the women-only Kaleidostick contract, Class Cards, Prism Trance, Zwei, the gags, the hovering book, observing and rewriting outcomes, the white flower field (light only), Force to Fourth, the Starbows, Set: Octogram, rewinding broken blocks, shaped clumps sinking back to clay, Ploy Kickshaws.
 
+## Necromancy (done)
+
+After the TYPE-MOON wiki's "Necromancy", "Kairi Sisigou" and "Bersac Blackmore" pages. Code in `.necromancy` (`DeathGround`, `RaisedDead`, `CobbledMonster`, `Psychoscopy`, `CrestPlunder`, `SpiritCrafts`); game tests in `NecromancyGameTests` (`necromancy_*`).
+
+Canon: Necromancy is "a Magecraft System that involves corpses", under Spiritual Evocation and Curses. Necromancers raise "simple zombies" and give "birth to cobbled monsters", sometimes "having to battle their own rampaging creations", and are "most attuned with areas 'drenched by the deaths of human beings'". "The corpses of magi are more useful than regular corpses." Every craft below is taught by ancient grimoires.
+
+### Ground drenched by death
+
+Every death soaks into the ground of its chunk, saved with the world: a human being's (players, villagers, illagers, witches, the mod's human folk) counts 4 times, a violent one (killed by someone, or blown apart) twice, and it halves every game week. Necromancy worked there gains up to double Mystery (at 50). `/magus deathground` reads the ground you stand on.
+
+### The raised dead and cobbled monsters
+
+- **Raise Corpse** (20 prana): the freshest body that died within 30 s and 12 blocks rises as a zombie (a husk, so the sun does not burn it) and serves you for good: it follows, takes up your fights and whatever you strike, attacks monsters, and never turns on you, your dead, villagers or other players unless they fight. A human being's body rises named "Corpse of ...". Health and blows follow the Mystery. You hold four of the dead at a time; a weak casting (under 1.25 Mystery) may raise one that answers to no one.
+- **Cobble the Dead** (40 prana): standing on a drawn circle (Sisigou's bone-chalk circle or a Ritual Circle), 2 to 6 fresh bodies are sewn into one Cobbled Monster that rises before you: taller, slow, hard to knock back, holding one of the four places. Human bodies count double. Parts you carry go in: rotten flesh (up to 8) and a magus's heart for bulk, magus's fingers (up to 4) for its blows, bones (up to 10) for an armoured hide, eyeballs (up to 2) to see further.
+
+### Psychoscopy
+
+"The thoughts left behind in a corpse form a never-ending loop of the moment immediately before death ... the more violent the death, the more powerful those remaining senses become."
+- Every death, a player's too, leaves residual thoughts where it fell (the latest 256 per world): its death message, whether violent or a human being's, and where its killer stood. They last a day, three times as long when violent, twice again for a human being.
+- **Psychoscopy** (8 prana) replays those within 8 blocks: the body's shape in pale light, a red trail from where the killer stood, and the moment and how long ago. A human being's violent death leaves a reader under 1.5 Mystery reeling (Nausea).
+- **Erase Residual Thoughts** (12 prana): "To be able to erase all traces of a spirit, one would have to be a fellow necromancer": wipes every trace within 8 blocks.
+
+### Plundering Magic Crests
+
+Sisigou "wanders from battlefield to battlefield recovering the corpses of Magi and plundering their Magic Crests". Slain heretic magi, and players on worlds without keepInventory, already leave their crests. **Plunder Magic Crest** (15 prana) cuts the rest from a fresh body within 12 blocks: an Enforcer's (lineage "Enforcer", generation 1 to 3), or a slain player's where inventories are kept, if you could have harmed them (PvP on, not a teammate). The player loses it and is told who took it; you get a crest to graft.
+
+### The gravekeepers' raven and the shrunken heads
+
+- **Quoth the Raven** (15 prana), Bersac Blackmore's: a raven spirit's caw, "a shockwave of magical energy powerful enough to topple the skeletal minions". Every undead or vampiric creature within 8 blocks takes 8 × Mystery and is thrown down; the living and your own dead are spared.
+- **Bite and Curse!** (10 prana), Singapore's necromancy: "the caster can send the head flying at a target and have it bite down on them". A **Shrunken Head** bites whoever you look at within 20 blocks (a light wound, poison, Misfortune: the modern spell is "a worthless shadow") and comes back. A **Blindfolded Shrunken Head**, held, instead lets cursed spirits out of its mouth in a cone (wound, Weakness, Misfortune). A head is a zombie or player head and two string; black wool blindfolds it.
+
+### Icons and the tour
+
+The two heads' icons come from `tools/blockbench/necromancy_icons.py`. The screenshot tour's `necromancy` section shows the dead raised and a cobbled monster on a bone-chalk circle with a death replayed, the raven's caw over a skeleton, and the parts and heads.
+
+Gap-fills: every number; the chunk as the area of drenched ground and its weights; that corpses rise as husks, the limit of four and the rampage odds; the cobbled monster's circle, parts and what each gives; how long residual thoughts last and the replay's look; that Enforcers carry crests and the rule for players; what the bite and the spirits do and how a head is made. Fresh bodies are kept in memory and a restart loses the last half-minute's. Left out, on the ROADMAP: Kirei raised as Rasputin, the Corpse King, Codrington's Black Dogs.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

@@ -11,8 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -44,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Its strength follows the Mystery, doubled on ground drenched by death ({@link DeathGround}).
  * Gap-fills: every corpse rises as a zombie (canon's "simple zombies"), how long a body stays fresh,
  * the limit of {@link #MAX} raised at once, their strength, the rampage chance, and that they do not
- * burn in the sun.
+ * burn in the sun (they rise as husks).
  */
 public final class RaisedDead {
     private RaisedDead() {}
@@ -125,14 +123,13 @@ public final class RaisedDead {
     /** A zombie of the dead at {@code pos}, for good; it serves {@code master} unless {@code rampant}. */
     public static @Nullable Mob rise(ServerLevel level, Vec3 pos, @Nullable ServerPlayer master, boolean rampant,
                                      double health, double attack, @Nullable Component name) {
-        Mob z = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.MOB_SUMMONED);
+        Mob z = EntityTypes.HUSK.create(level, EntitySpawnReason.MOB_SUMMONED);   // a zombie that does not burn in the sun
         if (z == null) return null;
         z.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360f, 0f);
         z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
         z.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(attack);
         z.setHealth(z.getMaxHealth());
         z.setPersistenceRequired();
-        z.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
         if (name != null) z.setCustomName(name);
         if (!rampant && master != null) z.getPersistentData().putString(OWNER, master.getUUID().toString());
         level.addFreshEntity(z);
