@@ -229,6 +229,7 @@ public final class MysticCodeGameTests {
         p.setShiftKeyDown(true);
         h.assertTrue(com.fatemagecraft.mysticcode.OriginBullets.applies(p), "a sneaking vial in a circle is the rite");
         ItemStack vial = BloodVialItem.of(10);
+        ModAttachments.get(p).setOrigin(com.fatemagecraft.magus.Origin.UNAWAKENED);   // login can roll Severing and Binding
         h.assertTrue(!com.fatemagecraft.mysticcode.OriginBullets.ritual(p, vial), "another Origin cannot make them");
         ModAttachments.get(p).setOrigin(com.fatemagecraft.magus.Origin.SEVERING_AND_BINDING);
         float max = p.getMaxHealth();
