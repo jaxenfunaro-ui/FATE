@@ -35,6 +35,8 @@ public final class GrailGameTests {
         TESTS.register("grail_partial_access", () -> TestArena.arena(GrailGameTests::partialAccess));
         TESTS.register("grail_archer", () -> TestArena.arena(GrailGameTests::archer));
         TESTS.register("grail_partial_access_ubw", () -> TestArena.arena(GrailGameTests::partialAccessUbw));
+        TESTS.register("grail_lancer", () -> TestArena.arena(GrailGameTests::lancer));
+        TESTS.register("grail_partial_access_gae_bolg", () -> TestArena.arena(GrailGameTests::partialAccessGaeBolg));
     }
 
     public static void register(IEventBus modBus) {
@@ -288,5 +290,70 @@ public final class GrailGameTests {
         h.assertTrue(level.getEntitiesOfClass(com.fatemagecraft.projection.LaunchedBlade.class, magus.getBoundingBox().inflate(40)).size()
                 == com.fatemagecraft.grail.NoblePhantasm.UBW_PER_FOE, "swords at the one foe");
         h.succeedWhen(() -> h.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the swords strike"));
+    }
+
+    /** Gáe Bolg hurled at the Master's order strikes the foes round where it lands; thrust up close it takes the heart; arrows are turned aside. */
+    private static void lancer(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer bazett = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(bazett, ServantKind.CU_CHULAINN);
+        ServantEntity lancer = Servants.body(bazett);
+        lancer.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 3.5)));
+        LivingEntity a = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 20));
+        LivingEntity b = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 21));
+        a.setNoGravity(true);   // the arena has no floor out there
+        b.setNoGravity(true);
+        lancer.setTarget(a);
+        MagusData d = ModAttachments.get(bazett);
+        d.setOd(d.odMax());
+        float before = d.od() + d.mana();
+        h.assertTrue(Servants.releaseNoblePhantasm(bazett), "Gáe Bolg, the Soaring Spear!");
+        h.assertTrue(Math.abs(before - d.od() - d.mana() - com.fatemagecraft.grail.NoblePhantasm.GAE_BOLG_SOARING.cost) < 0.01f, "the Master pays");
+        h.assertTrue(a.getHealth() < a.getMaxHealth() && b.getHealth() < b.getMaxHealth(), "the spearheads strike both foes");
+        h.assertTrue(bazett.getHealth() == bazett.getMaxHealth(), "and spare the Master");
+
+        LivingEntity near = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 6));
+        lancer.setTarget(near);
+        Servants.combatTick(lancer);
+        h.assertTrue(near.isDeadOrDying(), "the thrust pierces the heart, whatever its health");
+
+        var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(level, a, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        h.assertFalse(lancer.hurtServer(level, level.damageSources().arrow(arrow, a), 10f), "Protection from Arrows turns the arrow aside");
+        h.assertTrue(lancer.getHealth() == lancer.getMaxHealth(), "unhurt by it");
+        h.assertTrue(lancer.hurtServer(level, level.damageSources().mobAttack(a), 4f), "but not a blow struck in reach");
+        h.succeed();
+    }
+
+    /** Partial Access to Gáe Bolg on the earring: a borrowed thrust that takes the heart, released once. */
+    private static void partialAccessGaeBolg(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(4, 1, 6), new BlockPos(6, 1, 6)};
+        net.minecraft.world.item.ItemStack[] laid = {new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.CU_EARRING.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE, 4),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PRISMARINE_SHARD, 4)};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]))).setItem(laid[i]);
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(magus);
+        d.setOd(d.odMax());
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.GAE_BOLG)), "Partial Access: Gáe Bolg");
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : magus.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BORROWED_GAE_BOLG.get())) stack = it;
+        h.assertFalse(stack.isEmpty(), "borrowed");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 4));
+        magus.snapTo(magus.getX(), magus.getY(), magus.getZ(), 0, 0);   // facing the golem
+        magus.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy());
+        stack.setCount(0);
+        magus.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(magus.getMainHandItem().isEmpty(), "released once, and spent");
+        h.assertTrue(golem.isDeadOrDying(), "the heart pierced");
+        h.succeed();
     }
 }

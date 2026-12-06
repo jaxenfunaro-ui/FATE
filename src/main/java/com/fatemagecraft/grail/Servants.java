@@ -193,7 +193,9 @@ public final class Servants {
 
     /**
      * A Servant's own moves in a fight, the Master paying: Saber lets the wind round her blade loose (Strike
-     * Air) up close; Archer, at range, looses Caladbolg II from his bow. Public for tests.
+     * Air) up close; Archer, at range, looses Caladbolg II from his bow; Lancer, within the spear's reach,
+     * thrusts Gáe Bolg at the heart (canon: cheap enough for seven before he needs more; every 30 s a gap-fill).
+     * Public for tests.
      */
     public static void combatTick(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
@@ -205,6 +207,7 @@ public final class Servants {
         switch (e.kind()) {
             case ARTORIA -> { if (d2 > 36) return; move = NoblePhantasm.INVISIBLE_AIR; every = 12; }
             case EMIYA -> { if (d2 < 64 || d2 > 48 * 48 || !e.hasLineOfSight(foe)) return; move = NoblePhantasm.CALADBOLG_II; every = 15; }
+            case CU_CHULAINN -> { if (d2 > NoblePhantasm.GAE_BOLG_RANGE * NoblePhantasm.GAE_BOLG_RANGE) return; move = NoblePhantasm.GAE_BOLG; every = 30; }
             default -> { return; }
         }
         if (!pay(m, move.cost)) return;

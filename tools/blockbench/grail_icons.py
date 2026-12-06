@@ -164,7 +164,29 @@ def borrowed_unlimited_blade_works() -> Canvas:
     return c
 
 
-ICONS = {"gui/command_spell_1": centre, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def borrowed_gae_bolg() -> Canvas:
+    """Gae Bolg: the cursed crimson spear, its long red shaft and barbed head (canon art), held point up."""
+    c = Canvas(32, 32)
+    pts = sorted(c.line((4, 29), (25, 8), width=1), key=lambda q: q[1])   # the shaft, butt to the lower left
+    n = max(len(pts) - 1, 1)
+    for i, (x, y) in enumerate(pts):
+        u = i / n
+        c.set(x, y, mix("#FF5A5A", "#7A0A14", u))
+        c.set(x + 1, y, mix("#B01828", "#4A0610", u))
+    head = c.poly([(29, 3), (26, 11), (24, 9), (21, 6)])   # the blade, broad and leaf-pointed
+    for (x, y) in head:
+        c.set(x, y, mix("#FFB0B0", "#C8102E", (x - y) / 30 + 0.3))
+    for (bx, by, tx, ty) in ((23, 11, 20, 13), (20, 8, 18, 11), (19, 14, 17, 16), (16, 12, 14, 14)):
+        for (x, y) in c.line((bx, by), (tx, ty), width=1):
+            c.set(x, y, "#D81E2E")   # the barbs turned back along the shaft
+    for (x, y) in c.line((22, 10), (28, 4), width=1):
+        c.set(x, y, "#FFE0E0")   # the blade's bright edge
+    c.outline("#1A0608")
+    c.sparkle(27, 5, "#FFFFFF")
+    return c
+
+
+ICONS = {"gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:

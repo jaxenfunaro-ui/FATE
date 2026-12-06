@@ -136,9 +136,19 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         return super.doHurtTarget(level, target);
     }
 
-    /** Magic Resistance turns aside that share of magecraft. */
+    /**
+     * Magic Resistance turns aside that share of magecraft. Cú Chulainn's Protection from Arrows (B) turns
+     * aside anything thrown or shot, Noble Phantasms too, but not what explodes where it lands (wiki).
+     * Gap-fill: he turns them aside even unseen (canon: he read Hassan's dirks from the dark by sound and intent).
+     */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (kind() == ServantKind.CU_CHULAINN && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile
+                && !source.is(DamageTypeTags.IS_EXPLOSION)) {
+            com.fatemagecraft.vfx.MagicFx.sparks(level, source.getDirectEntity().position(), 10, 0.2, 0.2, 0.2, 0xD8E0F0);
+            level.playSound(null, this, net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(), net.minecraft.sounds.SoundSource.HOSTILE, 1f, 1.3f);
+            return false;
+        }
         if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypeTags.WITCH_RESISTANT_TO))
             amount *= 1 - kind().magicResistance();
         return super.hurtServer(level, source, amount);
