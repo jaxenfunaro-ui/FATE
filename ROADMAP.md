@@ -121,7 +121,10 @@ Still to come back to from Phase 12:
 - **Alchemy** beyond the Alchemy section: the Prague Association, Atlas's Seven Superweapons and Etherlite (left out on purpose).
 - **Puppetry** beyond Touko's dolls: the Sealed Box and the Aoko Puppet (left out on purpose).
 - **Hypnosis, suggestion, memory alteration**: Rin's suggestion, the Association's cover-ups (only the Mystic Eyes of Enchantment now).
-- **Necromancy** outside vampirism.
+- **Necromancy**: planned (2026-12-06): ground drenched by death, permanent raised dead, cobbled monsters, Psychoscopy, crest plundering, the gravekeepers' raven and the Singapore shrunken heads. To come back to after it:
+  - **Kirei raised as Grigori Rasputin** (CHALDEAS in Fate/Grand Order): the closest Necromancy comes to resurrection; a reanimated corpse that runs on supplied magical energy and turns to dust when it runs out.
+  - **The Corpse King** (Case Files): the recreated mind of Artoria under Blackmore Cemetery, with skeletal minions; belongs with the Holy Grail War.
+  - **Codrington's Black Dogs** (Case Files): artificial fairies made from the essence of the dead in a workshop built round Fairy Eyes; belongs with the Mystic Eyes leftovers.
 - **Spiritual Evocation** crafts (the Department exists with none).
 - **Healing magecraft** beyond Jewel Healing.
 - **Witchcraft, potions, herbs** (Botany has no crafts).
