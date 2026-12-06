@@ -164,12 +164,13 @@ public final class RaisedDead {
         }
     }
 
-    /** Whom a raised corpse may turn on: never its master or their dead; their foes, monsters, or whoever hurt it. */
+    /** Whom a raised corpse may turn on: never its master or their dead; their foes, monsters, whoever hurt it, or an intruder in the master's Workshop. */
     public static boolean mayTarget(Mob raised, @Nullable LivingEntity target) {
         UUID master = owner(raised);
         if (master == null || target == null) return true;
         if (master.equals(target.getUUID()) || master.equals(owner(target))) return false;
         if (target == raised.getLastHurtByMob()) return true;
+        if (target instanceof net.minecraft.world.entity.player.Player p && com.fatemagecraft.field.WorkshopService.intrudes(p, master, raised.blockPosition())) return true;
         if (raised.level().getPlayerByUUID(master) instanceof ServerPlayer p && (target == p.getLastHurtByMob() || target == p.getLastHurtMob())) return true;
         return target instanceof Enemy;
     }
@@ -181,6 +182,7 @@ public final class RaisedDead {
             if (m.level() != level || !(level.getPlayerByUUID(owner(m)) instanceof ServerPlayer master)) continue;
             LivingEntity foe = master.getLastHurtByMob() != null && master.getLastHurtByMob().isAlive() ? master.getLastHurtByMob()
                     : master.getLastHurtMob() != null && master.getLastHurtMob().isAlive() ? master.getLastHurtMob() : null;
+            if (foe == null && m.getTarget() == null) foe = com.fatemagecraft.field.WorkshopService.intruderNear(level, master.getUUID(), m.blockPosition(), m.position(), 24);
             if (foe != null && foe != m && mayTarget(m, foe) && foe.distanceToSqr(m) < 24 * 24) m.setTarget(foe);
             else if (m.getTarget() != null && !mayTarget(m, m.getTarget())) m.setTarget(null);
             double d = m.distanceToSqr(master);

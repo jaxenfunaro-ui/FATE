@@ -116,6 +116,9 @@ public final class ModGameTests {
         TESTS.register("workshop_inheritance", () -> arena(ModGameTests::workshopInheritance));
         TESTS.register("workshop_earth_heavens", () -> arena(ModGameTests::workshopEarthHeavens));
         TESTS.register("workshop_theft", () -> arena(ModGameTests::workshopTheft));
+        TESTS.register("workshop_fortified", () -> arena(ModGameTests::workshopFortified));
+        TESTS.register("workshop_wilderness", () -> arena(ModGameTests::workshopWilderness));
+        TESTS.register("workshop_guards", () -> arena(ModGameTests::workshopGuards));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
         TESTS.register("origin_craft_gate", () -> arena(ModGameTests::originCraftGate));
@@ -1000,6 +1003,106 @@ public final class ModGameTests {
             h.assertTrue(!ws.invited(guest.getUUID()), "its guests turned out");
             h.assertTrue(td.workshop().map(g -> g.pos().equals(ws.getBlockPos())).orElse(false), "the thief remembers it");
             h.assertTrue(ModAttachments.get(owner).workshop().isEmpty(), "the former owner's claim is gone");
+        }).thenSucceed();
+    }
+
+    /** Fortified: each of the owner's powered Bounded Fields inside weighs on an intruder, up to the cap. */
+    private static void workshopFortified(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        // fields register with the world a tick after they are set down
+        java.util.function.IntConsumer fields = n -> {
+            for (int i = 0; i < n; i++) {
+                BlockPos f = new BlockPos(3 + i % 6, 1, 1 + i / 6);
+                h.setBlock(f, ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.ALARM));
+                var be = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(f));
+                be.claim(owner);
+                be.setPrana(100);
+            }
+        };
+        float[] base = new float[2];
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            base[0] = PranaService.costMultiplier(intruder);
+            base[1] = WorkshopService.mysteryFactor(intruder);
+            h.assertTrue(WorkshopService.layers(ws) == 0, "no fields, no layers");
+            fields.accept(2);
+        }).thenExecuteAfter(2, () -> {
+            h.assertTrue(WorkshopService.layers(ws) == 2, "two fields, two layers: " + WorkshopService.layers(ws));
+            h.assertTrue(PranaService.costMultiplier(intruder) > base[0] && WorkshopService.mysteryFactor(intruder) < base[1], "each layer weighs on the intruder");
+            fields.accept(WorkshopService.MAX_LAYERS + 2);
+        }).thenExecuteAfter(2, () -> {
+            h.assertTrue(WorkshopService.layers(ws) == WorkshopService.MAX_LAYERS, "capped at " + WorkshopService.MAX_LAYERS + ": " + WorkshopService.layers(ws));
+            float expected = WorkshopService.INTRUDER_COST + WorkshopService.LAYER_COST * WorkshopService.MAX_LAYERS;
+            h.assertTrue(Math.abs(PranaService.costMultiplier(intruder) - expected) < 1e-4, "capped cost " + PranaService.costMultiplier(intruder));
+            h.assertTrue(WorkshopService.mysteryFactor(intruder) > 0f, "Mystery stays above nothing");
+            h.assertTrue(PranaService.costMultiplier(owner) < 1f, "the owner is not weighed on");
+        }).thenSucceed();
+    }
+
+    /** Wilderness: only on wild ground; then the core reaches far further, its bonuses thinner. */
+    private static void workshopWilderness(GameTestHelper h) {
+        ServerPlayer owner = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        var level = h.getLevel();
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            BlockPos core = ws.getBlockPos(), far = core.east(WorkshopBlockEntity.WILD_RADIUS - 2);
+            h.assertTrue(!ws.contains(far), "an ordinary core does not reach " + (WorkshopBlockEntity.WILD_RADIUS - 2) + " out");
+            // natural ground on every sample point
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) {
+                int x = core.getX() + dx * WorkshopBlockEntity.WILD_SAMPLE, z = core.getZ() + dz * WorkshopBlockEntity.WILD_SAMPLE;
+                level.setBlockAndUpdate(new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            }
+            h.assertTrue(ws.wildGround(), "untouched ground is wild");
+            float density = WorkshopService.densityBonus(owner);
+            WorkshopService.toggleWilderness(owner, ws);
+            h.assertTrue(ws.wilderness() && ws.contains(far), "a wilderness core reaches far");
+            h.assertTrue(WorkshopService.densityBonus(owner) < density && WorkshopService.densityBonus(owner) > 0f, "its bonuses are thinner");
+            h.assertTrue(ws.saveWithoutMetadata(level.registryAccess()).getBooleanOr("wilderness", false), "and saved");
+            WorkshopService.toggleWilderness(owner, ws);
+            h.assertTrue(!ws.wilderness() && !ws.contains(far), "drawn back");
+            int x = core.getX() + WorkshopBlockEntity.WILD_SAMPLE, z = core.getZ();
+            level.setBlockAndUpdate(new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z),
+                    net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState());
+            h.assertTrue(!ws.wildGround(), "built-on ground is not wild");
+            WorkshopService.toggleWilderness(owner, ws);
+            h.assertTrue(!ws.wilderness(), "so it stays a close Workshop");
+        }).thenSucceed();
+    }
+
+    /** A guard familiar told to stay in its master's Workshop goes for an intruder, not an invited guest. */
+    private static void workshopGuards(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h), guest = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.invite(owner, guest, true);
+            WorkshopService.refresh(intruder);
+            Vec3 at = h.absoluteVec(new Vec3(2.5, 1, 2.5));
+            var guard = com.fatemagecraft.familiar.FamiliarEntity.spawn(h.getLevel(),
+                    com.fatemagecraft.familiar.FamiliarTypes.of(com.fatemagecraft.familiar.FamiliarKind.COMBAT_PUPPET), owner, at);
+            guard.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.STAY, at);
+            h.assertTrue(guard.pickPrey(h.getLevel(), owner) == intruder, "the guard goes for the intruder");
+            // the mock players are creative, whom vanilla mobs never target: check the gate the raised dead use
+            var dead = com.fatemagecraft.necromancy.RaisedDead.rise(h.getLevel(), at, owner, false, 20, 3, null);
+            h.assertTrue(com.fatemagecraft.necromancy.RaisedDead.mayTarget(dead, intruder), "and so may the owner's raised dead");
+            h.assertTrue(!com.fatemagecraft.necromancy.RaisedDead.mayTarget(dead, guest), "but not the guest");
+            dead.discard();
+            WorkshopService.invite(owner, intruder, true);
+            h.assertTrue(guard.pickPrey(h.getLevel(), owner) == null, "not for an invited guest");
+            guard.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.FOLLOW, at);
+            WorkshopService.invite(owner, intruder, false);
+            h.assertTrue(guard.pickPrey(h.getLevel(), owner) == null, "only guards told to stay keep the Workshop");
+            guard.discard();
         }).thenSucceed();
     }
 

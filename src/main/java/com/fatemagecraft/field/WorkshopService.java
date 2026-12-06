@@ -46,6 +46,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * draws +{@value #HEAVENS_DENSITY} ambient Mana and makes its owner's Astromancy ×{@value #HEAVENS_ASTROMANCY}
  * ({@link com.fatemagecraft.astromancy.Astromancy#strength}). Gap-fill: canon names only the two
  * powers, not what each gives; these bonuses and numbers are ours.
+ * Fortified. Fate/Zero, Kayneth's Workshop: "protected by twenty-four layers of bounded barriers,
+ * a countless amount of summoned monsters, various traps". Each of the owner's powered Bounded
+ * Fields inside is a layer: intruders pay ×+{@value #LAYER_COST} prana and lose {@value #LAYER_MYSTERY}
+ * Mystery per layer, up to {@value #MAX_LAYERS} layers (Kayneth's count). The owner's familiars told to
+ * stay inside, and their raised dead inside, turn on uninvited intruders ({@link #intruderNear}).
+ * Gap-fill: the per-layer numbers, and that a layer is any powered field of the owner's.
+ * A wilderness Workshop ({@link WorkshopBlockEntity#wilderness()}) gives all of its bonuses, both
+ * ways, at ×{@value #WILD_FACTOR} strength (gap-fill: spread over a far larger area).
  * Whether a player is in their Workshop is re-checked every second (with the Mana sample) and
  * cached here, so the per-tick hooks stay cheap.
  */
@@ -62,6 +70,9 @@ public final class WorkshopService {
     public static final float EARTH_OD_REGEN = 0.5f, EARTH_INTRUDER_COST = 0.25f, EARTH_INTRUDER_MYSTERY = 0.1f,
             HEAVENS_DENSITY = 0.2f, HEAVENS_ASTROMANCY = 1.25f;
     /** Added per age tier (gap-fill). */
+    /** Fortification layers and the wilderness thinning (gap-fills). */
+    public static final float LAYER_COST = 0.05f, LAYER_MYSTERY = 0.01f, WILD_FACTOR = 0.5f;
+    public static final int MAX_LAYERS = 24;
     public static final float TIER_DENSITY = 0.05f, TIER_OD_REGEN = 0.1f, TIER_COST = 0.03f,
             TIER_INTRUDER_COST = 0.1f, TIER_INTRUDER_MYSTERY = 0.05f;
 
@@ -127,7 +138,7 @@ public final class WorkshopService {
         UUID owner = w.owner();
         if (owner == null || owner.equals(thief.getUUID())) return false;
         MagusData data = ModAttachments.get(thief);
-        int fields = ownerFields(w);
+        int fields = ownerFields(w, false);
         Component why = !data.isAwakened() ? Component.translatable("message.fatemagecraft.not_awakened")
                 : !data.circuitsActive() ? Component.translatable("message.fatemagecraft.workshop_seize_circuits")
                 : !ownerAway(w) ? Component.translatable("message.fatemagecraft.workshop_seize_owner")
@@ -184,12 +195,58 @@ public final class WorkshopService {
         return p == null || p.level() != w.getLevel() || !w.contains(p.blockPosition());
     }
 
-    /** The owner's Bounded Fields standing inside the Workshop. */
-    private static int ownerFields(WorkshopBlockEntity be) {
+    /** The owner's Bounded Fields standing inside the Workshop (only powered ones, if {@code powered}). */
+    private static int ownerFields(WorkshopBlockEntity be, boolean powered) {
         int fields = 0;
         for (BoundedFieldBlockEntity f : FieldRegistry.fields(be.getLevel()))
-            if (!f.isRemoved() && be.owner() != null && be.owner().equals(f.owner()) && be.contains(f.getBlockPos())) fields++;
+            if (!f.isRemoved() && be.owner() != null && be.owner().equals(f.owner()) && be.contains(f.getBlockPos())
+                    && (!powered || f.isPowered())) fields++;
         return fields;
+    }
+
+    /** Fortification layers against intruders: the owner's powered fields inside, capped. */
+    public static int layers(WorkshopBlockEntity be) {
+        return Math.min(MAX_LAYERS, ownerFields(be, true));
+    }
+
+    /**
+     * The nearest player within {@code range} of {@code at} intruding, uninvited, in {@code owner}'s
+     * Workshop that holds {@code where}: whom the owner's guards and raised dead attack there.
+     */
+    public static @Nullable Player intruderNear(ServerLevel level, @Nullable UUID owner, net.minecraft.core.BlockPos where,
+                                                net.minecraft.world.phys.Vec3 at, double range) {
+        WorkshopBlockEntity w = FieldRegistry.workshopOf(level, owner, where);
+        if (w == null || !w.isActive()) return null;
+        Player best = null;
+        for (Player p : level.players())
+            if (p.isAlive() && !p.isSpectator() && intruding(p) == w && p.distanceToSqr(at) < range * range
+                    && (best == null || p.distanceToSqr(at) < best.distanceToSqr(at))) best = p;
+        return best;
+    }
+
+    /** True if {@code p} intrudes in {@code owner}'s Workshop that holds {@code where}. */
+    public static boolean intrudes(Player p, UUID owner, net.minecraft.core.BlockPos where) {
+        WorkshopBlockEntity w = intruding(p);
+        return w != null && owner.equals(w.owner()) && w.contains(where);
+    }
+
+    /** Sneak-use of one's own core: makes it a wilderness Workshop (on wild ground) or back. */
+    public static void toggleWilderness(ServerPlayer player, WorkshopBlockEntity be) {
+        boolean wild = !be.wilderness();
+        if (wild && !be.wildGround()) {
+            player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_not_wild").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        be.setWilderness(wild);
+        MagicFx.shockwave((ServerLevel) be.getLevel(), net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos()), be.radius(), 0x6FA84A);
+        player.sendSystemMessage(Component.translatable(wild ? "message.fatemagecraft.workshop_wild" : "message.fatemagecraft.workshop_tame", be.radius())
+                .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        refresh(player);
+    }
+
+    /** {@code m} thinned toward 1 in a wilderness Workshop. */
+    private static float wild(WorkshopBlockEntity w, float m) {
+        return w.wilderness() ? 1 + (m - 1) * WILD_FACTOR : m;
     }
 
     /** Player → the Workshop they currently stand in (their own, active). */
@@ -214,7 +271,7 @@ public final class WorkshopService {
         be.claim(player);
         data.setWorkshop(GlobalPos.of(level.dimension(), be.getBlockPos()));
         level.playSound(null, be.getBlockPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 0.8f);
-        MagicFx.shockwave(level, net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos()), WorkshopBlockEntity.RADIUS, be.onSpiritualGround() ? 0x3BE8A0 : 0xE7C15C);
+        MagicFx.shockwave(level, net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos()), be.radius(), be.onSpiritualGround() ? 0x3BE8A0 : 0xE7C15C);
         player.sendSystemMessage(Component.translatable(be.onSpiritualGround()
                 ? "message.fatemagecraft.workshop_claimed_ley" : "message.fatemagecraft.workshop_claimed")
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
@@ -229,12 +286,13 @@ public final class WorkshopService {
             player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_unclaimed").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        int fields = ownerFields(be);
+        int fields = ownerFields(be, false);
         player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_status", be.ownerName(),
                 Component.translatable(be.onSpiritualGround() ? "field.fatemagecraft.spiritual_ground" : "field.fatemagecraft.ordinary_ground"),
                 Math.round(be.leyline() * 100), Component.translatable("field.fatemagecraft.workshop_age_" + be.tier()),
-                be.age() / WorkshopBlockEntity.DAY, fields,
-                Component.translatable("field.fatemagecraft.workshop_kind_" + be.kind().name().toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                be.age() / WorkshopBlockEntity.DAY, fields, layers(be),
+                Component.translatable("field.fatemagecraft.workshop_kind_" + be.kind().name().toLowerCase(java.util.Locale.ROOT)),
+                Component.translatable(be.wilderness() ? "field.fatemagecraft.workshop_wild" : "field.fatemagecraft.workshop_close", be.radius())).withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
     /** Re-checks whether {@code player} stands in their own Workshop; announces entering and leaving. */
@@ -294,7 +352,8 @@ public final class WorkshopService {
     /** Read where a chant's Mystery is made ({@code AriaChant#castNow}). */
     public static float mysteryFactor(Player player) {
         WorkshopBlockEntity w = intruding(player);
-        return w != null ? INTRUDER_MYSTERY - TIER_INTRUDER_MYSTERY * w.tier() - (earth(w) ? EARTH_INTRUDER_MYSTERY : 0f) : 1f;
+        return w != null ? wild(w, INTRUDER_MYSTERY - TIER_INTRUDER_MYSTERY * w.tier() - (earth(w) ? EARTH_INTRUDER_MYSTERY : 0f)
+                - LAYER_MYSTERY * layers(w)) : 1f;
     }
 
     public static @Nullable WorkshopBlockEntity inside(Player player) {
@@ -304,19 +363,19 @@ public final class WorkshopService {
 
     public static float densityBonus(Player player) {
         WorkshopBlockEntity w = inside(player);
-        return w == null ? 0f : DENSITY_BONUS + TIER_DENSITY * w.tier() + (w.onSpiritualGround() ? SPIRITUAL_BONUS : 0f)
-                + (w.kind() == WorkshopBlockEntity.Kind.HEAVENS ? HEAVENS_DENSITY : 0f);
+        return w == null ? 0f : wild(w, 1 + DENSITY_BONUS + TIER_DENSITY * w.tier() + (w.onSpiritualGround() ? SPIRITUAL_BONUS : 0f)
+                + (w.kind() == WorkshopBlockEntity.Kind.HEAVENS ? HEAVENS_DENSITY : 0f)) - 1;
     }
 
     public static float odRegenMultiplier(Player player) {
         WorkshopBlockEntity w = inside(player);
-        return w != null ? OD_REGEN + TIER_OD_REGEN * w.tier() + (earth(w) ? EARTH_OD_REGEN : 0f) : 1f;
+        return w != null ? wild(w, OD_REGEN + TIER_OD_REGEN * w.tier() + (earth(w) ? EARTH_OD_REGEN : 0f)) : 1f;
     }
 
     public static float costMultiplier(Player player) {
         WorkshopBlockEntity w = inside(player), x = w == null ? intruding(player) : null;
-        return w != null ? COST - TIER_COST * w.tier()
-                : x != null ? INTRUDER_COST + TIER_INTRUDER_COST * x.tier() + (earth(x) ? EARTH_INTRUDER_COST : 0f) : 1f;
+        return w != null ? wild(w, COST - TIER_COST * w.tier())
+                : x != null ? wild(x, INTRUDER_COST + TIER_INTRUDER_COST * x.tier() + (earth(x) ? EARTH_INTRUDER_COST : 0f) + LAYER_COST * layers(x)) : 1f;
     }
 
     private static boolean earth(WorkshopBlockEntity w) { return w.kind() == WorkshopBlockEntity.Kind.EARTH; }

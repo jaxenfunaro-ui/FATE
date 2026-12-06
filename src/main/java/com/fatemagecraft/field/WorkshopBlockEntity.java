@@ -40,6 +40,12 @@ import java.util.UUID;
  * <p>Earth or Heavens. Lord El-Melloi II Case Files vol.2: "Many magi prefer to have their Magical
  * Workshops either underground or at the highest possible point. It is a difference on whether you
  * want to channel the power of the Earth or the power of the Heavens." See {@link Kind}.
+ *
+ * <p>Wilderness. TYPE-MOON wiki, Magical Workshop: "The technique of using a large area in the
+ * wilderness as a Magical Workshop is an old tradition in Europe." Its owner sneak-uses the core to
+ * make it a wilderness Workshop, {@value #WILD_RADIUS} blocks out and {@value #WILD_HEIGHT} up and
+ * down, its bonuses thinner ({@link WorkshopService#WILD_FACTOR}); only on wild ground
+ * ({@link #wildGround()}). Gap-fills: the toggle, the sizes, and the wild-ground rule.
  */
 public class WorkshopBlockEntity extends BlockEntity {
     public static final int RADIUS = 16;
@@ -59,6 +65,9 @@ public class WorkshopBlockEntity extends BlockEntity {
      */
     public enum Kind { NEITHER, EARTH, HEAVENS }
     public static final int EARTH_DEPTH = 12, HEAVENS_Y = 150;
+    /** A wilderness Workshop's reach, and how far out wild ground is sampled (gap-fills). */
+    public static final int WILD_RADIUS = 48, WILD_HEIGHT = 24, WILD_SAMPLE = 24;
+    private boolean wilderness;
 
     private @Nullable UUID owner;
     /** Recomputed on claim and every 2 s while owned; not saved. */
@@ -119,8 +128,35 @@ public class WorkshopBlockEntity extends BlockEntity {
 
     public boolean contains(BlockPos p) {
         BlockPos c = getBlockPos();
-        return Math.abs(p.getX() - c.getX()) <= RADIUS && Math.abs(p.getZ() - c.getZ()) <= RADIUS
-                && Math.abs(p.getY() - c.getY()) <= HEIGHT;
+        return Math.abs(p.getX() - c.getX()) <= radius() && Math.abs(p.getZ() - c.getZ()) <= radius()
+                && Math.abs(p.getY() - c.getY()) <= (wilderness ? WILD_HEIGHT : HEIGHT);
+    }
+
+    public int radius() { return wilderness ? WILD_RADIUS : RADIUS; }
+
+    public boolean wilderness() { return wilderness; }
+
+    public void setWilderness(boolean wild) {
+        wilderness = wild;
+        setChanged();
+    }
+
+    /**
+     * Wild ground (gap-fill): the core stands under open sky outside Albion, and the surface at eight
+     * points {@value #WILD_SAMPLE} blocks around it is all natural ground, water or trees.
+     */
+    public boolean wildGround() {
+        BlockPos c = getBlockPos();
+        if (level == null || level.dimension() == com.fatemagecraft.association.AlbionTomb.LEVEL || !level.canSeeSky(c.above())) return false;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (dx == 0 && dz == 0) continue;
+            int x = c.getX() + dx * WILD_SAMPLE, z = c.getZ() + dz * WILD_SAMPLE;
+            BlockState s = level.getBlockState(new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z));
+            if (!(s.is(net.minecraft.tags.BlockTags.DIRT) || s.is(net.minecraft.tags.BlockTags.SAND) || s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                    || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.SNOW) || s.is(net.minecraft.world.level.block.Blocks.GRAVEL)
+                    || !s.getFluidState().isEmpty())) return false;
+        }
+        return true;
     }
 
     /** False once its owner has claimed a different core (checked while the owner is online). */
@@ -187,6 +223,7 @@ public class WorkshopBlockEntity extends BlockEntity {
         invited.clear();
         input.read("invited", UUIDUtil.CODEC.listOf()).ifPresent(invited::addAll);
         claimedAt = input.getLongOr("claimed_at", 0L);
+        wilderness = input.getBooleanOr("wilderness", false);
     }
 
     @Override
@@ -196,5 +233,6 @@ public class WorkshopBlockEntity extends BlockEntity {
         output.putString("owner_name", ownerName);
         output.store("invited", UUIDUtil.CODEC.listOf(), java.util.List.copyOf(invited));
         output.putLong("claimed_at", claimedAt);
+        output.putBoolean("wilderness", wilderness);
     }
 }

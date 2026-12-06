@@ -238,8 +238,11 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         if (prey != null) attack(sl, prey);
     }
 
-    /** The master's attacker, then the master's target, then the nearest monster near the master. */
-    private @Nullable LivingEntity pickPrey(ServerLevel sl, Player owner) {
+    /**
+     * The master's attacker, then the master's target, then (told to stay in the master's Workshop)
+     * an uninvited intruder there, then the nearest monster near the master. Public for tests.
+     */
+    public @Nullable LivingEntity pickPrey(ServerLevel sl, Player owner) {
         if (order() == Order.SCOUT && kind != FamiliarKind.STORCH_RITTER) return null;
         if (kind == FamiliarKind.ETHER_CAT && catMode == com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.SPOIL) return null;
         LivingEntity t = owner.getLastHurtByMob();
@@ -247,6 +250,10 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         t = owner.getLastHurtMob();
         if (valid(t, owner) && owner.tickCount - owner.getLastHurtMobTimestamp() < 200) return t;
         if (kind.temporary() && prey != null && prey.isAlive()) return prey;
+        if (order() == Order.STAY) {
+            t = com.fatemagecraft.field.WorkshopService.intruderNear(sl, owner.getUUID(), postBlock(), position(), GUARD_RADIUS);
+            if (t != null) return t;
+        }
         LivingEntity best = null;
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(owner.blockPosition()).inflate(GUARD_RADIUS),
                 e -> e instanceof Enemy && valid(e, owner))) {
