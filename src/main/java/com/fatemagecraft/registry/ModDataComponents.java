@@ -24,6 +24,12 @@ public final class ModDataComponents {
                     .persistent(MagicCrest.CODEC)
                     .networkSynchronized(MagicCrest.STREAM_CODEC));
 
+    /** Armour carved with runic protections (Runes.RuneArmour). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> RUNE_CARVED =
+            COMPONENTS.registerComponentType("rune_carved", b -> b
+                    .persistent(net.minecraft.util.Unit.CODEC)
+                    .networkSynchronized(net.minecraft.util.Unit.STREAM_CODEC));
+
     /** Stored prana and inscribed Magecraft on a Magecraft Gem. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<JewelCharge>> JEWEL_CHARGE =
             COMPONENTS.registerComponentType("jewel_charge", b -> b

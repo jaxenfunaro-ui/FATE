@@ -78,6 +78,8 @@ public final class ModItems {
     public static final DeferredItem<Item> BLACK_BLOOD = ITEMS.registerSimpleItem("black_blood", p -> p.stacksTo(16).rarity(Rarity.RARE));
     /** Phase 10: the Ash Lock, the Scriptural Weapon most Executors prefer (behaviour in church.ChurchEvents). */
     public static final DeferredItem<Item> ASH_LOCK = ITEMS.registerSimpleItem("ash_lock", p -> p.durability(250).rarity(Rarity.UNCOMMON));
+    /** Touko's thin crystalline lens: held in the off hand, it amplifies carved runes (Runes.amplify). */
+    public static final DeferredItem<Item> RUNE_LENS = ITEMS.registerSimpleItem("rune_lens", p -> p.durability(64).rarity(Rarity.UNCOMMON));
     /** Phase 10: an Executor's enchanted vestments, worn on the chest (behaviour in church.ChurchEvents). */
     public static final DeferredItem<Item> EXECUTOR_VESTMENTS = ITEMS.registerSimpleItem("executor_vestments",
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,

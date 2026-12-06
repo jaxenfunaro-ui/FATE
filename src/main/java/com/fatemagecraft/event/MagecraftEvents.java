@@ -49,6 +49,7 @@ public final class MagecraftEvents {
             amount += com.fatemagecraft.magecraft.craft.Runes.Eihwaz.hardened(attacker);   // Eihwaz: hardened fists
         }
         amount *= Reinforcement.incomingMultiplier(event.getEntity());
+        amount *= com.fatemagecraft.magecraft.craft.Runes.RuneArmour.magicFactor(event.getEntity(), event.getSource());   // runic protections
         if (amount != event.getAmount()) event.setAmount(amount);
     }
 

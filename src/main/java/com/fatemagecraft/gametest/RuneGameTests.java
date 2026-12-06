@@ -43,6 +43,7 @@ public final class RuneGameTests {
         TESTS.register("runes_barrier", () -> TestArena.arena(RuneGameTests::barrier));
         TESTS.register("runes_ward_the_dead", () -> TestArena.arena(RuneGameTests::wardTheDead));
         TESTS.register("runes_ath_ngabla", () -> TestArena.arena(RuneGameTests::athNGabla));
+        TESTS.register("runes_lens_and_armour", () -> TestArena.arena(RuneGameTests::lensAndArmour));
     }
 
     public static void register(IEventBus modBus) {
@@ -233,6 +234,36 @@ public final class RuneGameTests {
 
         foe.kill(level);
         h.assertTrue(Runes.duels(level).isEmpty(), "the duel ends when one falls");
+        h.succeed();
+    }
+
+    private static void lensAndArmour(GameTestHelper h) {
+        ServerPlayer p = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        MagusData d = ModAttachments.get(p);
+        var level = h.getLevel();
+
+        h.assertTrue(Runes.amplify(p, 1f) == 1f, "no lens, no amplifying");
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(com.fatemagecraft.registry.ModItems.RUNE_LENS.get()));
+        h.assertTrue(Runes.amplify(p, 1f) == Runes.LENS_FACTOR, "the lens amplifies the carved rune");
+        h.assertTrue(p.getOffhandItem().getDamageValue() == 1, "and wears a little");
+
+        ModMagecraft.RUNE_ARMOUR.get().perform(p, level, d, 1f);
+        h.assertTrue(Runes.RuneArmour.pieces(p) == 0, "nothing worn, nothing carved");
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        ModMagecraft.RUNE_ARMOUR.get().perform(p, level, d, 1f);
+        h.assertTrue(Runes.RuneArmour.pieces(p) == 2, "the armour worn is carved");
+        h.assertTrue(Math.abs(Runes.RuneArmour.magicFactor(p, level.damageSources().magic()) - 0.8f) < 1e-4, "runic protections soften magic");
+        h.assertTrue(Runes.RuneArmour.magicFactor(p, level.damageSources().generic()) == 1f, "but not a plain blow");
+
+        var warded = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(5, 1, 2));
+        var bare = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 5));
+        ItemStack helm = new ItemStack(Items.IRON_HELMET);
+        Runes.RuneArmour.carveInto(helm);
+        warded.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, helm);
+        var stone = com.fatemagecraft.eye.MysticEyeType.PETRIFICATION;
+        h.assertFalse(com.fatemagecraft.eye.EyeService.reaches(p, warded, stone), "runes counter even the Mystic Eyes of Petrification");
+        h.assertTrue(com.fatemagecraft.eye.EyeService.reaches(p, bare, stone), "an uncarved creature is still seen");
         h.succeed();
     }
 }

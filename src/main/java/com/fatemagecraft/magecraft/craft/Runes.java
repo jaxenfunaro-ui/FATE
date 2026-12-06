@@ -81,6 +81,12 @@ import java.util.Comparator;
  * It carries no magical energy of its own, so it costs no prana. Gap-fills: the ring's size and length,
  * that neither duellist can leave it, that a creature bound by it fights the caster, that no one else's
  * blows reach the duellists, and that it needs Ansuz known.
+ * <p>"By using thin crystalline lenses, Touko is able to amplify the power of her carved runes tens of
+ * millions of times": a {@link #amplify Rune Lens} held in the off hand doubles a rune's Mystery and wears
+ * with each rune [gap-fill: the factor, the wear]. Cú Chulainn "inscribes his armor with runic protections"
+ * and uses runes "as a counter measure against Mystic Eyes, even those as potent as Mystic Eyes of
+ * Petrification": {@link RuneArmour} carves the armour worn, which then turns Mystic Eyes aside and softens
+ * magic [gap-fill: how much each piece softens].
  * Gap-fills: what each rune does in play, the costs, durations and damage, the rights' price, which
  * runes the rights teach, how much a barrier holds and that it pushes hostile creatures out.
  */
@@ -97,6 +103,16 @@ public final class Runes {
 
         @Override public AriaTier maxAria() { return AriaTier.SINGLE_LINE; }
 
+        @Override
+        public void cast(com.fatemagecraft.magecraft.CastContext ctx) {
+            perform(ctx.caster(), ctx.level(), ctx.data(), amplify(ctx.caster(), ctx.mystery()));
+        }
+
+        @Override
+        public void discharge(com.fatemagecraft.magecraft.JewelContext ctx) {
+            perform(ctx.caster(), ctx.level(), ModAttachments.get(ctx.caster()), amplify(ctx.caster(), 1f + ctx.prana() / 100f));
+        }
+
         /** The rune's mark, drawn where it is carved. */
         protected static void carve(ServerLevel level, Vec3 at) {
             MagicFx.glyphs(level, at, 8, 0.25, RUNE_COLOR);
@@ -110,6 +126,17 @@ public final class Runes {
                 ModMagecraft.BERKANAN.getId(), ModMagecraft.EIHWAZ.getId(), ModMagecraft.LEG_RUNE.getId(),
                 ModMagecraft.LOOK_AWAY.getId(), ModMagecraft.HEEL_WARD.getId(), ModMagecraft.ICE_THORNS.getId(),
                 ModMagecraft.HEALING_RUNE.getId(), ModMagecraft.TIWAZ.getId());
+    }
+
+    public static final float LENS_FACTOR = 2f;
+
+    /** A Rune Lens in the off hand amplifies the rune carved through it, and wears a little. */
+    public static float amplify(ServerPlayer p, float mystery) {
+        net.minecraft.world.item.ItemStack lens = p.getOffhandItem();
+        if (!lens.is(com.fatemagecraft.registry.ModItems.RUNE_LENS.get())) return mystery;
+        lens.hurtAndBreak(1, p, net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+        MagicFx.glyphs(p.level(), p.getEyePosition().add(p.getViewVector(1f).scale(0.6)), 6, 0.15, 0xCFE8FF);
+        return mystery * LENS_FACTOR;
     }
 
     public static boolean hasRights(ServerPlayer p) { return p.getPersistentData().getBooleanOr(RIGHTS_KEY, false); }
@@ -482,6 +509,60 @@ public final class Runes {
                 carve(level, caster.position().add(Math.cos(a) * RADIUS * 0.6, 0.1, Math.sin(a) * RADIUS * 0.6));
             }
             raise(level, caster.position(), RADIUS, (int) (600 * mystery), HOLD_PER_RUNE * runes * mystery);
+        }
+    }
+
+    // ---- rune-carved armour -------------------------------------------------------------------
+
+    public static final class RuneArmour extends RuneCraft {
+        /** How much of a magical blow each carved piece worn turns aside. */
+        public static final float WARD_PER_PIECE = 0.1f;
+
+        public RuneArmour() { super(20f, Target.SELF); }
+
+        @Override
+        public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
+            int n = 0;
+            for (net.minecraft.world.entity.EquipmentSlot s : net.minecraft.world.entity.EquipmentSlot.values()) {
+                if (s.getType() != net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) continue;
+                net.minecraft.world.item.ItemStack stack = caster.getItemBySlot(s);
+                if (stack.isEmpty() || carved(stack)) continue;
+                carveInto(stack);
+                n++;
+            }
+            if (n == 0) {
+                caster.sendSystemMessage(Component.translatable("message.fatemagecraft.rune_armour_none").withStyle(ChatFormatting.GRAY), true);
+                return;
+            }
+            carve(level, caster.position().add(0, 1, 0));
+            MagicFx.motes(level, caster.position().add(0, 1, 0), 20, 0.5, 0.02, RUNE_COLOR);
+            caster.sendSystemMessage(Component.translatable("message.fatemagecraft.rune_armour_carved", n).withStyle(ChatFormatting.GOLD), true);
+        }
+
+        public static boolean carved(net.minecraft.world.item.ItemStack s) { return s.has(com.fatemagecraft.registry.ModDataComponents.RUNE_CARVED.get()); }
+
+        public static void carveInto(net.minecraft.world.item.ItemStack s) {
+            s.set(com.fatemagecraft.registry.ModDataComponents.RUNE_CARVED.get(), net.minecraft.util.Unit.INSTANCE);
+            s.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            s.set(net.minecraft.core.component.DataComponents.LORE, s.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                    net.minecraft.world.item.component.ItemLore.EMPTY).withLineAdded(Component.translatable("lore.fatemagecraft.rune_carved").withStyle(ChatFormatting.GOLD)));
+        }
+
+        /** How many rune-carved pieces of armour {@code e} wears. */
+        public static int pieces(LivingEntity e) {
+            int n = 0;
+            for (net.minecraft.world.entity.EquipmentSlot s : net.minecraft.world.entity.EquipmentSlot.values())
+                if (s.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR && carved(e.getItemBySlot(s))) n++;
+            return n;
+        }
+
+        /** "A counter measure against Mystic Eyes, even those as potent as Mystic Eyes of Petrification." */
+        public static boolean wards(LivingEntity e) { return pieces(e) > 0; }
+
+        /** The share of a magical blow that gets through the runic protections. */
+        public static float magicFactor(LivingEntity e, DamageSource src) {
+            if (!src.is(net.minecraft.tags.DamageTypeTags.WITCH_RESISTANT_TO)) return 1f;
+            return 1f - WARD_PER_PIECE * pieces(e);
         }
     }
 

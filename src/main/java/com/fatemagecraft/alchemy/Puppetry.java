@@ -183,6 +183,7 @@ public final class Puppetry {
     public static void gaze(ServerLevel level, FamiliarEntity a, LivingEntity target) {
         MysticEyeType eye = eyeOf(a);
         if (eye == null || !(a.owner() instanceof ServerPlayer owner)) return;
+        if (com.fatemagecraft.magecraft.craft.Runes.RuneArmour.wards(target)) return;   // Cú's runes counter Mystic Eyes
         if (target instanceof Player tp && (!owner.canHarmPlayer(tp)
                 || eye.kind() == MysticEyeType.Kind.CONTACT && (!EyeService.looksAt(tp, a) || EyeService.wearsKillers(tp)))) return;
         MagicFx.stream(level, MagicFx.mote(eye.rank().color(level.getGameTime())), a.getEyePosition(), target.getEyePosition(), 1);
