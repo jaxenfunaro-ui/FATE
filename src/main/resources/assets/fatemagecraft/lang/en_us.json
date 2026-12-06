@@ -332,6 +332,7 @@
   "message.fatemagecraft.ath_ngabla_none": "Ath nGabla needs a foe to bind",
   "message.fatemagecraft.ath_ngabla_bound": "Ath nGabla: you and %s fight it out; neither may leave the ring",
   "item.fatemagecraft.rune_lens": "Rune Lens",
+  "message.fatemagecraft.death_ground": "This ground is drenched by death to %s (Necromancy here: Mystery ×%s)",
   "magecraft.fatemagecraft.rune_armour": "Runic Armour",
   "lore.fatemagecraft.rune_carved": "Carved with runic protections",
   "message.fatemagecraft.rune_armour_none": "Wear armour to carve runes into",

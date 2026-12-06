@@ -75,6 +75,14 @@ public final class MagusCommand {
                         ctx.getSource().getPlayerOrException(), craft(ctx)) ? 1 : 0)))
                 .then(Commands.literal("futhark").executes(ctx -> com.fatemagecraft.magecraft.craft.Runes.buyRights(
                         ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("deathground").executes(ctx -> {
+                    var p = ctx.getSource().getPlayerOrException();
+                    var level = p.level();
+                    float d = com.fatemagecraft.necromancy.DeathGround.drench(level, p.blockPosition());
+                    p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.fatemagecraft.death_ground",
+                            String.format("%.1f", d), String.format("%.2f", com.fatemagecraft.necromancy.DeathGround.mysteryFactor(level, p.blockPosition()))));
+                    return 1;
+                }))
                 .then(Commands.literal("revoke").executes(ctx -> com.fatemagecraft.association.SealingDesignation.revoke(
                         ctx.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("albion")

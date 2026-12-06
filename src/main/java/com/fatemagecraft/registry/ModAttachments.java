@@ -124,6 +124,12 @@ public final class ModAttachments {
                     .serialize(com.fatemagecraft.magic.Magicians.MAP_CODEC)
                     .build());
 
+    /** On each level: how drenched by death each chunk's ground is (Necromancy; see DeathGround). */
+    public static final Supplier<AttachmentType<com.fatemagecraft.necromancy.DeathGround>> DEATH_GROUND = ATTACHMENTS.register("death_ground",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.necromancy.DeathGround.EMPTY)
+                    .serialize(com.fatemagecraft.necromancy.DeathGround.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

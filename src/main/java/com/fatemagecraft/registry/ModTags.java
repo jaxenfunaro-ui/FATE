@@ -22,6 +22,9 @@ public final class ModTags {
     /** Dead Apostles and other vampiric beings. Black Keys hit them as hard as the undead. */
     public static final TagKey<EntityType<?>> VAMPIRIC = TagKey.create(Registries.ENTITY_TYPE, id("vampiric"));
 
+    /** Human beings, besides players: their deaths drench the ground most for Necromancy. */
+    public static final TagKey<EntityType<?>> HUMAN = TagKey.create(Registries.ENTITY_TYPE, id("human"));
+
     /**
      * Items that can serve as the Core of a first-generation Magic Crest: a fragment of a lost
      * Phantasmal Species or a Mystic Code (TYPE-MOON wiki, Magic Crest: Creation).

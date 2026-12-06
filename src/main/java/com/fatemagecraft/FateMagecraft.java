@@ -42,6 +42,7 @@ public final class FateMagecraft {
         com.fatemagecraft.gametest.MysticCodeGameTests.register(modBus);
         com.fatemagecraft.gametest.AlchemyGameTests.register(modBus);
         com.fatemagecraft.gametest.RuneGameTests.register(modBus);
+        com.fatemagecraft.gametest.NecromancyGameTests.register(modBus);
         com.fatemagecraft.gametest.EmiyaGameTests.register(modBus);
         com.fatemagecraft.gametest.MagicGameTests.register(modBus);
         modBus.addListener(ModNetwork::register);
