@@ -4,7 +4,11 @@ import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModBlocks;
 import com.fatemagecraft.registry.ModMagecraft;
+import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.witchcraft.Sacrifice;
+import com.fatemagecraft.witchcraft.WitchCrafts;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +28,7 @@ public final class WitchcraftGameTests {
 
     static {
         TESTS.register("witchcraft_sacrifice", () -> TestArena.arena(WitchcraftGameTests::sacrifice));
+        TESTS.register("witchcraft_curses", () -> TestArena.arena(WitchcraftGameTests::curses));
     }
 
     public static void register(IEventBus modBus) {
@@ -69,5 +74,54 @@ public final class WitchcraftGameTests {
             h.assertTrue(Sacrifice.mysteryFactor(p) < 1f, "too many sacrifices: the family declines");
             h.assertTrue(Sacrifice.state(p).knotsOn(today + 4L * Sacrifice.LOOSEN_DAYS) == Sacrifice.THICK, "the knots loosen with the days");
         }).thenSucceed();
+    }
+
+    private static void curses(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var d = ModAttachments.get(p);
+        var level = h.getLevel();
+        p.getInventory().clearContent();
+        long today = level.getGameTime() / 24000;
+        p.setData(ModAttachments.WITCH, new Sacrifice.State(100, today, 0, today));
+        var pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.5, 0));
+
+        float hp = pig.getHealth();
+        ModMagecraft.RAVEN_FEATHER.get().perform(p, level, d, 1f);
+        h.assertTrue(pig.getHealth() == hp, "no feather, no bullet");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER));
+        ModMagecraft.RAVEN_FEATHER.get().perform(p, level, d, 1f);
+        h.assertTrue(pig.getHealth() < hp && !p.getInventory().contains(net.minecraft.world.item.Items.FEATHER.getDefaultInstance()), "Ayaka's feather bullet, the feather spent");
+        pig.setHealth(pig.getMaxHealth());
+
+        ModMagecraft.LETHAL_POISON.get().perform(p, level, d, 1f);
+        h.assertTrue(pig.hasEffect(MobEffects.WITHER) && Sacrifice.power(p) == 85, "lethal poison, paid in sacrificial power");
+        ModMagecraft.AMPLIFY_PAIN.get().perform(p, level, d, 1f);
+        h.assertTrue(WitchCrafts.painFactor(pig) == WitchCrafts.PAIN, "pain amplified");
+        ModMagecraft.HUNT_PREY.get().perform(p, level, d, 1f);
+        h.assertTrue(pig.hasEffect(MobEffects.GLOWING), "the prey is marked");
+        p.addEffect(new MobEffectInstance(ModEffects.MISFORTUNE, 600));
+        ModMagecraft.LOAN_OF_MISFORTUNE.get().perform(p, level, d, 1f);
+        h.assertTrue(pig.hasEffect(ModEffects.MISFORTUNE) && !p.hasEffect(ModEffects.MISFORTUNE), "the curser's misfortune is loaned out");
+
+        p.setData(ModAttachments.WITCH, new Sacrifice.State(0, today, 0, today));
+        pig.removeAllEffects();
+        ModMagecraft.LETHAL_POISON.get().perform(p, level, d, 1f);
+        h.assertFalse(pig.hasEffect(MobEffects.WITHER), "no sacrifice, no curse");
+
+        p.setData(ModAttachments.WITCH, new Sacrifice.State(100, today, 0, today));
+        pig.addEffect(new MobEffectInstance(ModEffects.CURSE_RETURN, 600));
+        ModMagecraft.AMPLIFY_PAIN.get().perform(p, level, d, 1f);
+        h.assertTrue(p.hasEffect(ModEffects.AMPLIFIED_PAIN) && !pig.hasEffect(ModEffects.AMPLIFIED_PAIN), "Halri's way: the curse turns back");
+
+        p.removeAllEffects();
+        int owed = WitchCrafts.owed(p);
+        WitchCrafts.owe(p, ModMagecraft.LETHAL_POISON.get(), 0.5f, level.getGameTime());
+        WitchCrafts.repay(level.getServer(), level.getGameTime());
+        h.assertTrue(p.hasEffect(MobEffects.WITHER) && WitchCrafts.owed(p) == owed, "the curse rains down on the curser");
+
+        ModMagecraft.CONCEALMENT.get().perform(p, level, d, 1f);
+        h.assertTrue(p.hasEffect(MobEffects.INVISIBILITY), "concealment of oneself");
+        h.succeed();
     }
 }

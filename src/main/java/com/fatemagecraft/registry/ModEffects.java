@@ -60,6 +60,12 @@ public final class ModEffects {
     /** Turn of Fate (Astromancy): the next blow aimed at the bearer misses. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> TURN_OF_FATE = EFFECTS.register("turn_of_fate",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC8D8FF));
+    /** Amplified Pain (Witchcraft, Beryl Gut's curse): every hurt is harder. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> AMPLIFIED_PAIN = EFFECTS.register("amplified_pain",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x8A1030));
+    /** Curse Return (Witchcraft, Halri Vorzak's way): curses aimed at the bearer turn back on their caster. */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> CURSE_RETURN = EFFECTS.register("curse_return",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC8B0E8));
 
     // ---- Mystic Eyes (Phase 8); behaviour in eye.EyeService / eye.EyeEvents ----
     /** Charm, Illusion, Compulsion: the mob cannot fix its attention on a player. */

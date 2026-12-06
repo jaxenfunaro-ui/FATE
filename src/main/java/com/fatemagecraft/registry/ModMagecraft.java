@@ -164,6 +164,20 @@ public final class ModMagecraft {
     // ---- Witchcraft (Witchcraft step 1) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.Sacrifice.Rite> SACRIFICE =
             CRAFTS.register("sacrifice", com.fatemagecraft.witchcraft.Sacrifice.Rite::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.RavenFeather> RAVEN_FEATHER =
+            CRAFTS.register("raven_feather", com.fatemagecraft.witchcraft.WitchCrafts.RavenFeather::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.HuntPrey> HUNT_PREY =
+            CRAFTS.register("hunt_prey", com.fatemagecraft.witchcraft.WitchCrafts.HuntPrey::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.Concealment> CONCEALMENT =
+            CRAFTS.register("concealment", com.fatemagecraft.witchcraft.WitchCrafts.Concealment::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.LethalPoison> LETHAL_POISON =
+            CRAFTS.register("lethal_poison", com.fatemagecraft.witchcraft.WitchCrafts.LethalPoison::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.AmplifyPain> AMPLIFY_PAIN =
+            CRAFTS.register("amplify_pain", com.fatemagecraft.witchcraft.WitchCrafts.AmplifyPain::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.LoanOfMisfortune> LOAN_OF_MISFORTUNE =
+            CRAFTS.register("loan_of_misfortune", com.fatemagecraft.witchcraft.WitchCrafts.LoanOfMisfortune::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.CurseReturn> CURSE_RETURN =
+            CRAFTS.register("curse_return", com.fatemagecraft.witchcraft.WitchCrafts.CurseReturn::new);
 
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =

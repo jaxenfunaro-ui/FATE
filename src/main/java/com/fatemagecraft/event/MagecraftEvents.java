@@ -53,6 +53,7 @@ public final class MagecraftEvents {
         amount *= Reinforcement.incomingMultiplier(event.getEntity());
         amount *= com.fatemagecraft.magecraft.craft.Runes.RuneArmour.magicFactor(event.getEntity(), event.getSource());   // runic protections
         amount *= com.fatemagecraft.association.ModernTheory.dismantleFactor(event.getEntity(), event.getSource());   // deciphered, undone
+        amount *= com.fatemagecraft.witchcraft.WitchCrafts.painFactor(event.getEntity());   // amplified pain
         if (event.getSource().getEntity() instanceof LivingEntity overloaded)
             amount *= com.fatemagecraft.association.Archaeology.blowFactor(overloaded);   // Phantasm Overload
         if (amount != event.getAmount()) event.setAmount(amount);

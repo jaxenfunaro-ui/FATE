@@ -65,7 +65,8 @@ public class GandrEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
-        if (!(level() instanceof ServerLevel sl) || !(hit.getEntity() instanceof LivingEntity target)) return;
+        if (!(level() instanceof ServerLevel sl) || !(hit.getEntity() instanceof LivingEntity aimedAt)) return;
+        LivingEntity target = com.fatemagecraft.witchcraft.WitchCrafts.returned(aimedAt, getOwner());   // a curse reflected
         // A curse, not a blow: every bolt of a machine-gun burst lands.
         target.damageCooldownTime = 0;
         target.hurtServer(sl, damageSources().indirectMagic(this, getOwner()), damage(mystery));

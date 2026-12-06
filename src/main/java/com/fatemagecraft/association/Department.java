@@ -32,11 +32,13 @@ public enum Department {
     MINERALOGY("Kischur", "Meluastea", Faction.NEUTRAL, "jewel_burst", "jewel_barrier", "jewel_healing", "jewel_familiar", "transmutation"),
     ZOOLOGY("Chimera", "Gaiuslink", Faction.ARISTOCRATIC, "familiar_binding", "shape_ist_leben", "crest_worms", "engel_lied"),
     LORE("Brishisan", "Brishisan", Faction.NEUTRAL),
-    BOTANY("Yumina", "Archelot", Faction.ARISTOCRATIC, "earthen_bind", "torrent", "sacrifice"),
+    BOTANY("Yumina", "Archelot", Faction.ARISTOCRATIC, "earthen_bind", "torrent", "sacrifice",
+            "raven_feather", "hunt_prey", "concealment", "lethal_poison", "amplify_pain", "loan_of_misfortune", "curse_return"),
     ASTROMANCY("Animusphere", "Animusphere", Faction.ARISTOCRATIC, "fortune", "turn_of_fate", "meteor_shower"),
     CREATION("Valuay", "Valualeta", Faction.DEMOCRATIC, "reinforcement", "projection", "unlimited_blade_works"),
     CURSES("Jigmarie", "Jigmarie", Faction.NEUTRAL, "gandr",
-            "raise_corpse", "cobble_the_dead", "psychoscopy", "erase_traces", "plunder_crest", "bite_and_curse", "sacrifice"),
+            "raise_corpse", "cobble_the_dead", "psychoscopy", "erase_traces", "plunder_crest", "bite_and_curse", "sacrifice",
+            "raven_feather", "hunt_prey", "concealment", "lethal_poison", "amplify_pain", "loan_of_misfortune", "curse_return"),
     ARCHAEOLOGY("Meluastea", "Meluastea", Faction.NEUTRAL, "phantasm_overload", "ether_fill", "jewel_flight"),
     MODERN_MAGECRAFT_THEORY("Norwich", "El-Melloi", Faction.ARISTOCRATIC, "decipher");
 
