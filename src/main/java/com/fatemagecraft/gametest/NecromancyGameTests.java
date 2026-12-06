@@ -25,6 +25,7 @@ public final class NecromancyGameTests {
         TESTS.register("necromancy_cobbled_monster", () -> TestArena.arena(NecromancyGameTests::cobbledMonster));
         TESTS.register("necromancy_psychoscopy", () -> TestArena.arena(NecromancyGameTests::psychoscopy));
         TESTS.register("necromancy_plunder_crest", () -> TestArena.arena(NecromancyGameTests::plunderCrest));
+        TESTS.register("necromancy_raven_and_heads", () -> TestArena.arena(NecromancyGameTests::ravenAndHeads));
     }
 
     public static void register(IEventBus modBus) {
@@ -174,6 +175,36 @@ public final class NecromancyGameTests {
         h.assertTrue(vd.crest().isEmpty() && crests(p) == 2, "a slain magus's crest is plundered from their body");
         craft.perform(p, level, d, 1f);
         h.assertTrue(crests(p) == 2, "a body gives up its crest once");
+        h.succeed();
+    }
+
+    private static void ravenAndHeads(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 4.5, 4.5);
+        var d = com.fatemagecraft.registry.ModAttachments.get(p);
+        var level = h.getLevel();
+        var skeleton = h.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(6, 1, 4));
+        var cow = h.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(4, 1, 6));
+        h.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(2, 1, 4)).kill(level);
+        com.fatemagecraft.registry.ModMagecraft.RAISE_CORPSE.get().perform(p, level, d, 2f);
+        var mine = RaisedDead.raisedBy(p).get(0);
+        float sk = skeleton.getHealth(), cw = cow.getHealth(), mn = mine.getHealth();
+
+        com.fatemagecraft.registry.ModMagecraft.QUOTH_THE_RAVEN.get().perform(p, level, d, 1f);
+        h.assertTrue(skeleton.getHealth() < sk, "the raven's caw topples the skeletal");
+        h.assertTrue(cow.getHealth() == cw && mine.getHealth() == mn, "but spares the living and the caster's own dead");
+
+        p.getInventory().clearContent();
+        var src = level.damageSources().indirectMagic(p, p);
+        h.assertTrue(com.fatemagecraft.necromancy.SpiritCrafts.head(p) == null, "no head, nothing to send");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.SHRUNKEN_HEAD.get()));
+        h.assertFalse(com.fatemagecraft.necromancy.SpiritCrafts.blindfolded(com.fatemagecraft.necromancy.SpiritCrafts.head(p)), "a plain head bites");
+        com.fatemagecraft.necromancy.SpiritCrafts.bite(p, cow, src, 1f);
+        h.assertTrue(cow.hasEffect(com.fatemagecraft.registry.ModEffects.MISFORTUNE) && cow.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "bite and curse");
+        h.assertTrue(p.getMainHandItem().is(com.fatemagecraft.registry.ModItems.SHRUNKEN_HEAD.get()), "and the head comes back");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BLINDFOLDED_HEAD.get()));
+        h.assertTrue(com.fatemagecraft.necromancy.SpiritCrafts.blindfolded(com.fatemagecraft.necromancy.SpiritCrafts.head(p)), "a blindfolded head lets out spirits instead");
+        com.fatemagecraft.necromancy.SpiritCrafts.spirits(p, skeleton, src, 1f);
+        h.assertTrue(skeleton.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "cursed spirits weaken what they wash over");
         h.succeed();
     }
 }
