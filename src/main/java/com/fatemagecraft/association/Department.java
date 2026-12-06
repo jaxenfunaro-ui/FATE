@@ -34,7 +34,7 @@ public enum Department {
     LORE("Brishisan", "Brishisan", Faction.NEUTRAL),
     BOTANY("Yumina", "Archelot", Faction.ARISTOCRATIC, "earthen_bind", "torrent", "sacrifice",
             "raven_feather", "hunt_prey", "concealment", "lethal_poison", "amplify_pain", "loan_of_misfortune", "curse_return",
-            "jet_method", "ether_sail", "touko_travel"),
+            "jet_method", "ether_sail", "touko_travel", "goblin_nest"),
     ASTROMANCY("Animusphere", "Animusphere", Faction.ARISTOCRATIC, "fortune", "turn_of_fate", "meteor_shower"),
     CREATION("Valuay", "Valualeta", Faction.DEMOCRATIC, "reinforcement", "projection", "unlimited_blade_works"),
     CURSES("Jigmarie", "Jigmarie", Faction.NEUTRAL, "gandr",

@@ -184,6 +184,8 @@ public final class ModMagecraft {
             CRAFTS.register("ether_sail", com.fatemagecraft.witchcraft.BroomFlight.EtherSail::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.BroomFlight.ToukoTravel> TOUKO_TRAVEL =
             CRAFTS.register("touko_travel", com.fatemagecraft.witchcraft.BroomFlight.ToukoTravel::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.GoblinNest.Ward> GOBLIN_NEST =
+            CRAFTS.register("goblin_nest", com.fatemagecraft.witchcraft.GoblinNest.Ward::new);
 
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =

@@ -7,6 +7,7 @@ import com.fatemagecraft.registry.ModMagecraft;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.registry.ModItems;
 import com.fatemagecraft.witchcraft.BroomFlight;
+import com.fatemagecraft.witchcraft.GoblinNest;
 import com.fatemagecraft.witchcraft.Herbalism;
 import com.fatemagecraft.witchcraft.Sacrifice;
 import com.fatemagecraft.witchcraft.WitchCrafts;
@@ -34,6 +35,7 @@ public final class WitchcraftGameTests {
         TESTS.register("witchcraft_curses", () -> TestArena.arena(WitchcraftGameTests::curses));
         TESTS.register("witchcraft_herbalism", () -> TestArena.arena(WitchcraftGameTests::herbalism));
         TESTS.register("witchcraft_broom", () -> TestArena.arena(WitchcraftGameTests::broom));
+        TESTS.register("witchcraft_goblin_nest", () -> TestArena.arena(WitchcraftGameTests::goblinNest));
     }
 
     public static void register(IEventBus modBus) {
@@ -212,6 +214,17 @@ public final class WitchcraftGameTests {
         BroomFlight.tick(p);
         h.assertTrue(p.getDeltaMovement().dot(f.anchor().subtract(p.position())) > 0, "the anchor pulls you toward it");
         BroomFlight.land(p);
+        h.succeed();
+    }
+
+    private static void goblinNest(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 4.5, 4.5);
+        h.assertTrue(!GoblinNest.warded(p), "no ward before the spell");
+        h.assertTrue(!GoblinNest.send(p, p, "hello"), "no goblins, no message");
+        ModMagecraft.GOBLIN_NEST.get().perform(p, h.getLevel(), ModAttachments.get(p), 1f);
+        h.assertTrue(GoblinNest.warded(p), "the goblins nest about the witch");
+        h.assertTrue(!GoblinNest.storm(p), "warded, no rain buffets the broom");
+        h.assertTrue(GoblinNest.send(p, p, "hello"), "the goblin carries the message");
         h.succeed();
     }
 }

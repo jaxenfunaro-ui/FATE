@@ -47,7 +47,7 @@ public final class BroomFlight {
     private BroomFlight() {}
 
     public static final double SINK = -0.04, DESCEND = -0.3, JET_SPEED = 2.4, SAIL_SPEED = 0.6,
-            RANGE = 96, PULL = 0.06, MAX_PULL = 1.6, ARRIVED = 2.5;
+            RANGE = 96, PULL = 0.06, MAX_PULL = 1.6, ARRIVED = 2.5, BUFFET = 0.5;
     public static final int SAIL_TICKS = 600, FUEL = 2, ROYALTY = 1;
     public static final String TOUKO_TRAVEL = FateMagecraft.MOD_ID + ":touko_travel";
     public static final UUID TOUKO = UUID.nameUUIDFromBytes("Touko Aozaki".getBytes(StandardCharsets.UTF_8));
@@ -112,6 +112,8 @@ public final class BroomFlight {
                 if (v.length() > MAX_PULL) v = v.normalize().scale(MAX_PULL);
             }
         }
+        if (now % 10 == 0 && GoblinNest.storm(p))   // the rain's turbulence, unless the goblins steady the broom
+            v = v.add((p.getRandom().nextDouble() - 0.5) * BUFFET, (p.getRandom().nextDouble() - 0.6) * BUFFET, (p.getRandom().nextDouble() - 0.5) * BUFFET);
         if (now % 3 == 0 && p.level() instanceof ServerLevel level)
             MagicFx.motes(level, p.position(), 2, 0.2, 0.01, f != null && f.mode() == Mode.ANCHOR ? ANCHOR_COLOR : SAIL_COLOR);
         if (!v.equals(v0)) move(p, v);
@@ -172,7 +174,7 @@ public final class BroomFlight {
 
         @SubscribeEvent
         public static void onPlayerTick(PlayerTickEvent.Post event) {
-            if (event.getEntity() instanceof ServerPlayer p) tick(p);
+            if (event.getEntity() instanceof ServerPlayer p) { tick(p); GoblinNest.tick(p); }
         }
     }
 }
