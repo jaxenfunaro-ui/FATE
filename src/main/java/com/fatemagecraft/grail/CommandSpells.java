@@ -29,8 +29,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  *   <li>Spent with no Servant to order, a Command Spell is a vast store of magical energy: Rin and Kirei
  *       burn theirs as one.</li>
  * </ul>
- * The orders a Servant obeys come with Servants (Grail War step 2). Gap-fills: the Command Spell key,
- * what one Command Spell's energy refills, death costing the seals.
+ * Orders to a Servant ({@link Servants#order}): come to me (it is beside the Master at once), be
+ * strengthened, stand down. Gap-fills: the Command Spell key and screen, what one Command Spell's energy
+ * refills, each order's effect, death costing the seals.
  */
 public final class CommandSpells {
     private CommandSpells() {}
@@ -39,8 +40,8 @@ public final class CommandSpells {
     public static final int PER_WAR = 21;
     public static final int SEAL = 0xD81E2E;
 
-    /** What a Command Spell is spent on. More orders come with Servants. */
-    public enum Order { PRANA }
+    /** What a Command Spell is spent on: an order to the Servant, or its store of magical energy. */
+    public enum Order { COME, STRENGTHEN, STAND_DOWN, PRANA }
 
     public static int strokes(net.minecraft.world.entity.player.Player p) { return p.getData(ModAttachments.COMMAND_SPELLS); }
 
@@ -73,12 +74,21 @@ public final class CommandSpells {
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spells_none").withStyle(ChatFormatting.GRAY));
             return false;
         }
+        if (order != Order.PRANA && !Servants.bond(p).bound()) {
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_none").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
         set(p, left - 1);
         ServerLevel level = p.level();
         MagicFx.shockwave(level, hand(p), 1.4f, SEAL);
         MagicFx.sparks(level, hand(p), 24, 0.1, 0.1, 0.1, SEAL);
         level.playSound(null, p, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 0.5f);
         switch (order) {
+            case COME, STRENGTHEN, STAND_DOWN -> {
+                Servants.order(p, order);
+                p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spell_" + order.name().toLowerCase(java.util.Locale.ROOT), left - 1)
+                        .withStyle(ChatFormatting.DARK_RED));
+            }
             case PRANA -> {   // the seal's whole store of magical energy, burnt at once
                 MagusData d = ModAttachments.get(p);
                 d.setOd(d.odMax());

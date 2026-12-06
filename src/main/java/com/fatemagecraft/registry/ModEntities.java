@@ -121,6 +121,11 @@ public final class ModEntities {
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** Phase 11: a Sealing Designation Enforcer, and the heretic magi they hunt. */
+    /** Servants (Grail War step 2): one type, the Servant's kind set on it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.grail.ServantEntity>> SERVANT = ENTITIES.register("servant",
+            id -> EntityType.Builder.<com.fatemagecraft.grail.ServantEntity>of(com.fatemagecraft.grail.ServantEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.Enforcer>> ENFORCER = ENTITIES.register("enforcer",
             id -> EntityType.Builder.<com.fatemagecraft.association.Enforcer>of(com.fatemagecraft.association.Enforcer::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
@@ -149,6 +154,7 @@ public final class ModEntities {
             e.put(CIEL.get(), com.fatemagecraft.church.Ciel.attributes().build());
             e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
             e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
+            e.put(SERVANT.get(), com.fatemagecraft.grail.ServantEntity.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(HEARTLESS.get(), com.fatemagecraft.emiya.Heartless.attributes().build());
             e.put(ISTARI_DOG.get(), net.minecraft.world.entity.animal.wolf.Wolf.createAttributes().build());

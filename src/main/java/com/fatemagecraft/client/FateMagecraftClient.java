@@ -165,6 +165,7 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
         event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
         event.registerEntityRenderer(ModEntities.SISIGOU_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.SERVANT.get(), com.fatemagecraft.client.vfx.ServantRenderer::new);
         event.registerEntityRenderer(ModEntities.ISTARI_DOG.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, "istari_dog"));
         event.registerEntityRenderer(ModEntities.HOMUNCULUS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "homunculus") ? "homunculus" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.EYE_MERCHANT.get(), com.fatemagecraft.client.vfx.EyeMerchantRenderer::new);

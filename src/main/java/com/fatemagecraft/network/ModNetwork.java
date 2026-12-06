@@ -43,8 +43,9 @@ public final class ModNetwork {
         });
         registrar.playToServer(com.fatemagecraft.grail.CommandSpellPayload.TYPE, com.fatemagecraft.grail.CommandSpellPayload.STREAM_CODEC, (payload, ctx) -> {
             var orders = com.fatemagecraft.grail.CommandSpells.Order.values();
-            if (ctx.player() instanceof ServerPlayer sp && canAct(sp) && payload.order() >= 0 && payload.order() < orders.length)
-                com.fatemagecraft.grail.CommandSpells.spend(sp, orders[payload.order()]);
+            if (!(ctx.player() instanceof ServerPlayer sp) || !canAct(sp)) return;
+            if (payload.order() == com.fatemagecraft.grail.CommandSpellPayload.TOGGLE_FORM) com.fatemagecraft.grail.Servants.toggleForm(sp);
+            else if (payload.order() >= 0 && payload.order() < orders.length) com.fatemagecraft.grail.CommandSpells.spend(sp, orders[payload.order()]);
         });
         registrar.playToServer(EyePayload.TYPE, EyePayload.STREAM_CODEC, (payload, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer sp) || !canAct(sp)) return;

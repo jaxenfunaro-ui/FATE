@@ -155,6 +155,12 @@ public final class ModAttachments {
                     .serialize(com.fatemagecraft.grail.GrailSpells.MAP_CODEC)
                     .build());
 
+    /** A Master's contract with a Servant (Grail War step 2); not kept through death: a dead Master's contract ends. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.grail.ServantBond>> SERVANT = ATTACHMENTS.register("servant",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.grail.ServantBond.NONE)
+                    .serialize(com.fatemagecraft.grail.ServantBond.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

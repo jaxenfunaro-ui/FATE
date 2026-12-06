@@ -32,7 +32,7 @@ public final class GrailClient {
 
     public static void onKeys(Minecraft mc) {
         while (COMMAND_SPELL.consumeClick()) {
-            if (mc.player != null) ClientPacketDistributor.sendToServer(new CommandSpellPayload(CommandSpells.Order.PRANA.ordinal()));
+            if (mc.player != null) mc.gui.setScreen(new com.fatemagecraft.client.screen.ServantOrderScreen());
         }
     }
 

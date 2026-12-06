@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 
 /** Client → server: spend a Command Spell on {@code order} (an {@link CommandSpells.Order} ordinal). */
 public record CommandSpellPayload(int order) implements CustomPacketPayload {
+    /** Not a Command Spell: the Servant's spirit form and back, free. */
+    public static final int TOGGLE_FORM = -1;
     public static final Type<CommandSpellPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "command_spell"));
     public static final StreamCodec<ByteBuf, CommandSpellPayload> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(CommandSpellPayload::new, CommandSpellPayload::order);
 

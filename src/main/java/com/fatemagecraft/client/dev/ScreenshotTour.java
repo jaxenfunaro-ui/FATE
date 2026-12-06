@@ -1267,6 +1267,21 @@ public final class ScreenshotTour {
         s.add(shot(20, "63_command_spells"));
         s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.grail.CommandSpells.spend(sp, com.fatemagecraft.grail.CommandSpells.Order.PRANA))));
         s.add(shot(20, "63_command_spells_spent"));
+        s.add(new Step(10, () -> onServer(sp -> {   // a Servant (the shared body and base skin until each Servant's own)
+            com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.ARTORIA);
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
+        })));
+        s.add(shot(30, "63_servant"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            if (e != null) { e.setNoAi(false); e.triggerAnim("action", "attack"); }
+        })));
+        s.add(shot(6, "63_servant_attack"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            com.fatemagecraft.grail.Servants.astralize(sp);
+            sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+        })));
         s.add(new Step(2, () -> onServer(com.fatemagecraft.grail.CommandSpells::lose)));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----

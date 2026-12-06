@@ -1,0 +1,207 @@
+package com.fatemagecraft.grail;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.registry.ModEntities;
+import com.fatemagecraft.vfx.MagicFx;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.Optional;
+
+/**
+ * Contracts between Masters and Servants (TYPE-MOON wiki "Servant", "Command Spell"):
+ * <ul>
+ *   <li>A Servant needs its Master "for magical energy upkeep and acting as their anchor to the world":
+ *       materialized it costs {@link ServantKind#upkeep()} a second, from the Master's Mana and then Od;
+ *       in spirit form (unseen, beside the Master) a quarter of that. A Master who cannot pay leaves it
+ *       weakened, and after {@value #STARVE_SECONDS} s with nothing it fades.</li>
+ *   <li>Command Spells order it: come to me, be strengthened, stand down; and a Servant falling ends the
+ *       contract, the Master's Command Spells returning to the Grail ("with regular Masters, this happens
+ *       instantly upon losing their Servant").</li>
+ * </ul>
+ * Gap-fills: the numbers, spirit form keeping the Servant's health but not its body, logging out or
+ * changing dimension turning it to spirit form, each order's effect.
+ */
+public final class Servants {
+    private Servants() {}
+
+    public static final float SPIRIT_UPKEEP = 0.25f;
+    public static final int STARVE_SECONDS = 60;
+    public static final int STRENGTHEN_TICKS = 60 * 20;
+    public static final int STAND_DOWN_TICKS = 60 * 20;
+    private static final String STARVED = "fatemagecraft:servant_starved";
+
+    public static ServantBond bond(ServerPlayer p) { return p.getData(ModAttachments.SERVANT); }
+
+    private static void setBond(ServerPlayer p, ServantBond b) { p.setData(ModAttachments.SERVANT, b); }
+
+    /** The Master's materialized Servant, if it stands in their level. */
+    public static ServantEntity body(ServerPlayer p) {
+        return bond(p).body().map(id -> p.level().getEntity(id)).filter(e -> e instanceof ServantEntity).map(e -> (ServantEntity) e).orElse(null);
+    }
+
+    /** Forms a contract and materializes the Servant beside the Master; false if they already have one. */
+    public static boolean contract(ServerPlayer p, ServantKind kind) {
+        if (bond(p).bound()) return false;
+        setBond(p, new ServantBond(Optional.of(kind), Optional.empty(), (float) kind.health(), 0));
+        materialize(p);
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.servant_contract",
+                Component.translatable(kind.servantClass.key())).withStyle(s -> s.withColor(kind.color)));
+        return true;
+    }
+
+    /** Out of spirit form: the Servant takes a body beside its Master. */
+    public static ServantEntity materialize(ServerPlayer p) {
+        ServantBond b = bond(p);
+        if (!b.bound()) return null;
+        ServantEntity e = body(p);
+        if (e != null) return e;
+        ServerLevel level = p.level();
+        e = ModEntities.SERVANT.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        if (e == null) return null;
+        ServantKind kind = b.kind().get();
+        e.bind(kind, p.getUUID());
+        Vec3 at = p.position().add(p.getLookAngle().multiply(1.5, 0, 1.5));
+        e.snapTo(at.x, p.getY(), at.z, p.getYRot() + 180, 0);
+        if (b.health() > 0) e.setHealth(Math.min(e.getMaxHealth(), b.health()));
+        level.addFreshEntity(e);
+        setBond(p, b.withBody(Optional.of(e.getUUID()), e.getHealth()));
+        MagicFx.motes(level, e.position().add(0, 1, 0), 40, 0.5, 0.05, kind.color);
+        MagicFx.shockwave(level, e.position().add(0, 0.1, 0), 2f, kind.color);
+        level.playSound(null, e, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.NEUTRAL, 0.7f, 1.2f);
+        return e;
+    }
+
+    /** Into spirit form: the body dissolves and the Servant goes on, unseen, beside its Master. */
+    public static void astralize(ServerPlayer p) {
+        ServantEntity e = body(p);
+        ServantBond b = bond(p);
+        if (e == null) { if (b.body().isPresent()) setBond(p, b.withBody(Optional.empty(), b.health())); return; }
+        MagicFx.motes(p.level(), e.position().add(0, 1, 0), 30, 0.5, 0.08, e.kind().color);
+        setBond(p, b.withBody(Optional.empty(), e.getHealth()));
+        e.discard();
+    }
+
+    /** Spirit form and back. */
+    public static void toggleForm(ServerPlayer p) {
+        if (!bond(p).bound()) return;
+        if (bond(p).spirit()) materialize(p); else astralize(p);
+    }
+
+    /** The contract ends: the Servant is gone, and a regular Master's Command Spells go back to the Grail. */
+    static void release(ServerPlayer p, String why) {
+        ServantBond b = bond(p);
+        if (!b.bound()) return;
+        setBond(p, ServantBond.NONE);
+        p.getPersistentData().remove(STARVED);
+        CommandSpells.lose(p);
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.servant_" + why).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The Servant was slain. */
+    static void fallen(ServantEntity e) {
+        ServerPlayer m = e.masterPlayer();
+        MagicFx.motes((ServerLevel) e.level(), e.position().add(0, 1, 0), 60, 0.6, 0.12, 0xF2D675);
+        if (m != null && e.contracted()) release(m, "fallen");
+    }
+
+    /** A Servant with no Master to anchor it returns to the Throne of Heroes. */
+    static void returnToThrone(ServantEntity e) {
+        MagicFx.motes((ServerLevel) e.level(), e.position().add(0, 1, 0), 60, 0.6, 0.12, 0xF2D675);
+        e.discard();
+    }
+
+    /** One second of upkeep, paid from Mana and then Od. Public for tests. */
+    public static void upkeep(ServerPlayer p) {
+        ServantBond b = bond(p);
+        if (!b.bound()) return;
+        ServantEntity e = body(p);
+        if (b.body().isPresent() && e == null && p.level().getEntity(b.body().get()) == null) {
+            // the body is not here (unloaded, or another level): treat it as spirit form
+            setBond(p, b.withBody(Optional.empty(), b.health()));
+        }
+        float cost = b.kind().get().upkeep() * (e == null ? SPIRIT_UPKEEP : 1f);
+        MagusData d = ModAttachments.get(p);
+        float fromMana = Math.min(d.mana(), cost);
+        d.setMana(d.mana() - fromMana);
+        float rest = cost - fromMana;
+        float fromOd = Math.min(d.od(), rest);
+        d.setOd(d.od() - fromOd);
+        int starved = p.getPersistentData().getIntOr(STARVED, 0);
+        if (rest - fromOd > 1e-4f) {
+            starved++;
+            if (e != null) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 1, false, false, true));
+            if (starved == 1) p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_starving").withStyle(ChatFormatting.RED));
+            if (starved >= STARVE_SECONDS) { if (e != null) returnToThrone(e); release(p, "faded"); return; }
+        } else starved = 0;
+        p.getPersistentData().putInt(STARVED, starved);
+        if (e != null) setBond(p, bond(p).withBody(Optional.of(e.getUUID()), e.getHealth()));
+    }
+
+    /** A Command Spell's order to the Servant; false if there is no Servant to obey it. */
+    static boolean order(ServerPlayer p, CommandSpells.Order order) {
+        if (!bond(p).bound()) return false;
+        ServantEntity e = switch (order) {
+            case COME -> {
+                ServantEntity s = materialize(p);
+                if (s != null) s.teleportTo(p.getX(), p.getY(), p.getZ());
+                yield s;
+            }
+            default -> body(p);
+        };
+        switch (order) {
+            case STRENGTHEN -> {
+                if (e == null) return false;
+                e.addEffect(new MobEffectInstance(MobEffects.STRENGTH, STRENGTHEN_TICKS, 1));
+                e.addEffect(new MobEffectInstance(MobEffects.SPEED, STRENGTHEN_TICKS, 1));
+                e.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, STRENGTHEN_TICKS, 0));
+            }
+            case STAND_DOWN -> {
+                setBond(p, bond(p).withStandDown(p.level().getGameTime() + STAND_DOWN_TICKS));
+                if (e != null) e.setTarget(null);
+            }
+            default -> {}
+        }
+        if (e != null) MagicFx.glyphs(p.level(), e.position().add(0, 1, 0), 18, 0.5, CommandSpells.SEAL);
+        return true;
+    }
+
+    @EventBusSubscriber(modid = FateMagecraft.MOD_ID)
+    public static final class Events {
+        private Events() {}
+
+        @SubscribeEvent
+        public static void onTick(PlayerTickEvent.Post event) {
+            if (event.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 0) upkeep(p);
+        }
+
+        /** Out of the world, or to another level: the Servant goes with its Master in spirit form. */
+        @SubscribeEvent
+        public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+            if (event.getEntity() instanceof ServerPlayer p) astralize(p);
+        }
+
+        @SubscribeEvent
+        public static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+            if (!(event.getEntity() instanceof ServerPlayer p) || bond(p).body().isEmpty()) return;
+            ServantBond b = bond(p);
+            ServerLevel from = p.level().getServer().getLevel(event.getFrom());
+            if (from != null && from.getEntity(b.body().get()) instanceof ServantEntity old) old.discard();
+            setBond(p, b.withBody(Optional.empty(), b.health()));
+        }
+    }
+}

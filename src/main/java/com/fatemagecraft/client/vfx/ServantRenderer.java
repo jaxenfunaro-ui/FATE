@@ -1,0 +1,68 @@
+package com.fatemagecraft.client.vfx;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.grail.ServantEntity;
+import com.fatemagecraft.grail.ServantKind;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * Servants with GeckoLib: one player-shaped rig and animation set for all of them
+ * ({@code geckolib/models|animations/entity/servant}) and a skin per Servant
+ * ({@code textures/entity/servant/<kind>.png}); a Servant whose skin is not painted yet wears the base skin.
+ */
+public class ServantRenderer extends GeoEntityRenderer<ServantEntity, ServantRenderer.State> {
+    public static class State extends LivingEntityRenderState implements GeoRenderState {}
+
+    static final DataTicket<ServantKind> KIND = DataTicket.create("fatemagecraft_servant_kind", ServantKind.class);
+    private static final Identifier RIG = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/servant");
+    private static final Map<ServantKind, Identifier> SKINS = new EnumMap<>(ServantKind.class);
+
+    public ServantRenderer(EntityRendererProvider.Context context) {
+        super(context, new Model());
+        this.shadowRadius = 0.5f;
+    }
+
+    @Override
+    public State createRenderState(ServantEntity entity, Void relatedObject) { return new State(); }
+
+    @Override
+    public void extractRenderState(ServantEntity e, State s, float partialTick) {
+        s.addGeckolibData(KIND, e.kind());
+        super.extractRenderState(e, s, partialTick);
+        s.addGeckolibData(KIND, e.kind());
+    }
+
+    static Identifier skin(ServantKind k) {
+        return SKINS.computeIfAbsent(k, kind -> {
+            Identifier own = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/servant/" + kind.id() + ".png");
+            return Minecraft.getInstance().getResourceManager().getResource(own).isPresent()
+                    ? own : Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/entity/servant/base.png");
+        });
+    }
+
+    static final class Model extends GeoModel<ServantEntity> {
+        @Override public Identifier getModelResource(GeoRenderState s) { return RIG; }
+
+        @Override
+        public Identifier getTextureResource(GeoRenderState s) {
+            return skin(s.getOrDefaultGeckolibData(KIND, ServantKind.ARTORIA));
+        }
+
+        @Override public Identifier getAnimationResource(ServantEntity e) { return RIG; }
+
+        @Override
+        public void addAdditionalStateData(ServantEntity e, Object relatedObject, GeoRenderState s) {
+            s.addGeckolibData(KIND, e.kind());
+        }
+    }
+}
