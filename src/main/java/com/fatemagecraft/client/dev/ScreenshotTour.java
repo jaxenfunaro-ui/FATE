@@ -1104,6 +1104,59 @@ public final class ScreenshotTour {
         }));
         s.add(shot(20, "60_time_field"));
 
+        // ---- Runes: Cú's barrier, an Enforcer and a heretic bound by Ath nGabla, rune-carved armour, the effects and icons ----
+        section("runes");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1500.5 -60 -6 0 0");
+        }));
+        s.add(new Step(30, () -> {
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("clear @p");
+            cmd("summon fatemagecraft:enforcer 1498.5 -60 -12.5 {NoAI:1b,Rotation:[-90f,0f]}");
+            cmd("difficulty easy");   // the tour world is peaceful, where no heretic stands
+            cmd("summon fatemagecraft:heretic_magus 1503.5 -60 -12.5 {NoAI:1b,Rotation:[90f,0f]}");
+            cmd("item replace entity @p armor.chest with minecraft:iron_chestplate");
+            cmd("item replace entity @p armor.head with minecraft:iron_helmet");
+            cmd("item replace entity @p weapon.offhand with fatemagecraft:rune_lens");
+            onServer(sp -> {
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                com.fatemagecraft.magecraft.craft.Runes.futhark().forEach(d::learn);
+                var lvl = sp.level();
+                com.fatemagecraft.registry.ModMagecraft.RUNE_ARMOUR.get().perform(sp, lvl, d, 1f);
+                com.fatemagecraft.registry.ModMagecraft.RUNE_BARRIER.get().perform(sp, lvl, d, 1f);
+                var enforcer = lvl.getEntitiesOfClass(com.fatemagecraft.association.Enforcer.class, sp.getBoundingBox().inflate(20)).stream().findFirst();
+                var heretic = lvl.getEntitiesOfClass(com.fatemagecraft.association.HereticMagus.class, sp.getBoundingBox().inflate(20)).stream().findFirst();
+                if (enforcer.isPresent() && heretic.isPresent()) {
+                    com.fatemagecraft.magecraft.craft.Runes.AthNGabla.bind(lvl, enforcer.get(), heretic.get(), 1200);
+                    enforcer.get().runeTurn(heretic.get());
+                }
+            });
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        s.add(shot(10, "61_runes_barrier_and_duel"));
+        s.add(new Step(10, () -> {   // the rune effects (Sowilo only briefly: it burns)
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("effect give @p fatemagecraft:eihwaz 60");
+            cmd("effect give @p fatemagecraft:look_away 60");
+            cmd("effect give @p fatemagecraft:heel_ward 60");
+            cmd("effect give @p fatemagecraft:sowilo 3");
+            cmd("gamemode survival @p");
+        }));
+        s.add(new Step(10, () -> mc.gui.setScreen(new InventoryScreen(mc.player))));
+        s.add(shot(10, "61_runes_effects"));
+        s.add(new Step(2, () -> {
+            mc.gui.setScreen(null);
+            cmd("gamemode creative @p");
+            cmd("effect clear @p");
+            cmd("clear @p");
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("difficulty peaceful");
+            give("fatemagecraft:rune_lens", "fatemagecraft:enforcer_spawn_egg");
+            cmd("tp @p 1500.5 -60 -6 180 20");
+        }));
+        s.add(shot(30, "61_runes_icons"));
+
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {

@@ -8,6 +8,18 @@ The plan was approved on 2026-12-06: all five Magics are reachable, by three way
 - **Step 1, the rules every Magic shares: done.** One Magician to a Magic and one Magic to a Magician, kept for the whole world; the Counter Force strikes the first time a Magician uses theirs (lightning out of the sky, never below 1 health, as Aoko lived); Avalon sealed in a body turns any Magic away; a Magician names an heir, who inherits at their death, and with no heir the Magic goes back to the Root. Test `magic_rules`. Gap-fills: the one-to-one rule, the lightning's damage, going back to the Root.
 - Next: step 2, the real Jeweled Sword Zelretch; 3, Zelretch's Treasure Chest and the Kaleidosticks; 4, the Observation Room and mirror worlds; 5, Magic Blue (Aoko's blasts, the Retrograde Canal); 6, the First (creation from nothing, Ether Clumps, Yumina at Cause rank); 7, the three ways in (the Fourth is reached only by the Root ritual and stays a sealed mystery: a Magician's title, no power); 8, assets, tour and docs; then the Holy Grail War with the Third.
 
+## Done: Runes (2026-12-06)
+
+The design was approved on 2026-12-05: the Futhark rights sold by the Association, Bazett's Rune of Resurrection, and Enforcers fighting with runes; see the README's section of the same name.
+- **Step 1, carving and the named runes: done.** Runes carve in one verse at most; Ansuz, Sowilo, Kenaz, Berkanan, Eihwaz; Touko's Futhark rights from a clerk.
+- **Step 2, the unnamed runes: done.** Leg Rune, Look-Away, Heel Ward, Ice Thorns, Healing, and the Rune of Resurrection.
+- **Step 3, barriers: done.** Tiwaz, Cú's Barrier of All Runes (the Shadow passes it), runestone fields driving the Dead out.
+- **Step 4, Ath nGabla: done.** The Red Branch's duel ring.
+- **Step 5, the Rune Lens and Runic Armour: done.** The lens doubles a rune; carved armour wards off Mystic Eyes and softens magic.
+- **Step 6, Enforcers: done.** They carve Bazett's runes in a fight and punch with hardened gloves.
+- **Step 7, assets and docs: done.** The lens and four effect icons, the tour's `runes` section, this entry and the README.
+- Left out: Primordial Runes, the death rune, the Thule Society, Touko's primordial replica stones, the Rune Explosion, Mannaz, Lancer's rune-reinforced spear.
+
 ## Done: Time Alteration (2026-12-05)
 
 The design was approved on 2026-12-05, with Triple and Square Accel, Avalon and Heartless added at the user's request (only as far as Time Alteration needs them); see the README's section of the same name.
@@ -104,7 +116,7 @@ Still to come back to from Phase 12:
 
 ## Magecraft the mod does not have yet
 
-- **Runes**: Bazett's and Cú Chulainn's Ansuz and Algiz, the Thule Society. Runestones exist only as Bounded Field anchors.
+- **Runes** beyond the Runes section: Primordial Runes, the death rune, the Thule Society, the Rune Explosion, Mannaz, Lancer's rune-reinforced spear (left out on purpose).
 - **Alchemy** beyond the Alchemy section: the Prague Association, Atlas's Seven Superweapons and Etherlite (left out on purpose).
 - **Puppetry** beyond Touko's dolls: the Sealed Box and the Aoko Puppet (left out on purpose).
 - **Hypnosis, suggestion, memory alteration**: Rin's suggestion, the Association's cover-ups (only the Mystic Eyes of Enchantment now).

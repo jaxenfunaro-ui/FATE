@@ -690,6 +690,54 @@ Time Alteration at full size, as Norikata worked it before Kiritsugu shrank it i
 
 Left for the asset audit: the jar's contents are only half seen through the glass in Blockbench's viewport, and the held models are small in third person.
 
+## Runes (done)
+
+After the TYPE-MOON wiki's "Runes" and "Cú Chulainn (Lancer)" pages. Code in `.magecraft.craft.Runes`, with the Enforcer's runes in `.association.Enforcer`; game tests in `RuneGameTests` (`runes_*`).
+
+Canon: Rune Magecraft comes from Scandinavia and was made by Odin. "Once engraved they make the meaning of the letters a reality." Bazett carves them "so efficiently that use in the middle of combat is possible", so every rune is carved in one verse at most (a longer Aria is sung at Single-Line). Touko Aozaki recovered "the 24 Runes of the Futhark", and "the rights to [them] were sold throughout the Clock Tower".
+
+### Learning runes
+
+- **Touko's Futhark rights**: an Association member buys them from a clerk for 16 emeralds (the clerk's chat offer, or `/magus futhark`) and learns every rune of the Futhark below at once [gap-fill: the price and which runes it holds].
+- **Grimoires**: each rune also turns up alone in an ancient grimoire in chests (weight 1). The Rune of Resurrection, the Barrier of All Runes, Ath nGabla and Runic Armour come only that way.
+
+### The runes
+
+| Rune | Prana | What it does |
+|---|---|---|
+| **Ansuz** | 14 | A burst of flame where you look (Cú's "heat・flame attacks"): 4 × Mystery damage and fire, 2 blocks + half the Mystery across. |
+| **Sowilo** | 12 | Carved on a foe, it is "bathed in flames, ignoring any internal resistance spells": a burn that fire resistance does not stop. With no foe in sight, the Sun scatters the darkness of magecraft round you (Shadow Pinned, Misfortune, Darkness, Blindness lifted, 8 blocks). |
+| **Kenaz** | 8 | Bazett's sight: Night Vision, and creatures within 24 blocks glow. |
+| **Berkanan** | 8 | Cú's tracking rune, carved on a stone (one stone used): the creature you look at, or the nearest hostile within 48, glows through walls for a minute. |
+| **Eihwaz** | 8 | Bazett's hardened gloves: bare-handed blows strike 3 harder per degree for a minute. |
+| **Leg Rune** | 8 | "Inscribed into both of her legs": Speed II for 30 s. |
+| **Look-Away Rune** | 10 | Even Touko "go[es] unnoticed": creatures drop you as a target and cannot fix on you until you strike. |
+| **Heel Ward** | 10 | Scratched with the heel "to stop a potential attack": the next blow a creature aims at you is stopped. |
+| **Ice Thorns** | 12 | "Thorns of Ice" bind the creature you look at: rooted and frozen for 3 s, 3 × Mystery damage. |
+| **Healing Rune** | 12 | Heals 6 × Mystery. |
+| **Tiwaz** | 14 | Touko's "Rune of divine protection" as a Bounded Field: a dome 3 blocks round you for 20 s. Blows from anyone standing outside break on it until it has taken 20; hostile creatures that walk in are pushed out. |
+
+Not in the rights:
+- **Rune of Resurrection** (60): Bazett's "Noble Phantasm-class" rune. Carved beforehand, it raises you whole "as soon as [your] heart stops", once.
+- **Barrier of All Runes** (30): Cú carves "all of his runes onto the ground" for a field able "to block a great Noble Phantasm". You need at least 6 Futhark runes; it stands 5 blocks round you for 30 s and holds 15 per rune you know (165 with all 11). As canon has it, it "was unable to stop the encroachment of the Shadow": the Matou Shadow Tendril passes both barriers.
+- **Ath nGabla** (no prana: "a spell for death-matches" that carries no energy of its own): aim at a foe and Algiz, Nauthiz, Ansuz and Inguz are carved round you both. For a minute neither of you can leave the ring, a creature bound by it fights you, and no one else's blows reach either of you. Needs Ansuz.
+- **Runic Armour** (20): Cú "inscribes his armor with runic protections". Every piece of armour you wear is carved (it glows, and says so). One carved piece is "a counter measure against Mystic Eyes, even those as potent as Mystic Eyes of Petrification": no Mystic Eye, a player's or an eye automaton's, takes hold of you. Each piece also turns aside 10% of magic damage.
+
+### The Rune Lens and the runestone
+
+- **Rune Lens**: "by using thin crystalline lenses, Touko is able to amplify the power of her carved runes tens of millions of times." Held in the off hand, it doubles the Mystery of every rune carved through it, from an Aria or a gem; each rune wears it (64 uses). Crafted from an amethyst shard and two glass panes.
+- **Runestones**: a powered runestone field (Tiwaz engraved), in any mode but Dormant, drives the Dead and Ghouls out of its radius every second at no extra cost.
+
+### Enforcers
+
+Enforcers fight as Bazett does. Every 5 s in a fight they carve a rune: Leg Rune, Eihwaz and a Heel Ward first, the Heel Ward again once broken, then Ansuz or Ice Thorns at their quarry, and a Healing Rune once when below half health. Up close they punch with the hardened gloves; at range they still fire Gandr.
+
+### Icons
+
+The Rune Lens and the Sowilo, Eihwaz, Look-Away and Heel Ward effect icons come from `tools/blockbench/rune_icons.py`. The screenshot tour's `runes` section shows the Barrier of All Runes, an Enforcer and a heretic bound by Ath nGabla, carved armour, the effects and the icons.
+
+Gap-fills: every number (costs, durations, damage, holds, sizes), the price of the rights and the runes in them, the lens's factor and wear, how much carved armour softens and that one piece wards off the eyes, the Dead ward, Ath nGabla's ring and its rules beyond canon's two, and the Enforcers' rune order. Barriers and duels live in memory and end if the server restarts. Left out: Primordial Runes, the death rune, the Thule Society, Touko's primordial replica stones, the Rune Explosion, Mannaz puppeteering, and Lancer reinforcing his spear with runes.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
