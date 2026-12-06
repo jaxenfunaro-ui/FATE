@@ -40,8 +40,12 @@ public final class Patents {
         return p.level().getServer().overworld();
     }
 
+    /** Every patent; Touko Aozaki's Touko Travel is hers from the start. */
     public static PatentRegistry registry(ServerPlayer p) {
-        return overworld(p).getData(ModAttachments.PATENTS);
+        var reg = overworld(p).getData(ModAttachments.PATENTS);
+        String touko = com.fatemagecraft.witchcraft.BroomFlight.TOUKO_TRAVEL;
+        return reg.patents().containsKey(touko) ? reg
+                : reg.with(touko, new PatentRegistry.Patent(com.fatemagecraft.witchcraft.BroomFlight.TOUKO, "Touko Aozaki", 0));
     }
 
     public static List<String> held(ServerPlayer p) {

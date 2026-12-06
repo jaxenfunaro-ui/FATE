@@ -6,6 +6,7 @@ import com.fatemagecraft.registry.ModBlocks;
 import com.fatemagecraft.registry.ModMagecraft;
 import com.fatemagecraft.registry.ModEffects;
 import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.witchcraft.BroomFlight;
 import com.fatemagecraft.witchcraft.Herbalism;
 import com.fatemagecraft.witchcraft.Sacrifice;
 import com.fatemagecraft.witchcraft.WitchCrafts;
@@ -32,6 +33,7 @@ public final class WitchcraftGameTests {
         TESTS.register("witchcraft_sacrifice", () -> TestArena.arena(WitchcraftGameTests::sacrifice));
         TESTS.register("witchcraft_curses", () -> TestArena.arena(WitchcraftGameTests::curses));
         TESTS.register("witchcraft_herbalism", () -> TestArena.arena(WitchcraftGameTests::herbalism));
+        TESTS.register("witchcraft_broom", () -> TestArena.arena(WitchcraftGameTests::broom));
     }
 
     public static void register(IEventBus modBus) {
@@ -166,6 +168,50 @@ public final class WitchcraftGameTests {
         inv.add(new net.minecraft.world.item.ItemStack(ModItems.ANTI_AGING_MEDICINE.get()));
         h.assertTrue(Herbalism.sell(p) == 2 * Herbalism.PRICE, "the Association buys it dear");
         h.assertTrue(Herbalism.sell(p) == 0, "and only what is carried");
+        h.succeed();
+    }
+
+    private static void broom(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 4.5, 4.5);
+        var d = ModAttachments.get(p);
+        var level = h.getLevel();
+        var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 6, 4.5));
+        p.snapTo(at.x, at.y, at.z, 0, 0);   // in the air, facing +Z
+        p.setOnGround(false);
+        var jet = ModMagecraft.JET_METHOD.get();
+        jet.perform(p, level, d, 1f);
+        h.assertTrue(p.getDeltaMovement().length() < 1, "no broom, no flight");
+
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ModItems.BROOM.get()));
+        p.setDeltaMovement(0, -1, 0);
+        BroomFlight.tick(p);
+        h.assertTrue(p.getDeltaMovement().y >= BroomFlight.SINK - 1e-6, "the broom hovers: a slow sink");
+        p.addEffect(new MobEffectInstance(ModEffects.WITCH_OINTMENT, 200));
+        p.setDeltaMovement(0, -1, 0);
+        BroomFlight.tick(p);
+        h.assertTrue(p.getDeltaMovement().y >= 0, "with the ointment it holds its height");
+
+        jet.perform(p, level, d, 1f);
+        h.assertTrue(p.getDeltaMovement().z > 2, "the Jet Method: the greatest speed, was " + p.getDeltaMovement());
+        ModMagecraft.ETHER_SAIL.get().perform(p, level, d, 1f);
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        BroomFlight.tick(p);
+        h.assertTrue(BroomFlight.flight(p).mode() == BroomFlight.Mode.SAIL && p.getDeltaMovement().z > 0, "the Ether Sail glides on");
+
+        var touko = com.fatemagecraft.association.Patents.registry(p).patents().get(BroomFlight.TOUKO_TRAVEL);
+        h.assertTrue(touko != null && touko.name().equals("Touko Aozaki"), "Touko Travel is Touko's patent");
+        BroomFlight.land(p);
+        ModMagecraft.TOUKO_TRAVEL.get().perform(p, level, d, 1f);
+        h.assertTrue(BroomFlight.flight(p) == null, "no royalty, no anchor");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD));
+        ModMagecraft.TOUKO_TRAVEL.get().perform(p, level, d, 1f);
+        var f = BroomFlight.flight(p);
+        h.assertTrue(f != null && f.mode() == BroomFlight.Mode.ANCHOR, "the anchor is planted");
+        h.assertTrue(com.fatemagecraft.association.Patents.count(p) == 0, "and the royalty paid");
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        BroomFlight.tick(p);
+        h.assertTrue(p.getDeltaMovement().dot(f.anchor().subtract(p.position())) > 0, "the anchor pulls you toward it");
+        BroomFlight.land(p);
         h.succeed();
     }
 }

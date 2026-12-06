@@ -178,6 +178,12 @@ public final class ModMagecraft {
             CRAFTS.register("loan_of_misfortune", com.fatemagecraft.witchcraft.WitchCrafts.LoanOfMisfortune::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.WitchCrafts.CurseReturn> CURSE_RETURN =
             CRAFTS.register("curse_return", com.fatemagecraft.witchcraft.WitchCrafts.CurseReturn::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.BroomFlight.JetMethod> JET_METHOD =
+            CRAFTS.register("jet_method", com.fatemagecraft.witchcraft.BroomFlight.JetMethod::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.BroomFlight.EtherSail> ETHER_SAIL =
+            CRAFTS.register("ether_sail", com.fatemagecraft.witchcraft.BroomFlight.EtherSail::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.witchcraft.BroomFlight.ToukoTravel> TOUKO_TRAVEL =
+            CRAFTS.register("touko_travel", com.fatemagecraft.witchcraft.BroomFlight.ToukoTravel::new);
 
     // ---- Rune-carved armour (Runes step 5) ----
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Runes.RuneArmour> RUNE_ARMOUR =

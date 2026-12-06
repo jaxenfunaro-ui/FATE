@@ -245,6 +245,8 @@ public final class ModItems {
             .component(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink().consumeSeconds(2.4f)
                     .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
                             new net.minecraft.world.effect.MobEffectInstance(ModEffects.WITCH_OINTMENT, 3600))).build()));
+    /** Witchcraft: the broom a magus hovers on (see witchcraft.BroomFlight). */
+    public static final DeferredItem<Item> BROOM = ITEMS.registerSimpleItem("broom", p -> p.stacksTo(1));
     /** Touko Aozaki's Projection Machine, in her Orange Bag; its durability is the case's. */
     public static final DeferredItem<com.fatemagecraft.alchemy.ProjectionMachineItem> PROJECTION_MACHINE = ITEMS.registerItem("projection_machine",
             com.fatemagecraft.alchemy.ProjectionMachineItem::new, p -> p.durability(200));
@@ -355,7 +357,7 @@ public final class ModItems {
                 ADD, PRIMEVAL_BATTERY, CIGAR_DEFENCE, CIGAR_FIELD, CIGAR_CALM, CIGAR_CIRCUITS, TUNING_SET, BRONZE_LINK, UNBOUND_BRONZE_LINK,
                 SISIGOU_SHOTGUN, FINGER_SHELL, MAGUS_FINGER, MAGUS_HEART, TEETH_AND_NAILS, HEART_GRENADE, EYEBALL_GRENADE, ISTARI_DOG));
         list.addAll(List.of(SPIRITS, HOMUNCULUS_TANK, DOLL_BENCH, COMBAT_PUPPET, BRASS_BIRD, PROJECTION_MACHINE));
-        list.addAll(List.of(WITCH_CAULDRON, MANDRAKE_ROOT, BELLADONNA, HEALING_MEDICINE, ANTI_AGING_MEDICINE, WITCH_OINTMENT));
+        list.addAll(List.of(WITCH_CAULDRON, MANDRAKE_ROOT, BELLADONNA, HEALING_MEDICINE, ANTI_AGING_MEDICINE, WITCH_OINTMENT, BROOM));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;
