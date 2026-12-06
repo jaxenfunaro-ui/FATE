@@ -1163,6 +1163,17 @@ public final class ScreenshotTour {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             cmd("tp @p 1600.5 -60 -6 0 0");
         }));
+        s.add(new Step(10, () -> {   // the True Magics' items: Ruby held in hand, the rest in the hotbar
+            cmd("clear @p");
+            give("fatemagecraft:magical_ruby", "fatemagecraft:magical_sapphire", "fatemagecraft:jeweled_sword_kischur",
+                    "fatemagecraft:treasure_chest", "fatemagecraft:ether_clump", "fatemagecraft:aozaki_testament",
+                    "fatemagecraft:jeweled_sword_blueprints", "fatemagecraft:jeweled_sword_zelretch");
+            mc.player.getInventory().setSelectedSlot(0);
+        }));
+        s.add(shot(30, "62_true_magic_items"));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+        s.add(shot(20, "62_kaleidostick_held"));
+        s.add(new Step(2, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); cmd("clear @p"); }));
         s.add(new Step(20, () -> onServer(sp -> {
             var server = sp.level().getServer();
             server.overworld().setData(com.fatemagecraft.registry.ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);

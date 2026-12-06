@@ -9,13 +9,13 @@
         ],
         "model": {
           "type": "minecraft:model",
-          "model": "fatemagecraft:item/sapphire"
+          "model": "fatemagecraft:item/magical_sapphire"
         }
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "fatemagecraft:item/sapphire_3d"
+      "model": "fatemagecraft:item/magical_sapphire_3d"
     }
   }
 }

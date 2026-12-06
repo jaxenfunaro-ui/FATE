@@ -94,6 +94,7 @@ public final class Kaleidoscope {
         // The body left behind turns back into jewels.
         MagicFx.shards(p.level(), p.position().add(0, 1, 0), 40, 0.3, TrueMagic.SECOND.color);
         p.level().playSound(null, p, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.2f, 0.8f);
+        to.getChunk(p.getBlockX() >> 4, p.getBlockZ() >> 4);   // generate the landing chunk first, or its height reads as the bottom
         int y = to.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ());
         Vec3 at = new Vec3(p.getX(), Math.max(y, to.getMinY() + 1), p.getZ());
         p.teleport(new TeleportTransition(to, at, Vec3.ZERO, p.getYRot(), p.getXRot(), TeleportTransition.DO_NOTHING));

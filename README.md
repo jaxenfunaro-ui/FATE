@@ -738,6 +738,52 @@ The Rune Lens and the Sowilo, Eihwaz, Look-Away and Heel Ward effect icons come 
 
 Gap-fills: every number (costs, durations, damage, holds, sizes), the price of the rights and the runes in them, the lens's factor and wear, how much carved armour softens and that one piece wards off the eyes, the Dead ward, Ath nGabla's ring and its rules beyond canon's two, and the Enforcers' rune order. Barriers and duels live in memory and end if the server restarts. Left out: Primordial Runes, the death rune, the Thule Society, Touko's primordial replica stones, the Rune Explosion, Mannaz puppeteering, and Lancer reinforcing his spear with runes.
 
+## The True Magics (done, but the Third)
+
+After the TYPE-MOON wiki's "Magic", "First Magic", "Second Magic", "Fifth Magic", "Aoko Aozaki", "Yumina", "Ether", "Kaleidostick", "Magical Ruby" and "Magical Sapphire" pages. Code in `.magic` (the rules and the ways in), `.magic.second`, `.magic.fifth` and `.magic.first`; game tests in `MagicGameTests` (`magic_*`).
+
+Canon: Magic is "the actualization of events that are impossible to reproduce in a certain era ... even if given an infinite amount of time and resources", reached at the Swirl of the Root by a path no one has taken before. Using it is a crime against humanity and the planet, so the Counter Force strikes back (it hurled lightning at Aoko the first time). A Magic does not die with its Magician: it passes to an heir. Avalon blocks all five.
+
+### The rules every Magic shares
+
+- One Magician to a Magic, and one Magic to a Magician, kept for the whole world.
+- The first time a Magician uses their Magic (opening a path counts), lightning strikes them out of the sky: 14 damage, never below 1 health, since Aoko lived through it.
+- A body with Avalon sealed in it turns any Magic away.
+- A Magician names an heir, who inherits at their death and learns its workings; with no heir the Magic goes back to the Root, to be reached again.
+
+### The ways in
+
+- **The Aozaki path, to the Fifth**: the Aozaki head "found a path to the Swirl of the Root but did not take it himself, wanting a successor to take the path", and Aoko opened it in a duel with Touko. Carry the **Aozaki Testament** (rare in Albion's bubbles) and defeat a magus (a player, an Enforcer or a heretic magus).
+- **Zelretch's assignment, to the Second**: **Zelretch's Treasure Chest**, "granted to the Tohsaka House", turns up in Albion's bubbles holding Magical Ruby, Magical Sapphire and the **Jeweled Sword Blueprints**. Carry the blueprints while firing Shirou's projected Jeweled Sword for 4000 pulses (about ten minutes): the Second, and Zelretch's original sword.
+- **The Root ritual**: a magus of Brand rank or above, sneaking with an Ether Clump on their own consecrated ritual circle at midnight under a full moon, with 64 cut gems and 8 Ether Clumps on Ritual Pedestals within 6 blocks, is given a Magic no one holds (not the Third, which waits for the Holy Grail War). The only way to the First and the Fourth.
+- **Ether Clumps** also form when a magus's chant is broken by a hit (a quarter of the time): "a failed materialization attempt of Ether ... mainly when there is some sort of failure on the part of the magus".
+
+### The Second Magic, Kaleidoscope
+
+- **Jeweled Sword Kischur Zelretch Schweinorg**, the original: "the greatest treasure of humanity", using the Multi-Dimensional Refraction Phenomenon for "functionally endless" mana. It never wears, hits 2.5 times as hard and twice as wide as Shirou's projection (the older "replica", which canon places in Heaven's Feel, Day 15), and shimmers to tell them apart. Others bear the replica's strain; its Magician sneaks and holds use for the **Magic Square**, the ether cannon that pushed back the Crimson Moon's falling moon.
+- **Zelretch's Treasure Chest**: carried, it opens on six rows kept inside it (its Second-Magic spatial distortion).
+- **Magical Ruby and Magical Sapphire** (Prisma Illya): a contract in a drop of blood that only the stick can end; while it is in its master's inventory, a Magical Girl flies and has Strength, Resistance, Regeneration and mana from parallel worlds at a limited rate (5% of capacity a second). Use fires a shot of pure mana, sneak-use presses an A-rank barrier close (Resistance IV, 3 s); parted 30 s, the transformation comes undone. Ruby and Sapphire each speak on contract, transformation and refusal.
+- **Parallel World Transfer** (the Magician's working): crosses between the overworld and a mirror world (the same land, where nothing anyone built has happened), to the same place, for 8 cut gems: Zelretch moves himself into jewels in the other world, and the body left behind turns back into jewels.
+- **Observation Room** (the Magician's working): a jet-black sphere dotted with points of light, a wooden chair floating at its centre; the Magician goes in and comes back to where they left.
+
+### The Fifth Magic, Magic Blue
+
+- **Aoko's magic bullets** (only her simplest circuits fire them): **Snap** (rapid, 4 × Mystery), **Draw** (an artillery shot with a blast), **Starmine: Convergent Launch** (3000 degrees: a burning blast at long range).
+- **Unfinished Blue: Retrogalaxy - Redshift**: the future self for a minute on borrowed time. A villager or player within 8 blocks lends it (nausea and slowness, their memories jumbled), or else 10 of the Magician's levels; the circuits stay full and the bullets hit twice as hard.
+- **Retrograde Canal**: returns a player (the one aimed at, or the Magician) to where and as they were 5 seconds ago, averting a death as Aoko did for Soujuurou.
+
+### The First Magic, and the Fourth
+
+- **Ether Clump**: clay-like and inert, it only carries magical energy. The First's Magician works **Denial of Nothingness** (4 clumps out of nothing, an explosion of matter) and presses a clump to a block to make it that block, for 5 mana a point of hardness (no unbreakable blocks, none that hold contents).
+- On promotion to **Cause** the Clock Tower tells of Yumina and the First's true nature, as canon has it.
+- **The Fourth**: canon says only that "it definitely exists". Reached by the Root ritual, it is a Magician's title and the Counter Force's attention, with no power anyone can name.
+
+### Models and icons
+
+Icons for Ruby, Sapphire, the Treasure Chest, the Ether Clump, the Aozaki Testament and the blueprints come from `tools/blockbench/magic_icons.py`; the Kaleidosticks' 3D held models (after Silver Link's Prisma Illya sheets) from `tools/blockbench/magic_meshes.py`. The original Jeweled Sword shares the projection's model, as canon art does. The screenshot tour's `kaleidoscope` section shows the items, the Observation Room and the mirror world.
+
+Gap-fills: every number; the form of each way in (the Testament and its duel, the assignment's pulses, the ritual's rank, hour and offering), the loot; one mirror world; the Magic Square as a sneak-use; the Kaleidosticks' consent and "parted" meaning out of the inventory; the lender of Redshift's time; the rewind's span; both First workings; clumps from broken chants; the Testament's and blueprints' looks; every spoken line. Left out: the Third (with the Holy Grail War), the women-only Kaleidostick contract, Class Cards, Prism Trance, Zwei, the gags, the hovering book, observing and rewriting outcomes, the white flower field (light only), Force to Fourth, the Starbows, Set: Octogram, rewinding broken blocks, shaped clumps sinking back to clay, Ploy Kickshaws.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

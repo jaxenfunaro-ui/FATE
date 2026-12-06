@@ -63,7 +63,13 @@ def mesh_models():
     import mesh_assets as ma
     return {"azoth_dagger_3d": ma.azoth_dagger, "black_key_3d": ma.black_key, "jeweled_sword_zelretch_3d": ma.zelretch,
             "volumen_hydrargyrum_3d": ma.volumen, "gandr_orb": ma.gandr_orb,
-            "gem_oval_3d": ma.gem}
+            "gem_oval_3d": ma.gem, **magic_models()}
+
+
+def magic_models():
+    """The Kaleidosticks (magic_meshes.py)."""
+    import magic_meshes as mm
+    return {"magical_ruby_3d": lambda: mm.wand("ruby"), "magical_sapphire_3d": lambda: mm.wand("sapphire")}
 
 
 def audit_model(bb: Blockbench, name: str, builder):

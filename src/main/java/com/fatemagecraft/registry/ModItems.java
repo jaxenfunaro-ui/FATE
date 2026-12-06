@@ -48,7 +48,9 @@ public final class ModItems {
     /** The original, Zelretch's own (True Magics step 2); no recipe: it is reached only through the Second Magic's paths. */
     public static final DeferredItem<com.fatemagecraft.mysticcode.KischurJeweledSwordItem> JEWELED_SWORD_KISCHUR = ITEMS.registerItem("jeweled_sword_kischur",
             com.fatemagecraft.mysticcode.KischurJeweledSwordItem::new,
-            p -> p.rarity(Rarity.EPIC).component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
+            // canon art shows the original as the projection does, so it shares the model and shimmers to tell them apart
+            p -> p.rarity(Rarity.EPIC).component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE)
+                    .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     /** Zelretch's Treasure Chest and the Kaleidosticks (True Magics step 3). */
     public static final DeferredItem<com.fatemagecraft.magic.second.TreasureChestItem> TREASURE_CHEST = ITEMS.registerItem("treasure_chest",
             com.fatemagecraft.magic.second.TreasureChestItem::new, p -> p.rarity(Rarity.EPIC));
