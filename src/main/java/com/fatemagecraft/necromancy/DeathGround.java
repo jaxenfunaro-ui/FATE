@@ -103,6 +103,7 @@ public record DeathGround(Map<String, Soak> areas) {
             record(level, event.getEntity(), event.getSource());
             RaisedDead.remember(level, event.getEntity());
             Psychoscopy.leave(level, event.getEntity(), event.getSource());
+            CrestPlunder.remember(level, event.getEntity());
         }
     }
 }

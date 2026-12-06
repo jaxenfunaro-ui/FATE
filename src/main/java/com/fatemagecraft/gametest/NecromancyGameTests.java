@@ -24,6 +24,7 @@ public final class NecromancyGameTests {
         TESTS.register("necromancy_raise_corpse", () -> TestArena.arena(NecromancyGameTests::raiseCorpse));
         TESTS.register("necromancy_cobbled_monster", () -> TestArena.arena(NecromancyGameTests::cobbledMonster));
         TESTS.register("necromancy_psychoscopy", () -> TestArena.arena(NecromancyGameTests::psychoscopy));
+        TESTS.register("necromancy_plunder_crest", () -> TestArena.arena(NecromancyGameTests::plunderCrest));
     }
 
     public static void register(IEventBus modBus) {
@@ -144,6 +145,35 @@ public final class NecromancyGameTests {
         h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "synchronizing with a murder leaves a weak reader reeling");
         com.fatemagecraft.registry.ModMagecraft.ERASE_TRACES.get().perform(p, level, d, 1f);
         h.assertTrue(com.fatemagecraft.necromancy.Psychoscopy.near(level, p.position()).isEmpty(), "a fellow necromancer wipes them away");
+        h.succeed();
+    }
+
+    private static int crests(net.minecraft.server.level.ServerPlayer p) {
+        return p.getInventory().countItem(com.fatemagecraft.registry.ModItems.MAGIC_CREST.get());
+    }
+
+    private static void plunderCrest(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var d = com.fatemagecraft.registry.ModAttachments.get(p);
+        var level = h.getLevel();
+        var craft = com.fatemagecraft.registry.ModMagecraft.PLUNDER_CREST.get();
+        p.getInventory().clearContent();
+
+        craft.perform(p, level, d, 1f);
+        h.assertTrue(crests(p) == 0, "no body, no crest");
+        h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.ENFORCER.get(), new BlockPos(4, 1, 2)).kill(level);
+        craft.perform(p, level, d, 1f);
+        h.assertTrue(crests(p) == 1, "an Enforcer's crest is cut from its body");
+
+        var victim = MysticCodeGameTests.magus(h, 3.5, 3.5);
+        var vd = com.fatemagecraft.registry.ModAttachments.get(victim);
+        vd.setCrest(new com.fatemagecraft.magus.MagicCrest(3, "Archibald", java.util.List.of(), 0));
+        com.fatemagecraft.necromancy.CrestPlunder.rememberPlayer(level, victim);
+        craft.perform(p, level, d, 1f);
+        h.assertTrue(p.canHarmPlayer(victim), "the test arena allows harm between players");
+        h.assertTrue(vd.crest().isEmpty() && crests(p) == 2, "a slain magus's crest is plundered from their body");
+        craft.perform(p, level, d, 1f);
+        h.assertTrue(crests(p) == 2, "a body gives up its crest once");
         h.succeed();
     }
 }
