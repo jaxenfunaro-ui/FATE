@@ -1769,6 +1769,24 @@ public final class ScreenshotTour {
             sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());
         })));
 
+        s.add(new Step(4, () -> {   // the Holy Grail War begins around the player: Masters placed in a ring, the status bar up
+            cmd("tp @p 1700.5 -59 -12.5 0 6");
+            onServer(sp -> com.fatemagecraft.grail.HolyGrailWar.start(sp.level(), new net.minecraft.core.BlockPos(1700, -60, 6), 20));
+        }));
+        s.add(shot(50, "63_grail_war_begins"));
+        s.add(new Step(4, () -> {   // the last seat stands: the Grail manifests at the centre
+            cmd("tp @p 1700.5 -59 -14.5 0 -22");
+            onServer(sp -> com.fatemagecraft.grail.HolyGrailWar.end(sp.level()));
+        }));
+        s.add(shot(6, "63_grail_manifests"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            sp.level().getEntities(com.fatemagecraft.registry.ModEntities.NPC_MASTER.get(), e -> e.distanceToSqr(sp) < 2500).forEach(e -> e.discard());
+            sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), e -> e.distanceToSqr(sp) < 2500).forEach(e -> e.discard());
+            sp.level().getServer().overworld().setData(com.fatemagecraft.registry.ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
+            com.fatemagecraft.grail.CommandSpells.lose(sp);
+            sp.level().getServer().overworld().setData(com.fatemagecraft.registry.ModAttachments.GRAIL_SPELLS, com.fatemagecraft.grail.GrailSpells.NONE);
+        })));
+
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {

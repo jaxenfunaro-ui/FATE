@@ -131,13 +131,16 @@ public final class Servants {
     static void fallen(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
         MagicFx.motes((ServerLevel) e.level(), e.position().add(0, 1, 0), 60, 0.6, 0.12, 0xF2D675);
-        if (m != null && !e.held() && e.contracted()) release(m, "fallen");
-        if (e.masterEntity() instanceof NpcMaster n && !e.held() && e.contracted()) n.lostServant();
+        boolean contracted = !e.held() && e.contracted();
+        if (m != null && contracted) release(m, "fallen");
+        if (contracted && e.masterEntity() instanceof NpcMaster n) n.lostServant();
+        HolyGrailWar.servantGone(e);   // after the seals are back with the Grail, so a War ending now hands them all to the Overseer
     }
 
     /** A Servant with no Master to anchor it returns to the Throne of Heroes. */
     static void returnToThrone(ServantEntity e) {
         MagicFx.motes((ServerLevel) e.level(), e.position().add(0, 1, 0), 60, 0.6, 0.12, 0xF2D675);
+        HolyGrailWar.servantGone(e);
         e.discard();
     }
 

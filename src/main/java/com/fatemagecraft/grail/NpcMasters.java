@@ -27,12 +27,16 @@ public final class NpcMasters {
      * Places an NPC Master of {@code profile} at {@code pos} with its Servant summoned and bound beside it: a canon
      * Master's own, a common magus's drawn by affinity (never Sasaki Kojirou, who is Caster's to summon).
      */
-    public static NpcMaster spawn(ServerLevel level, BlockPos pos, MasterProfile profile) {
+    public static NpcMaster spawn(ServerLevel level, BlockPos pos, MasterProfile profile) { return spawn(level, pos, profile, null); }
+
+    /** As {@link #spawn(ServerLevel, BlockPos, MasterProfile)}, a common magus drawing {@code kind} if not null (the War's free class). */
+    public static NpcMaster spawn(ServerLevel level, BlockPos pos, MasterProfile profile, ServantKind kind) {
         NpcMaster m = com.fatemagecraft.registry.ModEntities.NPC_MASTER.get().create(level, EntitySpawnReason.EVENT);
         if (m == null) return null;
         m.setProfile(profile, level.getRandom().nextInt(MasterProfile.MAGUS_LOOKS));
         m.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
         level.addFreshEntity(m);
+        if (kind != null && profile.servant == null) m.summon(kind);
         summonFor(m);
         return m;
     }

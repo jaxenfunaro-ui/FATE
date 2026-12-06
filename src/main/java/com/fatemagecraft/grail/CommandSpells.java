@@ -126,9 +126,12 @@ public final class CommandSpells {
     }
 
     /** The War is over: whatever the Grail took back passes to the Overseer. Public for the War. */
-    public static void toOverseer(ServerPlayer anyone) {
-        GrailSpells g = pool(anyone);
-        setPool(anyone, new GrailSpells(0, g.overseer() + g.reclaimed()));
+    public static void toOverseer(ServerPlayer anyone) { toOverseer(anyone.level()); }
+
+    public static void toOverseer(ServerLevel level) {
+        ServerLevel o = level.getServer().overworld();
+        GrailSpells g = o.getData(ModAttachments.GRAIL_SPELLS);
+        o.setData(ModAttachments.GRAIL_SPELLS, new GrailSpells(0, g.overseer() + g.reclaimed()));
     }
 
     @EventBusSubscriber(modid = FateMagecraft.MOD_ID)

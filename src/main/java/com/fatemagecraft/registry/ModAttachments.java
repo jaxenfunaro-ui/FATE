@@ -158,6 +158,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> com.fatemagecraft.grail.GrailSpells.NONE)
                     .serialize(com.fatemagecraft.grail.GrailSpells.MAP_CODEC)
                     .build());
+    /** The Holy Grail War on the overworld: its seats, centre and the Lesser Grail's count. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.grail.HolyGrailWar.State>> GRAIL_WAR = ATTACHMENTS.register("grail_war",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.grail.HolyGrailWar.State.NONE)
+                    .serialize(com.fatemagecraft.grail.HolyGrailWar.State.MAP_CODEC)
+                    .build());
 
     /** A Master's contract with a Servant (Grail War step 2); not kept through death: a dead Master's contract ends. */
     public static final Supplier<AttachmentType<com.fatemagecraft.grail.ServantBond>> SERVANT = ATTACHMENTS.register("servant",

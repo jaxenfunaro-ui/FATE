@@ -83,6 +83,7 @@ public final class Summoning {
         ServantEntity e = Servants.body(p);
         if (e != null) e.snapTo(c.x, c.y, c.z, p.getYRot() + 180, 0);
         CommandSpells.grant(p);
+        HolyGrailWar.summoned(p, kind);
         return Optional.of(kind);
     }
 
@@ -110,6 +111,7 @@ public final class Summoning {
         MagicFx.shockwave(level, c.add(0, 0.1, 0), 4f, ServantKind.SASAKI_KOJIROU.color);
         MagicFx.glyphs(level, c.add(0, 0.5, 0), 60, 1.4, ServantKind.SASAKI_KOJIROU.color);
         level.playSound(null, circle, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 0.7f);
+        HolyGrailWar.summoned(p, ServantKind.SASAKI_KOJIROU);
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.summon_kojirou").withStyle(st -> st.withColor(ServantKind.SASAKI_KOJIROU.color)));
         return Optional.of(ServantKind.SASAKI_KOJIROU);
     }

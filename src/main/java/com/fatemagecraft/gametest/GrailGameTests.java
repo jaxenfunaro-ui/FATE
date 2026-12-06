@@ -48,6 +48,7 @@ public final class GrailGameTests {
         TESTS.register("grail_partial_access_god_hand", () -> TestArena.arena(GrailGameTests::partialAccessGodHand));
         TESTS.register("grail_trance_mediumship", () -> TestArena.arena(GrailGameTests::tranceMediumship));
         TESTS.register("grail_npc_master", () -> TestArena.arena(GrailGameTests::npcMaster));
+        TESTS.register("grail_war_event", () -> TestArena.arena(GrailGameTests::warEvent));
     }
 
     public static void register(IEventBus modBus) {
@@ -834,5 +835,51 @@ public final class GrailGameTests {
         LivingEntity zombie = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 8));
         rin.hurtServer(level, level.damageSources().mobAttack(zombie), 2f);
         h.succeedWhen(() -> h.assertTrue(archer.getTarget() == zombie, "Archer turns on whoever strikes Rin"));
+    }
+
+    /** The War: seven seats and no class twice, a fallen Servant into the Lesser Grail, the last seat standing ends it. */
+    private static void warEvent(GameTestHelper h) {
+        var level = h.getLevel();
+        var overworld = level.getServer().overworld();
+        overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
+        overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
+        ServerPlayer chosen = MysticCodeGameTests.magus(h, 8.5, 8.5);
+        BlockPos centre = h.absolutePos(new BlockPos(8, 1, 8));
+
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.start(level, centre, 8), "the War begins");
+        h.assertFalse(com.fatemagecraft.grail.HolyGrailWar.start(level, centre, 8), "not twice at once");
+        var war = com.fatemagecraft.grail.HolyGrailWar.state(level);
+        h.assertTrue(war.seats().size() == 7, "seven seats: " + war.seats());
+        h.assertTrue(war.seats().stream().map(com.fatemagecraft.grail.HolyGrailWar.Seat::cls).distinct().count() == 7, "no class twice");
+        var mine = war.seats().stream().filter(t -> t.player()).findFirst().orElse(null);
+        h.assertTrue(mine != null && mine.pending() && mine.master().get().equals(chosen.getUUID())
+                && mine.cls() == Summoning.affinity(chosen).servantClass, "the magus in the region is chosen, holding its affinity's class");
+        h.assertTrue(CommandSpells.strokes(chosen) == CommandSpells.MAX, "and marked with Command Spells");
+
+        java.util.Set<java.util.UUID> npcs = new java.util.HashSet<>();
+        war.seats().stream().filter(t -> !t.player()).forEach(t -> t.master().ifPresent(npcs::add));
+        var servants = level.getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), e -> e.isAlive() && e.master().map(npcs::contains).orElse(false));
+        h.assertTrue(servants.stream().noneMatch(e -> e.kind() == ServantKind.SASAKI_KOJIROU && !e.held()), "Kojirou only through Caster");
+        servants.forEach(e -> { e.setNoGravity(true); e.setNoAi(true); });
+
+        int before = com.fatemagecraft.grail.HolyGrailWar.manifestations;
+        ServantEntity first = servants.getFirst();
+        first.lives = 0;
+        first.kill(level);
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.state(level).fallen() == 1, "a fallen Servant goes into the Lesser Grail");
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.state(level).underway(), "the War goes on");
+
+        for (ServantEntity e : servants.subList(1, servants.size())) { e.lives = 0; e.kill(level); }
+        var after = com.fatemagecraft.grail.HolyGrailWar.state(level);
+        h.assertTrue(after.phase() == com.fatemagecraft.grail.HolyGrailWar.Phase.ENDED && after.winner().map(chosen.getUUID()::equals).orElse(false),
+                "the last seat standing: the Grail manifests for them " + after);
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.manifestations == before + 1, "the step 15 hook is reached once");
+        GrailSpells pool = overworld.getData(ModAttachments.GRAIL_SPELLS);
+        h.assertTrue(pool.reclaimed() == 0 && pool.overseer() > 0, "the Grail's seals pass to the Overseer: " + pool);
+
+        overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
+        overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
+        level.getEntities(com.fatemagecraft.registry.ModEntities.NPC_MASTER.get(), m -> npcs.contains(m.getUUID())).forEach(m -> m.discard());
+        h.succeed();
     }
 }
