@@ -115,6 +115,7 @@ public final class ModGameTests {
         TESTS.register("workshop_cut_off", () -> arena(ModGameTests::workshopCutOff));
         TESTS.register("workshop_inheritance", () -> arena(ModGameTests::workshopInheritance));
         TESTS.register("workshop_earth_heavens", () -> arena(ModGameTests::workshopEarthHeavens));
+        TESTS.register("workshop_theft", () -> arena(ModGameTests::workshopTheft));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
         TESTS.register("origin_craft_gate", () -> arena(ModGameTests::originCraftGate));
@@ -964,6 +965,41 @@ public final class ModGameTests {
             h.assertTrue(WorkshopService.densityBonus(owner) >= WorkshopService.DENSITY_BONUS + WorkshopService.HEAVENS_DENSITY, "more ambient Mana");
             h.assertTrue(WorkshopService.astromancyFactor(owner) > 1f, "the stars answer more strongly");
             h.getLevel().removeBlock(high, false);
+        }).thenSucceed();
+    }
+
+    /** Theft: with the owner away and their Bounded Field broken, a seizure rite takes the Workshop, age kept, guests out. */
+    private static void workshopTheft(GameTestHelper h) {
+        ServerPlayer owner = magus(h), thief = magus(h), guest = magus(h);
+        field(h, owner, BoundedFieldMode.ALARM);   // at (2,1,2), inside the Workshop
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        MagusData td = ModAttachments.get(thief);
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.invite(owner, guest, true);
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[2] * WorkshopBlockEntity.DAY);
+            td.setCircuitsActive(true);
+            BlockPos core = ws.getBlockPos(), far = core.east(WorkshopBlockEntity.RADIUS + 8);
+            thief.snapTo(core.getX() + 1.5, core.getY(), core.getZ() + 0.5, 0, 0);
+            owner.snapTo(core.getX() + 0.5, core.getY(), core.getZ() + 2.5, 0, 0);
+            h.assertTrue(!WorkshopService.beginSeizure(thief, ws), "not from under its owner");
+            owner.snapTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0, 0);
+            h.assertTrue(!WorkshopService.beginSeizure(thief, ws), "not while the owner's Bounded Field stands");
+            h.destroyBlock(new BlockPos(2, 1, 2));
+        }).thenExecuteAfter(1, () -> {
+            h.assertTrue(WorkshopService.beginSeizure(thief, ws), "the field broken, the rite begins");
+            for (int i = 0; i < WorkshopService.SEIZE_SECONDS; i++) {
+                h.assertTrue(owner.getUUID().equals(ws.owner()), "not before the rite ends");
+                td.setOd(td.odMax());
+                WorkshopService.tickSeizure(thief);
+            }
+            h.assertTrue(thief.getUUID().equals(ws.owner()), "the thief owns the Workshop");
+            h.assertTrue(ws.tier() == 2, "its age kept, tier " + ws.tier());
+            h.assertTrue(!ws.invited(guest.getUUID()), "its guests turned out");
+            h.assertTrue(td.workshop().map(g -> g.pos().equals(ws.getBlockPos())).orElse(false), "the thief remembers it");
+            h.assertTrue(ModAttachments.get(owner).workshop().isEmpty(), "the former owner's claim is gone");
         }).thenSucceed();
     }
 

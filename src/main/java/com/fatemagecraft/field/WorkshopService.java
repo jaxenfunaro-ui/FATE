@@ -96,6 +96,102 @@ public final class WorkshopService {
         heir.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_inherited").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
+    /**
+     * Theft. Lord El-Melloi II Case Files vol.1: "It is possible for a magus to steal other's
+     * Workshop." Canon gives no procedure; all of this is gap-fill. With the owner away (offline, or
+     * anywhere outside the Workshop's bounds: a Workshop is never taken from under its owner), an
+     * intruder who has broken every one of the owner's Bounded Fields inside it sneak-uses the core
+     * and works a seizure rite for {@value #SEIZE_SECONDS} s, staying within {@value #SEIZE_REACH}
+     * blocks of it with circuits open and paying {@value #SEIZE_COST} prana a second (more, for the
+     * Workshop's hostility). Stepping away, closing the circuits, running dry or the owner's return
+     * breaks it. On success the Workshop is the thief's, its age kept and its guests turned out. The
+     * owner, if online, is warned when the rite begins, unless a historical Workshop's walls cut the
+     * warning off ({@link #cutOff}); an offline owner learns of the loss on their next refresh.
+     */
+    public static final int SEIZE_SECONDS = 60;
+    public static final double SEIZE_REACH = 4;
+    public static final float SEIZE_COST = 2f;
+
+    private static final class Seizure {
+        final WorkshopBlockEntity w;
+        final UUID owner;
+        int seconds;
+        Seizure(WorkshopBlockEntity w, UUID owner) { this.w = w; this.owner = owner; }
+    }
+
+    /** Thief → their seizure rite in progress. */
+    private static final Map<UUID, Seizure> SEIZING = new ConcurrentHashMap<>();
+
+    /** Begins the seizure rite at another magus's core; false (with the reason told) if it cannot begin. */
+    public static boolean beginSeizure(ServerPlayer thief, WorkshopBlockEntity w) {
+        UUID owner = w.owner();
+        if (owner == null || owner.equals(thief.getUUID())) return false;
+        MagusData data = ModAttachments.get(thief);
+        int fields = ownerFields(w);
+        Component why = !data.isAwakened() ? Component.translatable("message.fatemagecraft.not_awakened")
+                : !data.circuitsActive() ? Component.translatable("message.fatemagecraft.workshop_seize_circuits")
+                : !ownerAway(w) ? Component.translatable("message.fatemagecraft.workshop_seize_owner")
+                : fields > 0 ? Component.translatable("message.fatemagecraft.workshop_seize_fields", fields) : null;
+        if (why != null) {
+            thief.sendSystemMessage(why.copy().withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        SEIZING.put(thief.getUUID(), new Seizure(w, owner));
+        ServerLevel level = (ServerLevel) w.getLevel();
+        MagicFx.shockwave(level, net.minecraft.world.phys.Vec3.atCenterOf(w.getBlockPos()), 3f, SEIZE_COLOR);
+        thief.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_seize_begin").withStyle(ChatFormatting.DARK_RED), true);
+        ServerPlayer p = level.getServer().getPlayerList().getPlayer(owner);
+        if (p != null && !cutOff(level, w.getBlockPos(), p.level(), p.blockPosition(), null))
+            p.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_seize_warning", thief.getDisplayName()).withStyle(ChatFormatting.RED));
+        return true;
+    }
+
+    private static final int SEIZE_COLOR = 0xB03A3A;
+
+    /** One second of the rite (from the circuit tick): pays, checks it holds, and seizes at the end. */
+    public static void tickSeizure(ServerPlayer thief) {
+        Seizure s = SEIZING.get(thief.getUUID());
+        if (s == null) return;
+        WorkshopBlockEntity w = s.w;
+        net.minecraft.world.phys.Vec3 core = net.minecraft.world.phys.Vec3.atCenterOf(w.getBlockPos());
+        if (w.isRemoved() || !s.owner.equals(w.owner()) || thief.level() != w.getLevel()
+                || thief.position().distanceTo(core) > SEIZE_REACH || !ownerAway(w)
+                || !com.fatemagecraft.magus.energy.PranaService.channel(thief, ModAttachments.get(thief), SEIZE_COST, null).success()) {
+            SEIZING.remove(thief.getUUID());
+            thief.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_seize_broken").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        MagicFx.glyphs((ServerLevel) w.getLevel(), core.add(0, 0.9, 0), 4 + s.seconds / 10, 0.5 + s.seconds / 40.0, SEIZE_COLOR);
+        if (++s.seconds < SEIZE_SECONDS) {
+            thief.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_seize_progress", s.seconds * 100 / SEIZE_SECONDS)
+                    .withStyle(ChatFormatting.DARK_RED), true);
+            return;
+        }
+        SEIZING.remove(thief.getUUID());
+        UUID was = w.owner();
+        long age = w.age();
+        w.abandon();   // the old owner's guests are turned out
+        claim(thief, w);
+        w.setAge(age);
+        thief.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_seized").withStyle(ChatFormatting.LIGHT_PURPLE));
+        ServerPlayer p = thief.level().getServer().getPlayerList().getPlayer(was);
+        if (p != null) refresh(p);
+    }
+
+    /** Away: offline, or anywhere outside the Workshop's bounds. */
+    private static boolean ownerAway(WorkshopBlockEntity w) {
+        ServerPlayer p = w.owner() == null ? null : ((ServerLevel) w.getLevel()).getServer().getPlayerList().getPlayer(w.owner());
+        return p == null || p.level() != w.getLevel() || !w.contains(p.blockPosition());
+    }
+
+    /** The owner's Bounded Fields standing inside the Workshop. */
+    private static int ownerFields(WorkshopBlockEntity be) {
+        int fields = 0;
+        for (BoundedFieldBlockEntity f : FieldRegistry.fields(be.getLevel()))
+            if (!f.isRemoved() && be.owner() != null && be.owner().equals(f.owner()) && be.contains(f.getBlockPos())) fields++;
+        return fields;
+    }
+
     /** Player → the Workshop they currently stand in (their own, active). */
     private static final Map<UUID, WorkshopBlockEntity> INSIDE = new ConcurrentHashMap<>();
     /** Player → another magus's active Workshop they trespass in, uninvited. */
@@ -133,9 +229,7 @@ public final class WorkshopService {
             player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_unclaimed").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        int fields = 0;
-        for (BoundedFieldBlockEntity f : FieldRegistry.fields(be.getLevel()))
-            if (!f.isRemoved() && be.owner().equals(f.owner()) && be.contains(f.getBlockPos())) fields++;
+        int fields = ownerFields(be);
         player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_status", be.ownerName(),
                 Component.translatable(be.onSpiritualGround() ? "field.fatemagecraft.spiritual_ground" : "field.fatemagecraft.ordinary_ground"),
                 Math.round(be.leyline() * 100), Component.translatable("field.fatemagecraft.workshop_age_" + be.tier()),
@@ -148,6 +242,14 @@ public final class WorkshopService {
         MagusData data = ModAttachments.get(player);
         WorkshopBlockEntity now = null;
         GlobalPos claimed = data.workshop().orElse(null);
+        // stolen (or passed on) while they were away: forget it. shortcut: only noticed once its chunk is loaded
+        ServerLevel cl = claimed == null ? null : player.level().getServer().getLevel(claimed.dimension());
+        if (cl != null && cl.isLoaded(claimed.pos()) && cl.getBlockEntity(claimed.pos()) instanceof WorkshopBlockEntity lost
+                && lost.owner() != null && !player.getUUID().equals(lost.owner())) {
+            data.setWorkshop(null);
+            claimed = null;
+            player.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_lost").withStyle(ChatFormatting.RED));
+        }
         if (claimed != null && claimed.dimension() == player.level().dimension()) {
             WorkshopBlockEntity w = FieldRegistry.workshopOf(player.level(), player.getUUID(), player.blockPosition());
             if (w != null && w.getBlockPos().equals(claimed.pos())) now = w;
@@ -256,11 +358,13 @@ public final class WorkshopService {
     }
 
     public static void forget(Player player) {
+        SEIZING.remove(player.getUUID());
         INSIDE.remove(player.getUUID());
         INTRUDING.remove(player.getUUID());
     }
 
     public static void clear() {
+        SEIZING.clear();
         INSIDE.clear();
         INTRUDING.clear();
     }
