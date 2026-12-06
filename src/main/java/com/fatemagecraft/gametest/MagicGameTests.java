@@ -5,7 +5,10 @@ import com.fatemagecraft.emiya.Avalon;
 import com.fatemagecraft.magic.MagicService;
 import com.fatemagecraft.magic.Magicians;
 import com.fatemagecraft.magic.TrueMagic;
+import com.fatemagecraft.magic.second.KaleidostickItem;
+import com.fatemagecraft.magic.second.TreasureChestItem;
 import com.fatemagecraft.magus.MagusData;
+import net.minecraft.world.effect.MobEffects;
 import com.fatemagecraft.mysticcode.KischurJeweledSwordItem;
 import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModItems;
@@ -34,6 +37,7 @@ public final class MagicGameTests {
     static {
         TESTS.register("magic_rules", () -> TestArena.arena(MagicGameTests::rules));
         TESTS.register("magic_jeweled_sword", () -> TestArena.arena(MagicGameTests::jeweledSword));
+        TESTS.register("magic_kaleidostick", () -> TestArena.arena(MagicGameTests::kaleidostick));
     }
 
     public static void register(IEventBus modBus) {
@@ -111,6 +115,44 @@ public final class MagicGameTests {
         h.assertTrue(p.getHealth() < hp, "the Counter Force answers the Magic Square");
         h.assertTrue(d.circuitHeat() == 0, "the Magician bears it without strain");
         server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        h.succeed();
+    }
+
+    /** A contract in blood, the Magical Girl's gifts, a shot, coming undone when parted; the Treasure Chest keeps what is put in. */
+    private static void kaleidostick(GameTestHelper h) {
+        ServerPlayer illya = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        ServerPlayer rin = MysticCodeGameTests.magus(h, 3.5, 1.5);
+        ItemStack ruby = new ItemStack(ModItems.MAGICAL_RUBY.get());
+        var stick = (KaleidostickItem) ruby.getItem();
+        float hp = illya.getHealth();
+        h.assertTrue(stick.contract(illya, ruby) && illya.getHealth() < hp, "a contract in blood");
+        h.assertFalse(stick.contract(rin, ruby), "only the stick ends a contract");
+
+        illya.getInventory().add(ruby);
+        MagusData d = ModAttachments.get(illya);
+        d.setMana(0);
+        KaleidostickItem.tick(illya);
+        h.assertTrue(KaleidostickItem.transformed(illya) && illya.getAbilities().mayfly, "a Magical Girl, who flies");
+        h.assertTrue(illya.hasEffect(MobEffects.STRENGTH) && illya.hasEffect(MobEffects.RESISTANCE) && illya.hasEffect(MobEffects.REGENERATION), "strength, protection, regeneration");
+        h.assertTrue(d.mana() > 0, "mana from parallel worlds");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 8));
+        illya.lookAt(EntityAnchorArgument.Anchor.EYES, golem.position().add(0, 1, 0));
+        float g = golem.getHealth();
+        stick.shot(illya, ruby);
+        h.assertTrue(golem.getHealth() < g, "a shot of pure Magical Energy");
+
+        illya.getInventory().clearContent();
+        for (int i = 0; i < KaleidostickItem.PARTED_TICKS - 1; i++) KaleidostickItem.tick(illya);
+        h.assertTrue(KaleidostickItem.transformed(illya), "the stick may be away 30 seconds");
+        KaleidostickItem.tick(illya);
+        h.assertFalse(KaleidostickItem.transformed(illya), "then the transformation comes undone");
+        // Losing flight is not checked: the mock player always counts as creative, who keeps it.
+
+        ItemStack chest = new ItemStack(ModItems.TREASURE_CHEST.get());
+        TreasureChestItem.open(chest).setItem(53, new ItemStack(ModItems.MAGICAL_RUBY.get()));
+        h.assertTrue(TreasureChestItem.open(chest).getItem(53).is(ModItems.MAGICAL_RUBY.get()), "the Treasure Chest keeps what is put in it");
+        h.assertTrue(TreasureChestItem.open(chest).getContainerSize() == TreasureChestItem.SIZE, "six rows");
         h.succeed();
     }
 }

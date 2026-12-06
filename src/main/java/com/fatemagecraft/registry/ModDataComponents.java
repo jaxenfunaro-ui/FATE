@@ -87,6 +87,12 @@ public final class ModDataComponents {
                     .persistent(net.minecraft.core.UUIDUtil.CODEC)
                     .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
 
+    /** A Kaleidostick's master (True Magics step 3): only the stick can end the contract. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.UUID>> KALEIDO_MASTER =
+            COMPONENTS.registerComponentType("kaleido_master", b -> b
+                    .persistent(net.minecraft.core.UUIDUtil.CODEC)
+                    .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

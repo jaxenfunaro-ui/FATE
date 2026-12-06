@@ -863,5 +863,15 @@
   "message.fatemagecraft.magic_avalon": "Avalon turns the Magic away",
   "message.fatemagecraft.counter_force": "The Counter Force answers: the world will not suffer this Magic",
   "item.fatemagecraft.jeweled_sword_kischur": "Jeweled Sword Kischur Zelretch Schweinorg",
-  "item.fatemagecraft.jeweled_sword_kischur.desc": "The original. Hold use to draw endless mana from parallel worlds; its Magician sneaks for the Magic Square."
+  "item.fatemagecraft.jeweled_sword_kischur.desc": "The original. Hold use to draw endless mana from parallel worlds; its Magician sneaks for the Magic Square.",
+  "item.fatemagecraft.treasure_chest": "Zelretch's Treasure Chest",
+  "item.fatemagecraft.magical_ruby": "Magical Ruby",
+  "item.fatemagecraft.magical_sapphire": "Magical Sapphire",
+  "message.fatemagecraft.ruby_contract": "Ruby: A contract in blood! Now then, let's pick you a frilly little outfit...",
+  "message.fatemagecraft.ruby_transform": "Ruby: Kaleido Ruby, Prisma Transform!",
+  "message.fatemagecraft.ruby_refuses": "Ruby: Sorry, I'm already taken. You'll have to ask my master.",
+  "message.fatemagecraft.sapphire_contract": "Sapphire: The contract is sealed. I will serve you, master.",
+  "message.fatemagecraft.sapphire_transform": "Sapphire: Kaleido Sapphire, transforming.",
+  "message.fatemagecraft.sapphire_refuses": "Sapphire: I already have a master. I decline.",
+  "message.fatemagecraft.kaleido_undone": "Parted from your Kaleidostick too long, the transformation comes undone"
 }
