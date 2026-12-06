@@ -821,6 +821,40 @@ The two heads' icons come from `tools/blockbench/necromancy_icons.py`. The scree
 
 Gap-fills: every number; the chunk as the area of drenched ground and its weights; that corpses rise as husks, the limit of four and the rampage odds; the cobbled monster's circle, parts and what each gives; how long residual thoughts last and the replay's look; that Enforcers carry crests and the rule for players; what the bite and the spirits do and how a head is made. Fresh bodies are kept in memory and a restart loses the last half-minute's. Left out, on the ROADMAP: Kirei raised as Rasputin, the Corpse King, Codrington's Black Dogs.
 
+## The departments' crafts (done)
+
+Four of the Clock Tower's twelve departments had no crafts of their own field; this section gives three of them theirs, after the TYPE-MOON wiki's "Astromancy Magecraft", "Waver Velvet" and "Karmaglyph Meluastea Deluc" pages. Each department's crafts are chanted at 80% of the prana by its students (Phase 11) and turn up in ancient grimoires. Code in `.astromancy.Astromancy`, `.association.ModernTheory` and `.association.Archaeology`; game tests in `DepartmentGameTests` (`departments_*`), which also check that every craft a department names exists.
+
+- **Spiritual Evocation and Curses**: Necromancy "falls under two other Magecraft Systems, Spiritual Evocation and Curses", so both teach the six necromancy crafts; Quoth the Raven is Spiritual Evocation's alone.
+- **Lore** stays without crafts: canon calls it "a heretic scholarship ... dealing with otherworldly artifacts" and names no magecraft of its own. It keeps its perk (ancient tomes read at full speed).
+
+### Astromancy
+
+"Focusing on aspects such as predicting the future and observing the stars."
+- **Zodiac Knives** (three iron ingots, a stick, an amethyst shard), Flueger's: the twelve signs engraved on knives he handles "like cards". Both crafts below need them carried.
+- **Fortune of the Twelve Knives** (6 prana): the knives spin round you like a constellation; everything within 32 blocks that means you harm (hostile creatures, anything hunting you) glows for 20 s, and you are told how many and the nearest.
+- **Turn of Fate** (20 prana): "a future where an opponent's attack doesn't hit": for 30 s, the next blow anyone aims at you (arrows and spells too) misses.
+- **Zodiac Stones** (smooth stone and glowstone dust, makes 2) and **Animusphere: Meteor Shower** (60 prana), Olga Marie's: up to 12 stones carried are spent, one meteor each, falling one after another round where you look, each a blast that breaks no blocks. The Animusphere chant shows as it is cast. Half again as strong at night, and a quarter stronger for each other magus within 8 blocks with circuits open ("with support from the other train passengers").
+
+### Modern Magecraft Theory
+
+Lord El-Melloi II "only witnessed Luvia's Gandr once and he easily deciphered" it; "by understanding Magecraft, all he is doing is destroying it".
+- **Decipher Magecraft** (12 prana): aim at a magus seen casting in the last minute (a player's chant, a heretic's or Enforcer's Gandr, an Enforcer's Ansuz or Ice Thorns): you learn that craft, and for ten minutes their magic does half against you. The True Magics' workings cannot be deciphered.
+- **Teaching**: a magus studying a grimoire within 16 blocks of a member of the department learns 1.5 times as fast (every graduate of his reaches Brand or Pride within a decade).
+
+### Archaeology
+
+Lord Karmaglyph "carries concealed in his person a diverse array of treasures".
+- **Phantasm Overload** (30 prana): the treasure in your main hand (a Mystic Code, a Noble Phantasm, or the Azoth Dagger, Black Key, Ash Lock, Fragarach, Gemini, Sisigou's shotgun or a Jeweled Sword) is overloaded: for 10 s your blows strike twice as hard and your chants are twice as strong; then it "will burn to ashes".
+- **Ether Jewel** (20 prana): a magus of the Ether element drains a cut gem and fills it with Ether; carried, it "disables an enemy's spell before it can reach him", once. Blows go through.
+- **Chew a Jewel** (10 prana): "chew a jewel to fly": a cut gem spent on a leap forward and a slow, floating fall.
+
+### Icons and the tour
+
+Icons for the knives, the stone, the Ether Jewel and the Turn of Fate and Phantasm Overload effects come from `tools/blockbench/department_icons.py`. The screenshot tour's `departments` section shows a meteor shower by night, the two effects, and the items.
+
+Gap-fills: every number; what a fortune shows and that Turn of Fate spares one blow; the knives' and stones' recipes; the night and helper bonuses; that deciphering teaches the craft outright, the halving and its length; the classroom's reach and speed; what counts as a treasure; that only the Ether element fills a jewel, and one jewel stops one spell; the flight as a leap. What a magus was seen casting, who is deciphered and the meteors still falling are kept in memory and lost on a restart. Left out: Planetary Roar and Planetary Aeon (Lostbelt-scale), and filing patents on deciphered crafts (it would let one player take another's royalties).
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

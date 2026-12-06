@@ -2,6 +2,17 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## Done: the departments' crafts (2026-12-06)
+
+Approved on 2026-12-06: crafts for the departments with none of their own field; see the README's section of the same name.
+- **Step 1, sorting: done.** Necromancy taught by Spiritual Evocation and Curses; a test that every department's crafts exist.
+- **Step 2, Astromancy: done.** Zodiac Knives (Fortune, Turn of Fate), Zodiac Stones and the Animusphere meteor shower.
+- **Step 3, Modern Magecraft Theory: done.** Decipher Magecraft (learn a craft seen once, halve that magus's magic against you); teaching speeds study nearby.
+- **Step 4, Archaeology: done.** Phantasm Overload, the Ether Jewel, Chew a Jewel.
+- **Step 5, Lore: nothing to build.** Canon names no magecraft of its own.
+- **Step 6, assets and docs: done.** Icons, the tour's `departments` section, this entry and the README.
+- Still thin, for later: Botany (two elemental crafts) and Curses (Gandr and necromancy).
+
 ## Done: the True Magics, but the Third (2026-12-06)
 
 The plan was approved on 2026-12-06: all five Magics are reachable, by three ways in (an heir questline, Mystic Codes that rival Magic, an endgame ritual to the Root), with the Kaleidosticks in; the Holy Grail War is off hold so the Third comes with it. See "The True Magics" below for the canon.

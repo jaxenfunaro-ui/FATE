@@ -1256,6 +1256,53 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "63_necromancy_icons"));
 
+        // ---- the departments' crafts: Olga's meteor shower by night, the effects, the items ----
+        section("departments");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1700.5 -60 -6 180 25");   // facing north over open ground
+        }));
+        s.add(new Step(80, () -> {   // let the chunks load first
+            cmd("kill @e[type=!minecraft:player,distance=..40]");
+            cmd("clear @p");
+            cmd("difficulty peaceful");   // night falls: nothing should spawn into the shot
+            cmd("time set midnight");
+            cmd("give @p fatemagecraft:zodiac_knives");
+            cmd("give @p fatemagecraft:zodiac_stone 12");
+        }));
+        s.add(new Step(10, () -> onServer(sp -> {
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            com.fatemagecraft.registry.ModMagecraft.FORTUNE.get().perform(sp, sp.level(), d, 1f);
+            com.fatemagecraft.astromancy.Astromancy.call(sp, sp.level(), sp.position().add(0, 0, -12), 12,
+                    com.fatemagecraft.astromancy.Astromancy.strength(sp, sp.level(), 1f));
+        })));
+        s.add(new Step(2, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        s.add(shot(40, "64_departments_meteors"));
+        s.add(new Step(20, () -> {   // Turn of Fate and Phantasm Overload, in the inventory
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("time set day");
+            cmd("kill @e[type=!minecraft:player,distance=..300]");   // night spawns the vampiric too, which Peaceful keeps
+            cmd("item replace entity @p weapon.mainhand with fatemagecraft:azoth_dagger");
+            onServer(sp -> {
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                com.fatemagecraft.registry.ModMagecraft.TURN_OF_FATE.get().perform(sp, sp.level(), d, 1f);
+                com.fatemagecraft.registry.ModMagecraft.PHANTASM_OVERLOAD.get().perform(sp, sp.level(), d, 1f);
+            });
+            cmd("gamemode survival @p");
+        }));
+        s.add(new Step(10, () -> mc.gui.setScreen(new InventoryScreen(mc.player))));
+        s.add(shot(10, "64_departments_effects"));
+        s.add(new Step(2, () -> {
+            mc.gui.setScreen(null);
+            cmd("gamemode creative @p");
+            cmd("effect clear @p");
+            cmd("clear @p");
+            cmd("kill @e[type=!minecraft:player,distance=..300]");
+            give("fatemagecraft:zodiac_knives", "fatemagecraft:zodiac_stone 12", "fatemagecraft:ether_jewel 3", "fatemagecraft:azoth_dagger");
+            cmd("tp @p 1700.5 -60 -6 180 20");
+        }));
+        s.add(shot(30, "64_departments_icons"));
+
         // ---- the Holy Grail War: Command Spells on the back of the hand ----
         section("grail");
         s.add(new Step(2, () -> {
