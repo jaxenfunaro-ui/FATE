@@ -49,7 +49,9 @@ public final class SpiritualEvocation {
                 // "sheathed in the breath of the planet, a torrent of shining life": crystallised light
                 new Rite(NoblePhantasm.EXCALIBUR, Map.of(Items.DIAMOND, 4, Items.GLOWSTONE_DUST, 4), 150f, 60),
                 // the Wind King's barrier: the breeze's own rods
-                new Rite(NoblePhantasm.INVISIBLE_AIR, Map.of(Items.BREEZE_ROD, 4), 60f, 180));
+                new Rite(NoblePhantasm.INVISIBLE_AIR, Map.of(Items.BREEZE_ROD, 4), 60f, 180),
+                // "I am the bone of my sword": swords for the hill, and fire for its burning sky
+                new Rite(NoblePhantasm.UNLIMITED_BLADE_WORKS, Map.of(Items.IRON_SWORD, 4, Items.BLAZE_POWDER, 8), 150f, 60));
     }
 
     /** Chance the rite takes, from circuit quality [gap-fill]. */
@@ -89,7 +91,11 @@ public final class SpiritualEvocation {
             return fail(p, "evocation_failed");
         }
         NoblePhantasm done = rite.np();
-        ItemStack borrowed = new ItemStack(rite.np() == NoblePhantasm.EXCALIBUR ? ModItems.BORROWED_EXCALIBUR.get() : ModItems.BORROWED_INVISIBLE_AIR.get());
+        ItemStack borrowed = new ItemStack(switch (rite.np()) {
+            case EXCALIBUR -> ModItems.BORROWED_EXCALIBUR.get();
+            case UNLIMITED_BLADE_WORKS -> ModItems.BORROWED_UNLIMITED_BLADE_WORKS.get();
+            default -> ModItems.BORROWED_INVISIBLE_AIR.get();
+        });
         borrowed.set(ModDataComponents.BORROWED_UNTIL.get(), level.getGameTime() + rite.seconds() * 20L);
         p.getInventory().placeItemBackInInventory(borrowed, net.minecraft.util.Prediction.SERVER_ONLY);
         MagicFx.glyphs(level, c.add(0, 0.5, 0), 50, 1.3, rite.np().color);

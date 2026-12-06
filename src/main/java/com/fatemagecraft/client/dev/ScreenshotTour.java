@@ -1361,6 +1361,40 @@ public final class ScreenshotTour {
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access"));
+        s.add(new Step(10, () -> onServer(sp -> {   // Archer: Saber goes back, EMIYA is called in her place
+            com.fatemagecraft.grail.Servants.astralize(sp);
+            sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+            com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.EMIYA);
+            sp.getInventory().setSelectedSlot(8);
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
+        })));
+        s.add(shot(30, "63_archer"));
+        s.add(new Step(10, () -> {   // two golems down the field, then Unlimited Blade Works at them
+            cmd("summon minecraft:iron_golem 1714.5 -60 8.5 {NoAI:1b}");
+            cmd("summon minecraft:iron_golem 1688.5 -60 10.5 {NoAI:1b}");
+            cmd("tp @p 1700.5 -57 -12 0 18");
+        }));
+        s.add(new Step(12, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            if (e != null) { e.snapTo(1700.5, -60, -4.5, 0, 0); e.setNoAi(true); e.setTarget(null); }
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            d.setOd(d.odMax());
+            com.fatemagecraft.grail.Servants.releaseNoblePhantasm(sp);
+        })));
+        s.add(shot(5, "63_unlimited_blade_works"));
+        s.add(new Step(10, () -> {   // a magus's borrowed hill of swords
+            cmd("kill @e[type=minecraft:iron_golem,distance=..80]");
+            onServer(sp -> {
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_UNLIMITED_BLADE_WORKS.get());
+                st.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), sp.level().getGameTime() + 6000);
+                sp.getInventory().setItem(2, st);
+            });
+            mc.player.getInventory().setSelectedSlot(2);
+            cmd("tp @p 1700.5 -60 -6 0 0");
+        }));
+        s.add(shot(20, "63_partial_access_ubw"));
         s.add(new Step(2, () -> onServer(sp -> {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);

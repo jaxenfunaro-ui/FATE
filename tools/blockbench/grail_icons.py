@@ -132,7 +132,39 @@ def borrowed_invisible_air() -> Canvas:
     return c
 
 
-ICONS = {"gui/command_spell_1": centre, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def borrowed_unlimited_blade_works() -> Canvas:
+    """Unlimited Blade Works: swords standing in a hill under a great gear of the burning sky (canon art)."""
+    c = Canvas(32, 32)
+    for y in range(32):   # the gear in the sky behind
+        for x in range(32):
+            dx, dy = x - 16, y - 12
+            r = math.hypot(dx, dy)
+            tooth = 1.4 if math.cos(math.atan2(dy, dx) * 10) > 0.3 else 0
+            if 8 <= r <= 9.6 + tooth or 3 <= r <= 4.2:
+                c.set(x, y, mix("#E8A24A", "#8A4A1A", dy / 24 + 0.4), 200)
+    for x in range(32):   # the hill, a mound
+        top = round(21 + 0.035 * (x - 16) ** 2)
+        for y in range(top, 31):
+            c.set(x, y, mix("#8A4226", "#3A1A12", (y - top) / 7))
+    for (bx, by, tx, ty) in ((5, 26, 8, 12), (12, 24, 11, 5), (19, 24, 22, 7), (26, 26, 24, 14), (16, 25, 16, 15)):
+        pts = c.line((bx, by), (tx, ty), width=1)   # each sword, point buried in the hill
+        n = max(len(pts) - 1, 1)
+        for i, (x, y) in enumerate(sorted(pts, key=lambda q: -q[1])):
+            u = i / n
+            if u > 0.8:
+                c.set(x, y, "#4A3A2A")   # the grip
+            else:
+                c.set(x, y, mix("#9AA0AC", "#F4F4F8", u))
+                c.set(x + 1, y, mix("#5A606C", "#B8BCC8", u))
+        gx, gy = round(bx + (tx - bx) * 0.8), round(by + (ty - by) * 0.8)
+        for d in (-2, -1, 0, 1, 2, 3):
+            c.set(gx + d, gy, "#6A5038")   # the crossguard
+    c.outline("#1A1014")
+    c.sparkle(12, 18, "#FFFFFF")
+    return c
+
+
+ICONS = {"gui/command_spell_1": centre, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:

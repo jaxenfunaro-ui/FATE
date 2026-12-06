@@ -17,14 +17,14 @@ import net.minecraft.world.level.Level;
 
 /**
  * A Noble Phantasm borrowed by Spiritual Evocation ({@link SpiritualEvocation}): a sword while it lasts, gone
- * when its time runs out. Excalibur is released once and is spent; Invisible Air's wind can be let loose again
+ * when its time runs out. Excalibur and Unlimited Blade Works are released once and are spent; Invisible Air's wind can be let loose again
  * and again (Strike Air, every 3 s). Gap-fills: the swords' strength, the cooldown.
  */
 public class BorrowedPhantasmItem extends Item {
     public final NoblePhantasm np;
 
     public BorrowedPhantasmItem(Properties p, NoblePhantasm np) {
-        super(p.sword(ToolMaterial.NETHERITE, np == NoblePhantasm.EXCALIBUR ? 6f : 4f, -2.4f).stacksTo(1));
+        super(p.sword(ToolMaterial.NETHERITE, np == NoblePhantasm.INVISIBLE_AIR ? 4f : 6f, -2.4f).stacksTo(1));
         this.np = np;
     }
 
@@ -34,7 +34,7 @@ public class BorrowedPhantasmItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (p.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
         np.release(p, p.getLookAngle(), e -> e == p || e instanceof ServantEntity s && s.master().map(p.getUUID()::equals).orElse(false));
-        if (np == NoblePhantasm.EXCALIBUR) {
+        if (np.spentOnRelease()) {
             stack.shrink(1);
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.borrowed_spent", Component.translatable(np.key())).withStyle(ChatFormatting.GOLD));
         } else p.getCooldowns().addCooldown(stack, 60);

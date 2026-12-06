@@ -184,22 +184,33 @@ public final class Servants {
         net.minecraft.world.entity.LivingEntity foe = e.getTarget();
         Vec3 dir = foe != null ? foe.getBoundingBox().getCenter().subtract(e.getEyePosition()) : p.getLookAngle();
         e.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, e.getEyePosition().add(dir));
-        e.triggerAnim("action", "noble_phantasm");
+        e.play("noble_phantasm");
         np.release(e, dir, side(p));
         e.npReady = e.level().getGameTime() + NP_COOLDOWN;
         p.sendSystemMessage(Component.translatable("message.fatemagecraft.np_released", Component.translatable(np.key())).withStyle(s -> s.withColor(np.color)));
         return true;
     }
 
-    /** Saber in a fight: every so often the wind round her blade is let loose (Strike Air), the Master paying. */
+    /**
+     * A Servant's own moves in a fight, the Master paying: Saber lets the wind round her blade loose (Strike
+     * Air) up close; Archer, at range, looses Caladbolg II from his bow. Public for tests.
+     */
     public static void combatTick(ServantEntity e) {
         ServerPlayer m = e.masterPlayer();
         net.minecraft.world.entity.LivingEntity foe = e.getTarget();
-        if (m == null || foe == null || e.kind() != ServantKind.ARTORIA) return;
-        if (e.level().getGameTime() < e.airReady || e.distanceToSqr(foe) > 36) return;
-        if (!pay(m, NoblePhantasm.INVISIBLE_AIR.cost)) return;
-        NoblePhantasm.INVISIBLE_AIR.release(e, foe.getBoundingBox().getCenter().subtract(e.getEyePosition()), side(m));
-        e.airReady = e.level().getGameTime() + 12 * 20;
+        if (m == null || foe == null || e.level().getGameTime() < e.airReady) return;
+        double d2 = e.distanceToSqr(foe);
+        NoblePhantasm move;
+        int every;
+        switch (e.kind()) {
+            case ARTORIA -> { if (d2 > 36) return; move = NoblePhantasm.INVISIBLE_AIR; every = 12; }
+            case EMIYA -> { if (d2 < 64 || d2 > 48 * 48 || !e.hasLineOfSight(foe)) return; move = NoblePhantasm.CALADBOLG_II; every = 15; }
+            default -> { return; }
+        }
+        if (!pay(m, move.cost)) return;
+        e.play("attack");
+        move.release(e, foe.getBoundingBox().getCenter().subtract(e.getEyePosition()), side(m));
+        e.airReady = e.level().getGameTime() + every * 20L;
     }
 
     /** A Command Spell's order to the Servant; false if there is no Servant to obey it. */

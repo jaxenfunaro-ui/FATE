@@ -56,7 +56,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache geo = GeckoLibUtil.createInstanceCache(this);
     private UUID master;
     private int masterless;
-    /** Game times when its Noble Phantasm and Saber's Strike Air are ready again. */
+    /** Game times when its Noble Phantasm and its own move in a fight ({@link Servants#combatTick}) are ready again. */
     public long npReady, airReady;
 
     public ServantEntity(EntityType<? extends ServantEntity> type, Level level) {
@@ -121,9 +121,18 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         return super.canAttack(target);
     }
 
+    /** Plays one of its action animations ("attack", "noble_phantasm") for those watching. */
+    public void play(String anim) {
+        try {
+            triggerAnim("action", anim);
+        } catch (UnsupportedOperationException headless) {
+            // shortcut: the game-test server's mock players cannot take GeckoLib's payload; nobody is watching there
+        }
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
-        triggerAnim("action", "attack");
+        play("attack");
         return super.doHurtTarget(level, target);
     }
 

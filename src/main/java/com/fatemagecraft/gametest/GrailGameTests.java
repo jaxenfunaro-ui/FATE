@@ -33,6 +33,8 @@ public final class GrailGameTests {
         TESTS.register("grail_summoning", () -> TestArena.arena(GrailGameTests::summoning));
         TESTS.register("grail_saber", () -> TestArena.arena(GrailGameTests::saber));
         TESTS.register("grail_partial_access", () -> TestArena.arena(GrailGameTests::partialAccess));
+        TESTS.register("grail_archer", () -> TestArena.arena(GrailGameTests::archer));
+        TESTS.register("grail_partial_access_ubw", () -> TestArena.arena(GrailGameTests::partialAccessUbw));
     }
 
     public static void register(IEventBus modBus) {
@@ -217,5 +219,74 @@ public final class GrailGameTests {
         h.assertTrue(com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0.999f).isEmpty(), "the rite can fail");
         h.assertTrue(d.circuitHeat() > 0 && ped.apply(1).item().isEmpty(), "the formula turns on the magus, the offerings lost");
         h.succeed();
+    }
+
+    /** Unlimited Blade Works at the Master's order: swords loosed at every foe, the Master paying; Caladbolg II at range only. */
+    private static void archer(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer rin = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(rin, ServantKind.EMIYA);
+        ServantEntity archer = Servants.body(rin);
+        archer.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 3.5)));
+        LivingEntity a = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 14));
+        LivingEntity b = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 12));
+        a.setNoGravity(true);   // the arena has no floor out there
+        b.setNoGravity(true);
+        archer.setTarget(a);
+        MagusData d = ModAttachments.get(rin);
+        d.setOd(d.odMax());
+        float before = d.od() + d.mana();
+        net.minecraft.world.phys.AABB box = archer.getBoundingBox().inflate(40);
+        h.assertTrue(Servants.releaseNoblePhantasm(rin), "Unlimited Blade Works!");
+        int blades = level.getEntitiesOfClass(com.fatemagecraft.projection.LaunchedBlade.class, box).size();
+        h.assertTrue(blades == 2 * com.fatemagecraft.grail.NoblePhantasm.UBW_PER_FOE, "swords for each foe: " + blades);
+        h.assertTrue(Math.abs(before - d.od() - d.mana() - com.fatemagecraft.grail.NoblePhantasm.UNLIMITED_BLADE_WORKS.cost) < 0.01f, "the Master pays");
+
+        LivingEntity near = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 5));
+        archer.setTarget(near);
+        Servants.combatTick(archer);
+        h.assertTrue(level.getEntitiesOfClass(com.fatemagecraft.projection.CaladbolgArrow.class, box).isEmpty(), "no Caladbolg II at arm's length");
+        archer.setTarget(a);
+        Servants.combatTick(archer);
+        h.assertTrue(level.getEntitiesOfClass(com.fatemagecraft.projection.CaladbolgArrow.class, box).size() == 1, "Caladbolg II loosed at range");
+        h.succeedWhen(() -> {
+            h.assertTrue(a.getHealth() < a.getMaxHealth() && b.getHealth() < b.getMaxHealth(), "the swords strike both foes");
+            h.assertTrue(rin.getHealth() == rin.getMaxHealth(), "and spare the Master");
+        });
+    }
+
+    /** Partial Access to Unlimited Blade Works on Rin's pendant: a borrowed hill of swords, released once. */
+    private static void partialAccessUbw(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(2, 1, 4), new BlockPos(4, 1, 6), new BlockPos(4, 1, 2),
+                new BlockPos(6, 1, 6), new BlockPos(2, 1, 2)};
+        net.minecraft.world.item.ItemStack[] laid = {new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.SPENT_PENDANT.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLAZE_POWDER, 8)};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i])))
+                    .setItem(i < 2 ? laid[i] : new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(magus);
+        d.setOd(d.odMax());
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.UNLIMITED_BLADE_WORKS)), "Partial Access: Unlimited Blade Works");
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : magus.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BORROWED_UNLIMITED_BLADE_WORKS.get())) stack = it;
+        h.assertFalse(stack.isEmpty(), "borrowed");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 12));
+        golem.setNoGravity(true);   // the arena has no floor out there
+        magus.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy());
+        stack.setCount(0);
+        magus.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(magus.getMainHandItem().isEmpty(), "released once, and spent");
+        h.assertTrue(level.getEntitiesOfClass(com.fatemagecraft.projection.LaunchedBlade.class, magus.getBoundingBox().inflate(40)).size()
+                == com.fatemagecraft.grail.NoblePhantasm.UBW_PER_FOE, "swords at the one foe");
+        h.succeedWhen(() -> h.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the swords strike"));
     }
 }

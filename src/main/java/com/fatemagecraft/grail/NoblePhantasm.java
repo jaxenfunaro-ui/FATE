@@ -9,6 +9,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import com.fatemagecraft.projection.CaladbolgArrow;
+import com.fatemagecraft.projection.LaunchedBlade;
+import com.fatemagecraft.projection.ProjectionRegistry;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -20,16 +27,27 @@ import java.util.function.Predicate;
  *       targets. A beam of light {@value #EXCALIBUR_RANGE} blocks long that strikes all in its path.</li>
  *   <li><b>Invisible Air, Barrier of the Wind King</b> (Artoria): C, Anti-Unit, range 1~2. A sheath of wind
  *       compressed round the blade; released, the wind strikes as a blast (Strike Air).</li>
+ *   <li><b>Unlimited Blade Works</b> (EMIYA): E~A++, Anti-Unit, range 30~60, up to 1000 targets. His Reality
+ *       Marble, the hill of countless swords; from it the blades he has seen are loosed at every foe in
+ *       range ({@value #UBW_RANGE} blocks).</li>
+ *   <li><b>Caladbolg II</b> (EMIYA's traced and altered Caladbolg, a Broken Phantasm): loosed from his bow
+ *       as an arrow that detonates.</li>
  * </ul>
- * Gap-fills: every number; Excalibur breaking no blocks.
+ * Gap-fills: every number; Excalibur breaking no blocks; a Servant's Unlimited Blade Works loosing its swords
+ * without drawing the marble round the field (a magus's own Reality Marble is {@code projection}'s).
  */
 public enum NoblePhantasm {
     EXCALIBUR(ServantKind.ARTORIA, 120f, 0xFFC428),
-    INVISIBLE_AIR(ServantKind.ARTORIA, 15f, 0xD8F0FF);
+    INVISIBLE_AIR(ServantKind.ARTORIA, 15f, 0xD8F0FF),
+    UNLIMITED_BLADE_WORKS(ServantKind.EMIYA, 100f, 0xFF8A3A),
+    CALADBOLG_II(ServantKind.EMIYA, 20f, 0xC8E0FF);
 
     public static final double EXCALIBUR_RANGE = 64;
     public static final float EXCALIBUR_DAMAGE = 60f;
     public static final float STRIKE_AIR_DAMAGE = 10f;
+    public static final double UBW_RANGE = 30;
+    /** Swords loosed at each foe, and in all. */
+    public static final int UBW_PER_FOE = 4, UBW_MAX = 40;
 
     public final ServantKind owner;
     /** Magical energy the Master pays for the Servant to release it. */
@@ -48,8 +66,19 @@ public enum NoblePhantasm {
     public static NoblePhantasm primary(ServantKind kind) {
         return switch (kind) {
             case ARTORIA -> EXCALIBUR;
+            case EMIYA -> UNLIMITED_BLADE_WORKS;
             default -> null;
         };
+    }
+
+    /** Whether a borrowed one is spent by its release (the great ones are; a sword's own trick is not). */
+    public boolean spentOnRelease() { return this == EXCALIBUR || this == UNLIMITED_BLADE_WORKS; }
+
+    /** The blades of EMIYA's hill: the twin falchions, the swords he loosed as arrows, and nameless steel. */
+    static List<ItemStack> hill() {
+        return List.of(new ItemStack(ProjectionRegistry.KANSHOU.get()), new ItemStack(ProjectionRegistry.BAKUYA.get()),
+                new ItemStack(ProjectionRegistry.CALADBOLG.get()), new ItemStack(ProjectionRegistry.HRUNTING.get()),
+                new ItemStack(Items.IRON_SWORD), new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.NETHERITE_SWORD));
     }
 
     /** Releases it from {@code user} along {@code dir}; {@code spare} are never struck (the user's own side). */
@@ -85,6 +114,36 @@ public enum NoblePhantasm {
                 }
                 for (int k = 1; k <= 6; k++) MagicFx.sparks(level, eye.add(look.scale(k)), 14, 0.4 + k * 0.15, 0.3, 0.4 + k * 0.15, color);
                 level.playSound(null, user, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 1.5f, 0.8f);
+            }
+            case UNLIMITED_BLADE_WORKS -> {   // the hill's swords rise behind the user and fall on every foe
+                List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(UBW_RANGE),
+                        e -> e != user && e.isAlive() && !spare.test(e) && e.distanceTo(user) <= UBW_RANGE
+                                && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand));
+                List<ItemStack> blades = hill();
+                Vec3 back = look.multiply(1, 0, 1).normalize().scale(-1.5);
+                Vec3 side = new Vec3(-back.z, 0, back.x).normalize();
+                int n = 0;
+                for (LivingEntity t : foes) {
+                    for (int i = 0; i < UBW_PER_FOE && n < UBW_MAX; i++, n++) {
+                        double spread = ((n % 9) - 4) * 1.2;
+                        Vec3 at = user.position().add(back).add(side.scale(spread)).add(0, 3 + 0.5 * (n / 9) + 0.3 * Math.abs(spread), 0);
+                        ItemStack blade = blades.get(level.getRandom().nextInt(blades.size()));
+                        level.addFreshEntity(new LaunchedBlade(level, user, blade, at, t.getBoundingBox().getCenter(), 8 + n));
+                        MagicFx.motes(level, at, 6, 0.2, 0.02, color);
+                    }
+                }
+                MagicFx.shockwave(level, user.position().add(0, 0.1, 0), 8f, color);
+                MagicFx.motes(level, user.position().add(0, 0.5, 0), 80, 4, 0.04, color);   // the embers of the burning hill
+                level.playSound(null, user, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 2f, 0.5f);
+                level.playSound(null, user, SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.HOSTILE, 1.5f, 1.2f);
+            }
+            case CALADBOLG_II -> {   // the drill-sword nocked and loosed; it detonates where it strikes
+                CaladbolgArrow arrow = new CaladbolgArrow(level, user, new ItemStack(ProjectionRegistry.CALADBOLG.get()));
+                arrow.setPos(user.getEyePosition().add(look.scale(0.8)));
+                arrow.shoot(look.x, look.y, look.z, 3.2f, 0.5f);
+                level.addFreshEntity(arrow);
+                MagicFx.sparks(level, user.getEyePosition().add(look), 16, 0.3, 0.3, 0.3, color);
+                level.playSound(null, user, SoundEvents.CROSSBOW_SHOOT, SoundSource.HOSTILE, 1.5f, 0.6f);
             }
         }
     }
