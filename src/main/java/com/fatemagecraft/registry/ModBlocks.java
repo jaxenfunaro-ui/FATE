@@ -121,6 +121,10 @@ public final class ModBlocks {
     public static final DeferredBlock<com.fatemagecraft.alchemy.PuppetBodyBlock> PUPPET_BODY = BLOCKS.registerBlock(
             "puppet_body", com.fatemagecraft.alchemy.PuppetBodyBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion());
+    /** Witchcraft: the witch's cauldron, where herbs are brewed into medicines. */
+    public static final DeferredBlock<com.fatemagecraft.witchcraft.WitchCauldronBlock> WITCH_CAULDRON = BLOCKS.registerBlock(
+            "witch_cauldron", com.fatemagecraft.witchcraft.WitchCauldronBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON));
 
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),

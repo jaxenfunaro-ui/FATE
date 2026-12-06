@@ -66,6 +66,15 @@ public final class ModEffects {
     /** Curse Return (Witchcraft, Halri Vorzak's way): curses aimed at the bearer turn back on their caster. */
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.SimpleEffect> CURSE_RETURN = EFFECTS.register("curse_return",
             () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC8B0E8));
+    /** The witch's ointment (Witchcraft): gravity down to about a sixth [gap-fill: falls hurt a sixth as much too]. */
+    public static final DeferredHolder<MobEffect, MobEffect> WITCH_OINTMENT = EFFECTS.register("witch_ointment",
+            () -> new com.fatemagecraft.effect.SimpleEffect(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0x6FA84A)
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY,
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "witch_ointment"), -5.0 / 6,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.FALL_DAMAGE_MULTIPLIER,
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "witch_ointment"), -5.0 / 6,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
     // ---- Mystic Eyes (Phase 8); behaviour in eye.EyeService / eye.EyeEvents ----
     /** Charm, Illusion, Compulsion: the mob cannot fix its attention on a player. */

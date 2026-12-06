@@ -5,6 +5,8 @@ import com.fatemagecraft.registry.ModAttachments;
 import com.fatemagecraft.registry.ModBlocks;
 import com.fatemagecraft.registry.ModMagecraft;
 import com.fatemagecraft.registry.ModEffects;
+import com.fatemagecraft.registry.ModItems;
+import com.fatemagecraft.witchcraft.Herbalism;
 import com.fatemagecraft.witchcraft.Sacrifice;
 import com.fatemagecraft.witchcraft.WitchCrafts;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -29,6 +31,7 @@ public final class WitchcraftGameTests {
     static {
         TESTS.register("witchcraft_sacrifice", () -> TestArena.arena(WitchcraftGameTests::sacrifice));
         TESTS.register("witchcraft_curses", () -> TestArena.arena(WitchcraftGameTests::curses));
+        TESTS.register("witchcraft_herbalism", () -> TestArena.arena(WitchcraftGameTests::herbalism));
     }
 
     public static void register(IEventBus modBus) {
@@ -122,6 +125,47 @@ public final class WitchcraftGameTests {
 
         ModMagecraft.CONCEALMENT.get().perform(p, level, d, 1f);
         h.assertTrue(p.hasEffect(MobEffects.INVISIBILITY), "concealment of oneself");
+        h.succeed();
+    }
+
+    private static void herbalism(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var level = h.getLevel();
+        var inv = p.getInventory();
+        BlockPos cauldron = new BlockPos(3, 2, 3);
+        h.setBlock(cauldron, ModBlocks.WITCH_CAULDRON.get());
+        var at = h.absolutePos(cauldron);
+        var bottle = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE, 4);
+        inv.add(new net.minecraft.world.item.ItemStack(ModItems.MANDRAKE_ROOT.get(), 2));
+        inv.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLISTERING_MELON_SLICE));
+        h.assertTrue(Herbalism.brew(p, level, at, bottle).isEmpty(), "a cold cauldron brews nothing");
+        h.assertTrue(bottle.getCount() == 4, "and takes nothing");
+
+        h.setBlock(cauldron.below(), net.minecraft.world.level.block.Blocks.MAGMA_BLOCK);
+        var healing = Herbalism.brew(p, level, at, bottle);
+        h.assertTrue(healing.is(ModItems.HEALING_MEDICINE.get()) && bottle.getCount() == 3, "mandrake and melon brew a healing medicine");
+        h.assertTrue(!inv.contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLISTERING_MELON_SLICE)), "the herbs are used up");
+        h.assertTrue(Herbalism.brew(p, level, at, bottle).isEmpty(), "one mandrake root alone brews nothing");
+
+        p.setHealth(4f);
+        new net.minecraft.world.item.ItemStack(ModItems.HEALING_MEDICINE.get()).finishUsingItem(level, p);
+        h.assertTrue(p.hasEffect(MobEffects.REGENERATION), "the medicine heals");
+
+        inv.add(new net.minecraft.world.item.ItemStack(ModItems.BELLADONNA.get(), 2));
+        inv.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SLIME_BALL));
+        var ointment = Herbalism.brew(p, level, at, bottle);
+        h.assertTrue(ointment.is(ModItems.WITCH_OINTMENT.get()), "belladonna, mandrake and a slime ball make the witch's ointment");
+        ointment.finishUsingItem(level, p);
+        double g = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY);
+        h.assertTrue(Math.abs(g - 0.08 / 6) < 1e-6, "the ointment lowers gravity to a sixth, was " + g);
+
+        inv.add(new net.minecraft.world.item.ItemStack(ModItems.MANDRAKE_ROOT.get(), 2));
+        inv.add(new net.minecraft.world.item.ItemStack(ModItems.BELLADONNA.get()));
+        inv.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE));
+        h.assertTrue(Herbalism.brew(p, level, at, bottle).is(ModItems.ANTI_AGING_MEDICINE.get()), "Botany's anti-aging medicine");
+        inv.add(new net.minecraft.world.item.ItemStack(ModItems.ANTI_AGING_MEDICINE.get()));
+        h.assertTrue(Herbalism.sell(p) == 2 * Herbalism.PRICE, "the Association buys it dear");
+        h.assertTrue(Herbalism.sell(p) == 0, "and only what is carried");
         h.succeed();
     }
 }

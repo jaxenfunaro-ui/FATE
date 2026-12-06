@@ -92,6 +92,7 @@ public final class Promotion {
         }
         Patents.collect(p);
         Bounties.turnIn(p);
+        com.fatemagecraft.witchcraft.Herbalism.sell(p);
         AlbionTomb.offer(p);
         Patents.offer(p);
         MagusRank current = s.magusRank();

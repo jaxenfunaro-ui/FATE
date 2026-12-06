@@ -225,6 +225,22 @@ public final class ModItems {
     public static final DeferredItem<?> HOMUNCULUS_TANK = block(ModBlocks.HOMUNCULUS_TANK);
     public static final DeferredItem<?> DOLL_BENCH = block(ModBlocks.DOLL_BENCH);
     public static final DeferredItem<?> PUPPET_BODY = block(ModBlocks.PUPPET_BODY);
+    // ---- Witchcraft: herbalism (see witchcraft.Herbalism) ----
+    public static final DeferredItem<?> WITCH_CAULDRON = block(ModBlocks.WITCH_CAULDRON);
+    public static final DeferredItem<Item> MANDRAKE_ROOT = ITEMS.registerSimpleItem("mandrake_root");
+    public static final DeferredItem<Item> BELLADONNA = ITEMS.registerSimpleItem("belladonna");
+    public static final DeferredItem<Item> HEALING_MEDICINE = ITEMS.registerSimpleItem("healing_medicine", p -> p.stacksTo(16)
+            .component(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink()
+                    .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(List.of(
+                            new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INSTANT_HEALTH, 1, 1),
+                            new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 200)))).build())
+            .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE));
+    /** Botany's anti-aging medicine, which the Association buys dear. */
+    public static final DeferredItem<Item> ANTI_AGING_MEDICINE = ITEMS.registerSimpleItem("anti_aging_medicine", p -> p.stacksTo(16).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> WITCH_OINTMENT = ITEMS.registerSimpleItem("witch_ointment", p -> p.stacksTo(16)
+            .component(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink().consumeSeconds(2.4f)
+                    .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
+                            new net.minecraft.world.effect.MobEffectInstance(ModEffects.WITCH_OINTMENT, 3600))).build()));
     /** Touko Aozaki's Projection Machine, in her Orange Bag; its durability is the case's. */
     public static final DeferredItem<com.fatemagecraft.alchemy.ProjectionMachineItem> PROJECTION_MACHINE = ITEMS.registerItem("projection_machine",
             com.fatemagecraft.alchemy.ProjectionMachineItem::new, p -> p.durability(200));
@@ -335,6 +351,7 @@ public final class ModItems {
                 ADD, PRIMEVAL_BATTERY, CIGAR_DEFENCE, CIGAR_FIELD, CIGAR_CALM, CIGAR_CIRCUITS, TUNING_SET, BRONZE_LINK, UNBOUND_BRONZE_LINK,
                 SISIGOU_SHOTGUN, FINGER_SHELL, MAGUS_FINGER, MAGUS_HEART, TEETH_AND_NAILS, HEART_GRENADE, EYEBALL_GRENADE, ISTARI_DOG));
         list.addAll(List.of(SPIRITS, HOMUNCULUS_TANK, DOLL_BENCH, COMBAT_PUPPET, BRASS_BIRD, PROJECTION_MACHINE));
+        list.addAll(List.of(WITCH_CAULDRON, MANDRAKE_ROOT, BELLADONNA, HEALING_MEDICINE, ANTI_AGING_MEDICINE, WITCH_OINTMENT));
         list.addAll(MYSTIC_EYES.values());
         list.addAll(SPAWN_EGGS.values());
         return list;
