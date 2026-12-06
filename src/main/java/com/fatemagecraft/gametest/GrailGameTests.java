@@ -46,6 +46,7 @@ public final class GrailGameTests {
         TESTS.register("grail_partial_access_tsubame_gaeshi", () -> TestArena.arena(GrailGameTests::partialAccessTsubameGaeshi));
         TESTS.register("grail_berserker", () -> TestArena.arena(GrailGameTests::berserker));
         TESTS.register("grail_partial_access_god_hand", () -> TestArena.arena(GrailGameTests::partialAccessGodHand));
+        TESTS.register("grail_trance_mediumship", () -> TestArena.arena(GrailGameTests::tranceMediumship));
     }
 
     public static void register(IEventBus modBus) {
@@ -705,6 +706,70 @@ public final class GrailGameTests {
         magus.hurtServer(level, level.damageSources().generic(), 1000f);
         h.assertTrue(magus.isAlive() && magus.getHealth() == magus.getMaxHealth(), "a death, and the magus rises again");
         h.assertFalse(magus.getInventory().contains(s -> s.is(com.fatemagecraft.registry.ModItems.BORROWED_GOD_HAND.get())), "one life: spent");
+        h.succeed();
+    }
+
+    /** Trance Mediumship: refused a body too poor to hold a hero; Cú Chulainn within the magus, his parameters, Magic Resistance, Noble Phantasm and thrust; the strain when he leaves; a failed rite's backlash. */
+    private static void tranceMediumship(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        BlockPos[] spots = {new BlockPos(6, 1, 4), new BlockPos(4, 1, 6), new BlockPos(6, 1, 6), new BlockPos(2, 1, 6)};
+        java.util.function.Supplier<net.minecraft.world.item.ItemStack[]> laid = () -> new net.minecraft.world.item.ItemStack[]{
+                new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.CU_EARRING.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE, 8),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PRISMARINE_SHARD, 8),
+                new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BLOOD_VIAL.get(), com.fatemagecraft.grail.TranceMediumship.BLOOD)};
+        java.util.function.IntFunction<com.fatemagecraft.eye.RitualPedestalBlockEntity> ped = i ->
+                (com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]));
+        Runnable lay = () -> { var items = laid.get(); for (int i = 0; i < spots.length; i++) ped.apply(i).setItem(items[i]); };
+        for (BlockPos s : spots) h.setBlock(s, com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+        lay.run();
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        MagusData d = ModAttachments.get(magus);
+        h.assertTrue(com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f).isEmpty(), "twenty circuits cannot hold a hero");
+        h.assertTrue(!ped.apply(1).item().isEmpty() && d.od() == d.odMax(), "refused before anything is spent");
+
+        d.setCircuitQuantity(60);
+        d.setCircuitQuality(2.5f);
+        d.setOd(d.odMax());
+        d.setMana(d.manaCapacity());
+        var got = com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f);
+        h.assertTrue(got.isPresent() && com.fatemagecraft.grail.TranceMediumship.hero(magus) == ServantKind.CU_CHULAINN, "Cú Chulainn dwells in the magus");
+        h.assertTrue(ped.apply(1).item().isEmpty() && ped.apply(0).item().is(com.fatemagecraft.registry.ModItems.CU_EARRING.get()), "offerings spent, the catalyst kept");
+        h.assertTrue(magus.getMaxHealth() == 20 + 4 * ServantKind.CU_CHULAINN.endurance.value(), "Endurance C: " + magus.getMaxHealth());
+        h.assertTrue(magus.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) > 5, "Strength B");
+
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 4));
+        magus.setHealth(magus.getMaxHealth());
+        magus.damageCooldownTime = 0;
+        magus.hurtServer(level, level.damageSources().indirectMagic(golem, golem), 10f);
+        h.assertTrue(magus.getMaxHealth() - magus.getHealth() < 5f, "Magic Resistance C: " + (magus.getMaxHealth() - magus.getHealth()));
+
+        float before = golem.getHealth();
+        com.fatemagecraft.grail.TranceMediumship.strike(magus, golem);
+        h.assertTrue(golem.getHealth() < before, "the thrust follows the magus's blow");
+
+        float energy = d.od() + d.mana();
+        h.assertTrue(Servants.releaseNoblePhantasm(magus) && d.od() + d.mana() < energy, "the Soaring Spear from the magus's own hand, the magus paying");
+        h.assertFalse(Servants.releaseNoblePhantasm(magus), "once a trance");
+
+        var s = com.fatemagecraft.grail.TranceMediumship.state(magus);
+        magus.setData(ModAttachments.TRANCE, new com.fatemagecraft.grail.TranceMediumship.State(s.hero(), level.getGameTime(), s.npReady(), s.moveReady()));
+        d.setCircuitHeat(0);
+        com.fatemagecraft.grail.TranceMediumship.tick(magus);
+        h.assertTrue(com.fatemagecraft.grail.TranceMediumship.hero(magus) == null && magus.getMaxHealth() == 20f, "he leaves, and his parameters with him");
+        h.assertTrue(d.circuitHeat() >= com.fatemagecraft.grail.TranceMediumship.END_HEAT
+                && magus.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "the body pays for having held him");
+
+        lay.run();
+        d.setOd(d.odMax());
+        d.setMana(d.manaCapacity());
+        d.setCircuitHeat(0);
+        h.assertTrue(com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0.999f).isEmpty(), "the rite can fail");
+        h.assertTrue(d.circuitHeat() >= com.fatemagecraft.grail.TranceMediumship.FAIL_HEAT && ped.apply(1).item().isEmpty()
+                && com.fatemagecraft.grail.TranceMediumship.hero(magus) == null, "the trance tears through the circuits, the offerings lost");
         h.succeed();
     }
 }

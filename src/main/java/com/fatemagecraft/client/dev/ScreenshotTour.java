@@ -1677,6 +1677,42 @@ public final class ScreenshotTour {
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access_god_hand"));
+        s.add(new Step(10, () -> {   // Trance Mediumship: Avalon and the heavier offerings round the circle
+            onServer(sp -> sp.getInventory().setItem(2, net.minecraft.world.item.ItemStack.EMPTY));
+            String[][] laid = {{"1702 -60 -2", "fatemagecraft:avalon", "1"}, {"1698 -60 -2", "minecraft:diamond", "8"},
+                    {"1700 -60 0", "minecraft:glowstone_dust", "8"}, {"1702 -60 0", "fatemagecraft:blood_vial", "3"}};
+            for (String[] l : laid) {
+                cmd("setblock " + l[0] + " fatemagecraft:ritual_pedestal");
+                cmd("data merge block " + l[0] + " {item:{id:\"" + l[1] + "\",count:" + l[2] + "}}");
+            }
+            cmd("tp @p 1700.5 -59 -6.5 0 30");
+        }));
+        s.add(new Step(6, () -> onServer(sp -> {
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            d.setCircuitQuantity(60);
+            d.setCircuitQuality(2.5f);
+            d.setOd(d.odMax());
+            d.setMana(d.manaCapacity());
+            com.fatemagecraft.grail.SpiritualEvocation.perform(sp, new net.minecraft.core.BlockPos(1700, -60, -2), 0f);
+        })));
+        s.add(shot(8, "63_trance_mediumship"));
+        s.add(new Step(10, () -> {   // the magus, Artoria within, releases Excalibur from their own hand
+            for (String at : new String[]{"1702 -60 -2", "1698 -60 -2", "1700 -60 0", "1702 -60 0"}) cmd("setblock " + at + " minecraft:air");
+            cmd("summon minecraft:iron_golem 1700.5 -60 14.5 {NoAI:1b}");
+            cmd("summon minecraft:iron_golem 1702.5 -60 22.5 {NoAI:1b}");
+            cmd("tp @p 1700.5 -60 -6 0 0");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }));
+        s.add(new Step(4, () -> onServer(sp -> com.fatemagecraft.grail.TranceMediumship.release(sp))));
+        s.add(new Step(2, () -> cmd("tp @p 1700.5 -60 -6 -50 20")));   // turned aside, so the beam crosses the frame
+        s.add(shot(4, "63_trance_excalibur"));
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            onServer(sp -> {
+                com.fatemagecraft.grail.TranceMediumship.end(sp, false);
+                sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());
+            });
+        }));
         s.add(new Step(2, () -> onServer(sp -> {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);

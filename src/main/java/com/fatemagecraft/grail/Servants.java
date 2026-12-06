@@ -190,6 +190,7 @@ public final class Servants {
      * leaves the Servant unable to). Public for tests.
      */
     public static boolean releaseNoblePhantasm(ServerPlayer p) {
+        if (TranceMediumship.hero(p) != null) return TranceMediumship.release(p);   // the hero within the magus, not a Servant beside them
         ServantEntity e = body(p);
         if (e == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_none").withStyle(ChatFormatting.GRAY)); return false; }
         NoblePhantasm np = NoblePhantasm.primary(e.kind());

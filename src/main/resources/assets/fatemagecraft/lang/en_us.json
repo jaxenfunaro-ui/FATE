@@ -1104,6 +1104,13 @@
   "message.fatemagecraft.evocation_energy": "Too little magical energy for this rite",
   "message.fatemagecraft.evocation_failed": "The rite fails, and the half-made formula turns on you",
   "message.fatemagecraft.evocation_done": "Partial Access: %s is yours for %s seconds",
+  "message.fatemagecraft.trance_already": "A hero already dwells in you",
+  "message.fatemagecraft.trance_vessel": "Your body cannot hold a hero: Trance Mediumship needs 50 circuits of quality 1.5 or better",
+  "message.fatemagecraft.trance_failed": "The hero will not be held: the trance tears through your circuits",
+  "message.fatemagecraft.trance_done": "Trance Mediumship: the %s within you for %s seconds",
+  "message.fatemagecraft.trance_fading": "The hero within you is fading",
+  "message.fatemagecraft.trance_ended": "The hero leaves you; your body pays for having held it",
+  "message.fatemagecraft.trance_god_hand": "God Hand is always at work within you: nothing to release",
   "message.fatemagecraft.borrowed_spent": "%s is released, and gone",
   "message.fatemagecraft.borrowed_gone": "The borrowed %s fades back to its hero"
 }

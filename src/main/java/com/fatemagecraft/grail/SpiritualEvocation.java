@@ -34,6 +34,9 @@ import java.util.Optional;
  * rite's offerings on the others, circuits open and the rite's magical energy paid. It can fail (more often
  * for poorer circuits), and then the formula turns on the magus; it can succeed, and one Noble Phantasm is the
  * magus's for a while ({@link BorrowedPhantasmItem}). The offerings are spent either way; the catalyst is not.
+ * The same circle and gesture with the heavier offerings of {@link TranceMediumship#offerings} work Trance
+ * Mediumship instead, the hero itself taken into the magus's body; then the result is the hero's first rite's
+ * Noble Phantasm.
  * <p>Gap-fills: all of each rite (its offerings, cost, chance, duration), the backlash.
  */
 public final class SpiritualEvocation {
@@ -90,6 +93,11 @@ public final class SpiritualEvocation {
         for (RitualPedestalBlockEntity pe : pedestals) if (pe != catalystOn) laid.merge(pe.item().getItem(), pe.item().getCount(), Integer::sum);
         Rite rite = null;
         for (Rite r : rites()) if (r.np().owner == hero && r.offerings().equals(laid)) rite = r;
+        if (rite == null && TranceMediumship.offerings(hero).equals(laid)) {   // the heavier rite: the hero itself
+            List<RitualPedestalBlockEntity> offered = new ArrayList<>(pedestals);
+            offered.remove(catalystOn);
+            return TranceMediumship.perform(p, circle, hero, offered, roll) ? Optional.of(TranceMediumship.base(hero).np()) : Optional.empty();
+        }
         if (rite == null) return fail(p, "evocation_offering");
         if (!Servants.pay(p, rite.prana())) return fail(p, "evocation_energy");
         for (RitualPedestalBlockEntity pe : pedestals) if (pe != catalystOn) pe.setItem(ItemStack.EMPTY);

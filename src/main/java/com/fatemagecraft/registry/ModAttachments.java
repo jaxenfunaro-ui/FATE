@@ -118,6 +118,10 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** A hero taken in by Trance Mediumship (Grail War step 11); not saved: logging out ends it. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.grail.TranceMediumship.State>> TRANCE = ATTACHMENTS.register("trance",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.grail.TranceMediumship.State.NONE).build());
+
     /** On the overworld: who holds each True Magic (see MagicService). */
     public static final Supplier<AttachmentType<com.fatemagecraft.magic.Magicians>> MAGICIANS = ATTACHMENTS.register("magicians",
             () -> AttachmentType.builder(() -> com.fatemagecraft.magic.Magicians.NONE)
