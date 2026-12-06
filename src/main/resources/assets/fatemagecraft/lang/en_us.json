@@ -850,5 +850,16 @@
   "item.fatemagecraft.norikata_remains": "Norikata Emiya's Remains",
   "message.fatemagecraft.norikata_no_prana": "Not enough prana to drive Norikata's circuits",
   "entity.fatemagecraft.heartless": "Doctor Heartless",
-  "item.fatemagecraft.heartless_spawn_egg": "Doctor Heartless Spawn Egg"
+  "item.fatemagecraft.heartless_spawn_egg": "Doctor Heartless Spawn Egg",
+  "magic.fatemagecraft.first": "the First Magic",
+  "magic.fatemagecraft.second": "the Second Magic, Kaleidoscope",
+  "magic.fatemagecraft.third": "the Third Magic, Heaven's Feel",
+  "magic.fatemagecraft.fourth": "the Fourth Magic",
+  "magic.fatemagecraft.fifth": "the Fifth Magic, Magic Blue",
+  "message.fatemagecraft.magic_granted": "You hold %s. You are a Magician.",
+  "message.fatemagecraft.magic_heir_named": "%s will inherit %s",
+  "message.fatemagecraft.magic_heir_chosen": "%s has named you heir to %s",
+  "message.fatemagecraft.magic_inherited": "%s has passed to you. You are a Magician.",
+  "message.fatemagecraft.magic_avalon": "Avalon turns the Magic away",
+  "message.fatemagecraft.counter_force": "The Counter Force answers: the world will not suffer this Magic"
 }

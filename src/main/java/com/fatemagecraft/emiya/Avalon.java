@@ -42,7 +42,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
  * Gap-fills: canon Avalon runs on King Arthur's magical energy through a Servant contract; the
  * mod has no Holy Grail War, so here it burns its holder's Od instead (2 Od per health mended).
  * Where it is found (very rarely, in Albion's bubbles, the tomb that leads down to the fairies)
- * is also a gap-fill. Left out: blocking the five Magics, the Noble Phantasm, the summoning catalyst.
+ * is also a gap-fill. It blocks the five Magics (see MagicService). Left out: the Noble Phantasm, the summoning catalyst.
  */
 public final class Avalon extends Item {
     private static final String KEY = "fatemagecraft:avalon";

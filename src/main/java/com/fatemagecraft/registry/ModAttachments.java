@@ -118,6 +118,12 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** On the overworld: who holds each True Magic (see MagicService). */
+    public static final Supplier<AttachmentType<com.fatemagecraft.magic.Magicians>> MAGICIANS = ATTACHMENTS.register("magicians",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.magic.Magicians.NONE)
+                    .serialize(com.fatemagecraft.magic.Magicians.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

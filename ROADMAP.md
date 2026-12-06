@@ -2,6 +2,12 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## In progress: the True Magics (2026-12-06)
+
+The plan was approved on 2026-12-06: all five Magics are reachable, by three ways in (an heir questline, Mystic Codes that rival Magic, an endgame ritual to the Root), with the Kaleidosticks in; the Holy Grail War is off hold so the Third comes with it. See "The True Magics" below for the canon.
+- **Step 1, the rules every Magic shares: done.** One Magician to a Magic and one Magic to a Magician, kept for the whole world; the Counter Force strikes the first time a Magician uses theirs (lightning out of the sky, never below 1 health, as Aoko lived); Avalon sealed in a body turns any Magic away; a Magician names an heir, who inherits at their death, and with no heir the Magic goes back to the Root. Test `magic_rules`. Gap-fills: the one-to-one rule, the lightning's damage, going back to the Root.
+- Next: step 2, the real Jeweled Sword Zelretch; 3, Zelretch's Treasure Chest and the Kaleidosticks; 4, the Observation Room and mirror worlds; 5, Magic Blue (Aoko's blasts, the Retrograde Canal); 6, the First (creation from nothing, Ether Clumps, Yumina at Cause rank); 7, the three ways in (the Fourth is reached only by the Root ritual and stays a sealed mystery: a Magician's title, no power); 8, assets, tour and docs; then the Holy Grail War with the Third.
+
 ## Done: Time Alteration (2026-12-05)
 
 The design was approved on 2026-12-05, with Triple and Square Accel, Avalon and Heartless added at the user's request (only as far as Time Alteration needs them); see the README's section of the same name.
@@ -200,6 +206,5 @@ Ways a Magic could fit the game without breaking canon (all gap-fill, for discus
 
 ## A suggested order
 
-1. Runes (Time Alteration is done).
-2. The Kaleidoscope (Second Magic) as endgame, with the real Jeweled Sword.
-3. The Holy Grail War, when the user takes it off hold, bringing the Third Magic, Command Spells and every Grail-tied piece above.
+1. The True Magics (in progress, above).
+2. The Holy Grail War, taken off hold on 2026-12-06, bringing the Third Magic, Command Spells and every Grail-tied piece above.
