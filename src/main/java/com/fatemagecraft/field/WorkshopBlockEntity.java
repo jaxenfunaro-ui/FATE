@@ -17,6 +17,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -36,6 +38,8 @@ public class WorkshopBlockEntity extends BlockEntity {
 
     private @Nullable UUID owner;
     private String ownerName = "";
+    /** Guests the owner invited in; the Workshop does not turn against them. */
+    private final Set<UUID> invited = new HashSet<>();
 
     public WorkshopBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WORKSHOP.get(), pos, state);
@@ -53,7 +57,14 @@ public class WorkshopBlockEntity extends BlockEntity {
     public void abandon() {
         owner = null;
         ownerName = "";
+        invited.clear();
         setChanged();
+    }
+
+    public boolean invited(UUID who) { return invited.contains(who); }
+
+    public void setInvited(UUID who, boolean in) {
+        if (in ? invited.add(who) : invited.remove(who)) setChanged();
     }
 
     public boolean contains(BlockPos p) {
@@ -110,6 +121,8 @@ public class WorkshopBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
         ownerName = input.getStringOr("owner_name", "");
+        invited.clear();
+        input.read("invited", UUIDUtil.CODEC.listOf()).ifPresent(invited::addAll);
     }
 
     @Override
@@ -117,5 +130,6 @@ public class WorkshopBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
         output.putString("owner_name", ownerName);
+        output.store("invited", UUIDUtil.CODEC.listOf(), java.util.List.copyOf(invited));
     }
 }

@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,6 +25,16 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Od regenerates ×{@value #OD_REGEN}.</li>
  *   <li>Magecraft costs ×{@value #COST}.</li>
  * </ul>
+ * And against anyone else: Lord El-Melloi II Case Files vol.1, "the moment they operated within
+ * another magus's Workshop, the Mysteries and magecraft they could employ would be severely
+ * limited; the very land and air would be against them." A magus standing in another's active
+ * Workshop, neither its owner nor invited, casts at ×{@value #INTRUDER_COST} prana and
+ * ×{@value #INTRUDER_MYSTERY} Mystery.
+ * Gap-fills: both numbers; that only players count as intruders (the mod's NPC magi do not cast
+ * through {@link com.fatemagecraft.magus.energy.PranaService} or the chant); that one's own
+ * Workshop wins where two overlap; and invitations for ordinary magi (canon names them only for a
+ * Dead Apostle's lair, "accessible only by those who are invited in"), given with
+ * {@code /magus workshop invite <player>}.
  * Whether a player is in their Workshop is re-checked every second (with the Mana sample) and
  * cached here, so the per-tick hooks stay cheap.
  */
@@ -34,9 +45,13 @@ public final class WorkshopService {
     public static final float SPIRITUAL_BONUS = 0.15f;
     public static final float OD_REGEN = 1.5f;
     public static final float COST = 0.85f;
+    public static final float INTRUDER_COST = 1.5f;
+    public static final float INTRUDER_MYSTERY = 0.6f;
 
     /** Player → the Workshop they currently stand in (their own, active). */
     private static final Map<UUID, WorkshopBlockEntity> INSIDE = new ConcurrentHashMap<>();
+    /** Player → another magus's active Workshop they trespass in, uninvited. */
+    private static final Map<UUID, WorkshopBlockEntity> INTRUDING = new ConcurrentHashMap<>();
 
     public static void claim(ServerPlayer player, WorkshopBlockEntity be) {
         MagusData data = ModAttachments.get(player);
@@ -89,6 +104,41 @@ public final class WorkshopService {
             player.sendSystemMessage(Component.translatable(now != null ? "message.fatemagecraft.workshop_enter" : "message.fatemagecraft.workshop_leave")
                     .withStyle(ChatFormatting.DARK_PURPLE), true);
         }
+        WorkshopBlockEntity foreign = null;
+        if (now == null) for (WorkshopBlockEntity w : FieldRegistry.workshops(player.level()))
+            if (!w.isRemoved() && w.owner() != null && !player.getUUID().equals(w.owner()) && w.contains(player.blockPosition())
+                    && !w.invited(player.getUUID()) && w.isActive()) { foreign = w; break; }
+        WorkshopBlockEntity was = foreign == null ? INTRUDING.remove(player.getUUID()) : INTRUDING.put(player.getUUID(), foreign);
+        if ((was == null) != (foreign == null)) {
+            player.sendSystemMessage(Component.translatable(foreign != null ? "message.fatemagecraft.workshop_intrude" : "message.fatemagecraft.workshop_intrude_leave")
+                    .withStyle(ChatFormatting.DARK_RED), true);
+        }
+    }
+
+    /** The owner invites {@code guest} into (or, with {@code invite} false, out of) their Workshop. */
+    public static boolean invite(ServerPlayer owner, ServerPlayer guest, boolean invite) {
+        GlobalPos claimed = ModAttachments.get(owner).workshop().orElse(null);
+        ServerLevel level = claimed == null ? null : owner.level().getServer().getLevel(claimed.dimension());
+        if (level == null || !level.isLoaded(claimed.pos()) || !(level.getBlockEntity(claimed.pos()) instanceof WorkshopBlockEntity w)
+                || !owner.getUUID().equals(w.owner()) || owner == guest) {
+            owner.sendSystemMessage(Component.translatable("message.fatemagecraft.workshop_none").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        w.setInvited(guest.getUUID(), invite);
+        owner.sendSystemMessage(Component.translatable(invite ? "message.fatemagecraft.workshop_invited" : "message.fatemagecraft.workshop_uninvited",
+                guest.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+        refresh(guest);
+        return true;
+    }
+
+    public static @Nullable WorkshopBlockEntity intruding(Player player) {
+        WorkshopBlockEntity w = INTRUDING.get(player.getUUID());
+        return w == null || w.isRemoved() ? null : w;
+    }
+
+    /** Read where a chant's Mystery is made ({@code AriaChant#castNow}). */
+    public static float mysteryFactor(Player player) {
+        return intruding(player) != null ? INTRUDER_MYSTERY : 1f;
     }
 
     public static @Nullable WorkshopBlockEntity inside(Player player) {
@@ -106,14 +156,16 @@ public final class WorkshopService {
     }
 
     public static float costMultiplier(Player player) {
-        return inside(player) != null ? COST : 1f;
+        return inside(player) != null ? COST : intruding(player) != null ? INTRUDER_COST : 1f;
     }
 
     public static void forget(Player player) {
         INSIDE.remove(player.getUUID());
+        INTRUDING.remove(player.getUUID());
     }
 
     public static void clear() {
         INSIDE.clear();
+        INTRUDING.clear();
     }
 }

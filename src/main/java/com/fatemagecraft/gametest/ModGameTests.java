@@ -110,6 +110,7 @@ public final class ModGameTests {
         TESTS.register("field_upkeep", () -> arena(ModGameTests::fieldUpkeep));
         TESTS.register("field_anchors", () -> arena(ModGameTests::fieldAnchors));
         TESTS.register("workshop_bonus", () -> arena(ModGameTests::workshopBonus));
+        TESTS.register("workshop_intruder", () -> arena(ModGameTests::workshopIntruder));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
         TESTS.register("origin_craft_gate", () -> arena(ModGameTests::originCraftGate));
@@ -854,6 +855,29 @@ public final class ModGameTests {
             WorkshopService.claim(p, second[0]);
             h.assertTrue(ws.owner() == null, "claiming a new Workshop abandons the old one");
             h.assertTrue(WorkshopService.inside(p) == second[0], "now standing in the new one");
+        }).thenSucceed();
+    }
+
+    /** Workshop: an uninvited magus inside casts dearer and weaker; owner and invited guest do not. */
+    private static void workshopIntruder(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h), guest = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            WorkshopService.refresh(guest);
+            h.assertTrue(Math.abs(PranaService.costMultiplier(intruder) - WorkshopService.INTRUDER_COST) < 1e-4, "the intruder pays more");
+            h.assertTrue(WorkshopService.mysteryFactor(intruder) < 1f, "and casts weaker");
+            h.assertTrue(PranaService.costMultiplier(owner) < 1f && WorkshopService.mysteryFactor(owner) == 1f, "the owner is at their strongest");
+
+            h.assertTrue(WorkshopService.invite(owner, guest, true), "the owner invites a guest");
+            h.assertTrue(PranaService.costMultiplier(guest) == 1f && WorkshopService.mysteryFactor(guest) == 1f, "the guest is not weakened");
+            h.assertTrue(ws.saveWithoutMetadata(h.getLevel().registryAccess()).contains("invited"), "the invitation is saved");
+
+            WorkshopService.invite(owner, guest, false);
+            h.assertTrue(WorkshopService.mysteryFactor(guest) < 1f, "uninvited, the land turns on them too");
         }).thenSucceed();
     }
 
