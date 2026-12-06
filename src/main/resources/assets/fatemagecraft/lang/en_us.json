@@ -939,5 +939,9 @@
   "message.fatemagecraft.root_none": "Every Magic that can be reached already has its Magician",
   "message.fatemagecraft.root_reached": "By a path no one has taken, you reach the Swirl of the Root",
   "message.fatemagecraft.fourth_sealed": "What the Fourth Magic is, even you cannot say. It is yours, and it does nothing you can name.",
-  "message.fatemagecraft.chant_clump": "The broken formula sets into a lump of Ether"
+  "message.fatemagecraft.chant_clump": "The broken formula sets into a lump of Ether",
+  "key.fatemagecraft.command_spell": "Spend a Command Spell",
+  "message.fatemagecraft.command_spells_granted": "Three Command Spells burn into the back of your hand: the Holy Grail has chosen you",
+  "message.fatemagecraft.command_spells_none": "No Command Spells left",
+  "message.fatemagecraft.command_spell_prana": "A Command Spell burns away into raw magical energy (%s left)"
 }

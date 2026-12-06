@@ -146,6 +146,7 @@ public final class FateMagecraftClient {
         event.register(FAMILIAR_ORDER);
         event.register(SHARE_SENSES);
         event.register(EyeClient.TOGGLE_EYES);
+        event.register(GrailClient.COMMAND_SPELL);
     }
 
     private static boolean hasRig(net.minecraft.client.renderer.entity.EntityRendererProvider.Context context, String rig) {
@@ -244,6 +245,8 @@ public final class FateMagecraftClient {
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.EFFECTS,
                 Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "magus_hud"), MagusHud::render);
+        event.registerAbove(VanillaGuiLayers.HOTBAR,
+                Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "command_spells"), GrailClient::render);
     }
 
     /**
@@ -281,6 +284,7 @@ public final class FateMagecraftClient {
         }
         Minecraft mc = Minecraft.getInstance();
         EyeClient.onKeys(mc);
+        GrailClient.onKeys(mc);
         while (FAMILIAR_ORDER.consumeClick()) {
             if (inGame) ClientPacketDistributor.sendToServer(new com.fatemagecraft.network.FamiliarPayloads.Command(
                     mc.player.isShiftKeyDown() ? com.fatemagecraft.network.FamiliarPayloads.Command.DISMISS

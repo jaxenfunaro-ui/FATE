@@ -1,0 +1,117 @@
+package com.fatemagecraft.grail;
+
+import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.magus.MagusData;
+import com.fatemagecraft.registry.ModAttachments;
+import com.fatemagecraft.vfx.MagicFx;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+/**
+ * Command Spells (令呪), TYPE-MOON wiki "Command Spell":
+ * <ul>
+ *   <li>"Masters obtain three Command Spells", seals usually "on the back of the right hand", each of
+ *       "three parts to it, strokes, that fade upon usage"; "the Fuyuki Holy Grail grants a total of
+ *       twenty-one ... in each war".</li>
+ *   <li>A Master who loses the right to be one loses them, and "lost Command Spells are reclaimed by the
+ *       Holy Grail"; those "left after the Holy Grail War ... are amassed in the hands of the supervisor"
+ *       ({@link GrailSpells}).</li>
+ *   <li>"If the Master or Servant are in critical danger, it may throb to warn them" (the HUD).</li>
+ *   <li>Spent with no Servant to order, a Command Spell is a vast store of magical energy: Rin and Kirei
+ *       burn theirs as one.</li>
+ * </ul>
+ * The orders a Servant obeys come with Servants (Grail War step 2). Gap-fills: the Command Spell key,
+ * what one Command Spell's energy refills, death costing the seals.
+ */
+public final class CommandSpells {
+    private CommandSpells() {}
+
+    public static final int MAX = 3;
+    public static final int PER_WAR = 21;
+    public static final int SEAL = 0xD81E2E;
+
+    /** What a Command Spell is spent on. More orders come with Servants. */
+    public enum Order { PRANA }
+
+    public static int strokes(net.minecraft.world.entity.player.Player p) { return p.getData(ModAttachments.COMMAND_SPELLS); }
+
+    private static void set(ServerPlayer p, int n) { p.setData(ModAttachments.COMMAND_SPELLS, Math.clamp(n, 0, MAX)); }
+
+    public static GrailSpells pool(ServerPlayer p) { return p.level().getServer().overworld().getData(ModAttachments.GRAIL_SPELLS); }
+
+    private static void setPool(ServerPlayer p, GrailSpells g) { p.level().getServer().overworld().setData(ModAttachments.GRAIL_SPELLS, g); }
+
+    /** Where the seals sit: the back of the right hand (the main hand, here). */
+    static Vec3 hand(ServerPlayer p) {
+        float side = p.getMainArm() == HumanoidArm.RIGHT ? -1 : 1;
+        double yaw = Math.toRadians(p.getYRot());
+        return p.position().add(Math.cos(yaw) * 0.35 * side, 0.9, Math.sin(yaw) * 0.35 * side);
+    }
+
+    /** The Grail chooses {@code p}: three Command Spells appear (topped up to three). Public for the War. */
+    public static void grant(ServerPlayer p) {
+        if (strokes(p) >= MAX) return;
+        set(p, MAX);
+        MagicFx.glyphs(p.level(), hand(p), 14, 0.15, SEAL);
+        p.level().playSound(null, p, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.6f, 1.8f);
+        p.sendSystemMessage(Component.translatable("message.fatemagecraft.command_spells_granted").withStyle(ChatFormatting.DARK_RED));
+    }
+
+    /** One stroke fades for {@code order}; false if none is left. */
+    public static boolean spend(ServerPlayer p, Order order) {
+        int left = strokes(p);
+        if (left <= 0) {
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spells_none").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        set(p, left - 1);
+        ServerLevel level = p.level();
+        MagicFx.shockwave(level, hand(p), 1.4f, SEAL);
+        MagicFx.sparks(level, hand(p), 24, 0.1, 0.1, 0.1, SEAL);
+        level.playSound(null, p, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 0.5f);
+        switch (order) {
+            case PRANA -> {   // the seal's whole store of magical energy, burnt at once
+                MagusData d = ModAttachments.get(p);
+                d.setOd(d.odMax());
+                d.setMana(d.manaCapacity());
+                d.setCircuitHeat(0);
+                p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spell_prana", left - 1).withStyle(ChatFormatting.DARK_RED));
+            }
+        }
+        return true;
+    }
+
+    /** {@code p} is no Master any more: the seals go back to the Grail. Public for tests. */
+    public static void lose(ServerPlayer p) {
+        int left = strokes(p);
+        if (left <= 0) return;
+        set(p, 0);
+        setPool(p, pool(p).withReclaimed(pool(p).reclaimed() + left));
+    }
+
+    /** The War is over: whatever the Grail took back passes to the Overseer. Public for the War. */
+    public static void toOverseer(ServerPlayer anyone) {
+        GrailSpells g = pool(anyone);
+        setPool(anyone, new GrailSpells(0, g.overseer() + g.reclaimed()));
+    }
+
+    @EventBusSubscriber(modid = FateMagecraft.MOD_ID)
+    public static final class Events {
+        private Events() {}
+
+        /** A Master who dies loses the right to be one. */
+        @SubscribeEvent
+        public static void onClone(PlayerEvent.Clone event) {
+            if (event.isWasDeath() && event.getOriginal() instanceof ServerPlayer dead) lose(dead);
+        }
+    }
+}

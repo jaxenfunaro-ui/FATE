@@ -1256,6 +1256,19 @@ public final class ScreenshotTour {
         }));
         s.add(shot(30, "63_necromancy_icons"));
 
+        // ---- the Holy Grail War: Command Spells on the back of the hand ----
+        section("grail");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 1700.5 -60 -6 0 0");
+            cmd("clear @p");
+            onServer(com.fatemagecraft.grail.CommandSpells::grant);
+        }));
+        s.add(shot(20, "63_command_spells"));
+        s.add(new Step(2, () -> onServer(sp -> com.fatemagecraft.grail.CommandSpells.spend(sp, com.fatemagecraft.grail.CommandSpells.Order.PRANA))));
+        s.add(shot(20, "63_command_spells_spent"));
+        s.add(new Step(2, () -> onServer(com.fatemagecraft.grail.CommandSpells::lose)));
+
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {

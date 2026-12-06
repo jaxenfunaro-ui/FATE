@@ -143,6 +143,18 @@ public final class ModAttachments {
                     .serialize(com.fatemagecraft.necromancy.Psychoscopy.MAP_CODEC)
                     .build());
 
+    /** A Master's Command Spells, 0 to 3 strokes (Grail War step 1); not kept through death: a dead Master loses them. */
+    public static final Supplier<AttachmentType<Integer>> COMMAND_SPELLS = ATTACHMENTS.register("command_spells",
+            () -> AttachmentType.builder(() -> 0)
+                    .serialize(com.mojang.serialization.Codec.INT.fieldOf("strokes"))
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
+                    .build());
+    /** On the overworld: the Command Spells the Grail took back and the Overseer keeps. */
+    public static final Supplier<AttachmentType<com.fatemagecraft.grail.GrailSpells>> GRAIL_SPELLS = ATTACHMENTS.register("grail_spells",
+            () -> AttachmentType.builder(() -> com.fatemagecraft.grail.GrailSpells.NONE)
+                    .serialize(com.fatemagecraft.grail.GrailSpells.MAP_CODEC)
+                    .build());
+
     public static MagusData get(Player player) {
         return player.getData(MAGUS);
     }

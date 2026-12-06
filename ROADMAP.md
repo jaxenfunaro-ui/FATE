@@ -112,7 +112,13 @@ Still to come back to from Phase 12:
 - Shinji's alchemy only works materials as a furnace would; canon says no more than that he knows alchemy needing no magical energy. Revisit with the Alchemy phase.
 - No canon look for the healing, Lust and Spine Worms, the cocoons or the house; all are gap-fills for the asset audit.
 
-## Waiting for the Holy Grail War (on hold until the user asks)
+## Waiting for the Holy Grail War (planning since 2026-12-06)
+
+Decided so far: the Fifth War's seven Servants first (the Fourth War's later); Servants and NPC Masters player-shaped, the effort on skin detail and animation; the War as a world event with NPC Masters (canon Masters rare, generic magi common), and summoning outside a War too. The Grail's taint is a world setting for now; **come back later** to how a Grail becomes tainted. In: the black mud, Alters, Avenger / Angra Mainyu. Out for now: Sakura as the Black Grail.
+
+The plan (approved 2026-12-06, 17 steps): Command Spells; the Servant framework; summoning (and the Spiritual Evocation circles); the seven Servants, each with their Partial Access rites so a player can borrow every Noble Phantasm; Trance Mediumship; NPC Masters; the War event; the taint; the Third Magic; Grail-tied leftovers; assets, tour and docs.
+- **Step 1, Command Spells: done.** Three seals on the back of the hand, shown right of the hotbar as a three-stroke seal (a generic design: canon gives each Master their own) that throbs below 30% health. The Command Spell key (U) burns one: for now, with no Servant to order, as a vast store of magical energy (Od and Mana full, circuits cooled), as Rin and Kirei use theirs. A Master who dies loses them to the Grail, which passes what it took back to the Overseer when a War ends. Test `grail_command_spells`; tour section `grail`. Gap-fills: the seal's design, the key, what a seal's energy refills, death costing the seals.
+
 
 - **The War itself**: the Greater Grail of Fuyuki, Lesser Grails, Masters, Servants and their classes, summoning and catalysts, Noble Phantasms as Servant powers, the Overseer.
 - **Catalysts** for specific heroes, as canon names them: the first shed skin of a snake (Tokiomi, for Gilgamesh), a piece of Iskandar's mantle (Waver), **Avalon** (Kiritsugu, for Artoria; the item exists for Time Alteration, healing on its holder's Od); with the right Servant it heals fully and blocks all five Magics.
