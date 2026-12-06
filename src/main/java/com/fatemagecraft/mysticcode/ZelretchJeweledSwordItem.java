@@ -87,6 +87,7 @@ public class ZelretchJeweledSwordItem extends MysticCodeItem {
     /** One pulse of the beam; the original sword widens it. */
     protected void pulse(ServerLevel level, ServerPlayer player, MagusData data, int pulse) {
         fireBeam(level, player, data, pulse, 1f, 1f, false);
+        com.fatemagecraft.magic.Paths.assignmentPulse(player);   // Zelretch's assignment, with the blueprints carried
     }
 
     /** Whether the wielder's body pays for the flow. */

@@ -151,6 +151,44 @@
           "type": "minecraft:item",
           "name": "fatemagecraft:avalon",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:aozaki_testament",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:treasure_chest",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:container": [
+                {
+                  "slot": 0,
+                  "item": {
+                    "id": "fatemagecraft:magical_ruby",
+                    "count": 1
+                  }
+                },
+                {
+                  "slot": 1,
+                  "item": {
+                    "id": "fatemagecraft:magical_sapphire",
+                    "count": 1
+                  }
+                },
+                {
+                  "slot": 2,
+                  "item": {
+                    "id": "fatemagecraft:jeweled_sword_blueprints",
+                    "count": 1
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     }

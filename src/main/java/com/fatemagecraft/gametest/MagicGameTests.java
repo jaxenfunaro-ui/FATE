@@ -3,6 +3,7 @@ package com.fatemagecraft.gametest;
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.emiya.Avalon;
 import com.fatemagecraft.magic.MagicService;
+import com.fatemagecraft.magic.Paths;
 import com.fatemagecraft.magic.Magicians;
 import com.fatemagecraft.magic.TrueMagic;
 import com.fatemagecraft.magic.fifth.MagicBlue;
@@ -45,6 +46,7 @@ public final class MagicGameTests {
         TESTS.register("magic_kaleidoscope", () -> TestArena.arena(MagicGameTests::kaleidoscope));
         TESTS.register("magic_blue", () -> TestArena.arena(MagicGameTests::magicBlue));
         TESTS.register("magic_first", () -> TestArena.arena(MagicGameTests::first));
+        TESTS.register("magic_paths", () -> TestArena.arena(MagicGameTests::paths));
     }
 
     public static void register(IEventBus modBus) {
@@ -262,6 +264,57 @@ public final class MagicGameTests {
         h.assertTrue(clump.getCount() == 1 && yumina.getInventory().countItem(net.minecraft.world.item.Items.STONE) == 1, "a clump became stone");
         h.assertTrue(d.mana() < d.manaCapacity(), "it costs mana");
         h.assertFalse(EtherClumpItem.materialize(yumina, h.getLevel(), h.absolutePos(chest), clump), "nothing that holds contents");
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        h.succeed();
+    }
+
+    /** The Aozaki path through a duel, Zelretch's assignment, the Root ritual, and clumps from broken chants. */
+    private static void paths(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var level = h.getLevel();
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+
+        ServerPlayer aoko = MysticCodeGameTests.magus(h, 8.5, 1.5);
+        ServerPlayer touko = MysticCodeGameTests.magus(h, 10.5, 1.5);
+        h.assertFalse(Paths.duelWon(aoko, touko), "no Testament, no path");
+        aoko.getInventory().add(new ItemStack(ModItems.AOZAKI_TESTAMENT.get()));
+        h.assertTrue(Paths.duelWon(aoko, touko) && MagicService.magicOf(aoko).equals(Optional.of(TrueMagic.FIFTH)), "the Aozaki path opens in a duel");
+        h.assertTrue(aoko.getInventory().countItem(ModItems.AOZAKI_TESTAMENT.get()) == 0, "the Testament is spent");
+        h.assertTrue(MagicService.magicians(server).of(TrueMagic.FIFTH).orElseThrow().answered(), "the Counter Force answers at once");
+
+        ServerPlayer rin = MysticCodeGameTests.magus(h, 12.5, 1.5);
+        for (int i = 0; i < Paths.ASSIGNMENT_PULSES; i++) Paths.assignmentPulse(rin);
+        h.assertTrue(MagicService.magicOf(rin).isEmpty(), "the sword alone teaches nothing");
+        rin.getInventory().add(new ItemStack(ModItems.JEWELED_SWORD_BLUEPRINTS.get()));
+        for (int i = 0; i < Paths.ASSIGNMENT_PULSES; i++) Paths.assignmentPulse(rin);
+        h.assertTrue(MagicService.magicOf(rin).equals(Optional.of(TrueMagic.SECOND)), "Zelretch's assignment completed");
+        h.assertTrue(rin.getInventory().countItem(ModItems.JEWELED_SWORD_KISCHUR.get()) == 1, "and the original sword");
+
+        ServerPlayer seeker = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        BlockPos at = new BlockPos(1, 1, 1);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get().defaultBlockState());
+        var be = (com.fatemagecraft.field.BoundedFieldBlockEntity) level.getBlockEntity(h.absolutePos(at));
+        be.claim(seeker);
+        for (int i = 0; i < com.fatemagecraft.field.FieldAnchor.RITUAL_SECONDS; i++) be.second(level);
+        BlockPos circle = h.absolutePos(at);
+        h.assertTrue(Paths.rootRitual(seeker, circle, true).isEmpty(), "below Brand rank");
+        seeker.setData(ModAttachments.ASSOCIATION, com.fatemagecraft.association.Admission.state(seeker).withRank(com.fatemagecraft.association.MagusRank.BRAND));
+        h.assertTrue(Paths.rootRitual(seeker, circle, true).isEmpty(), "no offering");
+        BlockPos[] spots = {new BlockPos(3, 1, 1), new BlockPos(1, 1, 3)};
+        ItemStack[] offering = {new ItemStack(ModItems.RUBY.get(), Paths.GEMS), new ItemStack(ModItems.ETHER_CLUMP.get(), Paths.CLUMPS)};
+        for (int i = 0; i < 2; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]))).setItem(offering[i]);
+        }
+        var reached = Paths.rootRitual(seeker, circle, true);
+        h.assertTrue(reached.isPresent() && reached.get() != TrueMagic.THIRD && reached.get() != TrueMagic.FIFTH && reached.get() != TrueMagic.SECOND,
+                "a Magic no one holds (not the Third): " + reached);
+        h.assertTrue(((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[0]))).item().isEmpty(), "the offering is spent");
+
+        int clumps = 0;
+        for (int i = 0; i < 60; i++) { Paths.chantBroken(touko); }
+        clumps = touko.getInventory().countItem(ModItems.ETHER_CLUMP.get());
+        h.assertTrue(clumps > 0 && clumps < 60, "broken chants sometimes set into Ether Clumps: " + clumps);
         server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
         h.succeed();
     }

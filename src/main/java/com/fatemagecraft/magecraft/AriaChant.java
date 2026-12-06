@@ -180,6 +180,7 @@ public final class AriaChant {
         MagicFx.circleStop(player);
         MagicFx.shards(player.level(), player.position().add(0, 0.2, 0), 14, 0.18, CHANT_COLOR);
         overlay(player, Component.translatable("message.fatemagecraft.chant_broken").withStyle(ChatFormatting.RED));
+        com.fatemagecraft.magic.Paths.chantBroken(player);   // the failed formula may set as an Ether Clump
         MagusSync.sendNow(player);
     }
 

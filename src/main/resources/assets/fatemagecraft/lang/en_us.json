@@ -918,5 +918,20 @@
   "message.fatemagecraft.first_not_yours": "Only the Magician of the First can work this",
   "message.fatemagecraft.ether_clump_clay": "Clay-like and inert: it only carries magical energy",
   "message.fatemagecraft.ether_clump_mana": "Too little mana to give the clump that matter",
-  "message.fatemagecraft.yumina_told": "Now that you are a Cause, the Clock Tower tells you of a Magician named Yumina, a Witch born the night before the calendar began, founder of the Department of Botany, the only one of the five Magicians held to be dead, and of the true nature of the First Magic, which those who know speak of together with the Denial of Nothingness and the Ether Clumps."
+  "message.fatemagecraft.yumina_told": "Now that you are a Cause, the Clock Tower tells you of a Magician named Yumina, a Witch born the night before the calendar began, founder of the Department of Botany, the only one of the five Magicians held to be dead, and of the true nature of the First Magic, which those who know speak of together with the Denial of Nothingness and the Ether Clumps.",
+  "item.fatemagecraft.aozaki_testament": "Aozaki Testament",
+  "item.fatemagecraft.jeweled_sword_blueprints": "Jeweled Sword Blueprints",
+  "message.fatemagecraft.path_held": "%s already has its Magician: this path leads nowhere now",
+  "message.fatemagecraft.aozaki_path": "In the duel's heat, the path the Aozaki head left for his successor opens",
+  "message.fatemagecraft.assignment_progress": "Zelretch's assignment: %s%% of the way through the blueprints",
+  "message.fatemagecraft.assignment_done": "The blueprints make sense at last: you grasp the Kaleidoscope, and the sword it was copied from is yours",
+  "message.fatemagecraft.root_circle": "The Root ritual needs your own consecrated ritual circle",
+  "message.fatemagecraft.root_rank": "Only a magus of Brand rank or above is ready to seek the Root",
+  "message.fatemagecraft.root_moon": "The way opens only at midnight under a full moon",
+  "message.fatemagecraft.root_already": "You already hold a Magic",
+  "message.fatemagecraft.root_offering": "The pedestals within 6 blocks must hold 64 cut gems and 8 Ether Clumps",
+  "message.fatemagecraft.root_none": "Every Magic that can be reached already has its Magician",
+  "message.fatemagecraft.root_reached": "By a path no one has taken, you reach the Swirl of the Root",
+  "message.fatemagecraft.fourth_sealed": "What the Fourth Magic is, even you cannot say. It is yours, and it does nothing you can name.",
+  "message.fatemagecraft.chant_clump": "The broken formula sets into a lump of Ether"
 }

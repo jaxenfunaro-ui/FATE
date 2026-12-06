@@ -82,6 +82,9 @@ public class EtherClumpItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         if (!(ctx.getPlayer() instanceof ServerPlayer p) || !(ctx.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
+        // Sneaking on a ritual circle: the Root ritual (see Paths).
+        if (p.isShiftKeyDown() && level.getBlockEntity(ctx.getClickedPos()) instanceof com.fatemagecraft.field.BoundedFieldBlockEntity be && be.anchor().ritual)
+            return com.fatemagecraft.magic.Paths.rootRitual(p, ctx.getClickedPos(), false).isPresent() ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
         if (!first(p)) {
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.ether_clump_clay").withStyle(ChatFormatting.GRAY));
             return InteractionResult.FAIL;
