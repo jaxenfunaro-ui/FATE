@@ -40,6 +40,7 @@ public final class FateMagecraft {
         com.fatemagecraft.gametest.VampireGameTests.register(modBus);
         com.fatemagecraft.gametest.AssociationGameTests.register(modBus);
         com.fatemagecraft.gametest.MatouGameTests.register(modBus);
+        com.fatemagecraft.gametest.PlaceGameTests.register(modBus);
         com.fatemagecraft.gametest.MysticCodeGameTests.register(modBus);
         com.fatemagecraft.gametest.AlchemyGameTests.register(modBus);
         com.fatemagecraft.gametest.RuneGameTests.register(modBus);

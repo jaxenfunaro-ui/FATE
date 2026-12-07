@@ -1,0 +1,15 @@
+{
+  "type": "fatemagecraft:canon_workshop",
+  "place": "twin_towers_of_iselma",
+  "biomes": [
+    "minecraft:meadow",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:windswept_hills",
+    "minecraft:cherry_grove"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

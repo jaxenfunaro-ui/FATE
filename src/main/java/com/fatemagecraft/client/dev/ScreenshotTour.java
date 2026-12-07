@@ -1792,7 +1792,8 @@ public final class ScreenshotTour {
         section("terrain");
         if (NORMAL_WORLD) {
             s.add(new Step(2, () -> cmd("gamemode spectator @p")));
-            for (String name : new String[]{"rail_zeppelin", "hill_of_swords", "church", "dead_apostle_lair", "branch_chapter", "matou_house", "clock_tower"}) {
+            for (String name : new String[]{"rail_zeppelin", "hill_of_swords", "church", "dead_apostle_lair", "branch_chapter", "matou_house", "clock_tower",
+                    "tohsaka_residence", "garan_no_dou", "twin_towers_of_iselma", "adra_castle"}) {
                 s.add(new Step(2, () -> onServer(sp -> locate(sp, name))));
                 s.add(new Step(260, () -> onServer(sp -> viewStructure(sp, false))));
                 s.add(shot(40, "60_terrain_" + name + "_a"));
@@ -1806,7 +1807,8 @@ public final class ScreenshotTour {
         if (!NORMAL_WORLD) {
             Object[][] kinds = {   // name, span, variants
                     {"rail_zeppelin", 122, 3}, {"hill_of_swords", 23, 3}, {"church", 37, 3}, {"dead_apostle_lair", 15, 3},
-                    {"branch_chapter", 20, 3}, {"matou_house", 25, 2}, {"clock_tower", 125, 3}};
+                    {"branch_chapter", 20, 3}, {"matou_house", 25, 2}, {"clock_tower", 125, 3},
+                    {"tohsaka_residence", 23, 1}, {"garan_no_dou", 17, 1}, {"twin_towers_of_iselma", 52, 1}, {"adra_castle", 52, 1}};
             int row = 1600;
             for (Object[] kind : kinds) {
                 String name = (String) kind[0];

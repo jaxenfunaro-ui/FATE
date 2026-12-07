@@ -1,0 +1,14 @@
+{
+  "type": "fatemagecraft:canon_workshop",
+  "place": "tohsaka_residence",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:flower_forest",
+    "minecraft:plains",
+    "minecraft:meadow"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

@@ -77,6 +77,11 @@ public class WorkshopBlockEntity extends BlockEntity {
     private final Set<UUID> invited = new HashSet<>();
     /** Game time the Workshop was claimed; its age counts from here. */
     private long claimedAt;
+    /**
+     * Age an unclaimed core already carries: a canon Workshop generated old (gap-fill, see
+     * {@link com.fatemagecraft.field.places.PlacePiece}). Its first claimant keeps it.
+     */
+    private long heritage;
 
     public WorkshopBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WORKSHOP.get(), pos, state);
@@ -88,7 +93,8 @@ public class WorkshopBlockEntity extends BlockEntity {
     public void claim(ServerPlayer player) {
         owner = player.getUUID();
         ownerName = player.getName().getString();
-        claimedAt = level.getGameTime();
+        claimedAt = level.getGameTime() - heritage;
+        heritage = 0;
         classify();
         setChanged();
     }
@@ -103,8 +109,14 @@ public class WorkshopBlockEntity extends BlockEntity {
 
     public boolean invited(UUID who) { return invited.contains(who); }
 
-    /** Ticks since the claim; 0 while unclaimed. */
-    public long age() { return owner == null || level == null ? 0 : level.getGameTime() - claimedAt; }
+    /** Ticks since the claim; while unclaimed, the age it was generated with (0 for a crafted core). */
+    public long age() { return owner == null ? heritage : level == null ? 0 : level.getGameTime() - claimedAt; }
+
+    /** Generates the unclaimed core already {@code ticks} old (worldgen: needs no level). */
+    public void setHeritage(long ticks) {
+        heritage = ticks;
+        setChanged();
+    }
 
     /** Sets the age: kept through inheritance (and set by tests). */
     public void setAge(long ticks) {
@@ -224,6 +236,7 @@ public class WorkshopBlockEntity extends BlockEntity {
         input.read("invited", UUIDUtil.CODEC.listOf()).ifPresent(invited::addAll);
         claimedAt = input.getLongOr("claimed_at", 0L);
         wilderness = input.getBooleanOr("wilderness", false);
+        heritage = input.getLongOr("heritage", 0L);
     }
 
     @Override
@@ -234,5 +247,6 @@ public class WorkshopBlockEntity extends BlockEntity {
         output.store("invited", UUIDUtil.CODEC.listOf(), java.util.List.copyOf(invited));
         output.putLong("claimed_at", claimedAt);
         output.putBoolean("wilderness", wilderness);
+        output.putLong("heritage", heritage);
     }
 }

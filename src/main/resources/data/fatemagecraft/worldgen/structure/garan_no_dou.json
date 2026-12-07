@@ -1,0 +1,13 @@
+{
+  "type": "fatemagecraft:canon_workshop",
+  "place": "garan_no_dou",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:savanna"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

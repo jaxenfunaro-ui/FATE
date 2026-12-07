@@ -55,6 +55,18 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> MATOU_HOUSE_PIECE =
             PIECES.register("matou_house", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.matou.MatouHousePiece::new);
 
+    /** The canon Magical Workshops (Workshops step 7): one structure type, the place named in its JSON. */
+    public static final DeferredHolder<StructureType<?>, StructureType<com.fatemagecraft.field.places.PlaceStructure>> CANON_WORKSHOP =
+            TYPES.register("canon_workshop", () -> () -> com.fatemagecraft.field.places.PlaceStructure.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TOHSAKA_RESIDENCE_PIECE =
+            PIECES.register("tohsaka_residence", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.TohsakaResidencePiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> GARAN_NO_DOU_PIECE =
+            PIECES.register("garan_no_dou", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.GaranNoDouPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> ISELMA_PIECE =
+            PIECES.register("twin_towers_of_iselma", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.IselmaPiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> ADRA_CASTLE_PIECE =
+            PIECES.register("adra_castle", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.AdraCastlePiece::new);
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         PIECES.register(modBus);
