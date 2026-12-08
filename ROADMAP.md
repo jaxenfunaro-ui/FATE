@@ -240,14 +240,10 @@ From the wiki's "Magical Workshop" page: territories "seen as alternative worlds
 
 **In the mod (Phase 5):** one Workshop Core per magus claims a 16-block box; inside it the owner gets more Mana (more on a Spiritual Ground), Od regenerating x1.5, magecraft x0.85, and stronger field anchors. Composite Workshop Criegula stands in Albion (Phase 11).
 
-**Missing:**
-- **Intruders weakened:** other magi's magecraft severely limited inside your Workshop.
-- **Communication cut off** inside an old Workshop (familiar senses, Alarm reports, messages).
-- **Age:** a Workshop that grows stronger the longer it stands, toward a family's "historical" Workshop handed down with the crest.
-- **Theft:** taking over another magus's Workshop.
-- **Earth or Heavens:** a bonus for building underground or at a height, by which power the Workshop channels.
-- **Wilderness Workshops:** a large outdoor area claimed as one.
-- **Canon Workshops as places:** Adra Castle, the Twin Towers of Iselma, Einzbern Castle (the Black Forest and its Fuyuki copy), the Tohsaka residence, the Emiya residence, the Matou residence (built in Phase 12), Ryuudou Temple, Touko's Garan no Dou, Kayneth's floor of the Fuyuki Hyatt Hotel, the Marburry Workshop, Vortak's Dragonbones and the rest of the wiki's list (the Snowfield and Chaldea ones belong with the Grail War and FGO).
+**Built since (2026-12-08):** intruders weakened, invitations, age tiers and the historical Workshop passed with the crest, communication cut off, Earth or Heavens, theft by seizure, fortified and wilderness Workshops, and the Tohsaka residence, Garan no Dou, the Twin Towers of Iselma and Adra Castle as places: see "Done: Magical Workshops" above.
+
+**Still missing:**
+- **Canon Workshops as places:** Einzbern Castle (the Black Forest and its Fuyuki copy), the Emiya residence and its shed, Ryuudou Temple, Kayneth's Hyatt hotel floor, Chaldea and Snowfield, Albion's other Workshops.
 - **Territory Creation** (the Caster class's Workshop skill) waits for the Grail War.
 
 ## Reality Marbles
