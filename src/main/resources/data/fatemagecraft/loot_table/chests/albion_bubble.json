@@ -214,6 +214,11 @@
           "type": "minecraft:item",
           "name": "fatemagecraft:mountain_gate_stone",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:avesta",
+          "weight": 1
         }
       ]
     }

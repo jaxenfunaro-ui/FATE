@@ -92,6 +92,12 @@ public final class ModItems {
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.TSUBAME_GAESHI));
     public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_GOD_HAND = ITEMS.registerItem("borrowed_god_hand",
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.GOD_HAND));
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_EXCALIBUR_MORGAN = ITEMS.registerItem("borrowed_excalibur_morgan",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR_MORGAN));
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_VERG_AVESTA = ITEMS.registerItem("borrowed_verg_avesta",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.VERG_AVESTA));
+    /** The Avesta, the Einzbern's catalyst for Angra Mainyu in the Third War (wiki: "Summoning Catalyst: Avesta"). */
+    public static final DeferredItem<Item> AVESTA = ITEMS.registerSimpleItem("avesta", p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
             BlackKeyItem::new, p -> p.stacksTo(16));
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",
@@ -345,7 +351,7 @@ public final class ModItems {
 
     public static List<DeferredItem<?>> all() {
         var list = new java.util.ArrayList<DeferredItem<?>>(List.of(MAGIC_CREST, GRIMOIRE, CUT_QUARTZ, CUT_AMETHYST, TOPAZ, CUT_EMERALD, SAPPHIRE, RUBY, CUT_DIAMOND, JADE,
-                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, JEWELED_SWORD_KISCHUR, TREASURE_CHEST, MAGICAL_RUBY, MAGICAL_SAPPHIRE, ETHER_CLUMP, AOZAKI_TESTAMENT, JEWELED_SWORD_BLUEPRINTS, SUMMONING_CIRCLE, CU_EARRING, HERACLES_SLAB, ETRURIAN_MIRROR, COLCHIAN_TEXT, MOUNTAIN_GATE_STONE, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
+                AZOTH_DAGGER, JEWELED_SWORD_ZELRETCH, JEWELED_SWORD_KISCHUR, TREASURE_CHEST, MAGICAL_RUBY, MAGICAL_SAPPHIRE, ETHER_CLUMP, AOZAKI_TESTAMENT, JEWELED_SWORD_BLUEPRINTS, SUMMONING_CIRCLE, CU_EARRING, HERACLES_SLAB, ETRURIAN_MIRROR, COLCHIAN_TEXT, MOUNTAIN_GATE_STONE, AVESTA, BLACK_KEY, VOLUMEN_HYDRARGYRUM,
                 MAGECRAFT_TABLE, WORKSHOP_CORE, BOUNDED_FIELD_STONE, JEWEL_BARRIER, RITUAL_CIRCLE, RUBY_ORE, DEEPSLATE_RUBY_ORE, SAPPHIRE_ORE, DEEPSLATE_SAPPHIRE_ORE, TOPAZ_ORE, DEEPSLATE_TOPAZ_ORE, JADE_ORE, DEEPSLATE_JADE_ORE, DEGEN));
         list.add(RITUAL_PEDESTAL);
         list.add(MYSTIC_EYE_PROJECTOR);

@@ -336,7 +336,87 @@ def borrowed_god_hand() -> Canvas:
     return c
 
 
-ICONS = {"item/borrowed_god_hand": borrowed_god_hand, "item/mountain_gate_stone": mountain_gate_stone, "item/borrowed_monohoshi_zao": borrowed_monohoshi_zao, "item/colchian_text": colchian_text, "item/borrowed_rule_breaker": borrowed_rule_breaker, "item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
+def borrowed_excalibur_morgan() -> Canvas:
+    """Excalibur Morgan: the holy sword blackened with Saber ("Excalibur blackened with her", wiki "Artoria
+    Pendragon Alter"), a black blade veined with red light, its hilt black and red [gap-fill: the hilt]."""
+    c = Canvas(32, 32)
+    _blade(c, lambda u, v: ("#C81E2E" if abs(v) < 0.3 else mix("#2E1018", "#0A0408", abs(v))) if u < 0.97 else "#FF5A5A")
+    for (x, y) in c.line((5, 21), (11, 27), width=2):
+        c.set(x, y, mix("#3A1A22", "#120609", (x - 5) / 6))   # the guard
+    for (x, y) in c.line((4, 28), (8, 24), width=2):
+        c.set(x, y, "#7A0A14")   # the grip
+    c.set(3, 29, "#C81E2E")
+    c.outline("#05020A")
+    for (x, y) in ((24, 5), (18, 10)):
+        c.sparkle(x, y, "#FF6A6A")
+    return c
+
+
+def borrowed_verg_avesta() -> Canvas:
+    """Verg Avesta: "Falsely Transcribed Creation", a false Avesta, the curse that returns wounds (wiki "Angra
+    Mainyu (Avenger)"). Drawn as the scripture's black glyphs over his bandaged arm, a red wound echoing back
+    [gap-fill: the look]."""
+    c = Canvas(32, 32)
+    for (x, y) in c.poly([(8, 4), (22, 4), (26, 28), (6, 28)]):
+        c.set(x, y, mix("#8A5A3A", "#5A3A22", (x - 6) / 20))          # dark skin
+    for row in range(6, 27, 3):                                         # the glyphs carved over him
+        for x in range(9, 24):
+            if (x * 5 + row * 7) % 6 in (0, 1, 3):
+                c.set(x, row, "#0A0608")
+    for (x, y) in c.line((10, 13), (21, 19), width=2):
+        c.set(x, y, "#C81E2E")                                          # the wound, returned
+    for (x, y) in c.line((21, 19), (27, 14), width=1):
+        c.set(x, y, "#FF5A5A")
+    c.outline("#120608")
+    return c
+
+
+def avesta() -> Canvas:
+    """The Avesta, the Einzbern's catalyst for Angra Mainyu (wiki: "Summoning Catalyst: Avesta"). Its look is a
+    gap-fill: an old bound codex, dark leather, a fire-temple flame in faded gold on its cover."""
+    c = Canvas(32, 32)
+    for (x, y) in c.poly([(7, 5), (25, 5), (25, 27), (7, 27)]):
+        c.set(x, y, mix("#5A2A1A", "#2A120A", ((x - 7) + (y - 5)) / 40))   # the cover
+    for y in range(6, 27):
+        c.set(25, y, "#E8DCC0")                                            # the page edges
+        c.set(26, y, "#C8B898")
+    for (x, y) in c.poly([(16, 9), (19, 15), (18, 19), (14, 19), (13, 15)]):
+        c.set(x, y, mix("#F2C84A", "#B8862C", (y - 9) / 10))               # the flame of the fire temple
+    for (x, y) in c.line((12, 21), (20, 21), width=1):
+        c.set(x, y, "#B8862C")
+    c.outline("#120804")
+    return c
+
+
+def black_mud() -> Canvas:
+    """The black mud, All the World's Evils: pitch black, veined with red, here and there a burning ember
+    [gap-fill: the look, after Fate/Zero's and Heaven's Feel's mud]."""
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            n = (x * 37 + y * 61 + x * y * 7) % 29 / 29
+            c.set(x, y, mix("#1E0C12", "#06020A", n))
+    for (a, b) in (((0, 3), (7, 6)), ((7, 6), (15, 4)), ((3, 15), (9, 10)), ((9, 10), (15, 13))):
+        for (x, y) in c.line(a, b, width=1):
+            c.set(x, y, "#7A0A14")
+    for (x, y) in ((7, 6), (9, 10), (12, 2)):
+        c.set(x, y, "#FF5A2A")
+    return c
+
+
+def all_the_worlds_evils() -> Canvas:
+    """The black mud's curse as a status icon: a drop of black mud ringed with red [gap-fill: the look]."""
+    c = Canvas(18, 18)
+    for (x, y) in c.poly([(9, 2), (13, 9), (13, 13), (9, 16), (5, 13), (5, 9)]):
+        c.set(x, y, mix("#2A0E16", "#06020A", (y - 2) / 14))
+    for (x, y) in c.line((7, 10), (10, 14), width=1):
+        c.set(x, y, "#C81E2E")
+    c.set(8, 6, "#FF5A2A")
+    c.outline("#7A0A14")
+    return c
+
+
+ICONS = {"mob_effect/all_the_worlds_evils": all_the_worlds_evils, "item/borrowed_excalibur_morgan": borrowed_excalibur_morgan, "item/borrowed_verg_avesta": borrowed_verg_avesta, "item/avesta": avesta, "block/black_mud": black_mud, "item/borrowed_god_hand": borrowed_god_hand, "item/mountain_gate_stone": mountain_gate_stone, "item/borrowed_monohoshi_zao": borrowed_monohoshi_zao, "item/colchian_text": colchian_text, "item/borrowed_rule_breaker": borrowed_rule_breaker, "item/etrurian_mirror": etrurian_mirror, "item/borrowed_bellerophon": borrowed_bellerophon, "gui/command_spell_1": centre, "item/borrowed_gae_bolg": borrowed_gae_bolg, "item/borrowed_unlimited_blade_works": borrowed_unlimited_blade_works, "item/borrowed_excalibur": borrowed_excalibur, "item/borrowed_invisible_air": borrowed_invisible_air, "item/cu_earring": cu_earring, "item/heracles_slab": heracles_slab, "gui/command_spell_2": lambda: wing(-1), "gui/command_spell_3": lambda: wing(1)}
 
 
 def write() -> int:

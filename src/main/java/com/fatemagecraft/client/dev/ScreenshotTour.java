@@ -1775,8 +1775,9 @@ public final class ScreenshotTour {
             onServer(sp -> com.fatemagecraft.grail.HolyGrailWar.start(sp.level(), new net.minecraft.core.BlockPos(1700, -60, 6), 20));
         }));
         s.add(shot(50, "63_grail_war_begins"));
-        s.add(new Step(4, () -> {   // the last seat stands: the Grail manifests at the centre
+        s.add(new Step(4, () -> {   // the last seat stands: the Grail manifests at the centre (a clean Grail for this shot)
             cmd("tp @p 1700.5 -59 -14.5 0 -22");
+            onServer(sp -> sp.level().getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), false, sp.level().getServer()));
             onServer(sp -> com.fatemagecraft.grail.HolyGrailWar.end(sp.level()));
         }));
         s.add(shot(6, "63_grail_manifests"));
@@ -1787,6 +1788,75 @@ public final class ScreenshotTour {
             com.fatemagecraft.grail.CommandSpells.lose(sp);
             sp.level().getServer().overworld().setData(com.fatemagecraft.registry.ModAttachments.GRAIL_SPELLS, com.fatemagecraft.grail.GrailSpells.NONE);
         })));
+        // the tainted Grail (step 14): the black mud pours out and burns; Saber swallowed by it; Avenger
+        s.add(new Step(4, () -> {
+            cmd("tp @p 1700.5 -55 -9 0 28");
+            onServer(sp -> {
+                var level = sp.level();
+                level.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), true, level.getServer());
+                com.fatemagecraft.grail.HolyGrailWar.manifestVfx(level, new net.minecraft.world.phys.Vec3(1700.5, -59.8, 6.5));
+                com.fatemagecraft.grail.BlackMudBlock.pour(level, new net.minecraft.core.BlockPos(1700, -60, 6));
+            });
+        }));
+        s.add(shot(12, "63_black_mud"));
+        s.add(new Step(10, () -> {
+            cmd("tp @p 1700.5 -59 -13.5 0 8");
+            onServer(sp -> {
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                d.setCircuitsActive(true);
+                d.setOd(d.odMax());
+                sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+                com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.ARTORIA);
+                var e = com.fatemagecraft.grail.Servants.body(sp);
+                if (e == null) return;
+                sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());
+                com.fatemagecraft.grail.BlackMudBlock.swallow(sp.level(), e);   // swallowed by the mud, then stood out of it, so she is not drawn burning
+                e.snapTo(1700.5, -60, -9.5, 180, 0); e.setYHeadRot(180); e.setYBodyRot(180); e.setNoAi(true);
+                e.clearFire();
+            });
+        }));
+        s.add(shot(30, "63_saber_alter"));
+        s.add(new Step(10, () -> {   // Excalibur Morgan down the field
+            cmd("summon minecraft:iron_golem 1718.5 -60 6.5 {NoAI:1b}");
+            cmd("tp @p 1719 -58.5 -14 37 4");   // off to the side, so the beam crosses the view
+        }));
+        s.add(new Step(10, () -> onServer(sp -> {
+            var e = com.fatemagecraft.grail.Servants.body(sp);
+            var golem = sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(40), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).stream().findFirst();
+            if (e != null && golem.isPresent()) { e.snapTo(1700.5, -60, -9.5, 0, 0); e.clearFire(); e.setTarget(golem.get()); }
+            var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+            d.setOd(d.odMax());
+            com.fatemagecraft.grail.Servants.releaseNoblePhantasm(sp);
+        })));
+        s.add(shot(4, "63_excalibur_morgan"));
+        s.add(new Step(10, () -> {   // Angra Mainyu, Avenger
+            cmd("kill @e[type=minecraft:iron_golem,distance=..60]");
+            cmd("fill 1686 -62 -8 1714 -57 20 minecraft:air replace fatemagecraft:black_mud");
+            cmd("tp @p 1700.5 -60 -6 0 0");
+            onServer(sp -> {
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+                com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.ANGRA_MAINYU);
+                var e = com.fatemagecraft.grail.Servants.body(sp);
+                if (e != null) { e.snapTo(1700.5, -60, -2.5, 160, 0); e.setYHeadRot(160); e.setYBodyRot(160); e.setNoAi(true); }
+            });
+        }));
+        s.add(shot(30, "63_angra_mainyu"));
+        s.add(new Step(10, () -> {   // a magus's borrowed Excalibur Morgan and Verg Avesta
+            onServer(sp -> {
+                com.fatemagecraft.grail.Servants.astralize(sp);
+                sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+                sp.getInventory().clearContent();
+                for (var it : java.util.List.of(com.fatemagecraft.registry.ModItems.BORROWED_VERG_AVESTA.get(), com.fatemagecraft.registry.ModItems.BORROWED_EXCALIBUR_MORGAN.get())) {
+                    var st = new net.minecraft.world.item.ItemStack(it);
+                    st.set(com.fatemagecraft.registry.ModDataComponents.BORROWED_UNTIL.get(), sp.level().getGameTime() + 6000);
+                    sp.getInventory().add(st);
+                }
+            });
+            mc.player.getInventory().setSelectedSlot(1);
+        }));
+        s.add(shot(20, "63_partial_access_excalibur_morgan"));
+        s.add(new Step(2, () -> cmd("clear @p")));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");

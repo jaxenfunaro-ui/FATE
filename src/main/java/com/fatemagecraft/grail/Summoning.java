@@ -33,6 +33,9 @@ import java.util.Optional;
  * Master paying Kojirou's summoning as their own and receiving no Command Spells for him (canon: Nasu leaves
  * whether Caster had any open), one Kojirou per Caster; a stone of that gate (its look, and its turning up in
  * Albion) as the catalyst for Partial Access to Tsubame Gaeshi only, never drawing him to a magus's circle.
+ * <p>Angra Mainyu (Grail War step 14), the Third War's Avenger, came by the Einzbern's catalyst, the Avesta (wiki
+ * "Angra Mainyu (Avenger)": "Summoning Catalyst: Avesta"). Gap-fills: the Avesta's look; it draws him only while
+ * the world's Grail is tainted ({@link HolyGrailWar#tainted}); in a War he takes the seat its summoner held.
  * <p>Gap-fills: an awakened magus with open circuits, {@value #OD_SHARE}% of their Od, the three Command
  * Spells appearing at the summoning outside a War, affinity being fixed per magus.
  */
@@ -53,6 +56,7 @@ public final class Summoning {
         if (s.is(ModItems.ETRURIAN_MIRROR.get())) return Optional.of(ServantKind.MEDUSA);
         if (s.is(ModItems.COLCHIAN_TEXT.get())) return Optional.of(ServantKind.MEDEA);
         if (s.is(ModItems.MOUNTAIN_GATE_STONE.get())) return Optional.of(ServantKind.SASAKI_KOJIROU);   // Partial Access only
+        if (s.is(ModItems.AVESTA.get())) return Optional.of(ServantKind.ANGRA_MAINYU);
         return Optional.empty();
     }
 
@@ -70,6 +74,8 @@ public final class Summoning {
         float cost = d.odMax() * OD_SHARE / 100f;
         if (d.od() < cost) return fail(p, "summon_od");
         if (catalyst(held).orElse(null) == ServantKind.SASAKI_KOJIROU) return fail(p, "summon_gate_only");
+        // Angra Mainyu answers only a tainted Grail's summons: he is what fouled it
+        if (catalyst(held).orElse(null) == ServantKind.ANGRA_MAINYU && !HolyGrailWar.tainted(p.level())) return fail(p, "summon_untainted");
         ServantKind kind = catalyst(held).orElseGet(() -> affinity(p));
         d.setOd(d.od() - cost);
         ServerLevel level = p.level();

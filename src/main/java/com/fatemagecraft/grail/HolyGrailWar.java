@@ -60,8 +60,9 @@ import java.util.UUID;
  * Assassin only through Caster (Sasaki Kojirou); a chosen Master who summons a class already seated summons
  * outside the War; NPC pairs seeking rivals every {@value #SEEK_SECONDS} seconds; sanctuary as the Church
  * calling off the War's hunters; the end at one seat standing (or none).
- * <p>Hooks for later steps: {@link #onGrailManifests} (step 15, the wish / the Third Magic) and {@link #tainted}
- * (step 14, the taint as a world setting). Both do nothing yet.
+ * <p>Hooks for later steps: {@link #onGrailManifests} (step 15, the wish / the Third Magic; a clean Grail only).
+ * Step 14: {@link #tainted}, the {@link #TAINTED} game rule; a tainted Grail pours its black mud instead
+ * ({@link BlackMudBlock#pour}).
  */
 public final class HolyGrailWar {
     private HolyGrailWar() {}
@@ -137,6 +138,15 @@ public final class HolyGrailWar {
             () -> new GameRule<>(GameRuleCategory.MISC, GameRuleType.INT, IntegerArgumentType.integer(0), GameRuleTypeVisitor::visitInteger,
                     Codec.intRange(0, Integer.MAX_VALUE), i -> i, 0, FeatureFlagSet.of()));
 
+    /**
+     * Whether this world's Grail is tainted (Grail War step 14), a world setting by the user's choice. On by default:
+     * in canon the Fuyuki Grail is tainted from the Third War on, Angra Mainyu having fallen into it [gap-fill: the
+     * default]. How a Grail comes to be tainted in play is left undecided for now (the user will come back to it).
+     */
+    public static final DeferredHolder<GameRule<?>, GameRule<Boolean>> TAINTED = RULES.register("grail_tainted",
+            () -> new GameRule<>(GameRuleCategory.MISC, GameRuleType.BOOL, com.mojang.brigadier.arguments.BoolArgumentType.bool(),
+                    GameRuleTypeVisitor::visitBoolean, Codec.BOOL, b -> b ? 1 : 0, true, FeatureFlagSet.of()));
+
     public static void register(IEventBus modBus) { RULES.register(modBus); }
 
     // ---- state --------------------------------------------------------------------------------------
@@ -171,12 +181,14 @@ public final class HolyGrailWar {
         var r = level.getRandom();
         List<Seat> seats = new ArrayList<>();
         EnumSet<ServantClass> open = EnumSet.allOf(ServantClass.class);
+        open.removeIf(cls -> !cls.seated());
         Vec3 c = Vec3.atBottomCenterOf(centre);
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || p.position().distanceToSqr(c) > (double) radius * radius || !ModAttachments.get(p).isAwakened()) continue;
             var bond = Servants.bond(p);
             ServantClass cls = bond.kind().map(k -> k.servantClass).orElseGet(() -> Summoning.affinity(p).servantClass);
-            if (!open.remove(cls)) continue;   // that class is seated: the Grail chooses someone else
+            // Avenger sits in Berserker's place, as Angra Mainyu did in the Third War (wiki "Angra Mainyu (Avenger)")
+            if (!open.remove(cls == ServantClass.AVENGER ? ServantClass.BERSERKER : cls)) continue;   // that class is seated: the Grail chooses someone else
             seats.add(new Seat(cls, Optional.of(p.getUUID()), true, !bond.bound(), false));
             CommandSpells.grant(p);
             p.sendSystemMessage(Component.translatable("message.fatemagecraft.grail_war_chosen").withStyle(ChatFormatting.DARK_RED));
@@ -327,8 +339,14 @@ public final class HolyGrailWar {
         Vec3 at = new Vec3(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 0.2, z + 0.5);
         manifestVfx(level, at);
         manifestations++;
-        if (tainted(level)) { /* step 14: what the black mud does when a tainted Grail manifests */ }
-        onGrailManifests(level, winner.orElse(null));
+        if (tainted(level)) {
+            // The tainted Grail: its contents, the black mud, pour out and burn (the Great Fire of Fuyuki).
+            // Step 15: canon grants a tainted Grail's wish "in the worst way" (Kirei's prayer for an end, granted
+            // as the Great Fire); here only the mud. What a winner gets from a tainted Grail is step 15's to decide.
+            BlackMudBlock.pour(level, BlockPos.containing(at));
+            level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.fatemagecraft.grail_war_tainted")
+                    .withStyle(st -> st.withColor(BlackMudBlock.EVIL_RED)), false);
+        } else onGrailManifests(level, winner.orElse(null));
         CommandSpells.toOverseer(level);
         int days = level.getGameRules().get(CYCLE_DAYS.get());
         set(level, new State(Phase.ENDED, List.of(), s.centre(), s.radius(), s.fallen(),
@@ -359,8 +377,8 @@ public final class HolyGrailWar {
      */
     public static void onGrailManifests(ServerLevel level, UUID winner) {}
 
-    /** Step 14's hook: whether this world's Grail is tainted (Angra Mainyu, the black mud). Always false until then. */
-    public static boolean tainted(ServerLevel level) { return false; }
+    /** Whether this world's Grail is tainted (Angra Mainyu, the black mud): the {@link #TAINTED} game rule. */
+    public static boolean tainted(ServerLevel level) { return level.getServer().overworld().getGameRules().get(TAINTED.get()); }
 
     /** An operator calls the War off: no Grail, the Grail's seals to the Overseer. */
     public static void stop(ServerLevel any) {

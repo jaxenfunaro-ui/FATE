@@ -54,6 +54,11 @@ public final class ModBlocks {
             "summoning_circle", com.fatemagecraft.grail.SummoningCircleBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CARPET.white()).noCollision().noOcclusion().lightLevel(s -> 7));
 
+    /** The tainted Grail's black mud (Grail War step 14): no item, no drops; it dries away. */
+    public static final DeferredBlock<com.fatemagecraft.grail.BlackMudBlock> BLACK_MUD = BLOCKS.registerBlock(
+            "black_mud", com.fatemagecraft.grail.BlackMudBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MUD).noCollision().noOcclusion().noLootTable().replaceable().lightLevel(s -> 6));
+
     /** The Rail Zeppelin's Mystic Eye Projector, in the main car Rircapello. */
     public static final DeferredBlock<com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock> MYSTIC_EYE_PROJECTOR = BLOCKS.registerBlock(
             "mystic_eye_projector", com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock::new,

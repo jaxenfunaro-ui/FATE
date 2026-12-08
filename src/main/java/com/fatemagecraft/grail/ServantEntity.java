@@ -110,6 +110,29 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         godHandProof.clear();
     }
 
+    /**
+     * Swallowed by the black mud, Artoria is blackened: Saber Alter, her parameters hers, her contract the same
+     * (canon: Saber Alter stays Sakura's Saber). Gap-fill: at once, at full health.
+     */
+    public void blacken() {
+        if (kind() != ServantKind.ARTORIA || !(level() instanceof ServerLevel sl)) return;
+        UUID m = master;
+        boolean wasHeld = held;
+        net.minecraft.core.BlockPos g = gate;
+        bind(ServantKind.ARTORIA_ALTER, m);
+        held = wasHeld;
+        gate = g;
+        ServerPlayer p = masterPlayer();
+        if (p != null && contracted()) p.setData(ModAttachments.SERVANT, p.getData(ModAttachments.SERVANT).withKind(ServantKind.ARTORIA_ALTER));
+        if (masterEntity() instanceof NpcMaster n && getUUID().equals(n.servant())) n.servantBecame(ServantKind.ARTORIA_ALTER);
+        Vec3 c = getBoundingBox().getCenter();
+        com.fatemagecraft.vfx.MagicFx.curse(sl, c, 60, 0.6, 0.06);
+        com.fatemagecraft.vfx.MagicFx.shockwave(sl, position().add(0, 0.1, 0), 4f, BlackMudBlock.EVIL_RED);
+        sl.playSound(null, this, net.minecraft.sounds.SoundEvents.WITHER_SPAWN, net.minecraft.sounds.SoundSource.HOSTILE, 1f, 1.4f);
+        if (p != null) p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.fatemagecraft.servant_blackened")
+                .withStyle(st -> st.withColor(BlackMudBlock.EVIL_RED)));
+    }
+
     @Override
     public net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
         var d = super.getDefaultDimensions(pose);
@@ -234,7 +257,13 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
         }
         if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypeTags.WITCH_RESISTANT_TO))
             amount *= 1 - kind().magicResistance();
-        return super.hurtServer(level, source, amount);
+        float before = getHealth();
+        boolean hurt = super.hurtServer(level, source, amount);
+        // Verg Avesta: a wound Angra Mainyu lives through goes back to who dealt it (not to another Avenger, or round they'd go)
+        if (hurt && kind() == ServantKind.ANGRA_MAINYU && isAlive() && before > getHealth() && source.getEntity() instanceof LivingEntity by
+                && by != this && !(by instanceof ServantEntity s && s.kind() == ServantKind.ANGRA_MAINYU))
+            NoblePhantasm.returnWounds(level, this, by, before - getHealth());
+        return hurt;
     }
 
     @Override

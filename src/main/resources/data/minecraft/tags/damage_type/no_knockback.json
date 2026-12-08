@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["fatemagecraft:world_correction"]
+  "values": [
+    "fatemagecraft:world_correction",
+    "fatemagecraft:black_mud"
+  ]
 }

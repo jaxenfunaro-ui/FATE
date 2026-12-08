@@ -67,8 +67,17 @@ import java.util.function.Predicate;
  *       Heracles is, it would be completely nullified after he resurrects". Powerful attacks "can take multiple
  *       of his lives with a single strike". Always at work: there is nothing to release (his Nine Lives "cannot
  *       be used in the Berserker class ... due to a lack of motor skills"). Worked in {@link ServantEntity}.</li>
+ *   <li><b>Excalibur Morgan</b> (Saber Alter): when Saber was blackened "Excalibur blackened with her"; "the fact
+ *       that it is the strongest holy sword does not change". Excalibur's beam, black with a red heart.</li>
+ *   <li><b>Verg Avesta: Falsely Transcribed Creation</b> (Angra Mainyu): C-, Anti-Unit. "A primitive curse that
+ *       directly returns the wounds one has received to the opponent", which works only if he lives through them.
+ *       Always at work on the Servant ({@link ServantEntity}): each wound he survives goes back to who dealt it.
+ *       Released, the wounds he bears are returned at once to the foe before him.</li>
  * </ul>
- * Gap-fills: every number; Excalibur breaking no blocks; a Servant's Unlimited Blade Works loosing its swords
+ * Gap-fills (step 14): Excalibur Morgan's numbers as Excalibur's; Verg Avesta returning every wound he lives
+ * through (canon: it "won't be activated unless he ... receive[s] a wound that barely doesn't kill him") as harm
+ * past armour, its release (the wounds he bears, {@value #VERG_AVESTA_REACH} blocks, one foe) and its cost.
+ * <p>Gap-fills: every number; Excalibur breaking no blocks; a Servant's Unlimited Blade Works loosing its swords
  * without drawing the marble round the field (a magus's own Reality Marble is {@code projection}'s); the
  * thrust's luck (a Servant's Luck rank, anyone else's luck attribute, a tenth each), its spear damage, its
  * wound lasting {@value #GAE_BOLG_CURSE_TICKS} ticks (canon: until Cú Chulainn dies or the spear is gone) and
@@ -105,7 +114,9 @@ public enum NoblePhantasm {
     BLOOD_FORT_ANDROMEDA(ServantKind.MEDUSA, 120f, 0xB0102A),
     RULE_BREAKER(ServantKind.MEDEA, 40f, 0xC89CFF),
     TSUBAME_GAESHI(ServantKind.SASAKI_KOJIROU, 0f, 0xA8C8FF),   // pure technique: the Master pays nothing
-    GOD_HAND(ServantKind.HERACLES, 0f, 0xD8A84A);   // always at work: nothing to release
+    GOD_HAND(ServantKind.HERACLES, 0f, 0xD8A84A),   // always at work: nothing to release
+    EXCALIBUR_MORGAN(ServantKind.ARTORIA_ALTER, 120f, 0x1A0A10),   // the blackened sword: a black torrent, red at its heart
+    VERG_AVESTA(ServantKind.ANGRA_MAINYU, 20f, 0x8A1010);
 
     public static final double EXCALIBUR_RANGE = 64;
     public static final float EXCALIBUR_DAMAGE = 60f;
@@ -125,6 +136,9 @@ public enum NoblePhantasm {
     public static final float TSUBAME_GAESHI_CUT = 10f;
     public static final int GOD_HAND_LIVES = 12;
     public static final float GOD_HAND_RANK_A = 24f;
+    public static final double VERG_AVESTA_REACH = 8;
+    /** Excalibur Morgan's light at the beam's heart. */
+    public static final int MORGAN_RED = 0xC81E2E;
 
     public final ServantKind owner;
     /** Magical energy the Master pays for the Servant to release it. */
@@ -148,6 +162,8 @@ public enum NoblePhantasm {
             case MEDUSA -> BELLEROPHON;
             case MEDEA -> RULE_BREAKER;
             case SASAKI_KOJIROU -> TSUBAME_GAESHI;
+            case ARTORIA_ALTER -> EXCALIBUR_MORGAN;
+            case ANGRA_MAINYU -> VERG_AVESTA;
             default -> null;
         };
     }
@@ -186,7 +202,8 @@ public enum NoblePhantasm {
         if (!(user.level() instanceof ServerLevel level)) return;
         Vec3 look = dir.normalize();
         switch (this) {
-            case EXCALIBUR -> {
+            case EXCALIBUR, EXCALIBUR_MORGAN -> {   // Morgan: "the fact that it is the strongest holy sword does not change"
+                int glow = this == EXCALIBUR ? color : MORGAN_RED;
                 Vec3 eye = user.getEyePosition();
                 Vec3 end = eye.add(look.scale(EXCALIBUR_RANGE));
                 for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(2.5),
@@ -199,7 +216,8 @@ public enum NoblePhantasm {
                 }
                 MagicFx.holyBeam(user, end, 40, color, 12f);   // a torrent of golden light, far broader than the Jeweled Sword's ribbon
                 MagicFx.shockwave(level, user.position().add(0, 0.2, 0), 5f, color);
-                for (int k = 1; k <= 8; k++) MagicFx.motes(level, eye.add(look.scale(EXCALIBUR_RANGE * k / 8)), 20, 1.2, 0.08, color);
+                for (int k = 1; k <= 8; k++) MagicFx.motes(level, eye.add(look.scale(EXCALIBUR_RANGE * k / 8)), 20, 1.2, 0.08, glow);
+                if (this == EXCALIBUR_MORGAN) MagicFx.curse(level, user.position().add(0, 1, 0), 30, 0.8, 0.05);
                 level.playSound(null, user, SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 3f, 0.6f);
                 level.playSound(null, user, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 2f, 1.4f);
             }
@@ -431,7 +449,33 @@ public enum NoblePhantasm {
                         : level.damageSources().mobAttack(user), TSUBAME_GAESHI_CUT * cuts);
                 MagicFx.sparks(level, at, 16, 0.3, 0.3, 0.3, 0xFFFFFF);
             }
+            case VERG_AVESTA -> {   // "a primitive curse that directly returns the wounds one has received to the opponent"
+                Vec3 eye = user.getEyePosition();
+                LivingEntity t = user instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null && m.getTarget().isAlive()
+                        && m.distanceTo(m.getTarget()) <= VERG_AVESTA_REACH ? m.getTarget() : null;
+                for (LivingEntity e : t != null ? List.<LivingEntity>of() : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(VERG_AVESTA_REACH),
+                        e -> e != user && e.isAlive() && !spare.test(e) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+                    Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+                    if (to.length() > VERG_AVESTA_REACH || to.normalize().dot(look) < 0.5) continue;
+                    if (t == null || e.distanceToSqr(user) < t.distanceToSqr(user)) t = e;
+                }
+                MagicFx.glyphs(level, user.getBoundingBox().getCenter(), 30, 0.8, color);   // the false scripture's words over his skin
+                level.playSound(null, user, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.5f, 0.6f);
+                float wounds = user.getMaxHealth() - user.getHealth();
+                if (t == null || wounds <= 0) return;
+                returnWounds(level, user, t, wounds);
+            }
         }
+    }
+
+    /** Verg Avesta: {@code wounds} returned from {@code bearer} to {@code to}, as harm past armour that is the bearer's doing. */
+    static void returnWounds(ServerLevel level, LivingEntity bearer, LivingEntity to, float wounds) {
+        var src = new net.minecraft.world.damagesource.DamageSource(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                .getOrThrow(net.minecraft.world.damagesource.DamageTypes.GENERIC), bearer);
+        to.damageCooldownTime = 0;
+        to.hurtServer(level, src, wounds);
+        MagicFx.stream(level, MagicFx.mote(VERG_AVESTA.color), bearer.getBoundingBox().getCenter(), to.getBoundingBox().getCenter(), 2);
+        MagicFx.curse(level, to.getBoundingBox().getCenter(), 12, 0.3, 0.03);
     }
 
     /** One arc of a sword's flash round {@code at}, in the plane of {@code a} and {@code b}. */

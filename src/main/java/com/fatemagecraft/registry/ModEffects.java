@@ -124,6 +124,10 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, com.fatemagecraft.effect.ExcarnationEffect> EXCARNATION =
             EFFECTS.register("excarnation", com.fatemagecraft.effect.ExcarnationEffect::new);
 
+    /** All the World's Evils: the tainted Grail's black mud's curse (Grail War step 14). */
+    public static final DeferredHolder<MobEffect, com.fatemagecraft.grail.AllTheWorldsEvilsEffect> ALL_THE_WORLDS_EVILS =
+            EFFECTS.register("all_the_worlds_evils", com.fatemagecraft.grail.AllTheWorldsEvilsEffect::new);
+
     public static void register(IEventBus modBus) {
         EFFECTS.register(modBus);
     }

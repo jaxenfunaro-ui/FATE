@@ -62,9 +62,10 @@ public class ServantRenderer extends GeoEntityRenderer<ServantEntity, ServantRen
     /** A Servant's own body ({@code entity/servant_<kind>}: the shared bones plus its hair, armour, cloth), or the shared one. */
     static Identifier rig(ServantKind k) {
         return RIGS.computeIfAbsent(k, kind -> {
-            Identifier own = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/servant_" + kind.id());
+            String id = kind == ServantKind.ARTORIA_ALTER ? ServantKind.ARTORIA.id() : kind.id();   // Alter: Artoria's body, blackened skin
+            Identifier own = Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/servant_" + id);
             return Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID,
-                    "geckolib/models/entity/servant_" + kind.id() + ".geo.json")).isPresent() ? own : RIG;
+                    "geckolib/models/entity/servant_" + id + ".geo.json")).isPresent() ? own : RIG;
         });
     }
 

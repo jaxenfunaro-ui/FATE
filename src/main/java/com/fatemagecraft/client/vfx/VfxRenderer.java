@@ -168,7 +168,9 @@ public final class VfxRenderer {
         float scroll = t * 0.12f;
         float w = e.p().size() > 0 ? e.p().size() : 1f;
         ribbon(ev, pose, BEAM, from, to, 0.34f * w, scroll, e.p().color(), 0.85f * fade);
-        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, 0xFFFFFFFF, fade);
+        int c = e.p().color();
+        boolean dark = Math.max(c >> 16 & 0xFF, Math.max(c >> 8 & 0xFF, c & 0xFF)) < 0x40;   // Excalibur Morgan: black, a red heart
+        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, dark ? 0xFF000000 | com.fatemagecraft.grail.NoblePhantasm.MORGAN_RED : 0xFFFFFFFF, fade);
     }
 
     /** Excalibur: a torrent of light in the given colour round a white-hot core, from the caster's sword arm. */
@@ -181,7 +183,9 @@ public final class VfxRenderer {
         float w = e.p().size() > 0 ? e.p().size() : 1f;
         float swell = 0.85f + 0.15f * Mth.sin(t * 0.9f);
         ribbon(ev, pose, GLOW, from, to, 0.34f * w * swell, 0f, e.p().color(), 0.75f * fade);
-        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, 0xFFFFFFFF, fade);
+        int c = e.p().color();
+        boolean dark = Math.max(c >> 16 & 0xFF, Math.max(c >> 8 & 0xFF, c & 0xFF)) < 0x40;   // Excalibur Morgan: black, a red heart
+        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, dark ? 0xFF000000 | com.fatemagecraft.grail.NoblePhantasm.MORGAN_RED : 0xFFFFFFFF, fade);
     }
 
     /**

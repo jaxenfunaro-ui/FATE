@@ -97,6 +97,9 @@ public class NpcMaster extends PathfinderMob implements GeoEntity {
 
     public ServantKind servantKind() { return servantKind; }
 
+    /** Its Servant became another of itself (Saber blackened by the mud). */
+    void servantBecame(ServantKind kind) { if (servantKind != null) servantKind = kind; }
+
     /** Sets who it is: its health, blow, store and seals from the profile. */
     public void setProfile(MasterProfile p, int look) {
         entityData.set(PROFILE, p.ordinal());

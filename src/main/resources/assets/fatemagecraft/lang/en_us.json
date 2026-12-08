@@ -1149,5 +1149,18 @@
   "message.fatemagecraft.trance_ended": "The hero leaves you; your body pays for having held it",
   "message.fatemagecraft.trance_god_hand": "God Hand is always at work within you: nothing to release",
   "message.fatemagecraft.borrowed_spent": "%s is released, and gone",
-  "message.fatemagecraft.borrowed_gone": "The borrowed %s fades back to its hero"
+  "message.fatemagecraft.borrowed_gone": "The borrowed %s fades back to its hero",
+  "servant_class.fatemagecraft.avenger": "Avenger",
+  "block.fatemagecraft.black_mud": "Black Mud",
+  "effect.fatemagecraft.all_the_worlds_evils": "All the World's Evils",
+  "death.attack.fatemagecraft.black_mud": "%1$s was swallowed by All the World's Evils",
+  "death.attack.fatemagecraft.black_mud.player": "%1$s was swallowed by All the World's Evils while fighting %2$s",
+  "message.fatemagecraft.grail_war_tainted": "The Grail is tainted: its contents pour out as black mud, and the city burns.",
+  "message.fatemagecraft.servant_blackened": "The black mud swallows your Saber. She rises blackened: Saber Alter.",
+  "message.fatemagecraft.summon_untainted": "The Avesta stays silent: Angra Mainyu answers only a tainted Grail",
+  "noble_phantasm.fatemagecraft.excalibur_morgan": "Excalibur Morgan",
+  "noble_phantasm.fatemagecraft.verg_avesta": "Verg Avesta: Falsely Transcribed Creation",
+  "item.fatemagecraft.borrowed_excalibur_morgan": "Excalibur Morgan (Partial Access)",
+  "item.fatemagecraft.borrowed_verg_avesta": "Verg Avesta (Partial Access)",
+  "item.fatemagecraft.avesta": "The Avesta"
 }

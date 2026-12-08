@@ -49,6 +49,7 @@ public final class GrailGameTests {
         TESTS.register("grail_trance_mediumship", () -> TestArena.arena(GrailGameTests::tranceMediumship));
         TESTS.register("grail_npc_master", () -> TestArena.arena(GrailGameTests::npcMaster));
         TESTS.register("grail_war_event", () -> TestArena.arena(GrailGameTests::warEvent));
+        TESTS.register("grail_taint", () -> TestArena.arena(GrailGameTests::taint));
     }
 
     public static void register(IEventBus modBus) {
@@ -880,6 +881,135 @@ public final class GrailGameTests {
         overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
         overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
         level.getEntities(com.fatemagecraft.registry.ModEntities.NPC_MASTER.get(), m -> npcs.contains(m.getUUID())).forEach(m -> m.discard());
+        h.succeed();
+    }
+
+    /** All the black mud within reach of {@code c}, and the farthest of it horizontally. */
+    private static java.util.List<BlockPos> mud(net.minecraft.server.level.ServerLevel level, BlockPos c) {
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        int r = com.fatemagecraft.grail.BlackMudBlock.POUR_RADIUS + 6;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -3, -r), c.offset(r, 4, r)))
+            if (level.getBlockState(p).is(com.fatemagecraft.registry.ModBlocks.BLACK_MUD.get())) out.add(p.immutable());
+        return out;
+    }
+
+    /**
+     * The tainted Grail (step 14): with the rule off the Grail manifests clean; on, its black mud pours out round the
+     * centre, curses and burns, runs no further than its bound and dries away; Saber in it turns Alter and releases
+     * Excalibur Morgan; Angra Mainyu comes only by the Avesta into a tainted world and returns his wounds (Verg Avesta);
+     * Partial Access reaches Excalibur Morgan.
+     */
+    private static void taint(GameTestHelper h) {
+        var level = h.getLevel();
+        var overworld = level.getServer().overworld();
+        var rules = overworld.getGameRules();
+        var rule = com.fatemagecraft.grail.HolyGrailWar.TAINTED.get();
+        boolean was = rules.get(rule);
+        overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
+        ServerPlayer winner = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        BlockPos centre = h.absolutePos(new BlockPos(8, 1, 8));
+        var seat = new com.fatemagecraft.grail.HolyGrailWar.Seat(com.fatemagecraft.grail.ServantClass.SABER, java.util.Optional.of(winner.getUUID()), true, false, false);
+        var underway = new com.fatemagecraft.grail.HolyGrailWar.State(com.fatemagecraft.grail.HolyGrailWar.Phase.UNDERWAY, java.util.List.of(seat), centre, 8, 6, 0, java.util.Optional.empty());
+
+        int reach = com.fatemagecraft.grail.BlackMudBlock.POUR_RADIUS + 5;   // ground for the mud: the test world has none of its own
+        for (int x = 8 - reach; x <= 8 + reach; x++)
+            for (int z = 8 - reach; z <= 8 + reach; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+
+        rules.set(rule, false, level.getServer());
+        overworld.setData(ModAttachments.GRAIL_WAR, underway);
+        com.fatemagecraft.grail.HolyGrailWar.end(level);
+        h.assertTrue(mud(level, centre).isEmpty(), "a clean Grail pours no mud");
+
+        rules.set(rule, true, level.getServer());
+        overworld.setData(ModAttachments.GRAIL_WAR, underway);
+        com.fatemagecraft.grail.HolyGrailWar.end(level);
+        java.util.List<BlockPos> poured = mud(level, centre);
+        h.assertTrue(poured.size() > 100, "the tainted Grail's contents pour out: " + poured.size());
+
+        LivingEntity pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(8, 1, 10));
+        com.fatemagecraft.grail.BlackMudBlock.swallow(level, pig);
+        h.assertTrue(pig.hasEffect(com.fatemagecraft.registry.ModEffects.ALL_THE_WORLDS_EVILS) && pig.isOnFire() && pig.getHealth() < pig.getMaxHealth(),
+                "the mud curses and burns the living");
+
+        // it runs on a little and dries away, never past its bound
+        int bound = com.fatemagecraft.grail.BlackMudBlock.POUR_RADIUS + com.fatemagecraft.grail.BlackMudBlock.POUR_SPREAD + 1;
+        for (int round = 0; round < 3 * com.fatemagecraft.grail.BlackMudBlock.AGES; round++)
+            for (BlockPos p : mud(level, centre)) {
+                h.assertTrue(Math.max(Math.abs(p.getX() - centre.getX()), Math.abs(p.getZ() - centre.getZ())) <= bound, "the mud stays in its bound: " + p);
+                var st = level.getBlockState(p);
+                if (st.is(com.fatemagecraft.registry.ModBlocks.BLACK_MUD.get())) st.tick(level, p, level.getRandom());
+            }
+        h.assertTrue(mud(level, centre).isEmpty(), "and it dies down");
+
+        // Saber swallowed by the mud: Saber Alter, and Excalibur Morgan
+        ServerPlayer sakura = MysticCodeGameTests.magus(h, 3.5, 1.5);
+        Servants.contract(sakura, ServantKind.ARTORIA);
+        ServantEntity saber = Servants.body(sakura);
+        saber.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 1, 3.5)));
+        com.fatemagecraft.grail.BlackMudBlock.swallow(level, saber);
+        h.assertTrue(saber.kind() == ServantKind.ARTORIA_ALTER && Servants.bond(sakura).kind().orElse(null) == ServantKind.ARTORIA_ALTER,
+                "Saber is blackened: Saber Alter, her contract the same");
+        h.assertTrue(saber.kind().magicResistance() < ServantKind.ARTORIA.magicResistance() && saber.kind().skill("riding") == null,
+                "her Magic Resistance a rank lower, her Riding lost");
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 16));
+        golem.setNoGravity(true);
+        saber.setTarget(golem);
+        MagusData d = ModAttachments.get(sakura);
+        d.setOd(d.odMax());
+        h.assertTrue(Servants.releaseNoblePhantasm(sakura), "Excalibur Morgan!");
+        h.assertTrue(golem.getMaxHealth() - golem.getHealth() >= com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR_DAMAGE - 0.01f, "the black beam strikes: " + golem.getHealth());
+        saber.discard();
+
+        // Angra Mainyu: the Avesta draws him only into a tainted world
+        BlockPos at = new BlockPos(12, 1, 3);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos circle = h.absolutePos(at);
+        ServerPlayer bazett = MysticCodeGameTests.magus(h, 12.5, 1.5);
+        ModAttachments.get(bazett).setOd(ModAttachments.get(bazett).odMax());
+        var avesta = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.AVESTA.get());
+        rules.set(rule, false, level.getServer());
+        h.assertTrue(Summoning.summon(bazett, circle, avesta).isEmpty(), "a clean Grail: the Avesta stays silent");
+        rules.set(rule, true, level.getServer());
+        h.assertTrue(Summoning.summon(bazett, circle, avesta).equals(java.util.Optional.of(ServantKind.ANGRA_MAINYU)), "a tainted one: Avenger");
+        ServantEntity avenger = Servants.body(bazett);
+        h.assertTrue(avenger != null && avenger.kind().servantClass == com.fatemagecraft.grail.ServantClass.AVENGER, "the Extra class");
+
+        // Verg Avesta: the wound he lives through goes back to who dealt it
+        LivingEntity brute = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(12, 1, 6));
+        brute.setNoGravity(true);
+        float before = avenger.getHealth();
+        avenger.hurtServer(level, level.damageSources().mobAttack((net.minecraft.world.entity.Mob) brute), 10f);
+        float taken = before - avenger.getHealth();
+        h.assertTrue(taken > 0 && Math.abs(brute.getMaxHealth() - brute.getHealth() - taken) < 0.01f,
+                "Verg Avesta returns the wound: " + taken + " vs " + (brute.getMaxHealth() - brute.getHealth()));
+        float bruteBefore = brute.getHealth();
+        avenger.setTarget(brute);
+        avenger.npReady = 0;
+        h.assertTrue(Servants.releaseNoblePhantasm(bazett), "Verg Avesta released");
+        h.assertTrue(bruteBefore - brute.getHealth() >= avenger.getMaxHealth() - avenger.getHealth() - 0.01f, "the wounds he bears, sent back at once");
+        avenger.discard();
+
+        // Partial Access: Avalon with the blackened offerings borrows Excalibur Morgan
+        BlockPos[] spots = {new BlockPos(14, 1, 3), new BlockPos(10, 1, 3), new BlockPos(12, 1, 5), new BlockPos(12, 1, 1)};
+        net.minecraft.world.item.Item[] items = {com.fatemagecraft.registry.ModItems.AVALON.get(), net.minecraft.world.item.Items.DIAMOND,
+                net.minecraft.world.item.Items.WITHER_ROSE, net.minecraft.world.item.Items.COAL};
+        int[] counts = {1, 4, 1, 4};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i])))
+                    .setItem(new net.minecraft.world.item.ItemStack(items[i], counts[i]));
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 12.5, 4.5);
+        ModAttachments.get(magus).setOd(ModAttachments.get(magus).odMax());
+        h.assertTrue(com.fatemagecraft.grail.SpiritualEvocation.perform(magus, circle, 0f).equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR_MORGAN)),
+                "Partial Access: Excalibur Morgan");
+        h.assertTrue(magus.getInventory().countItem(com.fatemagecraft.registry.ModItems.BORROWED_EXCALIBUR_MORGAN.get()) == 1, "borrowed");
+
+        rules.set(rule, was, level.getServer());
+        for (int x = 8 - reach; x <= 8 + reach; x++)
+            for (int z = 8 - reach; z <= 8 + reach; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.AIR);
+        overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
+        overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
         h.succeed();
     }
 }

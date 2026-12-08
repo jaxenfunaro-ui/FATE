@@ -33,4 +33,5 @@ public record ServantBond(Optional<ServantKind> kind, Optional<UUID> body, float
 
     public ServantBond withBody(Optional<UUID> b, float h) { return new ServantBond(kind, b, h, standDown); }
     public ServantBond withStandDown(long t) { return new ServantBond(kind, body, health, t); }
+    public ServantBond withKind(ServantKind k) { return new ServantBond(Optional.of(k), body, health, standDown); }
 }

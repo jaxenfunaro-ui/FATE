@@ -5,7 +5,8 @@ import java.util.Locale;
 /**
  * The Fifth Holy Grail War's seven Servants with their canon parameters and class skills, as the TYPE-MOON
  * wiki gives them for Fate/stay night (Strength, Endurance, Agility, Mana, Luck, Noble Phantasm).
- * Their skins, skills and Noble Phantasms come one Servant per step.
+ * Their skins, skills and Noble Phantasms come one Servant per step. The tainted Grail (step 14) adds Saber
+ * Alter and Angra Mainyu, after them so saved ordinals stand.
  */
 public enum ServantKind {
     ARTORIA(ServantClass.SABER, "B C C B B C", 0xF2D675, "magic_resistance:A", "riding:B"),
@@ -14,7 +15,19 @@ public enum ServantKind {
     MEDUSA(ServantClass.RIDER, "C E B B D A+", 0x8A4ABF, "riding:A+", "magic_resistance:B", "independent_action:C"),
     MEDEA(ServantClass.CASTER, "E D C A+ B C", 0x6A3AAF, "item_construction:A", "territory_creation:A"),
     SASAKI_KOJIROU(ServantClass.ASSASSIN, "C E A+ E A ?", 0x4A5AAF, "presence_concealment:D"),
-    HERACLES(ServantClass.BERSERKER, "A+ A A A B A", 0x5A4A3A, "mad_enhancement:B");
+    HERACLES(ServantClass.BERSERKER, "A+ A A A B A", 0x5A4A3A, "mad_enhancement:B"),
+    /**
+     * Saber Alter (Grail War step 14): Artoria "consumed and blackened by the mud" (wiki "Artoria Pendragon Alter",
+     * Fate/stay night parameters). Magic Resistance B, "lower than its original value"; Riding lost ("one can
+     * consider the Riding ability lost"). Never summoned: an Artoria the black mud swallows becomes her.
+     */
+    ARTORIA_ALTER(ServantClass.SABER, "A A D A++ C A++", 0x8A1020, "magic_resistance:B"),
+    /**
+     * Angra Mainyu, Avenger (Grail War step 14; wiki "Angra Mainyu (Avenger)" parameters): "The weakest Servant, in
+     * both name and reality". Class skills Avenger A, Oblivion Correction A, Self-Replenishment (Mana) E (kept as
+     * ranks; their workings are left for later). Summoned only into a tainted world, with the Avesta.
+     */
+    ANGRA_MAINYU(ServantClass.AVENGER, "E E A D E+ C", 0x7A1414, "avenger:A", "oblivion_correction:A", "self_replenishment:E");
 
     public final ServantClass servantClass;
     public final Rank strength, endurance, agility, mana, luck, noblePhantasm;

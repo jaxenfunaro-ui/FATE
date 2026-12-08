@@ -66,8 +66,17 @@ public final class SpiritualEvocation {
                 new Rite(NoblePhantasm.TSUBAME_GAESHI, Map.of(Items.IRON_SWORD, 1, Items.FEATHER, 3), 140f, 30),
                 // the Twelve Labours: the Nemean lion's hide (the first) and an apple of the Hesperides (the
                 // eleventh); one life of his twelve, held for five minutes
-                new Rite(NoblePhantasm.GOD_HAND, Map.of(Items.LEATHER, 4, Items.GOLDEN_APPLE, 1), 160f, 300));
+                new Rite(NoblePhantasm.GOD_HAND, Map.of(Items.LEATHER, 4, Items.GOLDEN_APPLE, 1), 160f, 300),
+                // the false Avesta, "the sacred texts" written over him: paper and ink for its scripture, a bone for
+                // the sacrifice; borrowed, it is released once (the magus's own wounds sent back)
+                new Rite(NoblePhantasm.VERG_AVESTA, Map.of(Items.PAPER, 4, Items.INK_SAC, 2, Items.BONE, 1), 60f, 120),
+                // Excalibur Morgan: Excalibur's own rite, blackened; Avalon still the catalyst (it is Artoria's), with
+                // the Grail's curse in the wither rose and coal for the black
+                new Rite(NoblePhantasm.EXCALIBUR_MORGAN, Map.of(Items.DIAMOND, 4, Items.WITHER_ROSE, 1, Items.COAL, 4), 150f, 60));
     }
+
+    /** The hero whose catalyst draws {@code np}: Saber Alter's is Artoria's (Avalon), there being none of her own. */
+    static ServantKind owner(NoblePhantasm np) { return np.owner == ServantKind.ARTORIA_ALTER ? ServantKind.ARTORIA : np.owner; }
 
     /** Chance the rite takes, from circuit quality [gap-fill]. */
     public static float chance(MagusData d) {
@@ -92,7 +101,7 @@ public final class SpiritualEvocation {
         Map<Item, Integer> laid = new HashMap<>();
         for (RitualPedestalBlockEntity pe : pedestals) if (pe != catalystOn) laid.merge(pe.item().getItem(), pe.item().getCount(), Integer::sum);
         Rite rite = null;
-        for (Rite r : rites()) if (r.np().owner == hero && r.offerings().equals(laid)) rite = r;
+        for (Rite r : rites()) if (owner(r.np()) == hero && r.offerings().equals(laid)) rite = r;
         if (rite == null && TranceMediumship.offerings(hero).equals(laid)) {   // the heavier rite: the hero itself
             List<RitualPedestalBlockEntity> offered = new ArrayList<>(pedestals);
             offered.remove(catalystOn);
@@ -119,6 +128,8 @@ public final class SpiritualEvocation {
             case RULE_BREAKER -> ModItems.BORROWED_RULE_BREAKER.get();
             case TSUBAME_GAESHI -> ModItems.BORROWED_MONOHOSHI_ZAO.get();
             case GOD_HAND -> ModItems.BORROWED_GOD_HAND.get();
+            case EXCALIBUR_MORGAN -> ModItems.BORROWED_EXCALIBUR_MORGAN.get();
+            case VERG_AVESTA -> ModItems.BORROWED_VERG_AVESTA.get();
             default -> ModItems.BORROWED_INVISIBLE_AIR.get();
         });
         borrowed.set(ModDataComponents.BORROWED_UNTIL.get(), level.getGameTime() + rite.seconds() * 20L);
