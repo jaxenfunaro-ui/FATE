@@ -201,7 +201,16 @@ The plan (approved 2026-12-06, 17 steps): Command Spells; the Servant framework;
 - **Astromancy, Kabbalah, Shamanism, Black Magic, Flash Air, Tuning**.
 - **Prana transfer between magi** (contracts, blood).
 - **More Reality Marbles** than Unlimited Blade Works.
-- **Spatial magecraft**: transportation, quarantine (Souren Araya), flight.
+- **Spatial magecraft**: transportation, quarantine (Souren Araya), flight. Left out of the 2026-12-08 plan, to come back to:
+  - **Pure Spatial Transference**: True Magic; only the Second's Kaleidoscope touches it so far.
+  - **Command Spell transport of Servants, Medea's Trofa (空間転移) and Atlas (圧迫)**: with the Grail War.
+  - **Doctor Heartless's heart-fissure teleport** ("Turn around, my heart"): with the Time Alteration work.
+  - **Ziz's air-mark teleport**: Wandering Sea magecraft of another era; needs the Wandering Sea first.
+  - **Water Mirror, Warp, Rayshift, Zero Sail, Gravity Manipulation**: Lostbelt and Servant Universe abilities, not modern magecraft.
+  - **Darius Ainsworth's soul backup, Class Cards, the Pithos, CHALDEAS's Displacement**: Ainsworth and Chaldea plot devices.
+  - **Sancraid Phahn's moving Bounded Field**: canon says only that it moves.
+  - **More flight**: canon has nothing beyond broom flight, Touko Travel and Jewel Flight, all built.
+  - **Real room expansion** (the Pandemonium Room's space-distorted width, Kayneth's floor): no extra space can be made inside a block volume.
 
 ## Leftovers from finished phases
 
