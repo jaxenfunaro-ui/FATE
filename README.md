@@ -894,6 +894,48 @@ Icons for the herbs, medicines, ointment, broom and the three effects, and the c
 
 Gap-fills: every number; the rite needing the Workshop, once a day, and the decline as weaker chants; what each curse does in game and the rebound chance; the feather; the herbs (mandrake and belladonna, from real flying-ointment recipes), that they grow in grass, every recipe and the heat; the medicines' effects and price; anyone (not only women) hovering, the open circuits, Ether Sail as a glide, Touko's royalty; rain buffeting brooms, the ward's length and the command (Minecraft has no phone lines to cut). Sacrificed power, curse rebounds, flights and wards are kept in memory and lost on a restart. Left out: see the ROADMAP.
 
+## Magical Workshops (done)
+
+The Phase 5 Workshop Core, grown into the canon Workshop, after the TYPE-MOON wiki's "Magical Workshop" and "Bounded Field" pages. A Workshop is a territory "seen as alternative worlds created for the purpose of the practice of magecraft": "if a Magic Crest is an artificial organ, then a Magical Workshop is like an artificial world", made "after years, decades, generations of labour". A Bounded Field "separate[s] its inside from the outside", and the first kind, wards on "a magus' mansion or land", are "designed as defensive measures against other magi". Code in `field/WorkshopService` and `field/WorkshopBlockEntity`, the canon places in `field/places`; game tests in `ModGameTests` (`workshop_bonus` from Phase 5, `workshop_intruder`, `workshop_age`, `workshop_inheritance`, `workshop_cut_off`, `workshop_earth_heavens`, `workshop_theft`, `workshop_fortified`, `workshop_guards`, `workshop_wilderness`) and `PlaceGameTests` (`workshop_tohsaka_residence`, `workshop_garan_no_dou`, `workshop_twin_towers_of_iselma`, `workshop_adra_castle`); `-Pfate_tests=fatemagecraft:workshop_*` runs all 14.
+
+### Intruders and invitations
+
+"The moment they operated within another magus's Workshop, the Mysteries and magecraft they could employ would be severely limited; the very land and air would be against them." A magus in another's active Workshop, neither owner nor guest, casts at ×1.5 prana and ×0.6 Mystery, and is told so on entering. `/magus workshop invite <player>` lets a guest in unharmed; `/magus workshop uninvite <player>` turns the land on them again. Invitations are saved with the core.
+
+### Age and inheritance
+
+Each core counts its age from the claim: new, established (3 days), old (10) and historical (30 Minecraft days). Every tier adds a little both ways: more Mana, Od and savings for the owner, a heavier toll on intruders. Using the core shows the tier and the days. A Workshop is "designed to suit or honing a family's magecraft", so it passes with the Magic Crest: a crest dropped at its bearer's death or plundered carries their Workshop, and whoever grafts it inherits the core, its age kept.
+
+### Communication cut off
+
+"Any magical means of communication would naturally be cut off within a historical Workshop." Across the walls of a historical Workshop (one end in, the other out or in another world), familiar senses, Bounded Field alarms and May's Goblin Nest messages do not get through. The owner and invited guests are exempt.
+
+### Earth or Heavens
+
+"Many magi prefer to have their Magical Workshops either underground or at the highest possible point. It is a difference on whether you want to channel the power of the Earth or the power of the Heavens." A core with more than 12 blocks over it (or anywhere in Albion) is a Workshop of the Earth: Od regenerates a further +0.5 and intruders pay +0.25 prana at −0.1 Mystery. A core at y 150 or more under open sky is a Workshop of the Heavens: +0.2 ambient Mana, and its owner's Astromancy ×1.25. The kind is shown on claiming and in the status.
+
+### Theft
+
+"It is possible for a magus to steal other's Workshop." Sneak-use another's core while its owner is away (offline or outside), circuits open, with none of the owner's Bounded Fields left inside: the seizure rite runs 60 seconds within 4 blocks of the core at 2 prana a second, and the core is yours, its age kept and its guests turned out. The owner is warned when it begins, unless a historical Workshop's walls cut the warning off, and learns of the loss when next they come by.
+
+### Fortified and wilderness Workshops
+
+Kayneth's Workshop was "protected by twenty-four layers of bounded barriers, a countless amount of summoned monsters, various traps". Each of the owner's powered Bounded Fields inside is a layer: intruders pay +0.05 prana and lose 0.01 Mystery per layer, up to 24. Familiars told to stay inside and the owner's raised dead attack uninvited intruders. "The technique of using a large area in the wilderness as a Magical Workshop is an old tradition in Europe": on open, wild ground the owner sneak-uses their own core to spread it 48 blocks out and 24 up and down, with every bonus, both ways, at half strength.
+
+### The canon Workshops
+
+Four places from the wiki's list generate in the Overworld (and with `/place structure`), each an unowned core already historical, claimable by the first magus to find it:
+- **Tohsaka residence** (`tohsaka_residence`): the two-story Western mansion, Tokiomi's workshop in the basement round the Summoning Circle, four Jewel Barriers (repelling) at the garden's corners.
+- **Garan no Dou** (`garan_no_dou`): Touko Aozaki's half-built office building, two Runestones (hiding, repelling) on its ruined first floor.
+- **Twin Towers of Iselma** (`twin_towers_of_iselma`): the Sun and Moon towers.
+- **Adra Castle** (`adra_castle`): Michael's round hall above, a Ritual Circle (hiding) at the top of the hidden stair down to the core, underground.
+
+### The tour
+
+No new items, blocks or effects, so no new icons. The screenshot tour's `workshops` section shows a magus intruding in another's Workshop, a historical core's status, a Workshop of the Earth and one of the Heavens, and Tokiomi's basement; the four places also have `60_terrain_*` and `61_variant_*` shots.
+
+Gap-fills: every number (the intruder toll, tiers and their days, Earth and Heavens bonuses, layers, the rite's length, reach and cost, the wilderness size and thinning); invitations for ordinary magi (canon names them for a Dead Apostle's lair); that only players count as intruders; the Workshop passing with the Crest; which means of communication count, and the owner and guests being exempt; how deep or high a core must be; the theft rite and its conditions; a layer being any powered field; guards being familiars and raised dead; the places' layouts, fields and core spots past what the wiki describes. Left out: see the ROADMAP.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

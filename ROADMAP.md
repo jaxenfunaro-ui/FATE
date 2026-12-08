@@ -2,6 +2,19 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## Done: Magical Workshops (2026-12-08)
+
+Approved on 2026-12-06 (8 steps); see the README's "Magical Workshops" section.
+- **Step 1, intruders and invitations: done.** Another's Workshop weighs on an intruder's prana and Mystery; `/magus workshop invite|uninvite`.
+- **Step 2, age and inheritance: done.** Four tiers up to historical; the Workshop passes with the Magic Crest.
+- **Step 3, communication cut off: done.** Familiar senses, field alarms and Goblin Nest stop at a historical Workshop's walls.
+- **Step 4, Earth or Heavens: done.** Underground or high under open sky, each with its own bonuses.
+- **Step 5, theft: done.** The seizure rite at an absent owner's core.
+- **Step 6, fortified and wilderness Workshops: done.** Bounded Fields as layers, familiars and raised dead as guards, the wide wilderness Workshop.
+- **Step 7, canon places: done.** The Tohsaka residence, Garan no Dou, the Twin Towers of Iselma and Adra Castle, pre-aged and claimable.
+- **Step 8, assets and docs: done.** No new art needed; the tour's `workshops` section, this entry and the README.
+- Left out: Territory Creation (Caster skill, Grail War), Kayneth's Hyatt hotel floor, Ryuudou Temple, the Emiya shed, Einzbern Castle (with the Grail War), Chaldea and Snowfield, Albion's other Workshops.
+
 ## Done: Witchcraft (2026-12-06)
 
 Approved on 2026-12-06 (6 steps); see the README's "Witchcraft" section.
@@ -185,7 +198,6 @@ The plan (approved 2026-12-06, 17 steps): Command Spells; the Servant framework;
   - **Codrington's Black Dogs** (Case Files): artificial fairies made from the essence of the dead in a workshop built round Fairy Eyes; belongs with the Mystic Eyes leftovers.
 - **Spiritual Evocation** crafts (the Department exists with none).
 - **Healing magecraft** beyond Jewel Healing.
-- **Witchcraft, potions, herbs** (Botany has no crafts).
 - **Astromancy, Kabbalah, Shamanism, Black Magic, Flash Air, Tuning**.
 - **Prana transfer between magi** (contracts, blood).
 - **More Reality Marbles** than Unlimited Blade Works.

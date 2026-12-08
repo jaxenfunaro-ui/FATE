@@ -1352,6 +1352,96 @@ public final class ScreenshotTour {
             cmd("setblock 1700 -60 -9 minecraft:air");
         }));
 
+        // ---- Magical Workshops: an intruder weakened, a historical core, Earth and Heavens, Tokiomi's basement ----
+        section("workshops");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("forceload add 1880 -30 2010 50");
+            cmd("tp @p 1900.5 -60 -4 180 20");
+        }));
+        s.add(new Step(60, () -> {   // another magus's Workshop, its Jewel Barriers repelling: the land and air turn on the player
+            cmd("kill @e[type=!minecraft:player,distance=..60]");
+            cmd("clear @p");
+            cmd("time set day");
+            cmd("weather clear");
+            cmd("setblock 1900 -60 -12 fatemagecraft:workshop_core");
+            cmd("setblock 1896 -60 -10 fatemagecraft:jewel_barrier[mode=repel]");
+            cmd("setblock 1904 -60 -10 fatemagecraft:jewel_barrier[mode=repel]");
+        }));
+        s.add(new Step(10, () -> onServer(sp -> {
+            if (!(sp.level().getBlockEntity(new net.minecraft.core.BlockPos(1900, -60, -12)) instanceof com.fatemagecraft.field.WorkshopBlockEntity w)) return;
+            // gap-fill: a stand-in owner who is never online, so the Workshop stays active against the player
+            w.claim(net.neoforged.neoforge.common.util.FakePlayerFactory.get(sp.level(),
+                    new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("tour-workshop-owner".getBytes()), "Kayneth")));
+            com.fatemagecraft.registry.ModAttachments.get(sp).setCircuitsActive(true);
+            com.fatemagecraft.field.WorkshopService.refresh(sp);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        })));
+        s.add(shot(20, "66_workshops_intruder"));
+        s.add(new Step(10, () -> onServer(sp -> {   // the player's own, thirty days old: historical
+            if (!(sp.level().getBlockEntity(new net.minecraft.core.BlockPos(1900, -60, -12)) instanceof com.fatemagecraft.field.WorkshopBlockEntity w)) return;
+            w.abandon();
+            com.fatemagecraft.field.WorkshopService.claim(sp, w);
+            w.setAge(com.fatemagecraft.field.places.PlacePiece.HISTORICAL);
+            com.fatemagecraft.field.WorkshopService.status(sp, w);
+        })));
+        s.add(shot(20, "66_workshops_historical"));
+        s.add(new Step(10, () -> {   // dug in under a dozen blocks of stone: a Workshop of the Earth
+            cmd("setblock 1896 -60 -10 air");
+            cmd("setblock 1904 -60 -10 air");
+            cmd("fill 1890 -60 -22 1910 -45 -2 minecraft:stone replace air");
+            cmd("fill 1892 -60 -20 1908 -57 -4 air replace minecraft:stone");
+            cmd("setblock 1900 -60 -12 fatemagecraft:workshop_core");   // kept by the fills above (not stone)
+            for (int x : new int[]{1894, 1900, 1906}) cmd("setblock " + x + " -57 -12 minecraft:lantern[hanging=true]");
+            cmd("setblock 1900 -60 -18 fatemagecraft:ritual_circle[mode=conceal]");
+            cmd("tp @p 1900.5 -60 -5 180 15");
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }));
+        s.add(new Step(10, () -> onServer(sp -> {
+            if (!(sp.level().getBlockEntity(new net.minecraft.core.BlockPos(1900, -60, -12)) instanceof com.fatemagecraft.field.WorkshopBlockEntity w)) return;
+            com.fatemagecraft.field.WorkshopService.claim(sp, w);   // the status line is too long to show the kind: say it alone
+            sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.fatemagecraft.workshop_claimed_"
+                    + w.kind().name().toLowerCase(java.util.Locale.ROOT)).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+        })));
+        s.add(shot(20, "66_workshops_earth"));
+        s.add(new Step(10, () -> {   // high under open sky: a Workshop of the Heavens
+            cmd("fill 1895 159 -17 1905 159 -7 minecraft:smooth_stone");
+            cmd("setblock 1900 160 -12 fatemagecraft:workshop_core");
+            cmd("setblock 1897 160 -9 fatemagecraft:bounded_field_stone[mode=alarm]");
+            cmd("setblock 1903 160 -9 fatemagecraft:bounded_field_stone[mode=alarm]");
+            cmd("tp @p 1900.5 160 -7.5 180 35");
+        }));
+        s.add(new Step(10, () -> onServer(sp -> {
+            if (!(sp.level().getBlockEntity(new net.minecraft.core.BlockPos(1900, 160, -12)) instanceof com.fatemagecraft.field.WorkshopBlockEntity w)) return;
+            com.fatemagecraft.field.WorkshopService.claim(sp, w);   // the status line is too long to show the kind: say it alone
+            sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.fatemagecraft.workshop_claimed_"
+                    + w.kind().name().toLowerCase(java.util.Locale.ROOT)).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        })));
+        s.add(shot(20, "66_workshops_heavens"));
+        s.add(new Step(2, () -> {   // tidy up, then the Tohsaka residence on raised ground (the flat world is too shallow for its cellar)
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("fill 1895 159 -17 1905 160 -7 air");
+            cmd("fill 1890 -60 -22 1910 -45 -2 air");
+            cmd("tp @p 1985 -36 -16");
+        }));
+        s.add(new Step(40, () -> {
+            for (int y = -60; y <= -50; y += 5)   // in slabs: one fill may set at most 32768 blocks
+                cmd("fill 1940 " + y + " -20 2000 " + Math.min(y + 4, -50) + " 40 minecraft:stone");
+            cmd("fill 1940 -49 -20 2000 -49 40 minecraft:grass_block");
+            cmd("place structure fatemagecraft:tohsaka_residence 1960 -48 0");
+            cmd("effect give @p minecraft:night_vision 60 0 true");
+        }));
+        s.add(new Step(20, () -> onServer(ScreenshotTour::viewTohsakaBasement)));
+        s.add(shot(40, "66_workshops_tohsaka_basement"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            com.fatemagecraft.registry.ModAttachments.get(sp).setWorkshop(null);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            cmd("effect clear @p");
+            cmd("forceload remove 1880 -30 2010 50");
+        })));
+
         // ---- the Holy Grail War: Command Spells on the back of the hand ----
         section("grail");
         s.add(new Step(2, () -> {
@@ -2114,6 +2204,25 @@ public final class ScreenshotTour {
         if (top == null || n == 0) return;
         var eye = net.minecraft.world.phys.Vec3.atCenterOf(top).add(0, -1.5, 0);
         var d = new net.minecraft.world.phys.Vec3(px / n + 0.5, py + 1, pz / n + 0.5).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
+    }
+
+    /** From beside the Workshop Core in Tokiomi's cellar, looking at the Summoning Circle on its floor. */
+    private static void viewTohsakaBasement(net.minecraft.server.level.ServerPlayer sp) {
+        var level = sp.level();
+        net.minecraft.core.BlockPos core = null, circle = null;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(1950, -60, -10, 1995, -45, 35)) {
+            var st = level.getBlockState(p);
+            if (st.is(com.fatemagecraft.registry.ModBlocks.WORKSHOP_CORE.get())) core = p.immutable();
+            else if (st.is(com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get())) circle = p.immutable();
+        }
+        if (core == null || circle == null) return;
+        var eye = net.minecraft.world.phys.Vec3.atCenterOf(core).add(0, 1.6, 0);
+        var d = net.minecraft.world.phys.Vec3.atBottomCenterOf(circle).subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
