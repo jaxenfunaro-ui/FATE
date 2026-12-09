@@ -13,6 +13,8 @@ public record CommandSpellPayload(int order) implements CustomPacketPayload {
     public static final int TOGGLE_FORM = -1;
     /** Not a Command Spell: release the Servant's Noble Phantasm (the Master pays its magical energy). */
     public static final int RELEASE_NP = -2;
+    /** Not a Command Spell: release the Servant's second Noble Phantasm (Artoria's Avalon). */
+    public static final int RELEASE_SECOND = -3;
     public static final Type<CommandSpellPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "command_spell"));
     public static final StreamCodec<ByteBuf, CommandSpellPayload> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(CommandSpellPayload::new, CommandSpellPayload::order);
 

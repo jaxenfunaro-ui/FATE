@@ -25,7 +25,7 @@ import java.util.Optional;
  *   <li>Using Magic is a crime against humanity and the planet, so the Counter Force strikes back:
  *       it hurled lightning at Aoko the first time she used the Fifth. She lived through it.</li>
  *   <li>A Magic does not die with its Magician: it passes to an heir (Aoko inherited the Fifth).</li>
- *   <li>Avalon blocks all five Magics: a body with Avalon sealed in it cannot be touched by one.</li>
+ *   <li>Avalon blocks all five Magics: a body with Avalon sealed in it, or released round it, cannot be touched by one.</li>
  * </ul>
  * Gap-fills: one Magician to a Magic and one Magic to a Magician; the lightning's damage (it leaves
  * at least 1 health, since Aoko survived); a Magic with no heir going back to the Root, to be reached
@@ -108,7 +108,7 @@ public final class MagicService {
         Magicians all = magicians(s);
         Optional<Magicians.Magician> who = all.of(m).filter(w -> w.holder().equals(p.getUUID()));
         if (who.isEmpty()) return false;
-        if (target != null && Avalon.sealed(target)) {
+        if (target != null && Avalon.shields(target)) {
             MagicFx.shockwave(p.level(), target.position().add(0, 1, 0), 1.5f, 0xF2D675);
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.magic_avalon").withStyle(ChatFormatting.GOLD));
             return false;

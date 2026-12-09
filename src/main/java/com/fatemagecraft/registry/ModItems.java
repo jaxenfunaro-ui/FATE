@@ -96,6 +96,8 @@ public final class ModItems {
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.EXCALIBUR_MORGAN));
     public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_VERG_AVESTA = ITEMS.registerItem("borrowed_verg_avesta",
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.VERG_AVESTA));
+    public static final DeferredItem<com.fatemagecraft.grail.BorrowedPhantasmItem> BORROWED_AVALON = ITEMS.registerItem("borrowed_avalon",
+            p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.AVALON));
     /** The Avesta, the Einzbern's catalyst for Angra Mainyu in the Third War (wiki: "Summoning Catalyst: Avesta"). */
     public static final DeferredItem<Item> AVESTA = ITEMS.registerSimpleItem("avesta", p -> p.stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",

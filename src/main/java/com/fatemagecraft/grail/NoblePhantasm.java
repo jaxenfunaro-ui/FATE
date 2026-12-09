@@ -73,6 +73,10 @@ import java.util.function.Predicate;
  *       directly returns the wounds one has received to the opponent", which works only if he lives through them.
  *       Always at work on the Servant ({@link ServantEntity}): each wound he survives goes back to who dealt it.
  *       Released, the wounds he bears are returned at once to the foe before him.</li>
+ *   <li><b>Avalon: The Everdistant Utopia</b> (Artoria): EX, Barrier, range 0, one person. Excalibur's sheath
+ *       scattered into countless pieces round her: "a perfect defence", no physical interference reaches her,
+ *       not even the five True Magics ({@link com.fatemagecraft.emiya.Avalon#raise}). She has it only when its
+ *       holder gives it back, so here her Master must have it sealed inside them (step 16).</li>
  * </ul>
  * Gap-fills (step 14): Excalibur Morgan's numbers as Excalibur's; Verg Avesta returning every wound he lives
  * through (canon: it "won't be activated unless he ... receive[s] a wound that barely doesn't kill him") as harm
@@ -116,7 +120,8 @@ public enum NoblePhantasm {
     TSUBAME_GAESHI(ServantKind.SASAKI_KOJIROU, 0f, 0xA8C8FF),   // pure technique: the Master pays nothing
     GOD_HAND(ServantKind.HERACLES, 0f, 0xD8A84A),   // always at work: nothing to release
     EXCALIBUR_MORGAN(ServantKind.ARTORIA_ALTER, 120f, 0x1A0A10),   // the blackened sword: a black torrent, red at its heart
-    VERG_AVESTA(ServantKind.ANGRA_MAINYU, 20f, 0x8A1010);
+    VERG_AVESTA(ServantKind.ANGRA_MAINYU, 20f, 0x8A1010),
+    AVALON(ServantKind.ARTORIA, 80f, 0xF2D675);   // gap-fill: its cost
 
     public static final double EXCALIBUR_RANGE = 64;
     public static final float EXCALIBUR_DAMAGE = 60f;
@@ -166,6 +171,14 @@ public enum NoblePhantasm {
             case ANGRA_MAINYU -> VERG_AVESTA;
             default -> null;
         };
+    }
+
+    /**
+     * The second Noble Phantasm a Servant releases at its Master's order (the orders screen's second button), or
+     * null if it has none here.
+     */
+    public static NoblePhantasm secondary(ServantKind kind) {
+        return kind == ServantKind.ARTORIA ? AVALON : null;
     }
 
     /** Whether a borrowed one is spent by its release (the great ones are; a sword's own trick is not). */
@@ -449,6 +462,7 @@ public enum NoblePhantasm {
                         : level.damageSources().mobAttack(user), TSUBAME_GAESHI_CUT * cuts);
                 MagicFx.sparks(level, at, 16, 0.3, 0.3, 0.3, 0xFFFFFF);
             }
+            case AVALON -> com.fatemagecraft.emiya.Avalon.raise(user, com.fatemagecraft.emiya.Avalon.BARRIER_TICKS);
             case VERG_AVESTA -> {   // "a primitive curse that directly returns the wounds one has received to the opponent"
                 Vec3 eye = user.getEyePosition();
                 LivingEntity t = user instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null && m.getTarget().isAlive()

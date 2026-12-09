@@ -72,7 +72,10 @@ public final class SpiritualEvocation {
                 new Rite(NoblePhantasm.VERG_AVESTA, Map.of(Items.PAPER, 4, Items.INK_SAC, 2, Items.BONE, 1), 60f, 120),
                 // Excalibur Morgan: Excalibur's own rite, blackened; Avalon still the catalyst (it is Artoria's), with
                 // the Grail's curse in the wither rose and coal for the black
-                new Rite(NoblePhantasm.EXCALIBUR_MORGAN, Map.of(Items.DIAMOND, 4, Items.WITHER_ROSE, 1, Items.COAL, 4), 150f, 60));
+                new Rite(NoblePhantasm.EXCALIBUR_MORGAN, Map.of(Items.DIAMOND, 4, Items.WITHER_ROSE, 1, Items.COAL, 4), 150f, 60),
+                // Avalon, released: the sheath's gold and blue, and the fairies' own glimmer that made it (step 16);
+                // the catalyst is Avalon itself, kept, and the borrowed Utopia stands once round the magus
+                new Rite(NoblePhantasm.AVALON, Map.of(Items.GOLD_INGOT, 4, Items.LAPIS_LAZULI, 4, Items.GLOW_BERRIES, 2), 180f, 60));
     }
 
     /** The hero whose catalyst draws {@code np}: Saber Alter's is Artoria's (Avalon), there being none of her own. */
@@ -130,6 +133,7 @@ public final class SpiritualEvocation {
             case GOD_HAND -> ModItems.BORROWED_GOD_HAND.get();
             case EXCALIBUR_MORGAN -> ModItems.BORROWED_EXCALIBUR_MORGAN.get();
             case VERG_AVESTA -> ModItems.BORROWED_VERG_AVESTA.get();
+            case AVALON -> ModItems.BORROWED_AVALON.get();
             default -> ModItems.BORROWED_INVISIBLE_AIR.get();
         });
         borrowed.set(ModDataComponents.BORROWED_UNTIL.get(), level.getGameTime() + rite.seconds() * 20L);

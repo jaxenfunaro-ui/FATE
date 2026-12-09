@@ -51,6 +51,7 @@ public final class GrailGameTests {
         TESTS.register("grail_war_event", () -> TestArena.arena(GrailGameTests::warEvent));
         TESTS.register("grail_taint", () -> TestArena.arena(GrailGameTests::taint));
         TESTS.register("grail_twisted_prize", () -> TestArena.arena(GrailGameTests::twistedPrize));
+        TESTS.register("grail_avalon", () -> TestArena.arena(GrailGameTests::avalon));
     }
 
     public static void register(IEventBus modBus) {
@@ -1071,6 +1072,56 @@ public final class GrailGameTests {
         overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
         overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
         overworld.setData(ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+        h.succeed();
+    }
+
+    /** Avalon with its owner: fast free healing near Artoria, her release of it as a barrier, and its Partial Access rite. */
+    private static void avalon(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer shirou = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        Servants.contract(shirou, ServantKind.ARTORIA);
+        ServantEntity saber = Servants.body(shirou);
+        h.assertFalse(Servants.releaseSecond(shirou), "she holds Avalon only when its holder gives it back");
+        com.fatemagecraft.emiya.Avalon.seal(shirou);
+        h.assertTrue(com.fatemagecraft.emiya.Avalon.kingNear(shirou), "its owner is his Servant, and near");
+        MagusData d = ModAttachments.get(shirou);
+        d.setOd(d.odMax());
+        float od = d.od();
+        shirou.setHealth(4f);
+        shirou.tickCount = 20;
+        com.fatemagecraft.emiya.Avalon.Events.onTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(shirou));
+        h.assertTrue(shirou.getHealth() >= 4f + com.fatemagecraft.emiya.Avalon.KING_HEAL - 0.01f && d.od() == od, "healed fast, on the king's energy, not his Od");
+
+        float before = d.od() + d.mana();
+        h.assertTrue(Servants.releaseSecond(shirou), "Avalon: the Everdistant Utopia");
+        h.assertTrue(Math.abs(before - d.od() - d.mana() - com.fatemagecraft.grail.NoblePhantasm.AVALON.cost) < 0.01f, "the Master pays");
+        h.assertTrue(com.fatemagecraft.emiya.Avalon.barrier(saber) && com.fatemagecraft.emiya.Avalon.shields(saber), "the barrier stands round her, the Magics turned away");
+        LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 4));
+        float hp = saber.getHealth();
+        saber.hurtServer(level, level.damageSources().mobAttack(golem), 30f);
+        h.assertTrue(saber.getHealth() == hp, "no harm reaches her");
+
+        // a magus borrows it by Partial Access, Avalon itself the catalyst
+        BlockPos at = new BlockPos(6, 1, 8);
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get());
+        BlockPos[] spots = {new BlockPos(8, 1, 8), new BlockPos(4, 1, 8), new BlockPos(6, 1, 10), new BlockPos(6, 1, 6)};
+        net.minecraft.world.item.ItemStack[] laid = {new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.AVALON.get()),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 4), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LAPIS_LAZULI, 4),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLOW_BERRIES, 2)};
+        for (int i = 0; i < spots.length; i++) {
+            h.setBlock(spots[i], com.fatemagecraft.registry.ModBlocks.RITUAL_PEDESTAL.get());
+            ((com.fatemagecraft.eye.RitualPedestalBlockEntity) level.getBlockEntity(h.absolutePos(spots[i]))).setItem(laid[i]);
+        }
+        ServerPlayer magus = MysticCodeGameTests.magus(h, 6.5, 12.5);
+        var md = ModAttachments.get(magus);
+        md.setOd(md.odMax());
+        h.assertTrue(com.fatemagecraft.grail.SpiritualEvocation.perform(magus, h.absolutePos(at), 0f).equals(java.util.Optional.of(com.fatemagecraft.grail.NoblePhantasm.AVALON)), "Partial Access: Avalon");
+        net.minecraft.world.item.ItemStack borrowed = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : magus.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BORROWED_AVALON.get())) borrowed = it;
+        magus.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, borrowed.copy());
+        borrowed.setCount(0);
+        magus.getMainHandItem().use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(com.fatemagecraft.emiya.Avalon.barrier(magus) && magus.getMainHandItem().isEmpty(), "released round the magus once, and spent");
         h.succeed();
     }
 }

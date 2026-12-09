@@ -39,10 +39,22 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
  *       at once (Regeneration II), the pain (Slowness, Weakness) stays.</li>
  *   <li>A killing blow is undone once while 40% of your Od remains, which it burns.</li>
  * </ul>
- * Gap-fills: canon Avalon runs on King Arthur's magical energy through a Servant contract; the
- * mod has no Holy Grail War, so here it burns its holder's Od instead (2 Od per health mended).
+ * Gap-fills: canon Avalon runs on King Arthur's magical energy through a Servant contract; without
+ * her it burns its holder's Od instead (2 Od per health mended).
  * Where it is found (very rarely, in Albion's bubbles, the tomb that leads down to the fairies)
- * is also a gap-fill. It blocks the five Magics (see MagicService). Left out: the Noble Phantasm, the summoning catalyst.
+ * is also a gap-fill. It blocks the five Magics (see MagicService); it is Artoria's summoning catalyst
+ * ({@code grail.Summoning}).
+ * <p><b>With its owner</b> (Holy Grail War step 16; wiki "Avalon": "as long as the sheath's original owner,
+ * King Arthur, is close by, it will provide its holder with eternal youth and the ability to heal near
+ * anything"; Kiritsugu and Shirou healed through Saber's magical energy): while Artoria is the holder's Servant,
+ * in spirit form or materialized within {@value #KING_RANGE} blocks, it heals {@value #KING_HEAL} health a
+ * second, mends the World's correction and undoes a killing blow, all without Od.
+ * <p><b>Released by Artoria</b> ({@link #raise}; wiki: "Avalon: The Everdistant Utopia", EX, Barrier, range 0,
+ * one person): the sheath scattered into countless pieces round its bearer cuts them off from the world; "no
+ * physical interference" reaches them, "even the five True Magics". While it stands, every harm to its bearer is
+ * turned away and no Magic touches them. Gap-fills: the release lasting {@value #BARRIER_TICKS} ticks, harm
+ * past invulnerability (the void, {@code /kill}) still landing, Saber Alter not healing through it (canon says
+ * nothing of the blackened king and the sheath), the healing's rate and reach.
  */
 public final class Avalon extends Item {
     private static final String KEY = "fatemagecraft:avalon";
@@ -52,7 +64,40 @@ public final class Avalon extends Item {
 
     public Avalon(Properties p) { super(p); }
 
+    public static final double KING_RANGE = 32;
+    public static final float KING_HEAL = 4f;
+    public static final int BARRIER_TICKS = 200;
+    private static final String BARRIER = "fatemagecraft:avalon_barrier";
+
     public static boolean sealed(LivingEntity e) { return e.getPersistentData().getBooleanOr(KEY, false); }
+
+    /** Whether its rightful owner, Artoria, is the holder's Servant and with them. */
+    public static boolean kingNear(LivingEntity e) {
+        if (!(e instanceof ServerPlayer p) || !sealed(p)) return false;
+        var b = com.fatemagecraft.grail.Servants.bond(p);
+        if (b.kind().orElse(null) != com.fatemagecraft.grail.ServantKind.ARTORIA) return false;
+        var s = com.fatemagecraft.grail.Servants.body(p);
+        return s == null ? b.spirit() : s.distanceTo(p) <= KING_RANGE;
+    }
+
+    /** The Everdistant Utopia raised round {@code e} for {@code ticks}. */
+    public static void raise(LivingEntity e, int ticks) {
+        e.getPersistentData().putLong(BARRIER, e.level().getGameTime() + ticks);
+        if (!(e.level() instanceof ServerLevel l)) return;
+        var c = e.getBoundingBox().getCenter();
+        MagicFx.shards(l, c, 60, 1.2, COLOR);      // the sheath scattered into countless pieces
+        MagicFx.glyphs(l, c, 30, 1.4, 0x6A8AE0);   // the blue of the scabbard's fairy script
+        MagicFx.shockwave(l, e.position().add(0, 0.1, 0), 3f, COLOR);
+        l.playSound(null, e, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5f, 1.6f);
+    }
+
+    /** Whether the Everdistant Utopia stands round {@code e}. */
+    public static boolean barrier(LivingEntity e) {
+        return e.level().getGameTime() < e.getPersistentData().getLongOr(BARRIER, 0L);
+    }
+
+    /** Whether Avalon shields {@code e} from the five Magics: sealed in them, or released round them. */
+    public static boolean shields(LivingEntity e) { return sealed(e) || barrier(e); }
 
     /** Seals Avalon in the body; false if one is already there. Public for tests. */
     public static boolean seal(ServerPlayer p) {
@@ -81,6 +126,7 @@ public final class Avalon extends Item {
         if (!(e instanceof ServerPlayer p)) return damage;
         MagusData d = ModAttachments.get(p);
         float lethal = Math.max(0, damage - (e.getHealth() - 1));
+        if (kingNear(p)) return damage - lethal;   // the king's own energy mends it
         float affordable = d.od() / OD_PER_HEALTH;
         float mended = Math.min(lethal, affordable);
         d.setOd(d.od() - mended * OD_PER_HEALTH);
@@ -99,11 +145,12 @@ public final class Avalon extends Item {
             if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer p) || !sealed(p)) return;
             if (event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) { drop(p); return; }
             MagusData d = ModAttachments.get(p);
-            float cost = d.odMax() * REVIVE_OD_SHARE / 10f;
+            boolean king = kingNear(p);
+            float cost = king ? 0 : d.odMax() * REVIVE_OD_SHARE / 10f;
             if (d.od() >= cost) {
                 d.setOd(d.od() - cost);
                 event.setCanceled(true);
-                p.setHealth(p.getMaxHealth() * 0.5f);
+                p.setHealth(p.getMaxHealth() * (king ? 1f : 0.5f));
                 p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 2, false, false, true));
                 MagicFx.shockwave(p.level(), p.position().add(0, 0.1, 0), 2.5f, COLOR);
                 p.level().playSound(null, p, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
@@ -111,6 +158,24 @@ public final class Avalon extends Item {
                 return;
             }
             drop(p);
+        }
+
+        /** With its owner near, it heals its holder fast and whole. */
+        @SubscribeEvent
+        public static void onTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+            if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
+            if (p.getHealth() >= p.getMaxHealth() || !kingNear(p)) return;
+            p.heal(KING_HEAL);
+            MagicFx.motes(p.level(), p.position().add(0, 1, 0), 8, 0.4, 0.03, COLOR);
+        }
+
+        /** The Everdistant Utopia: no harm reaches its bearer. */
+        @SubscribeEvent
+        public static void onIncoming(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+            LivingEntity e = event.getEntity();
+            if (!barrier(e) || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+            event.setCanceled(true);
+            if (e.level() instanceof ServerLevel l) MagicFx.sparks(l, e.getBoundingBox().getCenter(), 10, 0.5, 0.5, 0.5, COLOR);
         }
 
         private static void drop(ServerPlayer p) {

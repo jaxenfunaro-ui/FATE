@@ -201,6 +201,27 @@ public final class Servants {
         if (e == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_none").withStyle(ChatFormatting.GRAY)); return false; }
         NoblePhantasm np = NoblePhantasm.primary(e.kind());
         if (np == null) { p.sendOverlayMessage(Component.translatable(e.kind() == ServantKind.HERACLES ? "message.fatemagecraft.np_god_hand" : "message.fatemagecraft.np_unknown").withStyle(ChatFormatting.GRAY)); return false; }
+        return release(p, e, np);
+    }
+
+    /**
+     * The Master orders the Servant's second Noble Phantasm ({@link NoblePhantasm#secondary}): Artoria's Avalon,
+     * which she holds only when its holder gives it back (canon: Shirou returns it to her), so her Master must have
+     * it sealed inside them; it stays there after [gap-fill]. Public for tests.
+     */
+    public static boolean releaseSecond(ServerPlayer p) {
+        ServantEntity e = body(p);
+        if (e == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_none").withStyle(ChatFormatting.GRAY)); return false; }
+        NoblePhantasm np = NoblePhantasm.secondary(e.kind());
+        if (np == null) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_unknown").withStyle(ChatFormatting.GRAY)); return false; }
+        if (np == NoblePhantasm.AVALON && !com.fatemagecraft.emiya.Avalon.sealed(p)) {
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_avalon_sheath").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        return release(p, e, np);
+    }
+
+    private static boolean release(ServerPlayer p, ServantEntity e, NoblePhantasm np) {
         if (e.level().getGameTime() < e.npReady) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_recovering").withStyle(ChatFormatting.GRAY)); return false; }
         if (!pay(p, np.cost)) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_energy").withStyle(ChatFormatting.RED)); return false; }
         net.minecraft.world.entity.LivingEntity foe = e.getTarget();

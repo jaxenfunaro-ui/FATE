@@ -2024,6 +2024,25 @@ public final class ScreenshotTour {
                 o.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), true, o.getServer());
                 com.fatemagecraft.grail.CommandSpells.lose(sp);
             });
+        s.add(new Step(10, () -> {   // step 16: Artoria releases Avalon, the Everdistant Utopia, its holder her Master
+            cmd("tp @p 1700.5 -59 -9.5 0 10");
+            onServer(sp -> {
+                sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+                com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.ARTORIA);
+                var e = com.fatemagecraft.grail.Servants.body(sp);
+                if (e != null) { e.snapTo(1700.5, -60, -4.5, 180, 0); e.setNoAi(true); }
+                com.fatemagecraft.emiya.Avalon.seal(sp);
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                d.setOd(d.odMax());
+                com.fatemagecraft.grail.Servants.releaseSecond(sp);
+            });
+        }));
+        s.add(shot(3, "63_avalon_utopia"));
+        s.add(new Step(2, () -> onServer(sp -> {
+            sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), e -> e.distanceToSqr(sp) < 400).forEach(e -> e.discard());
+            sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+            sp.getPersistentData().remove("fatemagecraft:avalon");
+        })));
         }));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
