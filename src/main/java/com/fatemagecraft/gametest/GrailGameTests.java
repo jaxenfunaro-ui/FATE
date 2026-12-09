@@ -1285,6 +1285,11 @@ public final class GrailGameTests {
         h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.centreFor(called, k -> null).equals(called), "neither: where it was called");
         BlockPos here = h.absolutePos(BlockPos.ZERO);
         h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.centreFor(h.getLevel(), here).equals(here), "the real search, nothing generated: where it was called");
+        // step 17: where the War puts the canon Masters who have a home
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.homeOf(com.fatemagecraft.grail.MasterProfile.ILLYA) == com.fatemagecraft.grail.HolyGrailWar.EINZBERN
+                && com.fatemagecraft.grail.HolyGrailWar.homeOf(com.fatemagecraft.grail.MasterProfile.KUZUKI) == com.fatemagecraft.grail.HolyGrailWar.RYUUDOU
+                && com.fatemagecraft.grail.HolyGrailWar.homeOf(com.fatemagecraft.grail.MasterProfile.RIN) == null, "Illya lives in Einzbern Castle, Kuzuki at Ryuudou Temple, Rin nowhere of these");
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.home(h.getLevel(), com.fatemagecraft.grail.MasterProfile.ILLYA, here) == null, "no castle generated: Illya is placed round the region like the rest");
         h.succeed();
     }
 }

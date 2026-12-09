@@ -61,6 +61,8 @@ public class EinzbernCastlePiece extends PlacePiece {
         court(l, bb);
         for (int x : new int[]{WX0 + 4, EX0 + 5}) tower(l, bb, x, FZ - 1);
         roofs(l, bb);
+        for (int x : new int[]{WX0 + 1, EX1 - 1}) tower(l, bb, x, BZ1 - 1);   // the back corners, after the roofs they rise through
+        for (int x = WX0 + 6; x <= EX1 - 6; x += 6) box(l, bb, x, 1, BZ1 + 1, x, ROOF, BZ1 + 1, b(Blocks.POLISHED_DEEPSLATE));   // buttresses on the back
     }
 
     /** One wing: three floors of pale stone over a dark base, tall windows, floors of dark oak. */
@@ -70,6 +72,7 @@ public class EinzbernCastlePiece extends PlacePiece {
         box(l, bb, x0 + 1, 1, z0 + 1, x1 - 1, ROOF, z1 - 1, b(Blocks.AIR));
         walls(l, bb, x0, 1, z0, x1, ROOF, z1, wall);
         walls(l, bb, x0, 1, z0, x1, 1, z1, base);
+        for (int f = 1; f <= FLOORS; f++) walls(l, bb, x0, f * FLOOR, z0, x1, f * FLOOR, z1, base);   // a dark string course at each floor, the cornice on top
         for (int f = 0; f <= FLOORS; f++) box(l, bb, x0 + 1, f * FLOOR, z0 + 1, x1 - 1, f * FLOOR, z1 - 1, f == FLOORS ? wall : floor);
         for (int f = 0; f < FLOORS; f++) {
             int y = f * FLOOR + 2;

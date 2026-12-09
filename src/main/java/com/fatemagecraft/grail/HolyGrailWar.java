@@ -191,12 +191,17 @@ public final class HolyGrailWar {
         return hit == null ? null : hit.getFirst();
     }
 
+    /** The place a canon Master lives in, or null: Illya's Einzbern Castle, Kuzuki's Ryuudou Temple. */
+    public static ResourceKey<Structure> homeOf(MasterProfile profile) {
+        return profile == MasterProfile.ILLYA ? EINZBERN : profile == MasterProfile.KUZUKI ? RYUUDOU : null;
+    }
+
     /**
      * Where a canon Master lives, if their place stands near the War (step 16): Illya in Einzbern Castle, Kuzuki at
      * Ryuudou Temple (canon: he "was living amongst the monks", and Caster made it her Workshop). Null otherwise.
      */
-    static BlockPos home(ServerLevel level, MasterProfile profile, BlockPos centre) {
-        ResourceKey<Structure> key = profile == MasterProfile.ILLYA ? EINZBERN : profile == MasterProfile.KUZUKI ? RYUUDOU : null;
+    public static BlockPos home(ServerLevel level, MasterProfile profile, BlockPos centre) {
+        ResourceKey<Structure> key = homeOf(profile);
         BlockPos at = key == null ? null : nearest(level, key, centre);
         if (at == null) return null;
         // on the place's Workshop Core (the castle's workshop, the temple's main hall) if its start can be read
@@ -407,6 +412,14 @@ public final class HolyGrailWar {
         MagicFx.stream(level, MagicFx.mote(GOLD), at.add(0.6, 0, 0), at.add(0.6, 40, 0), 3);
         MagicFx.stream(level, MagicFx.mote(GOLD), at.add(-0.6, 0, 0), at.add(-0.6, 40, 0), 3);
         MagicFx.motes(level, at.add(0, 3, 0), 200, 2.5, 0.15, GOLD);
+        MagicFx.shockwave(level, at.add(0, 0.2, 0), 24f, 0xFFFFFF);
+        for (int k = 0; k < 8; k++) {   // a colonnade of light round the pillar: the Cup of Heaven opening
+            double a = k * Math.PI / 4;
+            Vec3 foot = at.add(Math.cos(a) * 3.5, 0, Math.sin(a) * 3.5);
+            MagicFx.stream(level, MagicFx.mote(k % 2 == 0 ? 0xFFFFFF : GOLD), foot, foot.add(0, 30, 0), 5);
+        }
+        MagicFx.stream(level, MagicFx.mote(0xFFFFFF), at.add(0, 0, 0.4), at.add(0, 48, 0.4), 6);   // the pillar's white core
+        MagicFx.motes(level, at.add(0, 40, 0), 300, 6.0, 0.2, GOLD);   // the crown where the pillar spills over
         level.playSound(null, BlockPos.containing(at), SoundEvents.BEACON_POWER_SELECT, SoundSource.AMBIENT, 4f, 0.5f);
         level.playSound(null, BlockPos.containing(at), SoundEvents.END_PORTAL_SPAWN, SoundSource.AMBIENT, 2f, 1.2f);
     }

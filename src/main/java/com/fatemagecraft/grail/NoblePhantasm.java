@@ -229,7 +229,7 @@ public enum NoblePhantasm {
                 }
                 MagicFx.holyBeam(user, end, 40, color, 12f);   // a torrent of golden light, far broader than the Jeweled Sword's ribbon
                 MagicFx.shockwave(level, user.position().add(0, 0.2, 0), 5f, color);
-                for (int k = 1; k <= 8; k++) MagicFx.motes(level, eye.add(look.scale(EXCALIBUR_RANGE * k / 8)), 20, 1.2, 0.08, glow);
+                for (int k = 1; k <= 24; k++) MagicFx.motes(level, eye.add(look.scale(EXCALIBUR_RANGE * k / 24)), 16, 1.6, 0.1, glow);
                 if (this == EXCALIBUR_MORGAN) MagicFx.curse(level, user.position().add(0, 1, 0), 30, 0.8, 0.05);
                 level.playSound(null, user, SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 3f, 0.6f);
                 level.playSound(null, user, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 2f, 1.4f);

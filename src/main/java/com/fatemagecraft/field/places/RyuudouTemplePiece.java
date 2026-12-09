@@ -27,10 +27,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * except through the gate.
  */
 public class RyuudouTemplePiece extends PlacePiece {
-    public static final int WIDTH = 34, HEIGHT = 30, LENGTH = 48, SUMMIT = 9;
+    public static final int WIDTH = 34, HEIGHT = 30, LENGTH = 60, SUMMIT = 9;
     /** The summit terrace, and the cavern's centre and radii (local, y below the ground). */
-    private static final int SX0 = 3, SX1 = 29, SZ0 = 14, SZ1 = 45;
-    public static final int CX = 16, CY = -9, CZ = 31, RX = 12, RY = 8, RZ = 12, CAVE_FLOOR = -15;
+    private static final int SX0 = 3, SX1 = 29, SZ0 = 26, SZ1 = 57;
+    public static final int CX = 16, CY = -9, CZ = 43, RX = 12, RY = 8, RZ = 12, CAVE_FLOOR = -15;
     /** The Greater Grail's Summoning Circle at the heart of the cavern. */
     public static final BlockPos GRAIL = new BlockPos(CX, CAVE_FLOOR + 4, CZ);
 
@@ -44,7 +44,7 @@ public class RyuudouTemplePiece extends PlacePiece {
 
     @Override
     protected BlockPos coreAt() {
-        return new BlockPos(16, SUMMIT + 2, 31);
+        return new BlockPos(16, SUMMIT + 2, CZ);
     }
 
     /** A spot on the cavern floor looking at the Greater Grail, clear of the stair (for the tour). */
@@ -70,17 +70,22 @@ public class RyuudouTemplePiece extends PlacePiece {
         cavern(l, bb);
     }
 
-    /** Mount Enzou's summit: a terrace {@value #SUMMIT} up, its grassy flanks stepping down two at a time. */
+    /** Mount Enzou's summit: a terrace {@value #SUMMIT} up, its flanks stepping down two at a time, its front a long slope. */
     private void mountain(WorldGenLevel l, BoundingBox bb) {
         for (int x = 0; x < WIDTH; x++)
             for (int z = 0; z < LENGTH; z++) {
-                int dx = Math.max(0, Math.max(SX0 - x, x - SX1)), dz = Math.max(0, Math.max(SZ0 - z, z - SZ1));
-                int top = SUMMIT - 2 * Math.max(dx, dz);
+                int dx = Math.max(0, Math.max(SX0 - x, x - SX1)), dz = Math.max(0, z - SZ1);
+                int top = Math.min(front(z), SUMMIT - 2 * Math.max(dx, dz));
                 if (top <= 0) continue;
                 box(l, bb, x, 0, z, x, top - 2, z, b(Blocks.STONE));
                 placeBlock(l, b(Blocks.DIRT), x, top - 1, z, bb);
                 placeBlock(l, b(top < SUMMIT && worn(x, top, z, 4) ? Blocks.MOSSY_COBBLESTONE : Blocks.GRASS_BLOCK), x, top, z, bb);
             }
+    }
+
+    /** The mountain's height at {@code z} along its front: a long slope up to the landing before the gate. */
+    private static int front(int z) {
+        return z >= SZ0 - 3 ? SUMMIT : SUMMIT - (int) Math.ceil((SZ0 - 3 - z) * SUMMIT / (double) (SZ0 - 3));
     }
 
     /** The mountainside lake, at the back of the summit. */
@@ -93,19 +98,23 @@ public class RyuudouTemplePiece extends PlacePiece {
             }
     }
 
-    /** The long stone stairway up the mountain to the gate. */
+    /** The long stone stairway up the mountain's front to the gate, walled, lanterns along it. */
     private void stairway(WorldGenLevel l, BoundingBox bb) {
-        for (int k = 1; k <= SUMMIT; k++) {
-            int z = 2 + k;
+        for (int z = 0; z < SZ0; z++) {
+            int h = front(z), prev = z == 0 ? 0 : front(z - 1);
+            if (h <= 0) continue;
             for (int x = 14; x <= 18; x++) {
-                box(l, bb, x, 0, z, x, k - 1, z, b(Blocks.STONE_BRICKS));
-                placeBlock(l, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH), x, k, z, bb);
-                box(l, bb, x, k + 1, z, x, k + 4, z, b(Blocks.AIR));
+                box(l, bb, x, 0, z, x, h - 1, z, b(Blocks.STONE_BRICKS));
+                placeBlock(l, h > prev ? stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH) : b(Blocks.STONE_BRICKS), x, h, z, bb);
+                box(l, bb, x, h + 1, z, x, h + 4, z, b(Blocks.AIR));
             }
-            for (int x : new int[]{13, 19}) { box(l, bb, x, 0, z, x, k, z, b(Blocks.STONE_BRICKS)); box(l, bb, x, k + 1, z, x, k + 4, z, b(Blocks.AIR)); }
+            if (z >= SZ0 - 2) continue;
+            for (int x : new int[]{13, 19}) {
+                box(l, bb, x, 0, z, x, h, z, b(Blocks.STONE_BRICKS));
+                placeBlock(l, b(Blocks.STONE_BRICK_WALL), x, h + 1, z, bb);
+                placeBlock(l, z % 6 == 3 ? b(Blocks.LANTERN) : b(Blocks.AIR), x, h + 2, z, bb);
+            }
         }
-        box(l, bb, 13, SUMMIT, SUMMIT + 3, 19, SUMMIT, SZ0 - 1, b(Blocks.STONE_BRICKS));   // the landing before the gate
-        box(l, bb, 13, SUMMIT + 1, SUMMIT + 3, 19, SUMMIT + 4, SZ0 - 1, b(Blocks.AIR));
     }
 
     /** White walls under tiled caps round the grounds, open at the gate. */
@@ -133,7 +142,7 @@ public class RyuudouTemplePiece extends PlacePiece {
 
     /** The main hall: a raised floor, dark pillars and plank walls, open at the front, under a stepped hipped roof. */
     private void hall(WorldGenLevel l, BoundingBox bb) {
-        int x0 = 9, x1 = 23, z0 = 26, z1 = 37, y = SUMMIT + 1;
+        int x0 = 9, x1 = 23, z0 = SZ0 + 12, z1 = SZ0 + 23, y = SUMMIT + 1;
         box(l, bb, x0, y, z0, x1, y, z1, b(Blocks.STONE_BRICKS));
         box(l, bb, x0 + 1, y + 1, z0, x1 - 1, y + 1, z1 - 1, b(Blocks.DARK_OAK_PLANKS));
         walls(l, bb, x0 + 1, y + 2, z0 + 1, x1 - 1, y + 5, z1 - 1, b(Blocks.SPRUCE_PLANKS));
@@ -163,13 +172,13 @@ public class RyuudouTemplePiece extends PlacePiece {
     /** The path to the hall between stone lanterns, and the bell tower. */
     private void grounds(WorldGenLevel l, BoundingBox bb) {
         int y = SUMMIT;
-        box(l, bb, 15, y, SZ0 + 1, 17, y, 25, b(Blocks.GRAVEL));
-        for (int z = SZ0 + 3; z <= 23; z += 5)
+        box(l, bb, 15, y, SZ0 + 1, 17, y, SZ0 + 11, b(Blocks.GRAVEL));
+        for (int z = SZ0 + 3; z <= SZ0 + 9; z += 5)
             for (int x : new int[]{13, 19}) {
                 placeBlock(l, b(Blocks.STONE_BRICK_WALL), x, y + 1, z, bb);
                 placeBlock(l, b(Blocks.LANTERN), x, y + 2, z, bb);
             }
-        int bx = 24, bz = 18;   // the bell tower: four posts, a roof, the bell
+        int bx = 24, bz = SZ0 + 4;   // the bell tower: four posts, a roof, the bell
         for (int x : new int[]{bx, bx + 3}) for (int z : new int[]{bz, bz + 3}) box(l, bb, x, y + 1, z, x, y + 4, z, b(Blocks.DARK_OAK_LOG));
         box(l, bb, bx - 1, y + 5, bz - 1, bx + 4, y + 5, bz + 4, b(Blocks.DEEPSLATE_TILE_SLAB));
         box(l, bb, bx, y + 5, bz, bx + 3, y + 5, bz + 3, b(Blocks.DARK_OAK_PLANKS));

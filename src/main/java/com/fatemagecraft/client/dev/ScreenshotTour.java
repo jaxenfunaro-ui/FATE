@@ -1621,7 +1621,7 @@ public final class ScreenshotTour {
         })));
         s.add(shot(4, "63_excalibur"));
         s.add(new Step(10, () -> {   // a magus's borrowed Noble Phantasms (Partial Access)
-            cmd("kill @e[type=minecraft:iron_golem,distance=..40]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("clear @p");
             onServer(sp -> {
                 for (var it : java.util.List.of(com.fatemagecraft.registry.ModItems.BORROWED_INVISIBLE_AIR.get(), com.fatemagecraft.registry.ModItems.BORROWED_EXCALIBUR.get())) {
@@ -1638,7 +1638,7 @@ public final class ScreenshotTour {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
             com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.EMIYA);
-            sp.getInventory().setSelectedSlot(8);
+            mc.execute(() -> mc.player.getInventory().setSelectedSlot(8));   // the client owns the selected slot
             var e = com.fatemagecraft.grail.Servants.body(sp);
             if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
         })));
@@ -1657,7 +1657,7 @@ public final class ScreenshotTour {
         })));
         s.add(shot(5, "63_unlimited_blade_works"));
         s.add(new Step(10, () -> {   // a magus's borrowed hill of swords
-            cmd("kill @e[type=minecraft:iron_golem,distance=..80]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             onServer(sp -> {
                 com.fatemagecraft.grail.Servants.astralize(sp);
                 var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_UNLIMITED_BLADE_WORKS.get());
@@ -1672,7 +1672,7 @@ public final class ScreenshotTour {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
             com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.CU_CHULAINN);
-            sp.getInventory().setSelectedSlot(8);
+            mc.execute(() -> mc.player.getInventory().setSelectedSlot(8));   // the client owns the selected slot
             var e = com.fatemagecraft.grail.Servants.body(sp);
             if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
         })));
@@ -1694,7 +1694,7 @@ public final class ScreenshotTour {
         })));
         s.add(shot(4, "63_gae_bolg"));
         s.add(new Step(10, () -> {   // a magus's borrowed Gae Bolg
-            cmd("kill @e[type=minecraft:iron_golem,distance=..80]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             onServer(sp -> {
                 com.fatemagecraft.grail.Servants.astralize(sp);
                 var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_GAE_BOLG.get());
@@ -1710,7 +1710,7 @@ public final class ScreenshotTour {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
             com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.MEDUSA);
-            sp.getInventory().setSelectedSlot(8);
+            mc.execute(() -> mc.player.getInventory().setSelectedSlot(8));   // the client owns the selected slot
             var e = com.fatemagecraft.grail.Servants.body(sp);
             if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
         })));
@@ -1732,7 +1732,7 @@ public final class ScreenshotTour {
         })));
         s.add(shot(4, "63_bellerophon"));
         s.add(new Step(10, () -> {   // a crowd round her: Blood Fort Andromeda
-            cmd("kill @e[type=minecraft:iron_golem,distance=..120]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("summon minecraft:iron_golem 1704.5 -60 3.5 {NoAI:1b}");   // the tour is on Peaceful: golems, set on her, stand in for a crowd
             cmd("summon minecraft:iron_golem 1696.5 -60 4.5 {NoAI:1b}");
             cmd("summon minecraft:iron_golem 1700.5 -60 8.5 {NoAI:1b}");
@@ -1752,7 +1752,7 @@ public final class ScreenshotTour {
         })));
         s.add(shot(4, "63_blood_fort_andromeda"));
         s.add(new Step(10, () -> {   // a magus's borrowed Bellerophon
-            cmd("kill @e[type=minecraft:iron_golem,distance=..120]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             onServer(sp -> {
                 com.fatemagecraft.grail.Servants.astralize(sp);
                 var st = new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.BORROWED_BELLEROPHON.get());
@@ -1768,13 +1768,13 @@ public final class ScreenshotTour {
             com.fatemagecraft.grail.Servants.astralize(sp);
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
             com.fatemagecraft.grail.Servants.contract(sp, com.fatemagecraft.grail.ServantKind.MEDEA);
-            sp.getInventory().setSelectedSlot(8);
+            mc.execute(() -> mc.player.getInventory().setSelectedSlot(8));   // the client owns the selected slot
             var e = com.fatemagecraft.grail.Servants.body(sp);
             if (e != null) { e.snapTo(sp.getX(), sp.getY(), sp.getZ() + 3.5, 180, 0); e.setYHeadRot(180); e.setNoAi(true); }
         })));
         s.add(shot(30, "63_caster"));
         s.add(new Step(10, () -> {   // a golem down the field, then High-Speed Divine Words' Rain of Light on it
-            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("summon minecraft:iron_golem 1700.5 -60 14.5 {NoAI:1b}");
             cmd("tp @p 1711.5 -56 6 90 15");   // beside her line, to see the beams cross the field
         }));
@@ -1791,7 +1791,7 @@ public final class ScreenshotTour {
         })));
         s.add(shot(2, "63_rain_of_light"));
         s.add(new Step(10, () -> {   // Caster calls Assassin to the circle, his gate
-            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("setblock 1700 -60 -2 fatemagecraft:summoning_circle");
             cmd("tp @p 1700.5 -59 -9 0 10");
             onServer(sp -> {
@@ -1814,12 +1814,12 @@ public final class ScreenshotTour {
                 sp.getInventory().setItem(2, st);
             });
             mc.player.getInventory().setSelectedSlot(2);
-            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access_rule_breaker"));
         s.add(new Step(10, () -> {   // Assassin: Caster calls Kojirou back to his gate, and stands aside unseen
-            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("setblock 1700 -60 -2 fatemagecraft:summoning_circle");
             cmd("tp @p 1700.5 -59 -6.5 0 8");
             mc.player.getInventory().setSelectedSlot(8);
@@ -1858,7 +1858,7 @@ public final class ScreenshotTour {
                 sp.getInventory().setItem(2, st);
             });
             mc.player.getInventory().setSelectedSlot(2);
-            cmd("kill @e[type=minecraft:iron_golem,distance=..300]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("tp @p 1700.5 -60 -6 0 0");
         }));
         s.add(shot(20, "63_partial_access_tsubame_gaeshi"));
@@ -2054,7 +2054,7 @@ public final class ScreenshotTour {
         })));
         s.add(shot(4, "63_excalibur_morgan"));
         s.add(new Step(10, () -> {   // Angra Mainyu, Avenger
-            cmd("kill @e[type=minecraft:iron_golem,distance=..60]");
+            discardGolems();   // `kill` leaves golems standing on this server: discard them
             cmd("fill 1686 -62 -8 1714 -57 20 minecraft:air replace fatemagecraft:black_mud");
             cmd("tp @p 1700.5 -60 -6 0 0");
             onServer(sp -> {
@@ -2179,8 +2179,8 @@ public final class ScreenshotTour {
             sp.getPersistentData().remove("fatemagecraft:avalon");
         })));
         s.add(new Step(4, () -> {   // step 16: the Greater Grail in the Great Cavern under Ryuudou Temple (built on a raised floor: the flat world is too shallow)
-            cmd("forceload add 1758 -32 1802 22");
-            cmd("fill 1758 -21 -32 1802 -20 22 minecraft:stone");
+            cmd("forceload add 1758 -32 1802 32");
+            cmd("fill 1758 -21 -32 1802 -20 32 minecraft:stone");
             cmd("effect give @p minecraft:night_vision 60 0 true");
         }));
         s.add(new Step(20, () -> onServer(sp -> {
@@ -2196,7 +2196,7 @@ public final class ScreenshotTour {
             sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(g));
         })));
         s.add(shot(30, "63_greater_grail"));
-        s.add(new Step(10, () -> onServer(sp -> view(sp, ryuudou, new int[]{16, com.fatemagecraft.field.places.RyuudouTemplePiece.SUMMIT + 2, 29}, new int[]{16, com.fatemagecraft.field.places.RyuudouTemplePiece.SUMMIT + 3, 35}))));
+        s.add(new Step(10, () -> onServer(sp -> view(sp, ryuudou, new int[]{16, com.fatemagecraft.field.places.RyuudouTemplePiece.SUMMIT + 2, com.fatemagecraft.field.places.RyuudouTemplePiece.CZ - 2}, new int[]{16, com.fatemagecraft.field.places.RyuudouTemplePiece.SUMMIT + 3, com.fatemagecraft.field.places.RyuudouTemplePiece.CZ + 4}))));
         s.add(shot(20, "63_ryuudou_hall"));
         s.add(new Step(4, () -> {   // Einzbern Castle, built the same way on a raised floor
             cmd("forceload add 1818 -34 1866 16");
@@ -2219,7 +2219,7 @@ public final class ScreenshotTour {
         s.add(shot(20, "63_einzbern_workshop"));
         s.add(new Step(2, () -> {
             cmd("effect clear @p");
-            cmd("forceload remove 1758 -32 1802 22");
+            cmd("forceload remove 1758 -32 1802 32");
             cmd("forceload remove 1818 -34 1866 16");
         }));
 
@@ -2318,6 +2318,11 @@ public final class ScreenshotTour {
 
     /** Runs a command on the integrated server as the console. */
     /** Runs on the integrated server with the tour's player. */
+    /** Every iron golem in the tour's level, gone (stand-in foes of earlier shots). */
+    private static void discardGolems() {
+        onServer(sp -> sp.level().getEntities(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, g -> true).forEach(net.minecraft.world.entity.Entity::discard));
+    }
+
     private static void onServer(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();
         var server = mc.getSingleplayerServer();
