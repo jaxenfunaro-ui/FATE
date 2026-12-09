@@ -996,6 +996,58 @@ Gap-fills:
 
 Left out: see the ROADMAP.
 
+## The Holy Grail War (done)
+
+The Fifth Holy Grail War of Fate/stay night, after the TYPE-MOON wiki's "Holy Grail War", "Servant", "Command Spell", "Spiritual Evocation" and each hero's page: seven Servants with their Noble Phantasms, Masters who are players or NPCs, the War as a world event, the tainted Grail and the Third Magic it holds. Every Noble Phantasm is also open to a plain magus through rituals on a magic circle. Code in `grail` (and `magic/third` for Heaven's Feel); game tests in `GrailGameTests` (`grail_*`), `ModGameTests` (`magic_third`, `magic_third_einzbern`) and `PlaceGameTests` (`workshop_ryuudou_temple`, `workshop_einzbern_castle`).
+
+### Summoning and catalysts
+
+The **Summoning Circle** (mercury, a blood vial and bone meal, or Waver's way: the blood of three chickens and bone meal) is drawn three blocks across: a ring of purification round four purging circles round a ward of summoning. An awakened magus with open circuits uses it and pays 60% of their Od. The Servant stands on the circle and three Command Spells appear. The catalyst in hand draws its hero: **Avalon** (Artoria), **Rin's Pendant**, whole or spent (EMIYA), the **Rune-Engraved Earring** (Cú Chulainn), the **Etrurian temple mirror** (Medusa), the **literature from Colchis** (Medea), the **Axe-Sword temple slab** (Heracles) and, in a tainted world, the **Avesta** (Angra Mainyu). The catalysts turn up in Albion's bubbles. With no catalyst the summoner's own affinity decides, always the same hero for the same magus. Sasaki Kojirou comes only through Medea (below).
+
+### Command Spells and orders
+
+Three seals on the back of the hand, shown right of the hotbar; they throb below 30% health. The Command Spell key (`U`) opens the **orders**. Each order burns a seal: *come to me* (from any distance or dimension), *be strengthened*, *stand down*, *burn as energy* (Od and Mana full, circuits cooled), *the Book of False Attendant* (a book and a Crest Worm: whoever else carries it commands the Servant, as Shinji did) and *cut the worms* (frees a Servant held by Crest Worms, and the Master's own worms). The same screen has the Master's own orders, which cost magical energy and no seal: release the Servant's Noble Phantasm, a second one where the Servant has it (Artoria's Avalon), spirit form or materialize. A Servant costs upkeep every second, from Mana and then Od (a quarter in spirit form). A Master who cannot pay leaves it weakened, and after a minute it fades. A Master who dies loses the seals to the Grail.
+
+### The seven Servants
+
+Each has its own player-shaped body and skin on a shared GeckoLib rig, canon Fate/stay night parameters (health from Endurance, damage from Strength, speed from Agility, Magic Resistance turning aside magecraft) and its Noble Phantasms. Released ones cost the Master magical energy; the rest fire on their own in a fight.
+- **Saber, Artoria**: **Excalibur** (a golden torrent 64 blocks long; 120 energy), **Invisible Air** (Strike Air in a fight), **Avalon: the Everdistant Utopia** (10 seconds where nothing harms her; only when her Master has Avalon sealed inside them). With her as your Servant, a sealed Avalon heals you.
+- **Archer, EMIYA**: **Unlimited Blade Works** (the swords of his hill fall on every foe within 30 blocks), **Caladbolg II** from his bow at range, and **Rho Aias** raised before his Master against volleys and strong projectiles.
+- **Lancer, Cú Chulainn**: **Gáe Bolg**, both of them. The thrust strikes the heart before the blow, and only luck saves its target; the hurled one splits into spearheads. **Protection from Arrows** turns aside anything shot at him. He holds the spear in his hand.
+- **Rider, Medusa**: **Bellerophon** (a white comet 50 blocks down her line), **Breaker Gorgon** (Cybele's petrifying gaze, by Mana rank), **Blood Fort Andromeda** (a crimson dome that dissolves those without Magic Resistance), and her chained nail-dagger.
+- **Caster, Medea**: **Rule Breaker** (undoes magecraft and severs a Servant's contract, taking the Servant and its seals), Rain of Light at range, Atlas and Trofa up close, and **Territory Creation**: in her Master's own Workshop she makes a Temple that drains the people in it. She calls **Assassin, Sasaki Kojirou**, to a summoning circle, which becomes his gate: **Tsubame Gaeshi**, three cuts at once, costs nothing.
+- **Berserker, Heracles**: **God Hand** (twelve lives; a blow that killed him once never works again; weak blows do nothing) and the axe-sword's sweep. He is drawn 1.4 times a player's size.
+
+### Partial Access and Trance Mediumship
+
+A magus borrows a Noble Phantasm by **Partial Access**: sneak empty-handed on a Summoning Circle with circuits open, with the hero's catalyst on a Ritual Pedestal within 4 blocks and the rite's offerings on the others (for example Excalibur: 4 diamonds and 4 glowstone dust). It can fail, which is likelier with poor circuits. If it works, a borrowed Noble Phantasm sits in your hand until its time runs out. Every Servant's Noble Phantasm has a rite. **Trance Mediumship** takes in the whole hero for 60 seconds: the same gesture with twice the first rite's offerings and three blood vials. It needs at least 50 circuits of quality 1.5 and works far less often (at most 60%). While it lasts you have the hero's parameters, its moves on your blows and one release of its Noble Phantasm. A failure, and the strain after a success, burn the circuits.
+
+### NPC Masters
+
+The Fifth War's Masters (Rin with Archer, Shinji with Rider through the Book of False Attendant, Illya with Berserker, Kuzuki with Caster and Kojirou, Kirei or Bazett with Lancer, Shirou with Saber) and common magi in nine looks. They pay their Servant's upkeep, order its Noble Phantasm, spend Command Spells to save it and fight in their own canon way. Spawn eggs, or `/summon fatemagecraft:npc_master ~ ~ ~ {profile:"rin"}`.
+
+### The War
+
+`/grailwar start` (op; `status` and `end` beside it), or the game rule `fatemagecraft:grail_war_cycle_days` (0, the default, means no War comes by itself). The War centres on the nearest Ryuudou Temple, else the nearest Church (the Overseer's), else where it was called, 160 blocks across. The Grail chooses awakened magi in the region first and marks them with Command Spells. Every other class gets an NPC Master, canon ones rarely; NPC Illya and Kuzuki are placed in their own homes when Einzbern Castle or Ryuudou Temple stands near. NPC pairs hunt their rivals. A Master who lost their Servant is sheltered at the Church. A status bar counts the Masters left. Fallen Servants go into the Lesser Grail, and when one seat stands the Grail manifests at the centre in a pillar of light.
+
+### The taint
+
+The game rule `fatemagecraft:grail_tainted` (on by default, as in canon) decides the Grail's state. A tainted Grail pours its **black mud**, All the World's Evils, round the centre: it burns and curses the living and dries away. The mud blackens Artoria into **Saber Alter** (Excalibur Morgan), and a tainted world admits **Avenger, Angra Mainyu** (Verg Avesta sends wounds back to their dealer). How a Grail comes to be tainted in play is not built yet; for now it is a world setting.
+
+### The Third Magic
+
+Heaven's Feel, three ways in: a clean Grail grants it to its player winner; a tainted Grail grants it twisted, cursed and burning; or the **Einzbern rite**, where your own homunculus is a Lesser Grail that takes in the souls of seven Servants and is offered on your consecrated circle. Its workings: the soul outlives the body (death does not take); a soul goes into a new body (a recently dead player into a Puppet Body or homunculus); and the Dress of Heaven, a toggle that keeps Od and Mana full.
+
+### The places
+
+**Ryuudou Temple** on Mount Enzou (forests, meadows, windswept hills): a long stone stairway up the mountain to the gate where Kojirou stands, the main hall with its Workshop Core (Caster's Temple), the bell tower and the lake. Under it is the Great Cavern with the **Greater Grail**. **Einzbern Castle** in the snowy forests: three floors in a コ round Illya's cold courtyard and flowerbed, towers, the lobby's grand stair, the wine cellar, and Illya's workshop with homunculus tanks. Both generate already historical, ready to be claimed.
+
+### Models and the tour
+
+Every Servant and canon Master is modelled in Blockbench (`tools/blockbench/servant_*`, `master_*`). The screenshot tour's `grail` section shows each of them, their Noble Phantasms, the rites, the War, the mud, the Third Magic and the places (`63_*` shots).
+
+Gap-fills: every number and every rite's offerings, the Command Spell seal's look, the orders' effects, the War's centre, radius, cycle and hunting, the mud's look and reach, the Third's forms and the twisted prize, the places' layouts. Each is listed in ROADMAP.md's Grail War steps. Left out: the Fourth War, the other classes, Servants' Reality Marbles, Sakura as the Black Grail; see the ROADMAP.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.
@@ -1012,7 +1064,7 @@ Left out: see the ROADMAP.
 
 ## Commands
 
-`/magus info [player]`. The rest need op and take the target player first, e.g. `/magus craft @s learn fatemagecraft:jewel_barrier`: `reroll <player>`, `circuits <player> <n>`, `quality <player> <q>`, `origin <player> <origin>`, `element <player> add|remove <element>`, `crest <player> grant <tier> <lineage>|remove`, `od <player> fill`, `craft <player> learn|forget <id>`, `vessel <player> fill` (fills the held gem or Mystic Code).
+`/magus info [player]`. The rest need op and take the target player first, e.g. `/magus craft @s learn fatemagecraft:jewel_barrier`: `reroll <player>`, `circuits <player> <n>`, `quality <player> <q>`, `origin <player> <origin>`, `element <player> add|remove <element>`, `crest <player> grant <tier> <lineage>|remove`, `od <player> fill`, `craft <player> learn|forget <id>`, `vessel <player> fill` (fills the held gem or Mystic Code). `/grailwar start|status|end` (op) starts, shows or calls off a Holy Grail War.
 
 ## Visual effects
 
