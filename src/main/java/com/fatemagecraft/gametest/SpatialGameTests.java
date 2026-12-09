@@ -51,6 +51,10 @@ public final class SpatialGameTests {
         TESTS.register("spatial_hounouden_shuku", () -> TestArena.arena(SpatialGameTests::hounoudenShuku));
         TESTS.register("spatial_hounouden_omniscience", () -> TestArena.arena(SpatialGameTests::hounoudenOmniscience));
         TESTS.register("spatial_hounouden_pain", () -> TestArena.arena(SpatialGameTests::hounoudenPain));
+        TESTS.register("spatial_ogawa_apartment", () -> TestArena.arena(SpatialGameTests::ogawaApartment));
+        TESTS.register("spatial_araya_rokudou", () -> TestArena.arena(SpatialGameTests::arayaRokudou));
+        TESTS.register("spatial_araya_spare_bodies", () -> TestArena.arena(SpatialGameTests::arayaSpareBodies));
+        TESTS.register("spatial_araya_texts", () -> TestArena.arena(SpatialGameTests::arayaTexts));
     }
 
     public static void register(IEventBus modBus) {
@@ -585,6 +589,113 @@ public final class SpatialGameTests {
             state.getBlock().playerWillDestroy(level, at, state, other);
             h.assertTrue(Math.abs(hp - p.getHealth() - Isolation.PAIN) < 1e-3f, "the owner suffers pain from inside, took " + (hp - p.getHealth()));
         }).thenSucceed();
+    }
+
+    // ---- step 6: the Ogawa Apartment and Souren Araya ----
+
+    /** Ten floors round a shaft, the puppet wing lived in and the far wing sealed, the sewer, and Araya's Hounouden on top. */
+    private static void ogawaApartment(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var p = new com.fatemagecraft.field.places.OgawaApartmentPiece(level.getRandom(), o.getX(), o.getZ());
+        p.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 64, level.getMinY(), o.getZ() - 64, o.getX() + 64, level.getMaxY(), o.getZ() + 64),
+                net.minecraft.world.level.ChunkPos.containing(o), o);
+        int c = com.fatemagecraft.field.places.OgawaApartmentPiece.C, story = com.fatemagecraft.field.places.OgawaApartmentPiece.STORY;
+        int floors = 0;
+        for (int s = 0; s < com.fatemagecraft.field.places.OgawaApartmentPiece.FLOORS; s++)
+            if (!level.getBlockState(p.at(c - 3, s * story, c - 6)).isAir() && level.getBlockState(p.at(c - 3, s * story + 1, c - 6)).isAir()) floors++;
+        h.assertTrue(floors == 10, "ten floors: " + floors);
+        h.assertTrue(!level.getBlockState(p.at(c - 3, com.fatemagecraft.field.places.OgawaApartmentPiece.TOP, c - 6)).isAir(), "under a roof");
+        h.assertTrue(level.getBlockState(p.at(c + 1, story * 5, c)).is(net.minecraft.world.level.block.Blocks.LADDER), "a shaft up the middle");
+        int y = 3 * story + 1;
+        h.assertTrue(level.getBlockState(p.at(c - 4, y, c)).isAir() && !level.getBlockState(p.at(c + 3, y, c)).isAir(),
+                "the west wing's rooms open on the corridor, the far wing is sealed");
+        h.assertTrue(level.getBlockState(p.at(c, com.fatemagecraft.field.places.OgawaApartmentPiece.SEWER, c - 4)).is(net.minecraft.world.level.block.Blocks.WATER)
+                && level.getBlockState(p.at(c, com.fatemagecraft.field.places.OgawaApartmentPiece.SEWER + 1, c - 4)).isAir(), "a sewer runs beneath");
+        h.assertTrue(level.getBlockEntity(p.core()) instanceof com.fatemagecraft.field.WorkshopBlockEntity w
+                && com.fatemagecraft.field.SourenAraya.OWNER.equals(w.owner()) && w.hounouden(), "the Workshop is a Hounouden, Araya's");
+        h.assertTrue(p.core().getY() - p.getBoundingBox().minY() == 9 * story + 1, "on the 10th floor");
+        var box = new net.minecraft.world.phys.AABB(p.at(0, -8, 0)).inflate(60);
+        var residents = level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, box,
+                v -> com.fatemagecraft.field.SourenAraya.OWNER.toString().equals(com.fatemagecraft.matou.Puppets.of(v).master()));
+        h.assertTrue(residents.size() == 8, "his Puppets live in the west wing: " + residents.size());
+        var araya = level.getEntitiesOfClass(com.fatemagecraft.field.SourenAraya.class, box, e -> true);
+        h.assertTrue(araya.size() == 1 && araya.get(0).spares() == com.fatemagecraft.field.SourenAraya.SPARES, "Araya waits, with his spare bodies");
+        h.startSequence().thenExecuteAfter(2, () -> h.assertTrue(araya.get(0).hounouden(level) != null, "standing in his Hounouden")).thenSucceed();
+    }
+
+    private static com.fatemagecraft.field.SourenAraya araya(GameTestHelper h, BlockPos rel) {
+        var a = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.SOUREN_ARAYA.get(), rel);
+        a.setHome(h.absolutePos(rel));
+        return a;
+    }
+
+    /** A player who closes in is held by Rokudou Kyoukai. */
+    private static void arayaRokudou(GameTestHelper h) {
+        var a = araya(h, new BlockPos(4, 1, 4));
+        var p = MysticCodeGameTests.magus(h, 6.5, 6.5);
+        var far = MysticCodeGameTests.magus(h, 4.5, 20.5);
+        var level = h.getLevel();
+        long now = level.getGameTime();
+        a.spatialTick(level, now, far);
+        h.assertTrue(a.rokudouLayers(now) == 0, "no field while his foe is far");
+        a.spatialTick(level, now + 1, p);
+        h.assertTrue(a.rokudouLayers(now + 1) == 3, "the three layers are raised");
+        var slow = p.getEffect(MobEffects.SLOWNESS);
+        h.assertTrue(slow != null && slow.getAmplifier() == 4, "the player is held in Stillness");
+        h.assertTrue(!far.hasEffect(MobEffects.SLOWNESS), "not one outside it");
+        h.succeed();
+    }
+
+    /** Killed, he wakes in a spare body at home while any remain; the last stays dead, and only it leaves his texts. */
+    private static void arayaSpareBodies(GameTestHelper h) {
+        var level = h.getLevel();
+        var a = araya(h, new BlockPos(4, 1, 4));
+        var box = new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(4, 1, 4))).inflate(16);
+        for (int spares = com.fatemagecraft.field.SourenAraya.SPARES; spares >= 0; spares--) {
+            h.assertTrue(a.spares() == spares, "spares left: " + a.spares());
+            var dead = a;
+            dead.kill(level);
+            var alive = level.getEntitiesOfClass(com.fatemagecraft.field.SourenAraya.class, box, e -> e.isAlive());
+            int texts = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box,
+                    i -> i.getItem().is(com.fatemagecraft.registry.ModItems.GRIMOIRE.get())).size();
+            if (spares > 0) {
+                h.assertTrue(alive.size() == 1 && alive.get(0) != dead, "he returns in a spare body");
+                h.assertTrue(texts == 0, "a spent body leaves nothing");
+                a = alive.get(0);
+            } else {
+                h.assertTrue(alive.isEmpty(), "after the last he stays dead");
+                h.assertTrue(texts == 3, "and leaves his texts: " + texts);
+            }
+        }
+        h.succeed();
+    }
+
+    /** His texts teach Rokudou Kyoukai, the barrier isolated from space, and Shuku. */
+    private static void arayaTexts(GameTestHelper h) {
+        var level = h.getLevel();
+        var a = araya(h, new BlockPos(4, 1, 4));
+        a.setSpares(0);
+        a.kill(level);
+        var p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var d = ModAttachments.get(p);
+        d.setOrigin(Origin.STAGNATION);
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(4, 1, 4))).inflate(8), i -> true);
+        for (var drop : drops) {
+            var tome = drop.getItem();
+            var content = com.fatemagecraft.lineage.GrimoireItem.content(tome);
+            h.assertTrue(content != null && com.fatemagecraft.field.SourenAraya.NAME.equals(content.author()), "written by Araya");
+            var item = (com.fatemagecraft.lineage.GrimoireItem) tome.getItem();
+            for (int i = 1; i <= 20000 && !d.knows(content.craft()); i++) {
+                if (i % 400 == 0) d.setOd(d.odMax());
+                item.onUseTick(level, p, tome, 72000 - i);
+            }
+        }
+        h.assertTrue(d.knows(ModMagecraft.ROKUDOU_KYOUKAI.getId()) && d.knows(ModMagecraft.SPATIAL_ISOLATION.getId())
+                && d.knows(ModMagecraft.SHUKU.getId()), "they teach his three crafts");
+        h.succeed();
     }
 
     private static void aimAt(net.minecraft.server.level.ServerPlayer p, net.minecraft.world.entity.Entity e) {

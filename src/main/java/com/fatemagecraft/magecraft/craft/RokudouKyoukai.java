@@ -43,7 +43,7 @@ public final class RokudouKyoukai extends SignatureCraft {
     public static final double[] RADII = {2, 3.5, 5};
     /** [gap-fill] How long each layer stands, and how long the field takes to recreate once it is gone. */
     public static final int LAYER_TICKS = 400, RECAST_TICKS = 1200;
-    private static final int COLOR = 0x8FA8C8;
+    public static final int COLOR = 0x8FA8C8;
 
     // shortcut: when each field was raised lives in memory; a restart drops the field and its recast delay
     private static final Map<UUID, Long> RAISED = new ConcurrentHashMap<>();
@@ -55,7 +55,12 @@ public final class RokudouKyoukai extends SignatureCraft {
     /** How many layers still stand at {@code now}. */
     public static int layers(Player p, long now) {
         Long raised = RAISED.get(p.getUUID());
-        return raised == null ? 0 : (int) Math.clamp(RADII.length - (now - raised) / LAYER_TICKS, 0, RADII.length);
+        return raised == null ? 0 : layers(raised, now);
+    }
+
+    /** How many layers of a field raised at {@code raised} still stand at {@code now} (also Souren Araya's own, {@code field.SourenAraya}). */
+    public static int layers(long raised, long now) {
+        return (int) Math.clamp(RADII.length - (now - raised) / LAYER_TICKS, 0, RADII.length);
     }
 
     /** The outermost standing layer's radius; 0 with no field. */
@@ -113,12 +118,16 @@ public final class RokudouKyoukai extends SignatureCraft {
         }
         if (n == 0) return;
         for (LivingEntity e : around(p, p.position(), RADII[n - 1])) Stillness.hold(e, 10);
-        if (now % 5 != 0) return;
-        for (int i = 0; i < n; i++) {   // one ring of motes for each layer left
+        if (now % 5 == 0) rings(level, p.position(), n);
+    }
+
+    /** One ring of motes for each of the {@code n} layers left, around {@code c}. */
+    public static void rings(ServerLevel level, Vec3 c, int n) {
+        for (int i = 0; i < n; i++) {
             int motes = (int) (6 + RADII[i] * 3);
             for (int k = 0; k < motes; k++) {
                 double a = Math.PI * 2 * k / motes;
-                MagicFx.motes(level, p.position().add(Math.cos(a) * RADII[i], 0.2 + i * 0.6, Math.sin(a) * RADII[i]), 1, 0.05, 0.01, COLOR);
+                MagicFx.motes(level, c.add(Math.cos(a) * RADII[i], 0.2 + i * 0.6, Math.sin(a) * RADII[i]), 1, 0.05, 0.01, COLOR);
             }
         }
     }

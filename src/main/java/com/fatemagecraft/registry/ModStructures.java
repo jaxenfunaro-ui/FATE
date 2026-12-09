@@ -70,6 +70,9 @@ public final class ModStructures {
             PIECES.register("ryuudou_temple", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.RyuudouTemplePiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> EINZBERN_CASTLE_PIECE =
             PIECES.register("einzbern_castle", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.EinzbernCastlePiece::new);
+    /** Souren Araya's Ogawa Apartment (Spatial magecraft step 6). */
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> OGAWA_APARTMENT_PIECE =
+            PIECES.register("ogawa_apartment", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.OgawaApartmentPiece::new);
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);

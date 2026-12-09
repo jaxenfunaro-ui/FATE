@@ -16,7 +16,7 @@ import java.util.Optional;
 public class PlaceStructure extends Structure {
     public enum Place implements StringRepresentable {
         TOHSAKA_RESIDENCE("tohsaka_residence"), GARAN_NO_DOU("garan_no_dou"), ISELMA("twin_towers_of_iselma"), ADRA("adra_castle"),
-        RYUUDOU_TEMPLE("ryuudou_temple"), EINZBERN_CASTLE("einzbern_castle");
+        RYUUDOU_TEMPLE("ryuudou_temple"), EINZBERN_CASTLE("einzbern_castle"), OGAWA_APARTMENT("ogawa_apartment");
 
         public static final Codec<Place> CODEC = StringRepresentable.fromEnum(Place::values);
         private final String name;
@@ -31,6 +31,7 @@ public class PlaceStructure extends Structure {
                 case ADRA -> new AdraCastlePiece(random, west, north);
                 case RYUUDOU_TEMPLE -> new RyuudouTemplePiece(random, west, north);
                 case EINZBERN_CASTLE -> new EinzbernCastlePiece(random, west, north);
+                case OGAWA_APARTMENT -> new OgawaApartmentPiece(random, west, north);
             };
         }
 

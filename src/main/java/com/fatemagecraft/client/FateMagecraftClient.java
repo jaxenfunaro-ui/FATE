@@ -181,6 +181,8 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.ENFORCER.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "enforcer") ? "enforcer" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.HEARTLESS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "heartless") ? "heartless" : "heretic_magus"));
         event.registerEntityRenderer(ModEntities.HERETIC_MAGUS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "heretic_magus") ? "heretic_magus" : "eye_merchant"));
+        // Souren Araya wears Kirei's NPC-Master rig (a tall, robust man in a long dark coat) under his own texture
+        event.registerEntityRenderer(ModEntities.SOUREN_ARAYA.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, "souren_araya", "master_kirei", "servant"));
         event.registerEntityRenderer(ModEntities.ASSOCIATION_CLERK.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "association_clerk") ? "association_clerk" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.PRIEST.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "priest") ? "priest" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.CIEL.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "ciel") ? "ciel" : "eye_merchant"));

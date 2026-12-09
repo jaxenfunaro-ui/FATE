@@ -143,6 +143,11 @@ public final class ModEntities {
             id -> EntityType.Builder.<com.fatemagecraft.association.HereticMagus>of(com.fatemagecraft.association.HereticMagus::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(8)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** Souren Araya, the Ogawa Apartment's boss (Spatial magecraft step 6). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.field.SourenAraya>> SOUREN_ARAYA = ENTITIES.register("souren_araya",
+            id -> EntityType.Builder.<com.fatemagecraft.field.SourenAraya>of(com.fatemagecraft.field.SourenAraya::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** Phase 11: a surfaced bubble of the Spiritual Tomb of Albion (invisible; it keeps the bubble's clock). */
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.AlbionBubble>> ALBION_BUBBLE = ENTITIES.register("albion_bubble",
@@ -163,6 +168,7 @@ public final class ModEntities {
             e.put(NPC_MASTER.get(), com.fatemagecraft.grail.NpcMaster.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
             e.put(HEARTLESS.get(), com.fatemagecraft.emiya.Heartless.attributes().build());
+            e.put(SOUREN_ARAYA.get(), com.fatemagecraft.field.SourenAraya.attributes().build());
             e.put(ISTARI_DOG.get(), net.minecraft.world.entity.animal.wolf.Wolf.createAttributes().build());
             e.put(HOMUNCULUS.get(), com.fatemagecraft.alchemy.Homunculus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());

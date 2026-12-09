@@ -101,6 +101,15 @@ public class WorkshopBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** Generates the core already held by {@code owner}, who is no player (worldgen: Souren Araya's Ogawa Apartment). */
+    public void bestow(UUID owner, String name) {
+        this.owner = owner;
+        ownerName = name;
+        claimedAt = -heritage;
+        heritage = 0;
+        setChanged();
+    }
+
     public void abandon() {
         owner = null;
         ownerName = "";

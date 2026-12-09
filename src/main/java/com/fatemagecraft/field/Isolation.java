@@ -78,7 +78,7 @@ public final class Isolation {
     }
 
     /** Shuts {@code target} in a cage centred where it stands, for {@link #CAGE_TICKS}. */
-    public static void cage(ServerLevel level, LivingEntity target, ServerPlayer caster) {
+    public static void cage(ServerLevel level, LivingEntity target, LivingEntity caster) {
         Vec3 c = target.position();
         CAGES.put(target.getUUID(), new Cage(level.dimension(), c, caster.getUUID(), level.getGameTime() + CAGE_TICKS));
         wall(level, c, CAGE_RADIUS);
@@ -157,11 +157,12 @@ public final class Isolation {
         return true;
     }
 
-    /** The owner of a cut barrier, if a magus, takes {@link #PAIN}: the field is linked to their body (also {@link Hounouden}). */
+    /** The owner of a cut barrier, if a magus, takes {@link #PAIN}: the field is linked to their body (also {@link Hounouden}, and Souren Araya). */
     public static void pain(ServerLevel level, @Nullable UUID owner) {
         ServerPlayer p = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
         if (p != null && ModAttachments.get(p).isAwakened())
             p.hurtServer(p.level(), p.damageSources().magic(), PAIN);
+        else if (owner != null) SourenAraya.pain(level, owner);
     }
 
     /** The pale wall: rings of motes up the boundary. */
