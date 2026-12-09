@@ -87,6 +87,8 @@ public class HereticMagus extends Monster implements RangedAttackMob, com.geckol
         spawnAtLocation(level, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.TEETH_AND_NAILS.get()));
         // a renegade alchemist of Atlas among them carries the Institute's thought magecraft [gap-fill]
         if (getRandom().nextFloat() < ATLAS_TEXT_CHANCE) spawnAtLocation(level, atlasText(getRandom().nextBoolean()));
+        // [gap-fill] one who strayed from the Ainsworth, the old lineage outside the Clock Tower, carries their Displacement
+        if (getRandom().nextFloat() < com.fatemagecraft.field.Displacement.GRIMOIRE_CHANCE) spawnAtLocation(level, com.fatemagecraft.field.Displacement.grimoire());
         spawnAtLocation(level, MagicCrestItem.of(new MagicCrest(1 + getRandom().nextInt(MAX_CREST_TIER), LINEAGE, List.of(), 0)));
     }
 

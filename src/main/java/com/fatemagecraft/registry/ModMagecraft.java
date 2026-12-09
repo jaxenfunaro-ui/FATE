@@ -48,6 +48,13 @@ public final class ModMagecraft {
     /** Araya's barrier isolated from space, cast around one target (Spatial magecraft step 2). */
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.SpatialIsolation> SPATIAL_ISOLATION =
             CRAFTS.register("spatial_isolation", com.fatemagecraft.magecraft.craft.SpatialIsolation::new);
+    /** Displacement (Spatial magecraft step 3): Shape Replacement, and the Ainsworth's door and projectile crafts. */
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.DisplacementCrafts.ShapeReplacement> SHAPE_REPLACEMENT =
+            CRAFTS.register("shape_replacement", com.fatemagecraft.magecraft.craft.DisplacementCrafts.ShapeReplacement::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.DisplacementCrafts.DoorDisplacement> DOOR_DISPLACEMENT =
+            CRAFTS.register("door_displacement", com.fatemagecraft.magecraft.craft.DisplacementCrafts.DoorDisplacement::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.DisplacementCrafts.ProjectileDisplacement> PROJECTILE_DISPLACEMENT =
+            CRAFTS.register("projectile_displacement", com.fatemagecraft.magecraft.craft.DisplacementCrafts.ProjectileDisplacement::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ReturnToNothing> RETURN_TO_NOTHING =
             CRAFTS.register("return_to_nothing", com.fatemagecraft.magecraft.craft.ReturnToNothing::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Taboo> TABOO =

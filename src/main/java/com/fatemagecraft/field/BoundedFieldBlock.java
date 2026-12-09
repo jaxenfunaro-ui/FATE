@@ -98,7 +98,8 @@ public class BoundedFieldBlock extends BaseEntityBlock {
         if (sp.isShiftKeyDown()) {
             BoundedFieldMode next = state.getValue(MODE).next();
             while (next.time() && !com.fatemagecraft.emiya.TimeField.canRaise(be, sp)
-                    || next == BoundedFieldMode.ISOLATE && !Isolation.canRaise(be, sp)) next = next.next();
+                    || next == BoundedFieldMode.ISOLATE && !Isolation.canRaise(be, sp)
+                    || next == BoundedFieldMode.DISPLACE && !Displacement.canRaise(be, sp)) next = next.next();
             return setMode(sp, (ServerLevel) level, pos, state, be, next);
         }
         MagusData data = ModAttachments.get(sp);

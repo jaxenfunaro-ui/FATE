@@ -20,6 +20,9 @@
     },
     "mode=isolate": {
       "model": "fatemagecraft:block/bone_chalk_circle_off"
+    },
+    "mode=displace": {
+      "model": "fatemagecraft:block/bone_chalk_circle_off"
     }
   }
 }

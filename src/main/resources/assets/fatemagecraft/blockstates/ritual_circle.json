@@ -20,6 +20,9 @@
     },
     "mode=isolate": {
       "model": "fatemagecraft:block/ritual_circle_off"
+    },
+    "mode=displace": {
+      "model": "fatemagecraft:block/ritual_circle_off"
     }
   }
 }

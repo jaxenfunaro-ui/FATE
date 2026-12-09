@@ -2,8 +2,10 @@ package com.fatemagecraft.gametest;
 
 import com.fatemagecraft.FateMagecraft;
 import com.fatemagecraft.field.BoundedFieldBlockEntity;
+import com.fatemagecraft.field.Displacement;
 import com.fatemagecraft.field.Isolation;
 import com.fatemagecraft.magecraft.AriaChant;
+import com.fatemagecraft.magecraft.craft.DisplacementCrafts;
 import com.fatemagecraft.magecraft.craft.RokudouKyoukai;
 import com.fatemagecraft.magus.AriaTier;
 import com.fatemagecraft.magus.Origin;
@@ -35,6 +37,11 @@ public final class SpatialGameTests {
         TESTS.register("spatial_isolate_owner", () -> TestArena.arena(SpatialGameTests::isolateOwner));
         TESTS.register("spatial_isolation_cage", () -> TestArena.arena(SpatialGameTests::isolationCage));
         TESTS.register("spatial_isolation_cut", () -> TestArena.arena(SpatialGameTests::isolationCut));
+        TESTS.register("spatial_shape_replacement", () -> TestArena.arena(SpatialGameTests::shapeReplacement));
+        TESTS.register("spatial_door_displacement", () -> TestArena.arena(SpatialGameTests::doorDisplacement));
+        TESTS.register("spatial_projectile_displacement", () -> TestArena.arena(SpatialGameTests::projectileDisplacement));
+        TESTS.register("spatial_displace_field", () -> TestArena.arena(SpatialGameTests::displaceField));
+        TESTS.register("spatial_ainsworth_grimoire", () -> TestArena.arena(SpatialGameTests::ainsworthGrimoire));
     }
 
     public static void register(IEventBus modBus) {
@@ -225,6 +232,141 @@ public final class SpatialGameTests {
         h.assertTrue(!Isolation.caged(pig), "the barrier is cut down");
         h.assertTrue(pig.getHealth() < pigHp, "and the blow goes through");
         h.assertTrue(Math.abs(hp - p.getHealth() - Isolation.PAIN) < 1e-3f, "the caster suffers pain, took " + (hp - p.getHealth()));
+        h.succeed();
+    }
+
+    // ---- step 3: Displacement ----
+
+    /** Shape Replacement swaps a tool's shape and wears it, the fourth swap ruins it; blocks fall down their ladder. */
+    private static void shapeReplacement(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var level = h.getLevel();
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+        ModMagecraft.SHAPE_REPLACEMENT.get().perform(p, level, ModAttachments.get(p), 1f);
+        var held = p.getMainHandItem();
+        h.assertTrue(held.is(net.minecraft.world.item.Items.IRON_AXE), "the pickaxe becomes an axe, got " + held);
+        h.assertTrue(held.getDamageValue() > 0, "and is worn by the swap");
+        int worn = held.getDamageValue();
+        h.assertTrue(DisplacementCrafts.ShapeReplacement.swapTool(p, level) && p.getMainHandItem().getDamageValue() > worn,
+                "each swap wears it further");
+        DisplacementCrafts.ShapeReplacement.swapTool(p, level);
+        h.assertTrue(p.getMainHandItem().isDamageableItem(), "three swaps leave a worn tool");
+        DisplacementCrafts.ShapeReplacement.swapTool(p, level);
+        h.assertTrue(p.getMainHandItem().is(net.minecraft.world.item.Items.IRON_NUGGET), "the fourth leaves warped scrap, got " + p.getMainHandItem());
+        h.assertTrue(!DisplacementCrafts.ShapeReplacement.swapTool(p, level), "scrap has no other shape");
+
+        BlockPos at = h.absolutePos(new BlockPos(4, 1, 4));
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+        var ladder = java.util.List.of(net.minecraft.world.level.block.Blocks.STONE_BRICK_STAIRS, net.minecraft.world.level.block.Blocks.STONE,
+                net.minecraft.world.level.block.Blocks.STONE_STAIRS, net.minecraft.world.level.block.Blocks.COBBLESTONE,
+                net.minecraft.world.level.block.Blocks.COBBLESTONE_STAIRS, net.minecraft.world.level.block.Blocks.GRAVEL);
+        for (var b : ladder) {
+            h.assertTrue(DisplacementCrafts.ShapeReplacement.swapBlock(p, level, at) && level.getBlockState(at).is(b),
+                    "the block steps down to " + b + ", got " + level.getBlockState(at));
+        }
+        h.assertTrue(!DisplacementCrafts.ShapeReplacement.swapBlock(p, level, at), "gravel is the ruined end");
+        h.succeed();
+    }
+
+    private static void door(GameTestHelper h, BlockPos lower) {
+        var door = net.minecraft.world.level.block.Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.OPEN, true);
+        h.setBlock(lower, door);
+        h.setBlock(lower.above(), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+    }
+
+    /** Two marked doors are linked: whoever walks into one steps out of the other, and is not sent straight back. */
+    private static void doorDisplacement(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var level = h.getLevel();
+        door(h, new BlockPos(4, 1, 4));
+        door(h, new BlockPos(16, 1, 12));
+        BlockPos a = h.absolutePos(new BlockPos(4, 1, 4)), b = h.absolutePos(new BlockPos(16, 1, 12));
+        h.assertTrue(a.equals(Displacement.door(level, a.above())), "a door is known by its lower half");
+        h.assertTrue(Displacement.markDoor(level, p, a) == Displacement.DoorResult.MARKED, "the first door is marked");
+        h.assertTrue(Displacement.markDoor(level, p, b) == Displacement.DoorResult.LINKED, "the second is linked to it");
+
+        var walker = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        h.assertTrue(!Displacement.throughDoor(walker), "away from the doors nothing happens");
+        Vec3 in = Vec3.atBottomCenterOf(a);
+        walker.snapTo(in.x, in.y, in.z, 0, 0);
+        h.assertTrue(Displacement.throughDoor(walker) && walker.blockPosition().equals(b), "through one door, out of the other: " + walker.blockPosition());
+        h.assertTrue(!Displacement.throughDoor(walker) && walker.blockPosition().equals(b), "and not straight back");
+        walker.snapTo(walker.getX() + 2, walker.getY(), walker.getZ(), 0, 0);
+        Displacement.throughDoor(walker);   // steps out
+        Vec3 back = Vec3.atBottomCenterOf(b);
+        walker.snapTo(back.x, back.y, back.z, 0, 0);
+        h.assertTrue(Displacement.throughDoor(walker) && walker.blockPosition().equals(a), "the link runs both ways");
+        h.succeed();
+    }
+
+    /** A projectile shot at a guarded caster is set behind its shooter and strikes them instead. */
+    private static void projectileDisplacement(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 8.5, 2.5);
+        var level = h.getLevel();
+        ModMagecraft.PROJECTILE_DISPLACEMENT.get().perform(p, level, ModAttachments.get(p), 1f);
+        h.assertTrue(Displacement.guarded(p), "the guard is up");
+        var shooter = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(8, 1, 14));
+        float hp = p.getHealth(), shooterHp = shooter.getHealth();
+        var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(level, shooter,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        arrow.setPos(p.getX(), p.getY() + 1.2, p.getZ() + 3);
+        arrow.setDeltaMovement(0, 0, -1.5);
+        var probe = new net.minecraft.world.entity.projectile.arrow.Arrow(level, shooter,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        probe.setPos(arrow.position());
+        probe.setDeltaMovement(arrow.getDeltaMovement());
+        boolean turned = Displacement.turn(probe);
+        h.assertTrue(turned && probe.getZ() > shooter.getZ() + 1 && probe.getDeltaMovement().z < 0,
+                "it is set behind the shooter, flying at them: turned " + turned + " at " + probe.position() + " moving "
+                        + probe.getDeltaMovement() + ", shooter " + shooter.position() + ", caster " + p.position());
+        level.addFreshEntity(arrow);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(arrow.getOwner() == p && shooter.getHealth() < shooterHp,
+                        "the arrow is set behind its shooter and strikes them"))
+                .thenExecute(() -> h.assertTrue(p.getHealth() == hp, "the caster is untouched"))
+                .thenSucceed();
+    }
+
+    /** An intruder entering a DISPLACE field is set out on the far side; the owner walks in. */
+    private static void displaceField(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        h.setBlock(new BlockPos(12, 1, 12), com.fatemagecraft.registry.ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState()
+                .setValue(com.fatemagecraft.field.BoundedFieldBlock.MODE, com.fatemagecraft.field.BoundedFieldMode.DISPLACE));
+        var be = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(12, 1, 12)));
+        be.claim(p);
+        be.setPrana(200);
+        h.assertTrue(be.isPowered(), "the field is raised");
+        Vec3 c = be.center();
+        Vec3 in = new Vec3(c.x + be.radius() - 1, c.y - 0.5, c.z), out = new Vec3(c.x + be.radius() + 1, c.y - 0.5, c.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(!com.fatemagecraft.field.FieldRegistry.fields(h.getLevel()).isEmpty(), "the field joins the registry"))
+                .thenExecute(() -> {
+                    var zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+                    zombie.snapTo(in.x, in.y, in.z, 0, 0);   // it walks in from the east
+                    h.assertTrue(Displacement.displace(zombie, out), "the intruder is displaced");
+                    h.assertTrue(!be.contains(zombie.position()) && zombie.getX() < c.x - be.radius(),
+                            "it comes out on the far (west) side, at " + zombie.position());
+                    h.assertTrue(!Displacement.displace(zombie, zombie.position().add(-1, 0, 0)), "outside, it moves freely");
+                    p.snapTo(in.x, in.y, in.z, 0, 0);
+                    h.assertTrue(!Displacement.displace(p, out) && p.position().distanceTo(in) < 1e-3, "the owner walks in");
+                })
+                .thenSucceed();
+    }
+
+    /** The rare Ainsworth grimoire teaches both their crafts, which no ordinary grimoire table carries. */
+    private static void ainsworthGrimoire(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var d = ModAttachments.get(p);
+        var tome = Displacement.grimoire();
+        var c = com.fatemagecraft.lineage.GrimoireItem.content(tome);
+        h.assertTrue(c != null && c.ancient() && Displacement.AINSWORTH.equals(c.author()), "an ancient Ainsworth text");
+        var item = (com.fatemagecraft.lineage.GrimoireItem) tome.getItem();
+        for (int i = 1; i <= 20000 && !d.knows(ModMagecraft.DOOR_DISPLACEMENT.getId()); i++) {
+            if (i % 400 == 0) d.setOd(d.odMax());
+            item.onUseTick(h.getLevel(), p, tome, 72000 - i);
+        }
+        h.assertTrue(d.knows(ModMagecraft.DOOR_DISPLACEMENT.getId()) && d.knows(ModMagecraft.PROJECTILE_DISPLACEMENT.getId()),
+                "it teaches the door and projectile crafts together");
         h.succeed();
     }
 

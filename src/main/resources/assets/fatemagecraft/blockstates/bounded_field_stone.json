@@ -20,6 +20,9 @@
     },
     "mode=isolate": {
       "model": "fatemagecraft:block/bounded_field_stone_off"
+    },
+    "mode=displace": {
+      "model": "fatemagecraft:block/bounded_field_stone_off"
     }
   }
 }

@@ -25,7 +25,9 @@ public enum BoundedFieldMode implements StringRepresentable {
     /** Norikata Emiya's field: time inside all but stops; nothing ages (circles only). */
     TIME_STAGNATE("time_stagnate", 1.5f, com.fatemagecraft.emiya.TimeField.STAGNATE_COLOR),
     /** Araya's barrier "isolated from space": nothing crosses either way but its owner (circles only, see {@link Isolation}). [gap-fill] its upkeep. */
-    ISOLATE("isolate", 1f, Isolation.COLOR);
+    ISOLATE("isolate", 1f, Isolation.COLOR),
+    /** The Ainsworth's field specialised in Displacement: an intruder is set straight out the far side (circles only, see {@link Displacement}). [gap-fill] its upkeep. */
+    DISPLACE("displace", 0.8f, Displacement.COLOR);
 
     private final String name;
     public final float upkeep;
