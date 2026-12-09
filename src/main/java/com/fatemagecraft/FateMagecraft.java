@@ -50,6 +50,7 @@ public final class FateMagecraft {
         com.fatemagecraft.gametest.EmiyaGameTests.register(modBus);
         com.fatemagecraft.gametest.MagicGameTests.register(modBus);
         com.fatemagecraft.gametest.GrailGameTests.register(modBus);
+        com.fatemagecraft.gametest.SpatialGameTests.register(modBus);
         modBus.addListener(ModNetwork::register);
     }
 }

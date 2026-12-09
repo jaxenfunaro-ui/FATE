@@ -42,6 +42,9 @@ public final class ModMagecraft {
             CRAFTS.register("devour", com.fatemagecraft.magecraft.craft.Devour::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Stillness> STILLNESS =
             CRAFTS.register("stillness", com.fatemagecraft.magecraft.craft.Stillness::new);
+    /** Souren Araya's mobile three-layered field (Spatial magecraft step 1). */
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.RokudouKyoukai> ROKUDOU_KYOUKAI =
+            CRAFTS.register("rokudou_kyoukai", com.fatemagecraft.magecraft.craft.RokudouKyoukai::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ReturnToNothing> RETURN_TO_NOTHING =
             CRAFTS.register("return_to_nothing", com.fatemagecraft.magecraft.craft.ReturnToNothing::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Taboo> TABOO =

@@ -289,9 +289,10 @@ public class BoundedFieldBlockEntity extends BlockEntity {
 
     /**
      * True if a raised People-Clearing field hides {@code target} from {@code seeker}: the target
-     * stands inside it and the seeker outside.
+     * stands inside it and the seeker outside. Araya's mobile Rokudou Kyoukai hides its caster the same way.
      */
     public static boolean concealed(Level level, Vec3 target, Vec3 seeker) {
+        if (com.fatemagecraft.magecraft.craft.RokudouKyoukai.hides(level, target, seeker)) return true;
         for (BoundedFieldBlockEntity f : FieldRegistry.fields(level)) {
             if (f.isRemoved() || f.mode() != BoundedFieldMode.CONCEAL || !f.isPowered()) continue;
             if (f.contains(target) && !f.contains(seeker)) return true;
