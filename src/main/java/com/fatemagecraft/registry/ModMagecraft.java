@@ -226,6 +226,12 @@ public final class ModMagecraft {
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.first.EtherClumpItem.Denial> DENIAL_OF_NOTHINGNESS =
             CRAFTS.register("denial_of_nothingness", com.fatemagecraft.magic.first.EtherClumpItem.Denial::new);
 
+    // ---- The Third Magic's workings (Grail War step 15) ----
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.third.HeavensFeel.Dress> DRESS_OF_HEAVEN =
+            CRAFTS.register("dress_of_heaven", com.fatemagecraft.magic.third.HeavensFeel.Dress::new);
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magic.third.HeavensFeel.Soul> SOUL_MATERIALIZATION =
+            CRAFTS.register("soul_materialization", com.fatemagecraft.magic.third.HeavensFeel.Soul::new);
+
     /** The signature craft of each elemental alignment (Sword's is Tracing, inside Projection). */
     public static java.util.Map<com.fatemagecraft.magus.Element, DeferredHolder<Magecraft, ?>> elementCrafts() {
         return java.util.Map.of(com.fatemagecraft.magus.Element.FIRE, FLAME_LANCE, com.fatemagecraft.magus.Element.WATER, TORRENT,

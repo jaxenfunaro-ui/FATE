@@ -21,12 +21,16 @@ public record Magicians(Map<TrueMagic, Magician> held) {
      * @param holder   the Magician
      * @param heir     who the Magic passes to when the Magician dies
      * @param answered the Counter Force has already struck this Magician
+     * @param twisted  granted by a tainted Grail, through All the World's Evils (the Third only; an heir inherits it clean)
      */
-    public record Magician(UUID holder, Optional<UUID> heir, boolean answered) {
+    public record Magician(UUID holder, Optional<UUID> heir, boolean answered, boolean twisted) {
+        public Magician(UUID holder, Optional<UUID> heir, boolean answered) { this(holder, heir, answered, false); }
+
         public static final Codec<Magician> CODEC = RecordCodecBuilder.create(i -> i.group(
                 UUIDUtil.CODEC.fieldOf("holder").forGetter(Magician::holder),
                 UUIDUtil.CODEC.optionalFieldOf("heir").forGetter(Magician::heir),
-                Codec.BOOL.optionalFieldOf("answered", false).forGetter(Magician::answered)
+                Codec.BOOL.optionalFieldOf("answered", false).forGetter(Magician::answered),
+                Codec.BOOL.optionalFieldOf("twisted", false).forGetter(Magician::twisted)
         ).apply(i, Magician::new));
     }
 

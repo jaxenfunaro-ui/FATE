@@ -50,11 +50,14 @@ public final class MagicService {
     }
 
     /** Makes {@code p} the Magician of {@code m}; false if someone holds it or {@code p} already holds one. */
-    public static boolean grant(ServerPlayer p, TrueMagic m) {
+    public static boolean grant(ServerPlayer p, TrueMagic m) { return grant(p, m, false); }
+
+    /** As {@link #grant(ServerPlayer, TrueMagic)}; {@code twisted}: granted by a tainted Grail (see {@link Magicians.Magician#twisted}). */
+    public static boolean grant(ServerPlayer p, TrueMagic m, boolean twisted) {
         MinecraftServer s = p.level().getServer();
         Magicians all = magicians(s);
         if (all.of(m).isPresent() || all.heldBy(p.getUUID()).isPresent()) return false;
-        set(s, all.with(m, new Magicians.Magician(p.getUUID(), Optional.empty(), false)));
+        set(s, all.with(m, new Magicians.Magician(p.getUUID(), Optional.empty(), false, twisted)));
         teach(p, m);
         MagicFx.shockwave(p.level(), p.position().add(0, 0.1, 0), 4f, m.color);
         MagicFx.glyphs(p.level(), p.position().add(0, 1, 0), 30, 0.8, m.color);
@@ -69,6 +72,8 @@ public final class MagicService {
             case SECOND -> java.util.List.of(com.fatemagecraft.registry.ModMagecraft.PARALLEL_TRANSFER.getId(),
                     com.fatemagecraft.registry.ModMagecraft.OBSERVATION_ROOM.getId());
             case FIRST -> java.util.List.of(com.fatemagecraft.registry.ModMagecraft.DENIAL_OF_NOTHINGNESS.getId());
+            case THIRD -> java.util.List.of(com.fatemagecraft.registry.ModMagecraft.DRESS_OF_HEAVEN.getId(),
+                    com.fatemagecraft.registry.ModMagecraft.SOUL_MATERIALIZATION.getId());
             case FIFTH -> java.util.stream.Stream.of(com.fatemagecraft.registry.ModMagecraft.BULLET_SNAP, com.fatemagecraft.registry.ModMagecraft.BULLET_DRAW,
                     com.fatemagecraft.registry.ModMagecraft.STARMINE, com.fatemagecraft.registry.ModMagecraft.REDSHIFT,
                     com.fatemagecraft.registry.ModMagecraft.RETROGRADE_CANAL).map(h -> h.getId()).toList();
@@ -88,7 +93,7 @@ public final class MagicService {
         Optional<TrueMagic> m = all.heldBy(magician.getUUID());
         if (m.isEmpty() || heir.getUUID().equals(magician.getUUID())) return false;
         Magicians.Magician cur = all.of(m.get()).orElseThrow();
-        set(s, all.with(m.get(), new Magicians.Magician(cur.holder(), Optional.of(heir.getUUID()), cur.answered())));
+        set(s, all.with(m.get(), new Magicians.Magician(cur.holder(), Optional.of(heir.getUUID()), cur.answered(), cur.twisted())));
         magician.sendSystemMessage(Component.translatable("message.fatemagecraft.magic_heir_named", heir.getDisplayName(), m.get().title()));
         heir.sendSystemMessage(Component.translatable("message.fatemagecraft.magic_heir_chosen", magician.getDisplayName(), m.get().title()).withStyle(ChatFormatting.GOLD));
         return true;
@@ -109,7 +114,7 @@ public final class MagicService {
             return false;
         }
         if (!who.get().answered()) {
-            set(s, all.with(m, new Magicians.Magician(p.getUUID(), who.get().heir(), true)));
+            set(s, all.with(m, new Magicians.Magician(p.getUUID(), who.get().heir(), true, who.get().twisted())));
             counterForce(p);
         }
         return true;

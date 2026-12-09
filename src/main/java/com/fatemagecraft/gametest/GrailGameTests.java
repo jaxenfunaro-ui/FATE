@@ -50,6 +50,7 @@ public final class GrailGameTests {
         TESTS.register("grail_npc_master", () -> TestArena.arena(GrailGameTests::npcMaster));
         TESTS.register("grail_war_event", () -> TestArena.arena(GrailGameTests::warEvent));
         TESTS.register("grail_taint", () -> TestArena.arena(GrailGameTests::taint));
+        TESTS.register("grail_twisted_prize", () -> TestArena.arena(GrailGameTests::twistedPrize));
     }
 
     public static void register(IEventBus modBus) {
@@ -881,6 +882,7 @@ public final class GrailGameTests {
         overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
         overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
         level.getEntities(com.fatemagecraft.registry.ModEntities.NPC_MASTER.get(), m -> npcs.contains(m.getUUID())).forEach(m -> m.discard());
+        overworld.setData(ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);   // the winner's Third (step 15)
         h.succeed();
     }
 
@@ -1010,6 +1012,65 @@ public final class GrailGameTests {
             for (int z = 8 - reach; z <= 8 + reach; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.AIR);
         overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
         overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
+        overworld.setData(ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);   // the winner's Third (step 15)
+        h.succeed();
+    }
+
+    /**
+     * The twisted prize (step 15): a tainted Grail pours its mud and grants its winner the Third through All the
+     * World's Evils: cursed at once, the Dress of Heaven burning, the body coming back cursed, a soul put in a vessel
+     * swallowed by the mud.
+     */
+    private static void twistedPrize(GameTestHelper h) {
+        var level = h.getLevel();
+        var overworld = level.getServer().overworld();
+        boolean was = overworld.getGameRules().get(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get());
+        overworld.setData(ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+        int reach = com.fatemagecraft.grail.BlackMudBlock.POUR_RADIUS + 5;   // ground for the mud
+        for (int x = 8 - reach; x <= 8 + reach; x++)
+            for (int z = 8 - reach; z <= 8 + reach; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        ServerPlayer kirei = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        ServerPlayer gil = MysticCodeGameTests.magus(h, 3.5, 1.5);
+        var evils = com.fatemagecraft.registry.ModEffects.ALL_THE_WORLDS_EVILS;
+
+        MagicGameTests.winWar(h, kirei, true);
+        h.assertTrue(!mud(level, h.absolutePos(new BlockPos(8, 1, 8))).isEmpty(), "the black mud still pours");
+        h.assertTrue(com.fatemagecraft.magic.MagicService.magicOf(kirei).equals(java.util.Optional.of(com.fatemagecraft.magic.TrueMagic.THIRD))
+                && com.fatemagecraft.magic.third.HeavensFeel.twisted(kirei), "the wish granted in the worst way: the Third, twisted");
+        h.assertTrue(kirei.hasEffect(evils), "through All the World's Evils");
+
+        // the endless energy burns
+        com.fatemagecraft.magic.third.HeavensFeel.dress(kirei);
+        kirei.removeAllEffects();
+        kirei.clearFire();
+        kirei.setHealth(kirei.getMaxHealth());
+        MagusData d = ModAttachments.get(kirei);
+        d.setOd(0);
+        com.fatemagecraft.magic.third.HeavensFeel.pulse(kirei);
+        h.assertTrue(d.od() == d.odMax(), "the black Dress: full");
+        h.assertTrue(kirei.hasEffect(evils), "and cursed");
+        h.assertTrue(kirei.isOnFire(), "but burning");   // its damage too, in survival (a mock player counts as creative)
+        com.fatemagecraft.magic.third.HeavensFeel.dress(kirei);
+
+        // the body comes back cursed
+        kirei.removeAllEffects();
+        kirei.setHealth(1f);
+        h.assertTrue(MagicGameTests.dies(kirei) && kirei.getHealth() > 1f && kirei.hasEffect(evils), "he comes back, steeped in the curse");
+
+        // a soul into a vessel: the vessel corrupted
+        com.fatemagecraft.magic.third.HeavensFeel.departed(gil, gil);
+        BlockPos body = new BlockPos(1, 1, 5);
+        h.setBlock(body, com.fatemagecraft.registry.ModBlocks.PUPPET_BODY.get());
+        h.assertTrue(com.fatemagecraft.magic.third.HeavensFeel.materialize(kirei) && gil.hasEffect(evils), "the soul wakes in the mud");
+
+        h.setBlock(body, net.minecraft.world.level.block.Blocks.AIR);
+        for (BlockPos p : mud(level, h.absolutePos(new BlockPos(8, 1, 8)))) level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        for (int x = 8 - reach; x <= 8 + reach; x++)
+            for (int z = 8 - reach; z <= 8 + reach; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.AIR);
+        overworld.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), was, level.getServer());
+        overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
+        overworld.setData(ModAttachments.GRAIL_SPELLS, GrailSpells.NONE);
+        overworld.setData(ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
         h.succeed();
     }
 }

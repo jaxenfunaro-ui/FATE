@@ -69,6 +69,8 @@ public class Homunculus extends TamableAnimal implements com.geckolib.animatable
     private Design design = Design.MAID;
     private Defect defect = Defect.NO_REPRODUCTION;
     private boolean einzbern;
+    /** Servant souls taken in: an Einzbern homunculus is a Lesser Grail (see {@link com.fatemagecraft.magic.third.HeavensFeel}). */
+    private int souls;
     /** Ticks left to live, or -1 for no end. */
     private int lifeLeft = -1;
 
@@ -135,6 +137,8 @@ public class Homunculus extends TamableAnimal implements com.geckolib.animatable
     public Defect defect() { return defect; }
     public boolean einzbern() { return einzbern; }
     public int lifeLeft() { return lifeLeft; }
+    public int souls() { return souls; }
+    public void setSouls(int n) { souls = n; }
     public void setLifeLeft(int ticks) { lifeLeft = ticks; }
 
     @Override
@@ -167,6 +171,8 @@ public class Homunculus extends TamableAnimal implements com.geckolib.animatable
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer p && isOwnedBy(p) && player.getItemInHand(hand).isEmpty()) {
+            if (p.isShiftKeyDown() && souls > 0)   // a Lesser Grail holding souls: the Einzbern rite
+                return com.fatemagecraft.magic.third.HeavensFeel.einzbernRite(p, this) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
             if (defect == Defect.LOWER_INTELLECT) {   // it does not understand being told to stay
                 p.sendSystemMessage(Component.translatable("message.fatemagecraft.homunculus_confused").withStyle(ChatFormatting.GRAY), true);
                 return InteractionResult.SUCCESS_SERVER;
@@ -191,6 +197,7 @@ public class Homunculus extends TamableAnimal implements com.geckolib.animatable
         out.putString("defect", defect.name());
         out.putBoolean("einzbern", einzbern);
         out.putInt("life_left", lifeLeft);
+        out.putInt("souls", souls);
     }
 
     @Override
@@ -200,6 +207,7 @@ public class Homunculus extends TamableAnimal implements com.geckolib.animatable
         defect = in.getString("defect").map(Defect::valueOf).orElse(Defect.NO_REPRODUCTION);
         einzbern = in.getBooleanOr("einzbern", false);
         lifeLeft = in.getIntOr("life_left", -1);
+        souls = in.getIntOr("souls", 0);
     }
 
     @Override

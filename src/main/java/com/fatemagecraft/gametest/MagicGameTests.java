@@ -12,6 +12,7 @@ import com.fatemagecraft.magic.second.Kaleidoscope;
 import com.fatemagecraft.magic.second.KaleidostickItem;
 import com.fatemagecraft.registry.ModMagecraft;
 import com.fatemagecraft.magic.second.TreasureChestItem;
+import com.fatemagecraft.magic.third.HeavensFeel;
 import com.fatemagecraft.magus.MagusData;
 import net.minecraft.world.effect.MobEffects;
 import com.fatemagecraft.mysticcode.KischurJeweledSwordItem;
@@ -47,6 +48,8 @@ public final class MagicGameTests {
         TESTS.register("magic_blue", () -> TestArena.arena(MagicGameTests::magicBlue));
         TESTS.register("magic_first", () -> TestArena.arena(MagicGameTests::first));
         TESTS.register("magic_paths", () -> TestArena.arena(MagicGameTests::paths));
+        TESTS.register("magic_third", () -> TestArena.arena(MagicGameTests::third));
+        TESTS.register("magic_third_einzbern", () -> TestArena.arena(MagicGameTests::thirdEinzbern));
     }
 
     public static void register(IEventBus modBus) {
@@ -315,6 +318,140 @@ public final class MagicGameTests {
         for (int i = 0; i < 60; i++) { Paths.chantBroken(touko); }
         clumps = touko.getInventory().countItem(ModItems.ETHER_CLUMP.get());
         h.assertTrue(clumps > 0 && clumps < 60, "broken chants sometimes set into Ether Clumps: " + clumps);
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        h.succeed();
+    }
+
+    /** A War with one seat left standing, {@code winner}'s; ends it with the Grail clean or tainted. */
+    static void winWar(GameTestHelper h, ServerPlayer winner, boolean tainted) {
+        var level = h.getLevel();
+        var overworld = level.getServer().overworld();
+        overworld.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), tainted, level.getServer());
+        var seat = new com.fatemagecraft.grail.HolyGrailWar.Seat(com.fatemagecraft.grail.ServantClass.SABER, Optional.of(winner.getUUID()), true, false, false);
+        overworld.setData(ModAttachments.GRAIL_WAR, new com.fatemagecraft.grail.HolyGrailWar.State(com.fatemagecraft.grail.HolyGrailWar.Phase.UNDERWAY,
+                java.util.List.of(seat), h.absolutePos(new BlockPos(8, 1, 8)), 8, 6, 0, Optional.empty()));
+        com.fatemagecraft.grail.HolyGrailWar.end(level);
+    }
+
+    /** A real death, through the event: true if something kept the player alive. */
+    static boolean dies(ServerPlayer p) {
+        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(p, p.level().damageSources().generic())).isCanceled();
+    }
+
+    /**
+     * The Third Magic (Grail War step 15): a clean Grail grants it to its winner; the Dress of Heaven keeps Od and Mana
+     * full (the Counter Force answers the first working); the soul outlives the body with all it had; a departed soul
+     * is placed into a Puppet Body; Avalon turns that away.
+     */
+    private static void third(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var overworld = server.overworld();
+        boolean was = overworld.getGameRules().get(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get());
+        overworld.setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        ServerPlayer illya = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        ServerPlayer shirou = MysticCodeGameTests.magus(h, 3.5, 1.5);
+        h.assertFalse(HeavensFeel.dress(illya), "only the Third's Magician");
+
+        winWar(h, illya, false);
+        h.assertTrue(MagicService.magicOf(illya).equals(Optional.of(TrueMagic.THIRD)) && !HeavensFeel.twisted(illya), "a clean Grail grants Heaven's Feel");
+        h.assertTrue(ModAttachments.get(illya).knows(ModMagecraft.DRESS_OF_HEAVEN.getId())
+                && ModAttachments.get(illya).knows(ModMagecraft.SOUL_MATERIALIZATION.getId()), "and its workings");
+
+        // (c) the inexhaustible store, in the Dress of Heaven
+        MagusData d = ModAttachments.get(illya);
+        d.setOd(0);
+        d.setMana(0);
+        float hp = illya.getHealth();
+        h.assertTrue(HeavensFeel.dress(illya) && HeavensFeel.dressed(illya), "the Dress of Heaven");
+        h.assertTrue(MagicService.magicians(server).of(TrueMagic.THIRD).orElseThrow().answered() && illya.getHealth() < hp, "the Counter Force answers");
+        h.assertTrue(d.od() == d.odMax() && d.mana() == d.manaCapacity(), "Od and Mana stand full");
+        d.setOd(0);
+        d.setMana(0);
+        HeavensFeel.pulse(illya);
+        h.assertTrue(d.od() == d.odMax() && d.mana() == d.manaCapacity(), "without end, every second");
+        h.assertTrue(HeavensFeel.dress(illya) && !HeavensFeel.dressed(illya), "set aside");
+
+        // (a) the soul outlives the body
+        illya.getInventory().add(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+        illya.setExperienceLevels(12);
+        illya.setHealth(1f);
+        h.assertTrue(dies(illya), "death does not take the Magician");
+        h.assertTrue(illya.getHealth() == illya.getMaxHealth() && illya.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 3
+                && illya.experienceLevel == 12 && HeavensFeel.isMagician(illya), "made again with all she had");
+        h.assertFalse(HeavensFeel.outlive(illya, level.damageSources().genericKill()), "but not past the void or /kill");
+
+        // (b) a soul into a new body
+        shirou.setExperienceLevels(9);
+        HeavensFeel.departed(shirou, shirou);
+        shirou.setExperienceLevels(0);
+        h.assertFalse(HeavensFeel.materialize(illya), "no vessel");
+        BlockPos body = new BlockPos(1, 1, 5);
+        h.setBlock(body, com.fatemagecraft.registry.ModBlocks.PUPPET_BODY.get());
+        h.assertTrue(HeavensFeel.materialize(illya), "Shirou's soul into Touko's puppet");
+        h.assertTrue(shirou.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(body))) < 0.6
+                && shirou.experienceLevel == 9, "he stands in the body, his levels back: " + shirou.position());
+        h.assertTrue(level.getBlockState(h.absolutePos(body)).isAir(), "the puppet is his now");
+
+        // Avalon blocks it
+        h.setBlock(body, com.fatemagecraft.registry.ModBlocks.PUPPET_BODY.get());
+        HeavensFeel.departed(shirou, shirou);
+        Avalon.seal(shirou);
+        h.assertFalse(HeavensFeel.materialize(illya), "Avalon turns the Magic away");
+        h.assertFalse(level.getBlockState(h.absolutePos(body)).isAir(), "the vessel is untouched");
+
+        h.setBlock(body, net.minecraft.world.level.block.Blocks.AIR);
+        overworld.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), was, server);
+        overworld.setData(ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
+        overworld.setData(ModAttachments.GRAIL_SPELLS, com.fatemagecraft.grail.GrailSpells.NONE);
+        overworld.setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        h.succeed();
+    }
+
+    /**
+     * The Einzbern way: an Einzbern homunculus takes in the souls of Servants that fall near it; with seven, by its
+     * maker's consecrated ritual circle, the rite at full Od and Mana grants the Third and uses the vessel up.
+     */
+    private static void thirdEinzbern(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
+        ServerPlayer acht = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        var hom = h.spawnWithNoFreeWill(com.fatemagecraft.registry.ModEntities.HOMUNCULUS.get(), new BlockPos(3, 1, 3));
+        hom.born(acht, com.fatemagecraft.alchemy.Homunculus.Design.MAID, true);
+        hom.setNoGravity(true);
+
+        // a Servant returns to the Throne beside it: its soul goes into the Lesser Grail
+        ServerPlayer master = MysticCodeGameTests.magus(h, 5.5, 1.5);
+        com.fatemagecraft.grail.Servants.contract(master, com.fatemagecraft.grail.ServantKind.ARTORIA);
+        var saber = com.fatemagecraft.grail.Servants.body(master);
+        saber.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(5.5, 1, 3.5)));
+        saber.lives = 0;
+        saber.kill(level);
+        h.assertTrue(hom.souls() == 1, "a fallen Servant's soul in the Lesser Grail: " + hom.souls());
+
+        h.assertFalse(HeavensFeel.einzbernRite(acht, hom), "one soul is not enough");
+        hom.setSouls(HeavensFeel.LESSER_GRAIL_SOULS);
+        h.assertFalse(HeavensFeel.einzbernRite(acht, hom), "no ritual circle");
+        BlockPos at = new BlockPos(1, 1, 1);   // under Acht: its owner stands in it to consecrate it
+        h.setBlock(at, com.fatemagecraft.registry.ModBlocks.RITUAL_CIRCLE.get().defaultBlockState());
+        var be = (com.fatemagecraft.field.BoundedFieldBlockEntity) level.getBlockEntity(h.absolutePos(at));
+        be.claim(acht);
+        for (int i = 0; i < com.fatemagecraft.field.FieldAnchor.RITUAL_SECONDS; i++) be.second(level);
+        h.assertFalse(HeavensFeel.einzbernRite(acht, hom), "below Brand rank");
+        acht.setData(ModAttachments.ASSOCIATION, com.fatemagecraft.association.Admission.state(acht).withRank(com.fatemagecraft.association.MagusRank.BRAND));
+        MagusData d = ModAttachments.get(acht);
+        d.setOd(0);
+        h.assertFalse(HeavensFeel.einzbernRite(acht, hom), "not at full Od and Mana");
+        d.setOd(d.odMax());
+        d.setMana(d.manaCapacity());
+        h.assertTrue(HeavensFeel.einzbernRite(acht, hom), "the Einzbern rite");
+        h.assertTrue(MagicService.magicOf(acht).equals(Optional.of(TrueMagic.THIRD)), "the Einzbern regain the Third");
+        h.assertTrue(d.od() < d.odMax() && !hom.isAlive(), "all spent, the vessel used up");
+        h.assertTrue(MagicService.magicians(server).of(TrueMagic.THIRD).orElseThrow().answered(), "the Counter Force answers at once");
+
+        h.setBlock(at, net.minecraft.world.level.block.Blocks.AIR);
         server.overworld().setData(ModAttachments.MAGICIANS, Magicians.NONE);
         h.succeed();
     }

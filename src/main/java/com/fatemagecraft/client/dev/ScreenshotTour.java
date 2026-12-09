@@ -1947,6 +1947,84 @@ public final class ScreenshotTour {
         }));
         s.add(shot(20, "63_partial_access_excalibur_morgan"));
         s.add(new Step(2, () -> cmd("clear @p")));
+        // the Third Magic, Heaven's Feel (step 15): a clean Grail grants it; the Dress of Heaven, white and twisted; a soul into a vessel; the Einzbern rite
+        s.add(new Step(4, () -> {
+            cmd("tp @p 1740.5 -60 0.5 180 -10");
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            onServer(sp -> {
+                var o = sp.level().getServer().overworld();
+                o.setData(com.fatemagecraft.registry.ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+                o.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), false, o.getServer());
+                var seat = new com.fatemagecraft.grail.HolyGrailWar.Seat(com.fatemagecraft.grail.ServantClass.SABER, java.util.Optional.of(sp.getUUID()), true, false, false);
+                o.setData(com.fatemagecraft.registry.ModAttachments.GRAIL_WAR, new com.fatemagecraft.grail.HolyGrailWar.State(com.fatemagecraft.grail.HolyGrailWar.Phase.UNDERWAY,
+                        java.util.List.of(seat), new net.minecraft.core.BlockPos(1740, -60, -4), 20, 6, 0, java.util.Optional.empty()));
+                com.fatemagecraft.grail.HolyGrailWar.end(sp.level());
+            });
+        }));
+        s.add(shot(6, "63_third_granted"));
+        s.add(new Step(40, () -> onServer(sp -> com.fatemagecraft.magic.third.HeavensFeel.dress(sp))));
+        s.add(new Step(3, () -> onServer(sp -> com.fatemagecraft.magic.third.HeavensFeel.aura(sp.level(), sp, false, 5))));   // the Dress at its fullest for the shot
+        s.add(shot(2, "63_dress_of_heaven"));
+        s.add(new Step(4, () -> onServer(sp -> {   // the twisted Dress: the same Magic held through All the World's Evils
+            com.fatemagecraft.magic.third.HeavensFeel.dress(sp);
+            var o = sp.level().getServer().overworld();
+            o.setData(com.fatemagecraft.registry.ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+            com.fatemagecraft.magic.MagicService.grant(sp, com.fatemagecraft.magic.TrueMagic.THIRD, true);
+            com.fatemagecraft.magic.third.HeavensFeel.dress(sp);
+            sp.clearFire();
+        })));
+        s.add(new Step(3, () -> onServer(sp -> com.fatemagecraft.magic.third.HeavensFeel.aura(sp.level(), sp, true, 5))));   // the Dress at its fullest for the shot
+        s.add(shot(2, "63_dress_of_heaven_twisted"));
+        s.add(new Step(4, () -> {
+            onServer(sp -> {
+                com.fatemagecraft.magic.third.HeavensFeel.dress(sp);
+                sp.removeAllEffects();
+                sp.clearFire();
+                sp.setHealth(sp.getMaxHealth());
+            });
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("setblock 1740 -60 -4 fatemagecraft:puppet_body");
+            cmd("tp @p 1740.5 -60 0.5 180 20");
+        }));
+        s.add(new Step(6, () -> onServer(sp -> com.fatemagecraft.magic.third.HeavensFeel.vesselVfx(sp.level(), sp.position().add(0, 1.2, 0),
+                new net.minecraft.world.phys.Vec3(1740.5, -60, -3.5), false))));
+        s.add(shot(4, "63_soul_into_vessel"));
+        s.add(new Step(4, () -> {   // the Einzbern rite: a homunculus Lesser Grail with seven souls by its maker's consecrated circle
+            cmd("setblock 1740 -60 -4 minecraft:air");
+            cmd("setblock 1740 -60 1 fatemagecraft:ritual_circle");   // under the player, who consecrates it
+            cmd("tp @p 1740.5 -60 1.5 180 0");
+            onServer(sp -> {
+                var level = sp.level();
+                level.getServer().overworld().setData(com.fatemagecraft.registry.ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+                if (level.getBlockEntity(new net.minecraft.core.BlockPos(1740, -60, 1)) instanceof com.fatemagecraft.field.BoundedFieldBlockEntity be) {
+                    be.claim(sp);
+                    for (int i = 0; i < com.fatemagecraft.field.FieldAnchor.RITUAL_SECONDS; i++) be.second(level);
+                }
+                sp.setData(com.fatemagecraft.registry.ModAttachments.ASSOCIATION, com.fatemagecraft.association.Admission.state(sp).withRank(com.fatemagecraft.association.MagusRank.BRAND));
+                var d = com.fatemagecraft.registry.ModAttachments.get(sp);
+                d.setOd(d.odMax());
+                d.setMana(d.manaCapacity());
+                var hom = com.fatemagecraft.registry.ModEntities.HOMUNCULUS.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                if (hom == null) return;
+                hom.snapTo(1740.5, -60, -3.5, 0, 0);
+                level.addFreshEntity(hom);
+                hom.born(sp, com.fatemagecraft.alchemy.Homunculus.Design.MAID, true);
+                hom.setSouls(com.fatemagecraft.magic.third.HeavensFeel.LESSER_GRAIL_SOULS);
+                com.fatemagecraft.magic.third.HeavensFeel.einzbernRite(sp, hom);
+            });
+        }));
+        s.add(shot(6, "63_einzbern_rite"));
+        s.add(new Step(2, () -> {
+            cmd("setblock 1740 -60 1 minecraft:air");
+            onServer(sp -> {
+                var o = sp.level().getServer().overworld();
+                o.setData(com.fatemagecraft.registry.ModAttachments.MAGICIANS, com.fatemagecraft.magic.Magicians.NONE);
+                o.setData(com.fatemagecraft.registry.ModAttachments.GRAIL_WAR, com.fatemagecraft.grail.HolyGrailWar.State.NONE);
+                o.setData(com.fatemagecraft.registry.ModAttachments.GRAIL_SPELLS, com.fatemagecraft.grail.GrailSpells.NONE);
+                o.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), true, o.getServer());
+                com.fatemagecraft.grail.CommandSpells.lose(sp);
+            });
+        }));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");

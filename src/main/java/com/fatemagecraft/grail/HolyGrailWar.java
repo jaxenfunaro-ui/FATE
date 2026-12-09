@@ -253,6 +253,7 @@ public final class HolyGrailWar {
 
     /** A Servant left the world, slain or returned to the Throne: its soul goes into the Lesser Grail if it held a seat. */
     static void servantGone(ServantEntity e) {
+        com.fatemagecraft.magic.third.HeavensFeel.servantGone(e);   // an Einzbern homunculus near enough takes the soul in (step 15)
         if (!(e.level() instanceof ServerLevel level) || e.master().isEmpty()) return;
         State s = state(level);
         if (!s.underway()) return;
@@ -340,12 +341,12 @@ public final class HolyGrailWar {
         manifestVfx(level, at);
         manifestations++;
         if (tainted(level)) {
-            // The tainted Grail: its contents, the black mud, pour out and burn (the Great Fire of Fuyuki).
-            // Step 15: canon grants a tainted Grail's wish "in the worst way" (Kirei's prayer for an end, granted
-            // as the Great Fire); here only the mud. What a winner gets from a tainted Grail is step 15's to decide.
+            // The tainted Grail: its contents, the black mud, pour out and burn (the Great Fire of Fuyuki), and the
+            // winner's wish is granted "in the worst way": the Third, twisted through All the World's Evils (step 15).
             BlackMudBlock.pour(level, BlockPos.containing(at));
             level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.fatemagecraft.grail_war_tainted")
                     .withStyle(st -> st.withColor(BlackMudBlock.EVIL_RED)), false);
+            com.fatemagecraft.magic.third.HeavensFeel.prize(level, winner.orElse(null), true);
         } else onGrailManifests(level, winner.orElse(null));
         CommandSpells.toOverseer(level);
         int days = level.getGameRules().get(CYCLE_DAYS.get());
@@ -372,10 +373,12 @@ public final class HolyGrailWar {
     }
 
     /**
-     * Step 15's hook: the Grail has manifested for {@code winner} (a player or {@link NpcMaster}, or null if no
-     * pair survived). The wish, and the Third Magic it would be in canon, are granted here once built.
+     * A clean Grail has manifested for {@code winner} (a player or {@link NpcMaster}, or null if no pair survived): a
+     * player winner is granted the Third Magic, Heaven's Feel (step 15, {@link com.fatemagecraft.magic.third.HeavensFeel#prize}).
      */
-    public static void onGrailManifests(ServerLevel level, UUID winner) {}
+    public static void onGrailManifests(ServerLevel level, UUID winner) {
+        com.fatemagecraft.magic.third.HeavensFeel.prize(level, winner, false);
+    }
 
     /** Whether this world's Grail is tainted (Angra Mainyu, the black mud): the {@link #TAINTED} game rule. */
     public static boolean tainted(ServerLevel level) { return level.getServer().overworld().getGameRules().get(TAINTED.get()); }
