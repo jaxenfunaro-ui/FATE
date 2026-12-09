@@ -153,10 +153,15 @@ public final class Isolation {
         MagicFx.sparks(level, at, 16, 0.4, 0.6, 0.4, CUT_COLOR);
         MagicFx.shockwave(level, x.center.add(0, 0.1, 0), (float) x.radius, COLOR);
         level.playSound(null, BlockPos.containing(at), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2f, 0.6f);
-        ServerPlayer owner = x.owner == null ? null : level.getServer().getPlayerList().getPlayer(x.owner);
-        if (owner != null && ModAttachments.get(owner).isAwakened())
-            owner.hurtServer(owner.level(), owner.damageSources().magic(), PAIN);
+        pain(level, x.owner);
         return true;
+    }
+
+    /** The owner of a cut barrier, if a magus, takes {@link #PAIN}: the field is linked to their body (also {@link Hounouden}). */
+    public static void pain(ServerLevel level, @Nullable UUID owner) {
+        ServerPlayer p = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
+        if (p != null && ModAttachments.get(p).isAwakened())
+            p.hurtServer(p.level(), p.damageSources().magic(), PAIN);
     }
 
     /** The pale wall: rings of motes up the boundary. */

@@ -58,6 +58,9 @@ public final class ModMagecraft {
     /** Spatial Transportation within one's own Workshop (Spatial magecraft step 4). */
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.SpatialTransportation> SPATIAL_TRANSPORTATION =
             CRAFTS.register("spatial_transportation", com.fatemagecraft.magecraft.craft.SpatialTransportation::new);
+    /** Shuku, crushing space within one's Hounouden Rokujyuyonshou (Spatial magecraft step 5). */
+    public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Shuku> SHUKU =
+            CRAFTS.register("shuku", com.fatemagecraft.magecraft.craft.Shuku::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.ReturnToNothing> RETURN_TO_NOTHING =
             CRAFTS.register("return_to_nothing", com.fatemagecraft.magecraft.craft.ReturnToNothing::new);
     public static final DeferredHolder<Magecraft, com.fatemagecraft.magecraft.craft.Taboo> TABOO =

@@ -165,6 +165,9 @@ public class BoundedFieldBlock extends BaseEntityBlock {
             if (owner != null) owner.sendSystemMessage(Component.translatable("message.fatemagecraft.field_broken",
                     player.getDisplayName(), pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.RED), true);
         }
+        // a field of a Hounouden is part of its owner's body: breaking it hurts them (shortcut: only a player's breaking)
+        if (level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof BoundedFieldBlockEntity be
+                && !be.isOwner(player) && be.workshop() != null && be.workshop().hounouden()) Isolation.pain(sl, be.owner());
         return super.playerWillDestroy(level, pos, state, player);
     }
 }

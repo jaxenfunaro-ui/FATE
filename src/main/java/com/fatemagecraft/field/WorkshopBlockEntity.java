@@ -82,6 +82,8 @@ public class WorkshopBlockEntity extends BlockEntity {
      * {@link com.fatemagecraft.field.places.PlacePiece}). Its first claimant keeps it.
      */
     private long heritage;
+    /** Deaths of living things within its bounds, toward Hounouden Rokujyuyonshou ({@link Hounouden}). */
+    private int deaths;
 
     public WorkshopBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WORKSHOP.get(), pos, state);
@@ -104,8 +106,20 @@ public class WorkshopBlockEntity extends BlockEntity {
         ownerName = "";
         invited.clear();
         claimedAt = 0;
+        deaths = 0;
         setChanged();
     }
+
+    public int deaths() { return deaths; }
+
+    /** Sets the death count (one more from {@link Hounouden#death}; any count from tests). */
+    public void setDeaths(int n) {
+        deaths = n;
+        setChanged();
+    }
+
+    /** The Workshop has become Hounouden Rokujyuyonshou, its owner's internal world. */
+    public boolean hounouden() { return deaths >= Hounouden.DEATHS; }
 
     public boolean invited(UUID who) { return invited.contains(who); }
 
@@ -237,6 +251,7 @@ public class WorkshopBlockEntity extends BlockEntity {
         claimedAt = input.getLongOr("claimed_at", 0L);
         wilderness = input.getBooleanOr("wilderness", false);
         heritage = input.getLongOr("heritage", 0L);
+        deaths = input.getIntOr("deaths", 0);
     }
 
     @Override
@@ -248,5 +263,6 @@ public class WorkshopBlockEntity extends BlockEntity {
         output.putLong("claimed_at", claimedAt);
         output.putBoolean("wilderness", wilderness);
         output.putLong("heritage", heritage);
+        output.putInt("deaths", deaths);
     }
 }

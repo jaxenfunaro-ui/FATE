@@ -59,12 +59,12 @@ public final class SpatialTransfer {
 
     /**
      * Whether {@code p} may transfer to {@code to}: null if so, else why not. The one check of "this is the caster's own
-     * territory, and the spot lies in it" (step 5's Hounouden widens it to his own field).
+     * territory, and the spot lies in it". A Hounouden ({@link Hounouden}) widens it: no tier gate, and no cooldown.
      */
     public static @Nullable Refusal territory(ServerPlayer p, BlockPos to) {
         WorkshopBlockEntity w = WorkshopService.inside(p);
         if (w == null || !w.isActive()) return Refusal.NOT_TERRITORY;
-        if (w.tier() < TRANSFER_TIER) return Refusal.TOO_YOUNG;
+        if (w.tier() < TRANSFER_TIER && !w.hounouden()) return Refusal.TOO_YOUNG;   // Hounouden: "anywhere within his Bounded Field"
         return w.contains(to) ? null : Refusal.OUTSIDE;
     }
 
@@ -74,9 +74,10 @@ public final class SpatialTransfer {
         if (r != null) return r;
         ServerLevel level = (ServerLevel) p.level();
         long now = level.getGameTime();
-        if (now < NEXT.getOrDefault(p.getUUID(), Long.MIN_VALUE)) return Refusal.COOLDOWN;
+        boolean hounouden = Hounouden.of(p) != null;   // "instant teleportation": no cooldown
+        if (!hounouden && now < NEXT.getOrDefault(p.getUUID(), Long.MIN_VALUE)) return Refusal.COOLDOWN;
         if (!level.noCollision(p, p.getBoundingBox().move(to.subtract(p.position())))) return Refusal.NO_ROOM;
-        NEXT.put(p.getUUID(), now + COOLDOWN_TICKS);
+        if (!hounouden) NEXT.put(p.getUUID(), now + COOLDOWN_TICKS);
         move(p, to, p.getYRot(), COLOR, 14);
         level.playSound(null, BlockPos.containing(to), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5f, 1.6f);
         return null;

@@ -46,6 +46,11 @@ public final class SpatialGameTests {
         TESTS.register("spatial_transfer_refused", () -> TestArena.arena(SpatialGameTests::transferRefused));
         TESTS.register("spatial_alteration_turn", () -> TestArena.arena(SpatialGameTests::alterationTurn));
         TESTS.register("spatial_alteration_guest", () -> TestArena.arena(SpatialGameTests::alterationGuest));
+        TESTS.register("spatial_hounouden_becomes", () -> TestArena.arena(SpatialGameTests::hounoudenBecomes));
+        TESTS.register("spatial_hounouden_transfer", () -> TestArena.arena(SpatialGameTests::hounoudenTransfer));
+        TESTS.register("spatial_hounouden_shuku", () -> TestArena.arena(SpatialGameTests::hounoudenShuku));
+        TESTS.register("spatial_hounouden_omniscience", () -> TestArena.arena(SpatialGameTests::hounoudenOmniscience));
+        TESTS.register("spatial_hounouden_pain", () -> TestArena.arena(SpatialGameTests::hounoudenPain));
     }
 
     public static void register(IEventBus modBus) {
@@ -475,6 +480,110 @@ public final class SpatialGameTests {
             age(w, 3);
             com.fatemagecraft.field.WorkshopService.invite(owner, guest, true);
             h.assertTrue(!walkIn(guest, com.fatemagecraft.field.SpatialTransfer.ALTER_TICKS * 2), "the guest is not turned");
+        }).thenSucceed();
+    }
+
+    // ---- step 5: Hounouden Rokujyuyonshou ----
+
+    /** A fresh Workshop that has seen 64 deaths, whatever its age. */
+    private static void hounouden(net.minecraft.server.level.ServerPlayer owner, com.fatemagecraft.field.WorkshopBlockEntity w) {
+        com.fatemagecraft.field.WorkshopService.claim(owner, w);
+        w.setDeaths(com.fatemagecraft.field.Hounouden.DEATHS);
+    }
+
+    /** Deaths within a claimed Workshop are counted; the 64th makes it Hounouden and its owner is designated. */
+    private static void hounoudenBecomes(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 6.5, 8.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(p, w);
+            h.assertTrue(!com.fatemagecraft.association.SealingDesignation.designated(p), "not designated before");
+            var pig = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(8, 1, 8));
+            pig.kill(h.getLevel());
+            h.assertTrue(w.deaths() == 1, "a death within is counted: " + w.deaths());
+            w.setDeaths(com.fatemagecraft.field.Hounouden.DEATHS - 1);
+            h.assertTrue(!w.hounouden(), "63 deaths are not enough");
+            h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(8, 1, 8)).kill(h.getLevel());
+            h.assertTrue(w.hounouden(), "the 64th makes it Hounouden");
+            h.assertTrue(com.fatemagecraft.association.SealingDesignation.designated(p), "and the owner is designated");
+        }).thenSucceed();
+    }
+
+    /** In a Hounouden the owner transfers anywhere inside: no tier gate, no cooldown, and for less. */
+    private static void hounoudenTransfer(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 6.5, 8.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            hounouden(p, w);
+            h.assertTrue(w.tier() < com.fatemagecraft.field.SpatialTransfer.TRANSFER_TIER, "a young Workshop");
+            h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(p, h.absoluteVec(new Vec3(8.5, 1, 8.5))) == null, "transferred");
+            h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(p, h.absoluteVec(new Vec3(12.5, 1, 4.5))) == null, "and again at once");
+            h.assertTrue(p.blockPosition().equals(h.absolutePos(new BlockPos(12, 1, 4))), "standing there: " + p.blockPosition());
+            var preview = new com.fatemagecraft.magecraft.CastContext.Preview(p, ModAttachments.get(p), AriaTier.values()[0]);
+            h.assertTrue(ModMagecraft.SPATIAL_TRANSPORTATION.get().castCost(preview) == com.fatemagecraft.magecraft.craft.SpatialTransportation.HOUNOUDEN_COST,
+                    "it costs less");
+        }).thenSucceed();
+    }
+
+    /** Shuku crushes the aimed target's space inside one's Hounouden, and is refused anywhere else. */
+    private static void hounoudenShuku(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 6.5, 8.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            var level = h.getLevel();
+            var z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 1, 13));
+            aimAt(p, z);
+            float hp = z.getHealth();
+            ModMagecraft.SHUKU.get().perform(p, level, ModAttachments.get(p), 1f);
+            h.assertTrue(z.getHealth() == hp, "refused outside any Workshop");
+            com.fatemagecraft.field.WorkshopService.claim(p, w);
+            aimAt(p, z);
+            ModMagecraft.SHUKU.get().perform(p, level, ModAttachments.get(p), 1f);
+            h.assertTrue(z.getHealth() == hp, "refused in a Workshop that is not Hounouden");
+            w.setDeaths(com.fatemagecraft.field.Hounouden.DEATHS);
+            ModMagecraft.SHUKU.get().perform(p, level, ModAttachments.get(p), 1f);
+            h.assertTrue(Math.abs(hp - z.getHealth() - com.fatemagecraft.magecraft.craft.Shuku.DAMAGE) < 1e-3f, "space is crushed: " + (hp - z.getHealth()));
+            var slow = z.getEffect(MobEffects.SLOWNESS);
+            h.assertTrue(slow != null && slow.getAmplifier() == 4, "and it is held");
+        }).thenSucceed();
+    }
+
+    /** The owner standing in their Hounouden learns at once who enters, and sees them. */
+    private static void hounoudenOmniscience(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 6.5, 8.5);
+        var x = MysticCodeGameTests.magus(h, 26.5, 4.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            hounouden(p, w);
+            h.assertTrue(com.fatemagecraft.field.Hounouden.sense(p, w).isEmpty(), "no one inside yet");
+            Vec3 in = h.absoluteVec(new Vec3(12.5, 1, 4.5));
+            x.snapTo(in.x, in.y, in.z, 0, 0);
+            h.assertTrue(com.fatemagecraft.field.Hounouden.sense(p, w).contains(x), "the owner is told the intruder entered");
+            h.assertTrue(x.hasEffect(MobEffects.GLOWING), "and sees where they are");
+            h.assertTrue(com.fatemagecraft.field.Hounouden.sense(p, w).isEmpty(), "told once");
+        }).thenSucceed();
+    }
+
+    /** A field of a Hounouden broken by another hurts its owner; the same field before it was Hounouden did not. */
+    private static void hounoudenPain(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 6.5, 8.5);
+        var other = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        BlockPos rel = new BlockPos(8, 1, 8);
+        h.setBlock(rel, com.fatemagecraft.registry.ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState()
+                .setValue(com.fatemagecraft.field.BoundedFieldBlock.MODE, com.fatemagecraft.field.BoundedFieldMode.ALARM));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            var level = h.getLevel();
+            com.fatemagecraft.field.WorkshopService.claim(p, w);
+            BlockPos at = h.absolutePos(rel);
+            ((BoundedFieldBlockEntity) level.getBlockEntity(at)).claim(p);
+            var state = level.getBlockState(at);
+            float hp = p.getHealth();
+            state.getBlock().playerWillDestroy(level, at, state, other);
+            h.assertTrue(p.getHealth() == hp, "an ordinary Workshop's field is not the owner's body");
+            w.setDeaths(com.fatemagecraft.field.Hounouden.DEATHS);
+            state.getBlock().playerWillDestroy(level, at, state, other);
+            h.assertTrue(Math.abs(hp - p.getHealth() - Isolation.PAIN) < 1e-3f, "the owner suffers pain from inside, took " + (hp - p.getHealth()));
         }).thenSucceed();
     }
 

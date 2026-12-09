@@ -30,6 +30,14 @@ public final class SpatialTransportation extends SignatureCraft {
         super(null, null, 30f, 40f, Target.SELF);
     }
 
+    /** [gap-fill] Within one's Hounouden, where it is "instant teleportation anywhere", it costs a third. */
+    public static final float HOUNOUDEN_COST = 10f;
+
+    @Override
+    public float castCost(com.fatemagecraft.magecraft.CastContext.Preview preview) {
+        return com.fatemagecraft.field.Hounouden.of(preview.caster()) != null ? HOUNOUDEN_COST : super.castCost(preview);
+    }
+
     @Override
     public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
         BlockPos spot = spot(caster, level);
