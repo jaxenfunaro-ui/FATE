@@ -936,6 +936,66 @@ No new items, blocks or effects, so no new icons. The screenshot tour's `worksho
 
 Gap-fills: every number (the intruder toll, tiers and their days, Earth and Heavens bonuses, layers, the rite's length, reach and cost, the wilderness size and thinning); invitations for ordinary magi (canon names them for a Dead Apostle's lair); that only players count as intruders; the Workshop passing with the Crest; which means of communication count, and the owner and guests being exempt; how deep or high a core must be; the theft rite and its conditions; a layer being any powered field; guards being familiars and raised dead; the places' layouts, fields and core spots past what the wiki describes. Left out: see the ROADMAP.
 
+## Spatial magecraft (done)
+
+Bounded Fields that shut space, bend it and crush it, after the TYPE-MOON wiki's "Souren Araya", "Bounded Field", "Displacement Magecraft" and "Spatial Transportation" pages. Canon makes moving through space "magecraft in the realm of Magic", so here it works only inside a magus's own territory. Code in `field` (`Isolation`, `Displacement`, `SpatialTransfer`, `Hounouden`, `SourenAraya`, `places/OgawaApartmentPiece`) and `magecraft/craft` (`RokudouKyoukai`, `SpatialIsolation`, `DisplacementCrafts`, `SpatialTransportation`, `Shuku`); game tests in `SpatialGameTests` (`spatial_*`, 25 tests).
+
+### Rokudou Kyoukai
+
+Araya's "three layered Bounded Field that completely surrounds his person and hides his presence". **Rokudou Kyoukai** (45 prana, Origin of Stillness only) raises three rings that follow the caster: whatever stands inside the outer one is "completely frozen in place", and the caster is hidden from those outside. The field is "constantly crumbling with the passage of time", so the layers fall one by one from the outside in, and it takes time to recreate. The chant names the six: Fugu, Kongou, Dakatsu, Taiten, Chougyou, Ouken.
+
+### Barriers isolated from space
+
+Araya "subdued Shiki by imprisoning her within a barrier isolated from space". A Bounded Field in the new **ISOLATE** mode lets nothing cross it either way: no living thing walks through, no projectile flies through, and no blow lands across it. Only its owner passes. **Spatial Isolation** shuts a small cage of it round one target. Touko calls it a "mistake to imprison Shiki within a barrier isolated from space rather than locking her physically": a blow struck across it with the Mystic Eyes of Death Perception open cuts it down, and its owner feels the pain.
+
+### Displacement (Flash Air)
+
+Displacement is "a practice of substituting something with something else", in which every replacement degrades.
+- **Shape Replacement** turns the tool in hand into the next tool of its material and wears it each time; the fourth swap leaves warped scrap. A block you look at steps down a ladder of shapes until it is gravel.
+- The Ainsworth crafts come only from their rare grimoire (dropped by heretic magi):
+  - **Door Displacement**: they "change the relations of doors and windows", so two marked doors are linked, and walking into one sets you out of the other.
+  - **Projectile Displacement**: a short guard that places "hostile projectiles behind the enemy".
+- The **DISPLACE** field mode: "trying to enter it will warp a person so they immediately exit on the other side of the field".
+
+### Spatial Transportation and spatial alteration
+
+"Medea requires the use of her Temple to utilize it", and Araya can do it within his field "due to it being like a part of his body". **Spatial Transportation** moves the owner of an established Workshop to the spot they look at inside it, and works nowhere else. Kayneth's floor had "mystical spatial alteration", and here an old Workshop turns intruders who walk inward back along their path. Its owner and invited guests are never turned back.
+
+### Hounouden Rokujyuyonshou and Shuku
+
+Araya "collected 64 families and led them to 64 different types of death, symbolizing the 64 hexagrams". A claimed Workshop counts the deaths within it. Its owner sees each stage, and at 64 it becomes Hounouden: "the embodiment of his internal world", ringed in yin and yang, and its owner is put under a Sealing Designation. Inside it the owner has "instant teleportation anywhere within his Bounded Field", with no tier gate and no cooldown, and "omniscience of any occurrences within the building". They can also cast **Shuku**, "the ability to crush space itself", which folds the aimed target's space inward in the Ryougi's black and white. The building "is linked to his body", so a field of his inside it that another breaks hurts him.
+
+### The Ogawa Apartment and Souren Araya
+
+The Ogawa Apartment generates in plains and meadows. It is a ten-storey cylinder round a ladder shaft. Puppet residents live in the west wing, the east wing is sealed, and a sewer runs beneath. On the 10th floor, above a taijitu floor, stands a Workshop already Hounouden. **Souren Araya** waits there. He holds whoever closes in with Rokudou Kyoukai, shuts players in isolated space, and uses Shuku and transfers inside his Hounouden. Each time a body dies he "switches to a spare Puppet body". A Śarīra in his left arm resists Death Perception, but a Death Perception blow to "the Line of Death in his left shoulder" finishes a body. His last body drops the texts for Rokudou Kyoukai, Spatial Isolation and Shuku.
+
+### Icons and the tour
+
+None of these crafts adds an item, block or effect, and the mod draws no icons for crafts. The one new picture is **Souren Araya's spawn egg**, his black coat spotted with Rokudou Kyoukai's pale blue, from `tools/blockbench/spawn_eggs.py`. The Ainsworth texts use the ordinary written grimoire. The screenshot tour's `spatial` section shows the following:
+- an ISOLATE field beside a caged pig
+- Shape Replacement's worn row of blocks
+- a DISPLACE field
+- a transfer within a Workshop
+- Hounouden with Shuku
+- Rokudou Kyoukai raised
+- the Ogawa Apartment at dusk
+- Araya on its top floor
+
+Gap-fills:
+- Every number: radii, timings, costs, cage size, pain, door range, guard length, grimoire chance, tiers, cooldowns, damage, Araya's stats and spare bodies.
+- Rokudou Kyoukai needing the Stillness Origin.
+- The owner passing their own barrier.
+- Shape Replacement's ladders and scrap.
+- Who passes DISPLACE.
+- Workshop tier as what lets space be bent, and what spatial alteration does.
+- Any 64 deaths counting, rather than 64 families.
+- What omniscience reports.
+- The apartment's size, rooms, residents, sewer and floor.
+- Where on Araya the arm and shoulder lie.
+- The texts dropping only from his last body.
+
+Left out: see the ROADMAP.
+
 ## Mechanics
 
 - **Circuits** are rolled once, on first login. Most players get about 24 circuits; rarely 40 to 80. Quality is 0.5 to 3.0.

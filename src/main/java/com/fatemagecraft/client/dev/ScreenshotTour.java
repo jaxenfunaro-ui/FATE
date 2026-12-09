@@ -1442,6 +1442,140 @@ public final class ScreenshotTour {
             cmd("forceload remove 1880 -30 2010 50");
         })));
 
+        // ---- Spatial magecraft: a barrier isolated from space, Flash Air, a transfer, Hounouden and Shuku, Rokudou Kyoukai, the Ogawa Apartment ----
+        section("spatial");
+        s.add(new Step(2, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("forceload add 2100 -50 2250 60");
+            cmd("tp @p 2150.5 -60 4.5 180 20");
+        }));
+        s.add(new Step(60, () -> {   // a runestone set to ISOLATE, a vindicator shut inside; beside it a pig in a cast cage
+            cmd("kill @e[type=!minecraft:player,x=2150,y=-60,z=0,distance=..60]");
+            cmd("clear @p");
+            cmd("time set day");
+            cmd("weather clear");
+            cmd("difficulty easy");   // the tour world is peaceful, where the vindicators would vanish
+            cmd("gamerule spawn_mobs false");
+            cmd("setblock 2147 -60 -6 fatemagecraft:bounded_field_stone[mode=isolate]");
+            cmd("summon minecraft:vindicator 2148.5 -60 -4.5 {NoAI:1b}");
+            cmd("summon minecraft:pig 2156.5 -60 -3.5 {NoAI:1b}");
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            var level = sp.level();
+            if (!(level.getBlockEntity(new net.minecraft.core.BlockPos(2147, -60, -6)) instanceof com.fatemagecraft.field.BoundedFieldBlockEntity be)) return;
+            be.claim(sp);
+            be.setPrana(200);
+            level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(2154, -61, -6, 2159, -57, -1),
+                    e -> e.getType() == net.minecraft.world.entity.EntityTypes.PIG).forEach(pig -> com.fatemagecraft.field.Isolation.cage(level, pig, sp));
+            com.fatemagecraft.field.Isolation.wall(level, be.center(), be.radius());
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        })));
+        s.add(shot(10, "67_spatial_isolation"));
+        s.add(new Step(5, () -> {   // Shape Replacement: a pickaxe turned axe in hand, a row of stone bricks worn further down their ladder
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("kill @e[type=!minecraft:player,x=2150,y=-60,z=0,distance=..60]");
+            cmd("setblock 2147 -60 -6 air");
+            cmd("tp @p 2150.5 -60 4.5 180 30");
+            for (int k = 0; k < 7; k++) cmd("setblock " + (2147 + k) + " -60 0 minecraft:stone_bricks");
+            cmd("item replace entity @p weapon.mainhand with minecraft:iron_pickaxe");
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            var level = sp.level();
+            for (int k = 0; k < 7; k++)
+                for (int i = 0; i < k; i++)
+                    com.fatemagecraft.magecraft.craft.DisplacementCrafts.ShapeReplacement.swapBlock(sp, level, new net.minecraft.core.BlockPos(2147 + k, -60, 0));
+            com.fatemagecraft.registry.ModMagecraft.SHAPE_REPLACEMENT.get().perform(sp, level, com.fatemagecraft.registry.ModAttachments.get(sp), 1f);
+        })));
+        s.add(shot(8, "67_spatial_shape_replacement"));
+        s.add(new Step(5, () -> {   // a DISPLACE field: the vindicator that walks in is set out past the far edge
+            cmd("fill 2147 -60 0 2153 -60 0 air");
+            cmd("clear @p");
+            cmd("setblock 2150 -60 -8 fatemagecraft:bounded_field_stone[mode=displace]");
+            cmd("summon minecraft:vindicator 2150.5 -60 -3.5 {NoAI:1b}");
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            var level = sp.level();
+            if (!(level.getBlockEntity(new net.minecraft.core.BlockPos(2150, -60, -8)) instanceof com.fatemagecraft.field.BoundedFieldBlockEntity be)) return;
+            be.claim(sp);
+            be.setPrana(200);
+            for (var v : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(2148, -61, -6, 2153, -57, -1),
+                    e -> e.getType() == net.minecraft.world.entity.EntityTypes.VINDICATOR))
+                com.fatemagecraft.field.Displacement.displace(v, v.position().add(0, 0, be.radius()));
+            com.fatemagecraft.field.Displacement.shimmer(level, be.center().add(0, 1, 0));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        })));
+        s.add(shot(4, "67_spatial_displace"));
+        s.add(new Step(5, () -> {   // the player's own established Workshop: a transfer across it
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("kill @e[type=!minecraft:player,x=2150,y=-60,z=0,distance=..60]");
+            cmd("setblock 2150 -60 -8 air");
+            cmd("setblock 2150 -60 -6 fatemagecraft:workshop_core");
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            if (!(sp.level().getBlockEntity(new net.minecraft.core.BlockPos(2150, -60, -6)) instanceof com.fatemagecraft.field.WorkshopBlockEntity w)) return;
+            com.fatemagecraft.field.WorkshopService.claim(sp, w);
+            w.setAge(com.fatemagecraft.field.WorkshopBlockEntity.TIER_DAYS[com.fatemagecraft.field.SpatialTransfer.TRANSFER_TIER] * com.fatemagecraft.field.WorkshopBlockEntity.DAY);
+            com.fatemagecraft.field.SpatialTransfer.transfer(sp, new net.minecraft.world.phys.Vec3(2150.5, -60, -1.5));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        })));
+        s.add(shot(3, "67_spatial_transfer"));
+        s.add(new Step(5, () -> {   // the same Workshop after 64 deaths: Hounouden, and Shuku crushing a vindicator's space
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("tp @p 2150.5 -60 6.5 180 15");
+            cmd("summon minecraft:vindicator 2150.5 -60 -1.5 {NoAI:1b}");
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            var level = sp.level();
+            if (!(level.getBlockEntity(new net.minecraft.core.BlockPos(2150, -60, -6)) instanceof com.fatemagecraft.field.WorkshopBlockEntity w)) return;
+            w.setDeaths(com.fatemagecraft.field.Hounouden.DEATHS);
+            com.fatemagecraft.field.Hounouden.ring(level, net.minecraft.world.phys.Vec3.atCenterOf(w.getBlockPos()).add(0, 0.2, 0), 6);
+            level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(2148, -61, -4, 2153, -57, 1),
+                    e -> e.getType() == net.minecraft.world.entity.EntityTypes.VINDICATOR)
+                    .forEach(v -> com.fatemagecraft.magecraft.craft.Shuku.fold(level, v.getBoundingBox().getCenter()));
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        })));
+        s.add(shot(3, "67_spatial_hounouden_shuku"));
+        s.add(new Step(5, () -> {   // Rokudou Kyoukai: the three layers raised round the player, a vindicator held still in the outer one
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("kill @e[type=!minecraft:player,x=2150,y=-60,z=0,distance=..60]");
+            cmd("setblock 2150 -60 -6 air");
+            cmd("tp @p 2150.5 -60 4.5 180 20");
+            cmd("summon minecraft:vindicator 2150.5 -60 0.5 {NoAI:1b}");
+        }));
+        s.add(new Step(5, () -> onServer(sp -> {
+            com.fatemagecraft.registry.ModAttachments.get(sp).setWorkshop(null);
+            com.fatemagecraft.magecraft.craft.RokudouKyoukai.raise(sp, sp.level(), sp.level().getGameTime());
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        })));
+        s.add(shot(5, "67_spatial_rokudou_kyoukai"));
+        s.add(new Step(2, () -> onServer(sp -> {   // let the field go, so it does not follow the player to the Ogawa Apartment
+            try {
+                Field f = com.fatemagecraft.magecraft.craft.RokudouKyoukai.class.getDeclaredField("RAISED");
+                f.setAccessible(true);
+                ((java.util.Map<?, ?>) f.get(null)).remove(sp.getUUID());
+            } catch (ReflectiveOperationException e) { LOG.warn("Rokudou Kyoukai left standing", e); }
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            cmd("kill @e[type=!minecraft:player,x=2150,y=-60,z=0,distance=..60]");
+            cmd("difficulty peaceful");   // night falls at the apartment: nothing should spawn into the shot
+            cmd("tp @p 2210 -36 -40");
+        })));
+        s.add(new Step(40, () -> {   // the Ogawa Apartment on raised ground (its sewer needs depth the flat world lacks)
+            for (int y = -60; y <= -50; y += 5)
+                cmd("fill 2180 " + y + " -20 2240 " + Math.min(y + 4, -50) + " 40 minecraft:stone");
+            cmd("fill 2180 -49 -20 2240 -49 40 minecraft:grass_block");
+            cmd("place structure fatemagecraft:ogawa_apartment 2196 -48 0");
+            cmd("time set 13000");
+        }));
+        s.add(new Step(20, () -> onServer(sp -> viewOgawa(sp, false))));
+        s.add(shot(30, "67_spatial_ogawa_apartment"));
+        s.add(new Step(5, () -> onServer(sp -> viewOgawa(sp, true))));
+        s.add(shot(20, "67_spatial_ogawa_top_floor"));
+        s.add(new Step(2, () -> {
+            cmd("effect clear @p");
+            cmd("time set day");
+            cmd("forceload remove 2100 -50 2250 60");
+        }));
+
         // ---- the Holy Grail War: Command Spells on the back of the hand ----
         section("grail");
         s.add(new Step(2, () -> {
@@ -2370,6 +2504,34 @@ public final class ScreenshotTour {
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
         sp.getAbilities().flying = true;
         sp.onUpdateAbilities();
+    }
+
+    /**
+     * Looks at the Ogawa Apartment the spatial section placed: from outside, south of it at dusk, or ({@code top}) on
+     * the 10th floor towards Araya, whom it makes raise his field and cage the player. The piece may be turned, so the
+     * centre is found from Araya and his Workshop Core, which stands 2 blocks nearer the centre (8 from it).
+     */
+    private static void viewOgawa(net.minecraft.server.level.ServerPlayer sp, boolean top) {
+        var level = sp.level();
+        var araya = level.getEntitiesOfClass(com.fatemagecraft.field.SourenAraya.class,
+                new net.minecraft.world.phys.AABB(2170, -60, -30, 2250, 0, 50), e -> e.isAlive());
+        if (araya.isEmpty()) return;
+        var a = araya.get(0);
+        net.minecraft.core.BlockPos core = null;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(a.blockPosition().offset(-3, -1, -3), a.blockPosition().offset(3, 1, 3)))
+            if (level.getBlockState(p).is(com.fatemagecraft.registry.ModBlocks.WORKSHOP_CORE.get())) core = p.immutable();
+        if (core == null) return;
+        var in = net.minecraft.world.phys.Vec3.atBottomCenterOf(core).subtract(a.position()).multiply(1, 0, 1).normalize();
+        var centre = a.position().add(in.scale(8));
+        net.minecraft.world.phys.Vec3 at = top ? a.position().add(in.scale(16)) : new net.minecraft.world.phys.Vec3(centre.x, -42, centre.z + 48);
+        sp.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), 0, 0, false);
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
+        sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, top ? a.position() : centre.add(0, -20, 0));
+        if (top) {
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 600, 0, false, false));
+            a.spatialTick(level, level.getGameTime(), sp);
+        }
     }
 
     /** The structure the terrain section is looking at: its start chunk and key. */

@@ -48,6 +48,7 @@ EGGS = {
     "heretic_magus": ("#3A2A4A", "#6AC060"),
     "heartless": ("#1E4A8A", "#D8402A"),   # his sea-blue suit, his fiery red hair
     "npc_master": ("#2A2230", "#D81E2E"),   # a magus's dark coat, the Command Spells' red
+    "souren_araya": ("#141418", "#8FA8C8"),   # his black coat, Rokudou Kyoukai's pale blue
 }
 
 

@@ -2,6 +2,29 @@
 
 Everything planned, deferred or not yet in the mod, gathered in one place (2026-12-01). The rule for all of it stays the same: research the TYPE-MOON wiki first, stay faithful to canon, no original designs, and flag every gap-fill. Phases 1 to 12 are done; see the README for what they contain.
 
+## Done: Spatial magecraft (2026-12-09)
+
+Approved on 2026-12-08 (7 steps); see the README's "Spatial magecraft" section.
+- **Step 1, Rokudou Kyoukai: done (6c5d3d6).** Araya's mobile three-layer field: it holds whoever enters and hides the caster, its layers crumble, and it is slow to recreate.
+- **Step 2, barriers isolated from space: done (8b12f27).** The ISOLATE field mode and the `spatial_isolation` cage. Death Perception cuts them, and the owner feels it.
+- **Step 3, Displacement (Flash Air): done (1b2ed9f).** Shape Replacement, the Ainsworth door and projectile crafts and their grimoire, and the DISPLACE field mode.
+- **Step 4, Spatial Transportation: done (2c81b92).** Transfer only within one's own Workshop, and an old Workshop's spatial alteration.
+- **Step 5, Hounouden Rokujyuyonshou: done (8a80d5e).** A Workshop of 64 deaths becomes an internal world with free transfer, omniscience and Shuku. Its fields' pain reaches the owner, and it brings a Sealing Designation.
+- **Step 6, the Ogawa Apartment: done (5f9bd89).** The ten-storey structure, and Souren Araya as its boss, who drops his texts.
+- **Step 7, assets and docs: done.** Araya's spawn egg, the tour's `spatial` section, this entry and the README.
+- Left out:
+  - pure Spatial Transference, which is True Magic
+  - Command Spell transport, and Medea's Trofa and Atlas (done with the Grail War)
+  - Heartless's teleport (with Time Alteration)
+  - Ziz's air-mark teleport
+  - the Lostbelt and Servant warps
+  - the Ainsworth plot devices
+  - Sancraid Phahn's moving field
+  - more flight
+  - real room expansion
+
+  The reasons are under "Magecraft the mod does not have yet", "Spatial magecraft".
+
 ## Done: Magical Workshops (2026-12-08)
 
 Approved on 2026-12-06 (8 steps); see the README's "Magical Workshops" section.
@@ -203,7 +226,7 @@ The plan (approved 2026-12-06, 17 steps): Command Spells; the Servant framework;
 - **Astromancy, Kabbalah, Shamanism, Black Magic, Flash Air, Tuning**.
 - **Prana transfer between magi** (contracts, blood).
 - **More Reality Marbles** than Unlimited Blade Works.
-- **Spatial magecraft**: transportation, quarantine (Souren Araya), flight. Left out of the 2026-12-08 plan, to come back to:
+- **Spatial magecraft**: built on 2026-12-09 (see "Done: Spatial magecraft" above; flight was already built with Witchcraft). Left out of that plan, to come back to:
   - **Pure Spatial Transference**: True Magic; only the Second's Kaleidoscope touches it so far.
   - **Command Spell transport of Servants, Medea's Trofa (空間転移) and Atlas (圧迫)**: done with the Grail War's step 16.
   - **Doctor Heartless's heart-fissure teleport** ("Turn around, my heart"): with the Time Alteration work.
