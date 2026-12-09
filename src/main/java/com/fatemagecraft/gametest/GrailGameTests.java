@@ -56,6 +56,7 @@ public final class GrailGameTests {
         TESTS.register("grail_matou", () -> TestArena.arena(GrailGameTests::matou));
         TESTS.register("grail_caster_territory", () -> TestArena.arena(GrailGameTests::casterTerritory));
         TESTS.register("grail_chicken_blood_circle", () -> TestArena.arena(GrailGameTests::chickenBloodCircle));
+        TESTS.register("grail_war_centre", () -> TestArena.arena(GrailGameTests::warCentre));
     }
 
     public static void register(IEventBus modBus) {
@@ -1268,6 +1269,22 @@ public final class GrailGameTests {
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL)));
         h.assertTrue(recipe.get().value() instanceof net.minecraft.world.item.crafting.CraftingRecipe r && r.matches(input, level)
                 && r.assemble(input).is(com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get().asItem()), "three fresh chickens and bone meal draw the circle");
+        h.succeed();
+    }
+
+    /**
+     * The War centres on a Ryuudou Temple in reach before a Church, on the Church when there is no temple, else where
+     * it was called; and the real search finds neither in the test world (it generates no structures), so falls back.
+     */
+    private static void warCentre(GameTestHelper h) {
+        BlockPos called = new BlockPos(0, 64, 0), temple = new BlockPos(300, 70, -40), church = new BlockPos(-120, 66, 90);
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.centreFor(called, k -> k == com.fatemagecraft.grail.HolyGrailWar.RYUUDOU ? temple
+                : k == com.fatemagecraft.grail.HolyGrailWar.CHURCH ? church : null).equals(temple), "the temple over the Greater Grail, before the Church");
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.centreFor(called, k -> k == com.fatemagecraft.grail.HolyGrailWar.CHURCH ? church : null).equals(church),
+                "no temple: the Overseer's Church");
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.centreFor(called, k -> null).equals(called), "neither: where it was called");
+        BlockPos here = h.absolutePos(BlockPos.ZERO);
+        h.assertTrue(com.fatemagecraft.grail.HolyGrailWar.centreFor(h.getLevel(), here).equals(here), "the real search, nothing generated: where it was called");
         h.succeed();
     }
 }

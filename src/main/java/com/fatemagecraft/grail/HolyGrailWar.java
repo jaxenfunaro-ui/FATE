@@ -169,9 +169,17 @@ public final class HolyGrailWar {
      * nearest Church, else {@code near}.
      */
     public static BlockPos centreFor(ServerLevel level, BlockPos near) {
-        BlockPos temple = nearest(level, RYUUDOU, near);
+        return centreFor(near, key -> nearest(level, key, near));
+    }
+
+    /**
+     * The rule of {@link #centreFor(ServerLevel, BlockPos)} over any search: {@code nearest} gives the nearest
+     * structure of a kind, or null. Public for tests (the test world generates no structures to search).
+     */
+    public static BlockPos centreFor(BlockPos near, java.util.function.Function<ResourceKey<Structure>, BlockPos> nearest) {
+        BlockPos temple = nearest.apply(RYUUDOU);
         if (temple != null) return temple;
-        BlockPos church = nearest(level, CHURCH, near);
+        BlockPos church = nearest.apply(CHURCH);
         return church == null ? near : church;
     }
 

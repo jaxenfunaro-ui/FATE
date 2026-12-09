@@ -2052,6 +2052,7 @@ public final class ScreenshotTour {
         s.add(new Step(20, () -> onServer(sp -> {
             var level = sp.level();
             var p = new com.fatemagecraft.field.places.RyuudouTemplePiece(level.getRandom(), 1760, -30);
+            ryuudou = p;
             p.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
                     new net.minecraft.world.level.levelgen.structure.BoundingBox(1700, level.getMinY(), -100, 1870, level.getMaxY(), 90),
                     net.minecraft.world.level.ChunkPos.containing(new net.minecraft.core.BlockPos(1760, 0, -30)), new net.minecraft.core.BlockPos(1760, -20, -30));
@@ -2061,9 +2062,31 @@ public final class ScreenshotTour {
             sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(g));
         })));
         s.add(shot(30, "63_greater_grail"));
+        s.add(new Step(10, () -> onServer(sp -> view(sp, ryuudou, new int[]{16, com.fatemagecraft.field.places.RyuudouTemplePiece.SUMMIT + 2, 29}, new int[]{16, com.fatemagecraft.field.places.RyuudouTemplePiece.SUMMIT + 3, 35}))));
+        s.add(shot(20, "63_ryuudou_hall"));
+        s.add(new Step(4, () -> {   // Einzbern Castle, built the same way on a raised floor
+            cmd("forceload add 1818 -34 1866 16");
+            cmd("fill 1818 -21 -34 1866 -20 16 minecraft:stone");
+        }));
+        s.add(new Step(20, () -> onServer(sp -> {
+            var level = sp.level();
+            einzbern = new com.fatemagecraft.field.places.EinzbernCastlePiece(level.getRandom(), 1822, -30);
+            einzbern.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                    new net.minecraft.world.level.levelgen.structure.BoundingBox(1760, level.getMinY(), -100, 1930, level.getMaxY(), 90),
+                    net.minecraft.world.level.ChunkPos.containing(new net.minecraft.core.BlockPos(1822, 0, -30)), new net.minecraft.core.BlockPos(1822, -20, -30));
+            view(sp, einzbern, new int[]{15, 1, 28}, new int[]{21, 4, 33});
+        })));
+        s.add(shot(20, "63_einzbern_lobby"));
+        s.add(new Step(4, () -> onServer(sp -> view(sp, einzbern, new int[]{20, 9, 6}, new int[]{20, 3, 26}))));
+        s.add(shot(20, "63_einzbern_courtyard"));
+        s.add(new Step(4, () -> onServer(sp -> view(sp, einzbern, new int[]{12, -5, 28}, new int[]{4, -4, 32}))));
+        s.add(shot(20, "63_einzbern_cellar"));
+        s.add(new Step(4, () -> onServer(sp -> view(sp, einzbern, new int[]{30, 1, 15}, new int[]{36, 2, 15}))));
+        s.add(shot(20, "63_einzbern_workshop"));
         s.add(new Step(2, () -> {
             cmd("effect clear @p");
             cmd("forceload remove 1758 -32 1802 22");
+            cmd("forceload remove 1818 -34 1866 16");
         }));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
@@ -2383,6 +2406,19 @@ public final class ScreenshotTour {
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
         sp.teleportTo(level, eye.x, eye.y - sp.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
+    }
+
+    /** The step-16 places built for the grail section's interior shots. */
+    private static com.fatemagecraft.field.places.PlacePiece ryuudou, einzbern;
+
+    /** Stands at {@code from} in {@code piece}'s local frame, looking at {@code to}. */
+    private static void view(net.minecraft.server.level.ServerPlayer sp, com.fatemagecraft.field.places.PlacePiece piece, int[] from, int[] to) {
+        if (piece == null) return;
+        var a = piece.world(from[0], from[1], from[2]);
+        sp.getAbilities().flying = true;   // a view in mid-air must not fall
+        sp.onUpdateAbilities();
+        sp.teleportTo(a.getX() + 0.5, a.getY(), a.getZ() + 0.5);
+        sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(piece.world(to[0], to[1], to[2])));
     }
 
     private static void cmd(String command) {

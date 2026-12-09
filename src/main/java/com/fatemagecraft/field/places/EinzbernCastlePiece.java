@@ -100,8 +100,10 @@ public class EinzbernCastlePiece extends PlacePiece {
         box(l, bb, LX1 + 1, 1, BZ0 + 1, LX1 + 1, FLOOR * 2 - 1, BZ1 - 1, b(Blocks.STONE_BRICKS));
         box(l, bb, LX0 - 1, 1, 30, LX0 - 1, 3, 30, b(Blocks.AIR));   // the passage at the lobby's left, to the cellar
         box(l, bb, 19, 0, BZ0 + 1, 21, 0, BZ1 - 1, b(Blocks.WOOL.pick(DyeColor.RED)));
-        for (int k = 0; k < FLOOR; k++)   // the grand stair against the back wall, up to the gallery
+        for (int k = 0; k < FLOOR; k++) {   // the grand stair against the back wall, up to the gallery, built solid
+            box(l, bb, 18, 1, BZ1 - 1 - k, 22, k, BZ1 - 1 - k, b(Blocks.DARK_OAK_PLANKS));
             box(l, bb, 18, 1 + k, BZ1 - 1 - k, 22, 1 + k, BZ1 - 1 - k, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH));
+        }
         for (int x = LX0; x <= LX1; x++) placeBlock(l, b(Blocks.DARK_OAK_FENCE), x, FLOOR + 1, BZ0 + 2, bb);   // the gallery's rail
         placeBlock(l, b(Blocks.IRON_CHAIN), 20, FLOOR * 2 - 1, 31, bb);   // the great chandelier
         placeBlock(l, b(Blocks.GOLD_BLOCK), 20, FLOOR * 2 - 2, 31, bb);

@@ -44,6 +44,11 @@ public abstract class PlacePiece extends GroundedPiece {
     /** The Workshop Core's local position. */
     protected abstract BlockPos coreAt();
 
+    /** A local position in the world (for the tour's views). */
+    public BlockPos world(int x, int y, int z) {
+        return getWorldPos(x, y, z);
+    }
+
     /** Where the Workshop Core stands in the world. */
     public BlockPos core() {
         return getWorldPos(coreAt().getX(), coreAt().getY(), coreAt().getZ());
