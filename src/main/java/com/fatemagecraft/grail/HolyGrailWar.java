@@ -54,7 +54,7 @@ import java.util.UUID;
  * reclaimed Command Spells and shelters Masters who lose their Servants; each fallen Servant's soul goes into
  * the Lesser Grail; when the others have fallen the Grail manifests for the last pair. The War recurs about
  * every sixty years (the Fifth came after ten).
- * <p>Gap-fills: the War's centre (the nearest Church, else where it was called) and {@value #RADIUS}-block
+ * <p>Gap-fills: the War's centre (the nearest Ryuudou Temple, else the nearest Church, else where it was called) and {@value #RADIUS}-block
  * radius; the cycle as a game rule in days, off by default; awakened magi in the region chosen first, each
  * holding the class their own affinity would draw, the rest of the seats filled with {@link NpcMaster}s;
  * Assassin only through Caster (Sasaki Kojirou); a chosen Master who summons a class already seated summons
@@ -160,12 +160,42 @@ public final class HolyGrailWar {
 
     // ---- the start ----------------------------------------------------------------------------------
 
-    /** Where a War called near {@code near} is centred: the nearest Church within reach, else {@code near}. */
+    public static final ResourceKey<Structure> RYUUDOU = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "ryuudou_temple"));
+    public static final ResourceKey<Structure> EINZBERN = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "einzbern_castle"));
+
+    /**
+     * Where a War called near {@code near} is centred: the nearest Ryuudou Temple within reach (canon: "the Greater
+     * Grail resides within an enormous cavern beneath the temple", the keystone of the leylines; step 16), else the
+     * nearest Church, else {@code near}.
+     */
     public static BlockPos centreFor(ServerLevel level, BlockPos near) {
-        var church = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(CHURCH);
-        if (church.isEmpty()) return near;
-        var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(church.get()), near, CHURCH_SEARCH / 16, false);
-        return hit == null ? near : hit.getFirst();
+        BlockPos temple = nearest(level, RYUUDOU, near);
+        if (temple != null) return temple;
+        BlockPos church = nearest(level, CHURCH, near);
+        return church == null ? near : church;
+    }
+
+    /** The nearest {@code key} structure within {@value #CHURCH_SEARCH} blocks of {@code near}, or null. */
+    static BlockPos nearest(ServerLevel level, ResourceKey<Structure> key, BlockPos near) {
+        var s = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(key);
+        if (s.isEmpty()) return null;
+        var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(s.get()), near, CHURCH_SEARCH / 16, false);
+        return hit == null ? null : hit.getFirst();
+    }
+
+    /**
+     * Where a canon Master lives, if their place stands near the War (step 16): Illya in Einzbern Castle, Kuzuki at
+     * Ryuudou Temple (canon: he "was living amongst the monks", and Caster made it her Workshop). Null otherwise.
+     */
+    static BlockPos home(ServerLevel level, MasterProfile profile, BlockPos centre) {
+        ResourceKey<Structure> key = profile == MasterProfile.ILLYA ? EINZBERN : profile == MasterProfile.KUZUKI ? RYUUDOU : null;
+        BlockPos at = key == null ? null : nearest(level, key, centre);
+        if (at == null) return null;
+        // on the place's Workshop Core (the castle's workshop, the temple's main hall) if its start can be read
+        var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(key);
+        var start = structure == null ? null : level.getChunk(at.getX() >> 4, at.getZ() >> 4).getStartForStructure(structure);
+        if (start != null && start.isValid() && start.getPieces().getFirst() instanceof com.fatemagecraft.field.places.PlacePiece pp) return pp.core().above();
+        return new BlockPos(at.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ());
     }
 
     /**
@@ -205,7 +235,8 @@ public final class HolyGrailWar {
             }
             double a = Math.PI * 2 * n++ / 6;   // around the region, well inside it
             int x = (int) Math.floor(c.x + Math.cos(a) * radius * 0.6), z = (int) Math.floor(c.z + Math.sin(a) * radius * 0.6);
-            NpcMaster m = NpcMasters.spawn(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), profile, kind);
+            BlockPos home = home(level, profile, centre);
+            NpcMaster m = NpcMasters.spawn(level, home != null ? home : new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), profile, kind);
             if (m == null) continue;
             open.remove(cls);
             seats.add(new Seat(cls, Optional.of(m.getUUID()), false, false, false));

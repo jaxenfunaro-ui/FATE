@@ -2044,13 +2044,34 @@ public final class ScreenshotTour {
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
             sp.getPersistentData().remove("fatemagecraft:avalon");
         })));
+        s.add(new Step(4, () -> {   // step 16: the Greater Grail in the Great Cavern under Ryuudou Temple (built on a raised floor: the flat world is too shallow)
+            cmd("forceload add 1758 -32 1802 22");
+            cmd("fill 1758 -21 -32 1802 -20 22 minecraft:stone");
+            cmd("effect give @p minecraft:night_vision 60 0 true");
+        }));
+        s.add(new Step(20, () -> onServer(sp -> {
+            var level = sp.level();
+            var p = new com.fatemagecraft.field.places.RyuudouTemplePiece(level.getRandom(), 1760, -30);
+            p.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                    new net.minecraft.world.level.levelgen.structure.BoundingBox(1700, level.getMinY(), -100, 1870, level.getMaxY(), 90),
+                    net.minecraft.world.level.ChunkPos.containing(new net.minecraft.core.BlockPos(1760, 0, -30)), new net.minecraft.core.BlockPos(1760, -20, -30));
+            var g = p.grail();
+            var at = p.lookout();
+            sp.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(g));
+        })));
+        s.add(shot(30, "63_greater_grail"));
+        s.add(new Step(2, () -> {
+            cmd("effect clear @p");
+            cmd("forceload remove 1758 -32 1802 22");
+        }));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
         if (NORMAL_WORLD) {
             s.add(new Step(2, () -> cmd("gamemode spectator @p")));
             for (String name : new String[]{"rail_zeppelin", "hill_of_swords", "church", "dead_apostle_lair", "branch_chapter", "matou_house", "clock_tower",
-                    "tohsaka_residence", "garan_no_dou", "twin_towers_of_iselma", "adra_castle"}) {
+                    "tohsaka_residence", "garan_no_dou", "twin_towers_of_iselma", "adra_castle", "ryuudou_temple", "einzbern_castle"}) {
                 s.add(new Step(2, () -> onServer(sp -> locate(sp, name))));
                 s.add(new Step(260, () -> onServer(sp -> viewStructure(sp, false))));
                 s.add(shot(40, "60_terrain_" + name + "_a"));
@@ -2065,7 +2086,8 @@ public final class ScreenshotTour {
             Object[][] kinds = {   // name, span, variants
                     {"rail_zeppelin", 122, 3}, {"hill_of_swords", 23, 3}, {"church", 37, 3}, {"dead_apostle_lair", 15, 3},
                     {"branch_chapter", 20, 3}, {"matou_house", 25, 2}, {"clock_tower", 125, 3},
-                    {"tohsaka_residence", 23, 1}, {"garan_no_dou", 17, 1}, {"twin_towers_of_iselma", 52, 1}, {"adra_castle", 52, 1}};
+                    {"tohsaka_residence", 23, 1}, {"garan_no_dou", 17, 1}, {"twin_towers_of_iselma", 52, 1}, {"adra_castle", 52, 1},
+                    {"ryuudou_temple", 48, 1}, {"einzbern_castle", 41, 1}};
             int row = 1600;
             for (Object[] kind : kinds) {
                 String name = (String) kind[0];

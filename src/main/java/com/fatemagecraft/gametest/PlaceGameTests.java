@@ -62,6 +62,22 @@ public final class PlaceGameTests {
             h.assertTrue(count(h, p, Blocks.ROSE_BUSH) > 10, "rose bushes in the front garden");
             claimKeepsAge(h, p);
         }));
+        TESTS.register("workshop_ryuudou_temple", () -> TestArena.arena(h -> {   // Holy Grail War step 16
+            var p = (com.fatemagecraft.field.places.RyuudouTemplePiece) place(h, Place.RYUUDOU_TEMPLE, 3000);
+            h.assertTrue(p.core().getY() - p.getBoundingBox().minY() == com.fatemagecraft.field.places.RyuudouTemplePiece.SUMMIT + 2, "the Workshop is in the main hall on the summit");
+            h.assertTrue(h.getLevel().getBlockState(p.grail()).getBlock() == ModBlocks.SUMMONING_CIRCLE.get(), "the Greater Grail in the cavern beneath");
+            h.assertTrue(h.getLevel().getBlockState(p.grail().above(3)).isAir() && p.grail().getY() < p.getBoundingBox().minY(), "an enormous cavern under the temple");
+            h.assertTrue(count(h, p, Blocks.WATER) > 20 && count(h, p, Blocks.BELL) == 1, "the mountainside lake, and the bell");
+            claimKeepsAge(h, p);
+        }));
+        TESTS.register("workshop_einzbern_castle", () -> TestArena.arena(h -> {   // Holy Grail War step 16
+            var p = place(h, Place.EINZBERN_CASTLE, 2500);
+            h.assertTrue(fields(h, p, ModBlocks.BOUNDED_FIELD_STONE.get(), BoundedFieldMode.ALARM) == 1, "the defensive wall wakes when intruders approach");
+            h.assertTrue(count(h, p, ModBlocks.HOMUNCULUS_TANK.get()) == 3, "Illya's workshop: the Einzbern homunculi");
+            h.assertTrue(count(h, p, Blocks.BARREL) >= 8, "the wine cellar");
+            h.assertTrue(count(h, p, Blocks.LILY_OF_THE_VALLEY) >= 3, "the flowerbed in the cold courtyard");
+            claimKeepsAge(h, p);
+        }));
     }
 
     public static void register(IEventBus modBus) {

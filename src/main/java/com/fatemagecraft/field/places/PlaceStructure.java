@@ -15,7 +15,8 @@ import java.util.Optional;
 /** One of the canon Workshops ({@link PlacePiece}), named by the structure JSON's {@code place}. */
 public class PlaceStructure extends Structure {
     public enum Place implements StringRepresentable {
-        TOHSAKA_RESIDENCE("tohsaka_residence"), GARAN_NO_DOU("garan_no_dou"), ISELMA("twin_towers_of_iselma"), ADRA("adra_castle");
+        TOHSAKA_RESIDENCE("tohsaka_residence"), GARAN_NO_DOU("garan_no_dou"), ISELMA("twin_towers_of_iselma"), ADRA("adra_castle"),
+        RYUUDOU_TEMPLE("ryuudou_temple"), EINZBERN_CASTLE("einzbern_castle");
 
         public static final Codec<Place> CODEC = StringRepresentable.fromEnum(Place::values);
         private final String name;
@@ -28,6 +29,8 @@ public class PlaceStructure extends Structure {
                 case GARAN_NO_DOU -> new GaranNoDouPiece(random, west, north);
                 case ISELMA -> new IselmaPiece(random, west, north);
                 case ADRA -> new AdraCastlePiece(random, west, north);
+                case RYUUDOU_TEMPLE -> new RyuudouTemplePiece(random, west, north);
+                case EINZBERN_CASTLE -> new EinzbernCastlePiece(random, west, north);
             };
         }
 

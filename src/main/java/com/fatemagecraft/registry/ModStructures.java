@@ -66,6 +66,10 @@ public final class ModStructures {
             PIECES.register("twin_towers_of_iselma", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.IselmaPiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> ADRA_CASTLE_PIECE =
             PIECES.register("adra_castle", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.AdraCastlePiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> RYUUDOU_TEMPLE_PIECE =
+            PIECES.register("ryuudou_temple", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.RyuudouTemplePiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> EINZBERN_CASTLE_PIECE =
+            PIECES.register("einzbern_castle", () -> (StructurePieceType.ContextlessType) com.fatemagecraft.field.places.EinzbernCastlePiece::new);
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
