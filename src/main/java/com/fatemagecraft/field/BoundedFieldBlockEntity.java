@@ -175,6 +175,7 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             case CONCEAL -> conceal(c, r, near);
             case TIME_ACCEL -> com.fatemagecraft.emiya.TimeField.accel(sl, this, r, near);
             case TIME_STAGNATE -> com.fatemagecraft.emiya.TimeField.stagnate(sl, this, r, near);
+            case ISOLATE -> Isolation.wall(sl, c, r);
             default -> {}
         }
         if (sl.getGameTime() % 60 < 20) shimmer(sl, c, r, mode.color);

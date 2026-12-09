@@ -17,6 +17,9 @@
     },
     "mode=time_stagnate": {
       "model": "fatemagecraft:block/ritual_circle_time_stagnate"
+    },
+    "mode=isolate": {
+      "model": "fatemagecraft:block/ritual_circle_off"
     }
   }
 }

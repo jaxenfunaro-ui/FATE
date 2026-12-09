@@ -17,6 +17,9 @@
     },
     "mode=time_stagnate": {
       "model": "fatemagecraft:block/jewel_barrier_off"
+    },
+    "mode=isolate": {
+      "model": "fatemagecraft:block/jewel_barrier_off"
     }
   }
 }

@@ -17,6 +17,9 @@
     },
     "mode=time_stagnate": {
       "model": "fatemagecraft:block/bounded_field_stone_off"
+    },
+    "mode=isolate": {
+      "model": "fatemagecraft:block/bounded_field_stone_off"
     }
   }
 }

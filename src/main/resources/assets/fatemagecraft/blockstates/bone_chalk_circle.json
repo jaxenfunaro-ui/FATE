@@ -17,6 +17,9 @@
     },
     "mode=time_stagnate": {
       "model": "fatemagecraft:block/bone_chalk_circle_time_stagnate"
+    },
+    "mode=isolate": {
+      "model": "fatemagecraft:block/bone_chalk_circle_off"
     }
   }
 }
