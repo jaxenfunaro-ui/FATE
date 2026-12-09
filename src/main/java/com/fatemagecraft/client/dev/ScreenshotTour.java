@@ -1993,7 +1993,6 @@ public final class ScreenshotTour {
             sp.level().getEntities(com.fatemagecraft.registry.ModEntities.SERVANT.get(), e -> e.distanceToSqr(sp) < 400).forEach(e -> e.discard());
             sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(300), g -> g.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM).forEach(g -> g.discard());
         })));
-
         s.add(new Step(4, () -> {   // the Holy Grail War begins around the player: Masters placed in a ring, the status bar up
             cmd("tp @p 1700.5 -59 -12.5 0 6");
             onServer(sp -> com.fatemagecraft.grail.HolyGrailWar.start(sp.level(), new net.minecraft.core.BlockPos(1700, -60, 6), 20));
