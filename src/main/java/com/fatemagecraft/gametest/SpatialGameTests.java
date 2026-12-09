@@ -42,6 +42,10 @@ public final class SpatialGameTests {
         TESTS.register("spatial_projectile_displacement", () -> TestArena.arena(SpatialGameTests::projectileDisplacement));
         TESTS.register("spatial_displace_field", () -> TestArena.arena(SpatialGameTests::displaceField));
         TESTS.register("spatial_ainsworth_grimoire", () -> TestArena.arena(SpatialGameTests::ainsworthGrimoire));
+        TESTS.register("spatial_transfer_own", () -> TestArena.arena(SpatialGameTests::transferOwn));
+        TESTS.register("spatial_transfer_refused", () -> TestArena.arena(SpatialGameTests::transferRefused));
+        TESTS.register("spatial_alteration_turn", () -> TestArena.arena(SpatialGameTests::alterationTurn));
+        TESTS.register("spatial_alteration_guest", () -> TestArena.arena(SpatialGameTests::alterationGuest));
     }
 
     public static void register(IEventBus modBus) {
@@ -368,6 +372,110 @@ public final class SpatialGameTests {
         h.assertTrue(d.knows(ModMagecraft.DOOR_DISPLACEMENT.getId()) && d.knows(ModMagecraft.PROJECTILE_DISPLACEMENT.getId()),
                 "it teaches the door and projectile crafts together");
         h.succeed();
+    }
+
+    // ---- step 4: Spatial Transportation and spatial alteration ----
+
+    /** A Workshop core at {@code rel}; the test continues once it joins the registry. */
+    private static com.fatemagecraft.field.WorkshopBlockEntity core(GameTestHelper h, BlockPos rel) {
+        h.setBlock(rel, com.fatemagecraft.registry.ModBlocks.WORKSHOP_CORE.get());
+        return (com.fatemagecraft.field.WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+    }
+
+    private static void age(com.fatemagecraft.field.WorkshopBlockEntity w, int tier) {
+        w.setAge(com.fatemagecraft.field.WorkshopBlockEntity.TIER_DAYS[tier] * com.fatemagecraft.field.WorkshopBlockEntity.DAY);
+    }
+
+    /** The owner of an established Workshop transfers to the spot they look at within it, and to no spot outside it. */
+    private static void transferOwn(GameTestHelper h) {
+        var p = MysticCodeGameTests.magus(h, 6.5, 8.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(p, w);
+            age(w, com.fatemagecraft.field.SpatialTransfer.TRANSFER_TIER);
+            h.setBlock(new BlockPos(14, 0, 4), net.minecraft.world.level.block.Blocks.STONE);
+            Vec3 top = h.absoluteVec(new Vec3(14.5, 1.0, 4.5));
+            Vec3 d = top.subtract(p.getEyePosition());
+            p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            p.setYHeadRot(p.getYRot());
+            p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+            ModMagecraft.SPATIAL_TRANSPORTATION.get().perform(p, h.getLevel(), ModAttachments.get(p), 1f);
+            h.assertTrue(p.blockPosition().equals(h.absolutePos(new BlockPos(14, 1, 4))), "transferred to the spot looked at: " + p.blockPosition());
+            h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(p, h.absoluteVec(new Vec3(6.5, 1, 6.5)))
+                    == com.fatemagecraft.field.SpatialTransfer.Refusal.COOLDOWN, "space must settle between transfers");
+            h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(p, h.absoluteVec(new Vec3(4.5, 1, 23.5)))
+                    == com.fatemagecraft.field.SpatialTransfer.Refusal.OUTSIDE, "no spot outside the Workshop");
+        }).thenSucceed();
+    }
+
+    /** Refused outside any Workshop, in another magus's Workshop, and in one's own Workshop while it is too young. */
+    private static void transferRefused(GameTestHelper h) {
+        var a = MysticCodeGameTests.magus(h, 6.5, 8.5);
+        var b = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        Vec3 to = h.absoluteVec(new Vec3(8.5, 1, 8.5));
+        var no = com.fatemagecraft.field.SpatialTransfer.Refusal.NOT_TERRITORY;
+        h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(a, to) == no, "refused outside any Workshop");
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(b, w);
+            age(w, 3);
+            com.fatemagecraft.field.WorkshopService.refresh(a);
+            Vec3 at = a.position();
+            h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(a, to) == no && a.position().equals(at),
+                    "refused in another magus's Workshop, and not moved");
+            age(w, 0);
+            h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(b, to) == com.fatemagecraft.field.SpatialTransfer.Refusal.TOO_YOUNG,
+                    "refused in one's own Workshop below the tier");
+            age(w, com.fatemagecraft.field.SpatialTransfer.TRANSFER_TIER);
+            h.assertTrue(com.fatemagecraft.field.SpatialTransfer.transfer(b, to) == null, "and allowed once it is established");
+        }).thenSucceed();
+    }
+
+    /** Walks {@code p} inward along -x for {@code ticks} ticks; true if spatial alteration turned them. */
+    private static boolean walkIn(net.minecraft.server.level.ServerPlayer p, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            Vec3 from = p.position();
+            p.snapTo(from.x - 0.05, from.y, from.z, p.getYRot(), 0);
+            if (com.fatemagecraft.field.SpatialTransfer.step(p, from)) return true;
+        }
+        return false;
+    }
+
+    /** An intruder walking inward through an old Workshop is set back along their path, facing out. */
+    private static void alterationTurn(GameTestHelper h) {
+        var owner = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var intruder = MysticCodeGameTests.magus(h, 16.5, 4.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(owner, w);
+            age(w, com.fatemagecraft.field.SpatialTransfer.ALTER_TIER - 1);
+            com.fatemagecraft.field.WorkshopService.refresh(intruder);
+            h.assertTrue(com.fatemagecraft.field.WorkshopService.intruding(intruder) == w, "an intruder");
+            h.assertTrue(!walkIn(intruder, com.fatemagecraft.field.SpatialTransfer.ALTER_TICKS + 1), "a younger Workshop does not alter its space");
+            age(w, com.fatemagecraft.field.SpatialTransfer.ALTER_TIER);
+            double x = intruder.getX();
+            h.assertTrue(!walkIn(intruder, com.fatemagecraft.field.SpatialTransfer.ALTER_TICKS - 1), "not at once");
+            double before = intruder.getX();
+            h.assertTrue(walkIn(intruder, 1), "then turned around");
+            h.assertTrue(Math.abs(intruder.getX() - (before - 0.05 + com.fatemagecraft.field.SpatialTransfer.TURN_BACK)) < 1e-3,
+                    "set back along their path: " + x + " -> " + intruder.getX());
+            Vec3 look = intruder.getViewVector(1f);
+            h.assertTrue(look.x > 0.9, "facing out: " + look);
+            h.assertTrue(!walkIn(owner, com.fatemagecraft.field.SpatialTransfer.ALTER_TICKS * 2), "the owner is never turned");
+        }).thenSucceed();
+    }
+
+    /** An invited guest walks inward unhindered. */
+    private static void alterationGuest(GameTestHelper h) {
+        var owner = MysticCodeGameTests.magus(h, 2.5, 2.5);
+        var guest = MysticCodeGameTests.magus(h, 16.5, 4.5);
+        var w = core(h, new BlockPos(4, 1, 4));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(owner, w);
+            age(w, 3);
+            com.fatemagecraft.field.WorkshopService.invite(owner, guest, true);
+            h.assertTrue(!walkIn(guest, com.fatemagecraft.field.SpatialTransfer.ALTER_TICKS * 2), "the guest is not turned");
+        }).thenSucceed();
     }
 
     private static void aimAt(net.minecraft.server.level.ServerPlayer p, net.minecraft.world.entity.Entity e) {
