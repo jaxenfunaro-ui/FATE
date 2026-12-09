@@ -52,6 +52,7 @@ public final class GrailGameTests {
         TESTS.register("grail_taint", () -> TestArena.arena(GrailGameTests::taint));
         TESTS.register("grail_twisted_prize", () -> TestArena.arena(GrailGameTests::twistedPrize));
         TESTS.register("grail_avalon", () -> TestArena.arena(GrailGameTests::avalon));
+        TESTS.register("grail_archer_rho_aias", () -> TestArena.arena(GrailGameTests::archerRhoAias));
     }
 
     public static void register(IEventBus modBus) {
@@ -1122,6 +1123,41 @@ public final class GrailGameTests {
         borrowed.setCount(0);
         magus.getMainHandItem().use(level, magus, net.minecraft.world.InteractionHand.MAIN_HAND);
         h.assertTrue(com.fatemagecraft.emiya.Avalon.barrier(magus) && magus.getMainHandItem().isEmpty(), "released round the magus once, and spent");
+        h.succeed();
+    }
+
+    /** EMIYA raises Rho Aias before his Master against a volley, the Master paying; a petal holds; not again at once. */
+    private static void archerRhoAias(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer rin = MysticCodeGameTests.magus(h, 4.5, 4.5);
+        rin.setNoGravity(true);
+        Servants.contract(rin, ServantKind.EMIYA);
+        ServantEntity archer = Servants.body(rin);
+        archer.setNoGravity(true);
+        h.assertFalse(Servants.guard(archer), "nothing flies at her");
+        var c = rin.getBoundingBox().getCenter();
+        java.util.List<net.minecraft.world.entity.projectile.arrow.Arrow> arrows = new java.util.ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            var a = new net.minecraft.world.entity.projectile.arrow.Arrow(level, c.x - 1 + i, c.y, c.z + 10, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            a.setNoGravity(true);
+            a.setPos(c.x - 1 + i, c.y, c.z + 10);
+            a.setDeltaMovement(c.subtract(a.position()).normalize().scale(1.5));
+            level.addFreshEntity(a);
+            arrows.add(a);
+        }
+        MagusData d = ModAttachments.get(rin);
+        float before = d.od() + d.mana();
+        h.assertTrue(Servants.guard(archer), "Rho Aias!");
+        var shield = com.fatemagecraft.projection.RhoAiasEntity.heldBy(archer);
+        h.assertTrue(shield != null && shield.petals() == Servants.RHO_AIAS_PETALS, "all seven petals");
+        h.assertTrue(shield.position().z > c.z && shield.facing().z > 0.9, "between her and the volley, facing it");
+        h.assertTrue(Math.abs(before - d.od() - d.mana() - Servants.RHO_AIAS_COST) < 0.01f, "the Master pays");
+        var a = arrows.get(1);
+        a.setPos(shield.position().add(0, 0, 0.3));
+        a.setDeltaMovement(0, 0, -1);
+        shield.tick();
+        h.assertTrue(a.isRemoved(), "the petals stop it");
+        h.assertFalse(Servants.guard(archer), "not again at once");
         h.succeed();
     }
 }

@@ -298,6 +298,49 @@ public final class Servants {
         e.airReady = e.level().getGameTime() + every * 20L;
     }
 
+    public static final double GUARD_RANGE = 24, GUARD_REACH = 16;
+    public static final float RHO_AIAS_COST = 40f;
+    public static final int RHO_AIAS_PETALS = 7, RHO_AIAS_COOLDOWN = 30 * 20, VOLLEY = 3;
+
+    /**
+     * Archer shields his Master with Rho Aias: the Seven Rings that Cover the Seven Heavens (wiki "Rho Aias": Ajax's
+     * shield, "the ultimate defense against thrown weapons", seven petals each "as strong as a fortress wall"; EMIYA
+     * raised it against Lancer's Gáe Bolg, which broke six of the seven). When a volley ({@value #VOLLEY} or more) or
+     * one great projectile (enough to break a petal) flies at his Master within {@value #GUARD_RANGE} blocks, and he
+     * stands within {@value #GUARD_REACH} of them, he steps before them and raises all seven petals between them and
+     * it, anchored for {@link com.fatemagecraft.projection.RhoAiasEntity#ANCHORED_TICKS} ticks; the Master pays
+     * {@value #RHO_AIAS_COST}. Gap-fills (step 16): the trigger, the cost, the cooldown ({@value #RHO_AIAS_COOLDOWN}
+     * ticks), the shield's length, his step before the Master. Public for tests.
+     */
+    public static boolean guard(ServantEntity e) {
+        if (e.kind() != ServantKind.EMIYA || e.level().getGameTime() < e.rhoReady) return false;
+        net.minecraft.world.entity.LivingEntity m = e.masterEntity();
+        if (m == null || !m.isAlive() || e.distanceTo(m) > GUARD_REACH) return false;
+        var level = (ServerLevel) e.level();
+        Vec3 mc = m.getBoundingBox().getCenter();
+        var friend = side(m);
+        var volley = level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, m.getBoundingBox().inflate(GUARD_RANGE), p -> {
+            if (p.isRemoved() || friend.test(p.getOwner())) return false;
+            Vec3 v = p.getDeltaMovement(), to = mc.subtract(p.position());
+            return v.lengthSqr() > 0.01 && to.lengthSqr() > 1 && v.normalize().dot(to.normalize()) > 0.9;   // aimed at the Master
+        });
+        float force = 0;
+        for (var p : volley) force += com.fatemagecraft.projection.RhoAiasEntity.force(p);
+        if (volley.size() < VOLLEY && force < com.fatemagecraft.projection.RhoAiasEntity.PETAL_STRENGTH) return false;
+        if (!pay(m, RHO_AIAS_COST)) return false;
+        Vec3 from = Vec3.ZERO;
+        for (var p : volley) from = from.add(p.position());
+        Vec3 dir = from.scale(1.0 / volley.size()).subtract(mc).normalize();
+        Vec3 flat = dir.multiply(1, 0, 1).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.multiply(1, 0, 1).normalize();
+        e.teleportTo(m.getX() + flat.x * 0.8, m.getY(), m.getZ() + flat.z * 0.8);   // he steps before his Master
+        e.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mc.add(dir.scale(8)));
+        e.play("noble_phantasm");
+        com.fatemagecraft.projection.RhoAiasEntity.raise(e, RHO_AIAS_PETALS, mc.add(dir.scale(com.fatemagecraft.projection.RhoAiasEntity.DISTANCE + 0.8)), dir, m);
+        e.rhoReady = level.getGameTime() + RHO_AIAS_COOLDOWN;
+        if (m instanceof ServerPlayer p) p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_rho_aias").withStyle(s -> s.withColor(0xF0347E)));
+        return true;
+    }
+
     public static final double AXE_REACH = 4;
     public static final float AXE_SWEEP = 1.5f;
 

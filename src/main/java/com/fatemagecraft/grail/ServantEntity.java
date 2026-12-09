@@ -69,6 +69,8 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
     public static final double GATE_RADIUS = 8;
     /** Game times when its Noble Phantasm and its own move in a fight ({@link Servants#combatTick}) are ready again. */
     public long npReady, airReady;
+    /** Game time when EMIYA can raise Rho Aias before his Master again ({@link Servants#guard}). */
+    public long rhoReady;
     /** God Hand (Heracles): lives left, this one included, and the attacks that have killed him once ({@link #attackKind}). */
     public int lives;
     public final java.util.Set<String> godHandProof = new java.util.HashSet<>();
@@ -270,7 +272,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel)) return;
-        if (tickCount % 5 == 0) Servants.combatTick(this);
+        if (tickCount % 5 == 0) { Servants.combatTick(this); Servants.guard(this); }
         if (tickCount % 20 != 0) return;
         if (gate != null && distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(gate)) > GATE_RADIUS * GATE_RADIUS) {
             teleportTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5);   // he cannot leave the gate
