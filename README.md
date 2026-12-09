@@ -473,7 +473,7 @@ Game tests are in `AssociationGameTests`. The test server loads no datapack dime
 
 ## Phase 12: the Matou (done)
 
-After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Matou", "Shinji Matou" and "Byakuya Matou" pages. Code in `.matou`. Everything tied to the Holy Grail War and the five Matou characters waits for later (see ROADMAP.md).
+After the TYPE-MOON wiki's "Matou", "Zouken Matou", "Sakura Matou", "Kariya Matou", "Shinji Matou" and "Byakuya Matou" pages. Code in `.matou`. The Matou's Grail pieces (the Book of False Attendant, Crest Worms binding a Servant) came with the Holy Grail War; the five Matou characters wait for later (see ROADMAP.md).
 
 ### Absorption
 
@@ -557,7 +557,7 @@ Left out: mercury magic circles (no canon), Holy Shroud banners (canon shrouds a
 - **Tokiomi's Jewel Staff** (wiki: a staff topped with a jewel holding magical energy stored "for many years"; it "allowed him to cast powerful spells quickly" and "was not used up after a single use", unlike Rin's jewels). Filled like a gem (infusion or blood), up to 1500 prana. Held in either hand, it pays a craft's whole cost from its jewel when it holds enough, sparing the circuits and their heat, and every chant needs half the verses. It never breaks.
 - **Kirei's Azoth Sword** (wiki: Tokiomi made it for Kirei from Tohsaka heirloom jewels "in much the same manner" as his staff, "AZOTH" carved in the jewel; anyone fills it and sets it off with "läßt"; it is a wand for drawing magic circles; slaying something like a Servant can make it crumble). Crafted from the Azoth Dagger and Tohsaka jewels; it keeps the Dagger's powers and the Origin ritual. It holds 1000 prana. A sneaking stab with 50 or more in it releases all of it into the wound for `prana × 0.12` more, and a Servant or anything of 100+ health slain that way crumbles the sword. Sneak-use on the ground with open circuits draws a Ritual Circle for 20 prana.
 - **The Jeweled Sword Zelretch** is now made on Kirei's Azoth Sword: Rin filled the Azoth Sword with ten jewels as the base of the Jeweled Sword. Eight gems fit around it in the grid, so the nether star is gone from the recipe.
-- **Rin's Pendant** (wiki: a 100-year-old heirloom, the household's greatest jewel, holding about ten years of magical energy, enough to revive someone near death; drained, an ordinary expensive jewel). It holds 3000 prana, which takes days of infusion. Full, use it on a player or villager at 4 health or less: they are made whole and their effects cleared, and it becomes the **Spent Pendant**. Its part as Archer's catalyst waits for the Holy Grail War.
+- **Rin's Pendant** (wiki: a 100-year-old heirloom, the household's greatest jewel, holding about ten years of magical energy, enough to revive someone near death; drained, an ordinary expensive jewel). It holds 3000 prana, which takes days of infusion. Full, use it on a player or villager at 4 health or less: they are made whole and their effects cleared, and it becomes the **Spent Pendant**. Whole or spent, it is Archer's catalyst in the Holy Grail War.
 
 Gap-fills: every capacity and number, the halved Aria, the release on a sneaking stab, which kills crumble the sword, the pendant's threshold, all recipes, and the jewels' red (the wiki text gives no colour; the anime's).
 
@@ -667,7 +667,7 @@ Four chanted crafts, "Time alter" and the degree. Studying any of them in a grim
 ### Avalon
 
 Only as far as Innate Time Control needs it. Use it to seal it in your body, as Kiritsugu did. The World's correction can no longer take you below 1 health: the rest is healed at once, with Regeneration II, and the pain (Slowness, Weakness) stays. A killing blow is undone once while 40% of your Od remains, and that Od burns. It leaves the body only when you die, falling where you fell. It turns up very rarely in Albion's bubbles.
-Gap-fills: canon Avalon runs on King Arthur's magical energy through a Servant's contract. The mod has no Holy Grail War, so it burns its holder's Od (2 per health mended). Where it is found is also a gap-fill. Left for the Grail War: Avalon as Artoria's catalyst, its Noble Phantasm, blocking the five Magics.
+Gap-fills: canon Avalon runs on King Arthur's magical energy through a Servant's contract. Without Artoria near as its holder's Servant, it burns its holder's Od instead (2 per health mended). Where it is found is also a gap-fill. With the Holy Grail War it is also Artoria's catalyst, heals fully with her near, and is her Noble Phantasm, the Everdistant Utopia (see the Holy Grail War below).
 
 ### Norikata's remains and Doctor Heartless
 
