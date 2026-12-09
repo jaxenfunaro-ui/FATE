@@ -55,6 +55,7 @@ public final class GrailGameTests {
         TESTS.register("grail_archer_rho_aias", () -> TestArena.arena(GrailGameTests::archerRhoAias));
         TESTS.register("grail_matou", () -> TestArena.arena(GrailGameTests::matou));
         TESTS.register("grail_caster_territory", () -> TestArena.arena(GrailGameTests::casterTerritory));
+        TESTS.register("grail_chicken_blood_circle", () -> TestArena.arena(GrailGameTests::chickenBloodCircle));
     }
 
     public static void register(IEventBus modBus) {
@@ -1253,5 +1254,20 @@ public final class GrailGameTests {
             golem.discard();
             villager.discard();
         }).thenSucceed();
+    }
+
+    /** Waver's circle: the blood of three fresh chickens and bone meal draw a Summoning Circle, no mercury needed. */
+    private static void chickenBloodCircle(GameTestHelper h) {
+        var level = h.getLevel();
+        var key = net.minecraft.resources.ResourceKey.create(Registries.RECIPE,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "summoning_circle_chicken_blood"));
+        var recipe = level.getServer().getRecipeManager().byKey(key);
+        h.assertTrue(recipe.isPresent(), "the chicken-blood circle is a recipe");
+        var chicken = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHICKEN);
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 2, java.util.List.of(chicken, chicken.copy(), chicken.copy(),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL)));
+        h.assertTrue(recipe.get().value() instanceof net.minecraft.world.item.crafting.CraftingRecipe r && r.matches(input, level)
+                && r.assemble(input).is(com.fatemagecraft.registry.ModBlocks.SUMMONING_CIRCLE.get().asItem()), "three fresh chickens and bone meal draw the circle");
+        h.succeed();
     }
 }
