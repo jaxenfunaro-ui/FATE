@@ -47,6 +47,7 @@ public final class VfxRenderer {
     private static final RenderType RING = RenderTypes.entityTranslucentEmissive(tex("aria_ring"));
     private static final RenderType SHOCK = RenderTypes.entityTranslucentEmissive(tex("shockwave"));
     private static final RenderType BEAM = RenderTypes.entityTranslucentEmissive(tex("beam"));
+    private static final RenderType TENDRIL = RenderTypes.entityTranslucentEmissive(tex("shadow_tendril"));
     static final RenderType GLOW = RenderTypes.entityTranslucentEmissive(tex("glow"));
     /** Soft-edged strokes: the glow's cross-section (same texture, sampled across its middle). */
     static final RenderType SOFT = GLOW;
@@ -117,6 +118,7 @@ public final class VfxRenderer {
             switch (e.p().kind()) {
                 case CIRCLE -> circle(event, pose, cam, e, t, pt);
                 case BEAM -> beam(event, pose, cam, camRot, e, t, pt);
+                case HOLY_BEAM -> holyBeam(event, pose, cam, e, t, pt);
                 case SHOCKWAVE -> shockwave(event, pose, cam, camRot, e, t);
                 case FLAME_SIGN -> flameSign(event, pose, cam, camRot, e, t, pt);
                 case DISTORTION -> distortion(event, pose, cam, camRot, e, t, pt);
@@ -124,6 +126,7 @@ public final class VfxRenderer {
                 case DEATH_POINT -> deathPoint(event, pose, cam, camRot, e, t);
                 case CHAINS -> chains(event, pose, cam, e, t, pt);
                 case HALO -> halo(event, pose, cam, e, t, pt);
+                case TENDRIL -> tendril(event, pose, cam, e, t, pt);
                 default -> {}
             }
         }
@@ -165,7 +168,57 @@ public final class VfxRenderer {
         float scroll = t * 0.12f;
         float w = e.p().size() > 0 ? e.p().size() : 1f;
         ribbon(ev, pose, BEAM, from, to, 0.34f * w, scroll, e.p().color(), 0.85f * fade);
-        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, 0xFFFFFFFF, fade);
+        int c = e.p().color();
+        boolean dark = Math.max(c >> 16 & 0xFF, Math.max(c >> 8 & 0xFF, c & 0xFF)) < 0x40;   // Excalibur Morgan: black, a red heart
+        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, dark ? 0xFF000000 | com.fatemagecraft.grail.NoblePhantasm.MORGAN_RED : 0xFFFFFFFF, fade);
+    }
+
+    /** Excalibur: a torrent of light in the given colour round a white-hot core, from the caster's sword arm. */
+    private static void holyBeam(SubmitCustomGeometryEvent ev, PoseStack pose, Vec3 cam, Effect e, float t, float pt) {
+        Entity caster = Minecraft.getInstance().level.getEntity(e.p().entity());
+        if (!(caster instanceof LivingEntity living)) return;
+        Vec3 to = e.p().b().subtract(cam);
+        Vec3 from = living.getPosition(pt).add(0, living.getBbHeight() * 0.75, 0).subtract(cam);
+        float fade = 1f - Mth.clamp(t / (e.p().duration() + 1f), 0f, 1f);
+        float w = e.p().size() > 0 ? e.p().size() : 1f;
+        float swell = 0.85f + 0.15f * Mth.sin(t * 0.9f);
+        ribbon(ev, pose, GLOW, from, to, 0.6f * w * swell, 0f, e.p().color(), 0.3f * fade);   // the haze round the torrent
+        ribbon(ev, pose, GLOW, from, to, 0.34f * w * swell, 0f, e.p().color(), 0.75f * fade);
+        ribbon(ev, pose, BEAM, from, to, 0.24f * w, t * 0.2f, e.p().color(), 0.9f * fade);   // the surging body of light
+        int c = e.p().color();
+        boolean dark = Math.max(c >> 16 & 0xFF, Math.max(c >> 8 & 0xFF, c & 0xFF)) < 0x40;   // Excalibur Morgan: black, a red heart
+        ribbon(ev, pose, GLOW, from, to, 0.12f * w, 0f, dark ? 0xFF000000 | com.fatemagecraft.grail.NoblePhantasm.MORGAN_RED : 0xFFFFFFFF, fade);
+    }
+
+    /**
+     * Shadow Tendril: a dark ribbon from the caster's chest that shoots out to the stored end in the
+     * first third of its life, writhing side to side and tapering to a spear point, then draws back.
+     * The look is a gap-fill after Sakura's shadow in Heaven's Feel.
+     */
+    private static void tendril(SubmitCustomGeometryEvent ev, PoseStack pose, Vec3 cam, Effect e, float t, float pt) {
+        Entity caster = Minecraft.getInstance().level.getEntity(e.p().entity());
+        if (!(caster instanceof LivingEntity living)) return;
+        Vec3 from = living.getPosition(pt).add(0, living.getBbHeight() * 0.55, 0).subtract(cam);
+        Vec3 to = e.p().b().subtract(cam);
+        float life = e.p().duration();
+        float reach = Mth.clamp(t / (life / 3f), 0f, 1f) * Mth.clamp((life - t) / (life / 3f), 0f, 1f) * 1.5f;
+        reach = Math.min(1f, reach);
+        Vec3 d = to.subtract(from);
+        if (d.lengthSqr() < 1e-4 || reach <= 0) return;
+        Vec3 side = d.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(d).normalize();
+        int n = 14;
+        Vec3 prev = from;
+        for (int i = 1; i <= n; i++) {
+            float k = i / (float) n * reach;
+            float sway = Mth.sin(t * 0.7f - i * 0.9f) * 0.22f * (1f - k) * k * 4f;
+            float lift = Mth.cos(t * 0.5f - i * 0.7f) * 0.12f * (1f - k) * k * 4f;
+            Vec3 p = from.add(d.scale(k)).add(side.scale(sway)).add(up.scale(lift));
+            float width = 0.42f * (1f - 0.85f * i / n);
+            ribbon(ev, pose, TENDRIL, prev, p, width, t * 0.1f + i, e.p().color(), 0.95f);
+            prev = p;
+        }
     }
 
     /** A ground ring expanding to the stored radius, with a flash at the centre. */

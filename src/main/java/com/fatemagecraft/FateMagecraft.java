@@ -27,6 +27,7 @@ public final class FateMagecraft {
         com.fatemagecraft.registry.ModBlockEntities.register(modBus);
         ModItems.register(modBus);
         ModEntities.register(modBus);
+        com.fatemagecraft.grail.HolyGrailWar.register(modBus);
         com.fatemagecraft.projection.ProjectionRegistry.register(modBus);
         com.fatemagecraft.familiar.FamiliarTypes.register(modBus);
         ModEffects.register(modBus);
@@ -38,6 +39,18 @@ public final class FateMagecraft {
         com.fatemagecraft.gametest.ProjectionGameTests.register(modBus);
         com.fatemagecraft.gametest.VampireGameTests.register(modBus);
         com.fatemagecraft.gametest.AssociationGameTests.register(modBus);
+        com.fatemagecraft.gametest.MatouGameTests.register(modBus);
+        com.fatemagecraft.gametest.PlaceGameTests.register(modBus);
+        com.fatemagecraft.gametest.MysticCodeGameTests.register(modBus);
+        com.fatemagecraft.gametest.AlchemyGameTests.register(modBus);
+        com.fatemagecraft.gametest.RuneGameTests.register(modBus);
+        com.fatemagecraft.gametest.NecromancyGameTests.register(modBus);
+        com.fatemagecraft.gametest.DepartmentGameTests.register(modBus);
+        com.fatemagecraft.gametest.WitchcraftGameTests.register(modBus);
+        com.fatemagecraft.gametest.EmiyaGameTests.register(modBus);
+        com.fatemagecraft.gametest.MagicGameTests.register(modBus);
+        com.fatemagecraft.gametest.GrailGameTests.register(modBus);
+        com.fatemagecraft.gametest.SpatialGameTests.register(modBus);
         modBus.addListener(ModNetwork::register);
     }
 }

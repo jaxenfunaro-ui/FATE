@@ -156,6 +156,8 @@ public final class FamiliarService {
                 owner.getInventory().placeItemBackInInventory(new ItemStack(ModItems.VOLUMEN_HYDRARGYRUM.get()),
                         net.minecraft.util.Prediction.SERVER_ONLY);
             }
+            if (f.kind().puppet()) owner.getInventory().placeItemBackInInventory(com.fatemagecraft.alchemy.Puppetry.asItem(f),
+                    net.minecraft.util.Prediction.SERVER_ONLY);
             f.discard();
         }
         for (Mob m : boundAnimals(owner)) m.removeData(ModAttachments.FAMILIAR_BOND);
@@ -170,6 +172,9 @@ public final class FamiliarService {
         for (FamiliarEntity f : familiars(owner)) if (f.kind().senses && !f.isWorn()) eyes.add(f);
         eyes.addAll(boundAnimals(owner));
         eyes.removeIf(e -> e.distanceToSqr(owner) > SENSE_RANGE * SENSE_RANGE);
+        // shortcut: checked when the view is chosen; a familiar that crosses the walls mid-view keeps it until the next switch
+        if (eyes.removeIf(e -> com.fatemagecraft.field.WorkshopService.cutOff(owner.level(), owner.blockPosition(), e.blockPosition(), owner.getUUID())))
+            com.fatemagecraft.field.WorkshopService.tellCutOff(owner);
         eyes.sort(Comparator.comparingInt(Entity::getId));
         if (eyes.isEmpty()) return null;
         for (int i = 0; i < eyes.size(); i++) {

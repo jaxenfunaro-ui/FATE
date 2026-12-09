@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "fatemagecraft:tohsaka_residence",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 36,
+    "salt": 71250431
+  }
+}

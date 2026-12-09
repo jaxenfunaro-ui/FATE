@@ -227,6 +227,9 @@ public final class EyeService {
     /** Whether a gazing eye can affect this target: players need eye contact and no Killers for contact eyes. */
     public static boolean reaches(ServerPlayer caster, LivingEntity target, MysticEyeType type) {
         if (target == caster || !target.isAlive()) return false;
+        if (com.fatemagecraft.magecraft.craft.Runes.RuneArmour.wards(target)) return false;   // Cú's runes counter Mystic Eyes
+        // "Illusions do not work" on the Matou's worms (Zouken Matou).
+        if (type == MysticEyeType.ILLUSION && target instanceof com.fatemagecraft.familiar.FamiliarEntity f && f.kind().worm()) return false;
         if (!(target instanceof Player tp)) return true;
         if (tp.isSpectator() || tp.isCreative()) return false;
         if (!caster.canHarmPlayer(tp)) return false;   // PvP off or friendly team: fire and debuffs would bypass it

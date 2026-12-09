@@ -1,6 +1,7 @@
 package com.fatemagecraft.eye.zeppelin;
 
 import com.fatemagecraft.FateMagecraft;
+import com.fatemagecraft.registry.ModBlocks;
 import com.fatemagecraft.registry.ModEntities;
 import com.fatemagecraft.registry.ModStructures;
 import net.minecraft.core.BlockPos;
@@ -20,42 +21,61 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import com.fatemagecraft.util.GroundedPiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * The halted Rail Zeppelin, after Lord El-Melloi II Case Files (TYPE-MOON wiki "Rail Zeppelin";
- * "Rail Zeppelin schema.jpg" from Volume 4; "Rail Zeppelin anime (version 1).jpg"). Canon runs
- * twelve cars: a three-car locomotive section, a dining car, a lobby car, five guest cars and two
- * freight cars ending in a rear deck, the second carriage being the Pandemonium Room where the
- * auction is held, "its inner walls crammed with glass cylinders containing more than ten
- * thousand eyeballs". Here they are cut to seven, in the schema's order: the black locomotive
- * (a Y-shaped ridge between two hooked blue light strips under one headlight), the Pandemonium
- * Room, the dining car, the lobby car where the conductor Rodin keeps the trade, two sleeper
- * (guest) cars of compartments off a side corridor, and a freight car with the rear deck.
- * Local axes: x across (0..8, body 1..7), y up (0 ballast, 1 rail, 2 floor), z along (nose at low z).
+ * "Rail Zeppelin schema.jpg" from Volume 4; "Rail Zeppelin anime (version 1).jpg"; the anime's
+ * lobby-car still on the wiki's "Lord El-Melloi II's Case Files (anime)" page). Canon runs twelve
+ * cars: a three-car locomotive section, a dining car, a lobby car, five guest cars and two freight
+ * cars ending in a rear deck, the second carriage being the Pandemonium Room where the auction is
+ * held, "its inner walls crammed with glass cylinders containing more than ten thousand eyeballs".
+ * All twelve stand here in the schema's order: the locomotive section (the locomotive, the
+ * Pandemonium Room as the second carriage, then the main car Rircapello with the Mystic Eye
+ * Projector), the dining car, the lobby car where the conductor Rodin keeps the trade, five
+ * sleeper (guest) cars and two freight cars, the last ending in the rear deck. Guards (a gap-fill,
+ * see {@link ZeppelinGuard}) keep Rircapello, a guest car and the first freight car. Gap-fill: that
+ * Rircapello is the section's third car (canon only says it is one of the three).
+ * <p>
+ * Canon look used: the locomotive's face (a tall centre panel under one headlight, a Y-shaped
+ * ridge, two blue strips hooking inward at the foot, shoulders stepping back either side) and the
+ * lobby car (green striped wallpaper over dark wood wainscot, tall bookcases, cream armchairs round
+ * a low table, a ceiling fan with a cluster of lamps, green carpet).
+ * Gap-fills, no reference found: the carriages' sides and roofs (dark, like the locomotive, with
+ * recessed windows and a stepped clerestory), the dining car, the sleeper compartments, the
+ * Pandemonium Room's stage and seats (canon only gives its eye cylinders; its space-distorted
+ * width does not fit a carriage here), the freight cars, and Rircapello's sides and chamber (canon,
+ * the anime still: a dark armoured car under a ridge of fins striped in glowing red, the round red
+ * lens Roseeye on its flank).
+ * Local axes: x across (0..8: trim 0 and 8, walls 1 and 7, inside 2..6), y up (0 ballast, 1 rail,
+ * 2 floor, 3..6 inside, 7..9 roof, 10..12 Rircapello's fins), z along (nose at low z).
  */
-public class RailZeppelinPiece extends ScatteredFeaturePiece {
-    public static final int WIDTH = 9, HEIGHT = 10, LENGTH = 122;
+public class RailZeppelinPiece extends GroundedPiece {
+    public static final int WIDTH = 9, HEIGHT = 13, LENGTH = 202;
     public static final ResourceKey<LootTable> FREIGHT = ResourceKey.create(Registries.LOOT_TABLE,
             Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "chests/rail_zeppelin"));
     private static final int LOCO = 3, LOCO_END = 22, CAR = 15;
-    private enum Car { PANDEMONIUM, DINING, LOBBY, GUEST, GUEST2, FREIGHT }
+    private enum Car { PANDEMONIUM, RIRCAPELLO, DINING, LOBBY, GUEST, GUEST2, GUEST3, GUEST4, GUEST5, FREIGHT, FREIGHT2 }
     /** First z of each carriage, one gangway block after the one before. */
     private static int start(Car c) { return LOCO_END + 2 + c.ordinal() * (CAR + 1); }
+    private static final int[] SIDES = {0, 8};
 
     private boolean spawnedConductor;
 
@@ -66,6 +86,20 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
     public RailZeppelinPiece(CompoundTag tag) {
         super(ModStructures.RAIL_ZEPPELIN_PIECE.get(), tag);
         spawnedConductor = tag.getBooleanOr("Conductor", false);
+    }
+
+    /**
+     * The train is canon and never changes; the line it stands on does, picked from the position:
+     * the plan's gravel ballast and timber sleepers, a stone embankment with stone sleepers, or a
+     * disused line gone to earth and moss. All three are gap-fills.
+     */
+    private static final java.util.List<java.util.Map<Block, Block>> LINES = java.util.List.of(java.util.Map.of(),
+            java.util.Map.of(Blocks.GRAVEL, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.CRACKED_STONE_BRICKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.POLISHED_ANDESITE),
+            java.util.Map.of(Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.ANDESITE, Blocks.MOSS_BLOCK, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_LOG));
+
+    @Override
+    protected BlockState swap(BlockState s, int x, int y, int z) {
+        return y > 0 ? s : swap(s, LINES.get(variant(LINES.size())));   // only the bed, at and below the sleepers
     }
 
     @Override
@@ -82,13 +116,37 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
 
     private static BlockState b(Block block) { return block.defaultBlockState(); }
 
+    /** A stair whose tall back is toward {@code back}. */
     private static BlockState stair(Block block, Direction back) {
         return block.defaultBlockState().setValue(StairBlock.FACING, back);
     }
 
-    /** A dark oak chair whose sitter looks {@code toward}. */
+    private static BlockState upsideDown(Block block, Direction back) {
+        return stair(block, back).setValue(StairBlock.HALF, Half.TOP);
+    }
+
+    private static BlockState slab(Block block, SlabType type) {
+        return block.defaultBlockState().setValue(SlabBlock.TYPE, type);
+    }
+
+    /** Toward the middle of the train from side x. */
+    private static Direction in(int x) { return x < 4 ? Direction.EAST : Direction.WEST; }
+
+    /** The wall column next to trim column x (0 or 8). */
+    private static int wall(int x) { return x < 4 ? 1 : 7; }
+
+    /** A fixed one-in-n scatter, the same in every chunk that builds the block. */
+    private static boolean worn(int x, int y, int z, int n) {
+        return Math.floorMod(x * 73856093 ^ y * 19349663 ^ z * 83492791, n) == 0;
+    }
+
+    /** A chair whose sitter looks {@code toward}. */
+    private void chair(WorldGenLevel l, BoundingBox bb, BlockState seat, int x, int y, int z, Direction toward) {
+        placeBlock(l, seat.setValue(StairBlock.FACING, toward.getOpposite()), x, y, z, bb);
+    }
+
     private void chair(WorldGenLevel l, BoundingBox bb, int x, int y, int z, Direction toward) {
-        placeBlock(l, stair(Blocks.DARK_OAK_STAIRS, toward.getOpposite()), x, y, z, bb);
+        chair(l, bb, b(Blocks.DARK_OAK_STAIRS), x, y, z, toward);
     }
 
     /** A small table: a fence post under a white cloth. */
@@ -99,6 +157,16 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
 
     private void hangingLantern(WorldGenLevel l, BoundingBox bb, int x, int y, int z) {
         placeBlock(l, b(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), x, y, z, bb);
+    }
+
+    /** The lobby's ceiling fan: four flat blades round a hanging lamp, just under the ceiling. */
+    private void fan(WorldGenLevel l, BoundingBox bb, int z) {
+        BlockState blade = b(Blocks.DARK_OAK_TRAPDOOR).setValue(TrapDoorBlock.HALF, Half.TOP);
+        placeBlock(l, blade, 3, 6, z, bb);
+        placeBlock(l, blade, 5, 6, z, bb);
+        placeBlock(l, blade, 4, 6, z - 1, bb);
+        placeBlock(l, blade, 4, 6, z + 1, bb);
+        hangingLantern(l, bb, 4, 6, z);
     }
 
     private void door(WorldGenLevel l, BoundingBox bb, int x, int y, int z, Direction facing) {
@@ -130,20 +198,26 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
         // the cleared line, the ballast banked down to the ground, sleepers, one straight rail
         box(l, bb, 0, 1, 0, WIDTH - 1, HEIGHT - 1, LENGTH - 1, b(Blocks.AIR));
         for (int x = 0; x < WIDTH; x++)
-            for (int z = 0; z < LENGTH; z++) fillColumnDown(l, b(Blocks.GRAVEL), x, 0, z, bb);
+            for (int z = 0; z < LENGTH; z++)
+                fillColumnDown(l, b(worn(x, 0, z, 7) ? Blocks.ANDESITE : Blocks.GRAVEL), x, 0, z, bb);
         BlockState sleeper = b(Blocks.STRIPPED_SPRUCE_LOG).setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         for (int z = 0; z < LENGTH; z += 2) box(l, bb, 1, 0, z, 7, 0, z, sleeper);
         box(l, bb, 4, 1, 0, 4, 1, LENGTH - 1, b(Blocks.RAIL));
 
         locomotive(l, bb);
         pandemonium(l, bb);
+        rircapello(l, bb);
         dining(l, bb);
         lobby(l, bb);
-        guest(l, bb, start(Car.GUEST));
-        guest(l, bb, start(Car.GUEST2));
+        for (Car c : new Car[]{Car.GUEST, Car.GUEST2, Car.GUEST3, Car.GUEST4, Car.GUEST5}) guest(l, bb, start(c));
+        cargo(l, bb);
         freight(l, bb, random);
         gangway(l, bb, LOCO_END + 1);
-        for (Car c : Car.values()) if (c != Car.FREIGHT) gangway(l, bb, start(c) + CAR);
+        for (Car c : Car.values()) if (c != Car.FREIGHT2) gangway(l, bb, start(c) + CAR);
+        guard(l, bb, 3, 3, start(Car.RIRCAPELLO) + 3);
+        guard(l, bb, 5, 3, start(Car.RIRCAPELLO) + CAR - 3);
+        guard(l, bb, 2, 3, start(Car.GUEST3) + 7);
+        guard(l, bb, 4, 3, start(Car.FREIGHT) + 6);
 
         if (!spawnedConductor) {
             BlockPos pos = getWorldPos(4, 3, start(Car.LOBBY) + 7);
@@ -167,89 +241,148 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
         box(l, bb, 5, 1, z, 5, 1, z + 1, b(Blocks.POLISHED_BLACKSTONE));
     }
 
-    /** The black locomotive, its face at z = LOCO. */
+    /**
+     * The stepped roof from z0 to z1 (gap-fill, after the clerestory coaches of the period): a thin
+     * eave over the trim, sloping steps up to a raised middle, worn tiles here and there.
+     */
+    private void roof(WorldGenLevel l, BoundingBox bb, int z0, int z1, Block step, Block top) {
+        for (int x : SIDES) {
+            box(l, bb, x, 7, z0, x, 7, z1, slab(Blocks.POLISHED_DEEPSLATE_SLAB, SlabType.BOTTOM));
+            box(l, bb, wall(x), 7, z0, wall(x), 7, z1, stair(step, in(x)));
+            box(l, bb, x < 4 ? 2 : 6, 8, z0, x < 4 ? 2 : 6, 8, z1, stair(step, in(x)));
+        }
+        for (int z = z0; z <= z1; z++)
+            for (int x = 3; x <= 5; x++)
+                placeBlock(l, b(worn(x, 8, z, 11) ? Blocks.CRACKED_DEEPSLATE_TILES : top), x, 8, z, bb);
+        box(l, bb, 3, 9, z0, 5, 9, z1, slab(Blocks.POLISHED_DEEPSLATE_SLAB, SlabType.BOTTOM));
+    }
+
+    /** The locomotive, its face at z = LOCO (canon face; the sides and roof behind it are a gap-fill). */
     private void locomotive(WorldGenLevel l, BoundingBox bb) {
         BlockState black = b(Blocks.POLISHED_BLACKSTONE);
         BlockState seam = b(Blocks.POLISHED_BLACKSTONE_BRICKS);
         BlockState ridge = b(Blocks.POLISHED_BASALT);
         BlockState blue = b(Blocks.SEA_LANTERN);
         for (int z : new int[]{LOCO + 2, LOCO + 9, LOCO + 15}) bogie(l, bb, z);
-        box(l, bb, 1, 2, LOCO, 7, 7, LOCO_END, black);
-        box(l, bb, 2, 8, LOCO + 1, 6, 8, LOCO_END, b(Blocks.POLISHED_BLACKSTONE_SLAB));
-        for (int z = LOCO + 4; z < LOCO_END; z += 4) {             // plate seams
-            box(l, bb, 1, 2, z, 1, 7, z, seam);
-            box(l, bb, 7, 2, z, 7, 7, z, seam);
+        // the body: the centre panel from the face back, the shoulders one block behind it,
+        // the low side skirts two behind
+        box(l, bb, 2, 2, LOCO, 6, 7, LOCO_END, black);
+        box(l, bb, 1, 2, LOCO + 1, 7, 7, LOCO_END, black);
+        for (int x : SIDES) {
+            box(l, bb, x, 2, LOCO + 2, x, 3, LOCO_END, black);
+            box(l, bb, x, 4, LOCO + 2, x, 4, LOCO_END, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, in(x)));
+            box(l, bb, x, 1, LOCO + 2, x, 1, LOCO_END, upsideDown(Blocks.POLISHED_BLACKSTONE_STAIRS, in(x)));
+            placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.SOUTH), x, 2, LOCO + 1, bb);
+            placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.SOUTH), wall(x), 7, LOCO, bb);
+            box(l, bb, wall(x), 2, LOCO, wall(x), 6, LOCO, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.SOUTH));
+            box(l, bb, wall(x), 6, LOCO + 6, wall(x), 6, LOCO_END - 2, b(Blocks.IRON_BARS));             // vents
+            for (int z = LOCO + 5; z < LOCO_END; z += 4) box(l, bb, wall(x), 5, z, wall(x), 7, z, seam);   // plate seams
         }
-        box(l, bb, 1, 3, LOCO + 1, 7, 3, LOCO_END, b(Blocks.CHISELED_POLISHED_BLACKSTONE)); // waist band
+        roof(l, bb, LOCO + 1, LOCO_END, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        box(l, bb, 0, 7, LOCO + 1, 0, 7, LOCO + 1, b(Blocks.AIR));   // no eave over the stepped-back shoulder
+        box(l, bb, 8, 7, LOCO + 1, 8, 7, LOCO + 1, b(Blocks.AIR));
         // the face: the Y-shaped ridge, the two blue strips hooking inward at the foot, the headlight
-        box(l, bb, 1, 2, LOCO, 7, 7, LOCO, b(Blocks.DEEPSLATE_TILES));
+        box(l, bb, 2, 2, LOCO, 6, 8, LOCO, b(Blocks.DEEPSLATE_TILES));
         box(l, bb, 4, 2, LOCO, 4, 6, LOCO, ridge);
         placeBlock(l, ridge, 3, 7, LOCO, bb);
         placeBlock(l, ridge, 5, 7, LOCO, bb);
-        box(l, bb, 2, 3, LOCO, 2, 6, LOCO, blue);
-        box(l, bb, 6, 3, LOCO, 6, 6, LOCO, blue);
-        placeBlock(l, blue, 3, 3, LOCO, bb);
-        placeBlock(l, blue, 5, 3, LOCO, bb);
-        box(l, bb, 3, 8, LOCO, 5, 8, LOCO, b(Blocks.POLISHED_BLACKSTONE_SLAB));
+        box(l, bb, 2, 4, LOCO, 2, 7, LOCO, blue);
+        box(l, bb, 6, 4, LOCO, 6, 7, LOCO, blue);
+        box(l, bb, 2, 3, LOCO, 3, 3, LOCO, blue);
+        box(l, bb, 5, 3, LOCO, 6, 3, LOCO, blue);
         placeBlock(l, b(Blocks.PEARLESCENT_FROGLIGHT), 4, 8, LOCO, bb);
-        box(l, bb, 1, 1, LOCO, 7, 1, LOCO, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.SOUTH)); // skirt
+        placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.EAST), 2, 8, LOCO, bb);
+        placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.WEST), 6, 8, LOCO, bb);
+        placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.EAST), 3, 8, LOCO, bb);
+        placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.WEST), 5, 8, LOCO, bb);
+        box(l, bb, 3, 9, LOCO, 5, 9, LOCO, slab(Blocks.POLISHED_BLACKSTONE_SLAB, SlabType.BOTTOM));   // the lamp's hood
+        box(l, bb, 2, 1, LOCO, 6, 1, LOCO, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.SOUTH)); // skirt
         // the cab behind the face, with side windows; vents along the engine; a corridor to the back door
         box(l, bb, 2, 3, LOCO + 1, 6, 6, LOCO + 4, b(Blocks.AIR));
-        box(l, bb, 1, 5, LOCO + 1, 1, 6, LOCO + 3, b(Blocks.TINTED_GLASS));
-        box(l, bb, 7, 5, LOCO + 1, 7, 6, LOCO + 3, b(Blocks.TINTED_GLASS));
         box(l, bb, 2, 2, LOCO + 1, 6, 2, LOCO + 4, b(Blocks.DARK_OAK_PLANKS));
+        for (int x : SIDES) box(l, bb, wall(x), 5, LOCO + 2, wall(x), 6, LOCO + 4, b(Blocks.TINTED_GLASS));
         box(l, bb, 2, 3, LOCO + 1, 6, 3, LOCO + 1, b(Blocks.POLISHED_BLACKSTONE_SLAB)); // the driver's desk
         chair(l, bb, 4, 3, LOCO + 3, Direction.NORTH);
         hangingLantern(l, bb, 4, 6, LOCO + 2);
-        box(l, bb, 1, 5, LOCO + 6, 1, 5, LOCO_END - 2, b(Blocks.IRON_BARS));
-        box(l, bb, 7, 5, LOCO + 6, 7, 5, LOCO_END - 2, b(Blocks.IRON_BARS));
         box(l, bb, 2, 3, LOCO + 5, 2, 4, LOCO_END - 1, b(Blocks.AIR));
         box(l, bb, 2, 3, LOCO_END - 1, 4, 4, LOCO_END - 1, b(Blocks.AIR));
         box(l, bb, 4, 3, LOCO_END, 4, 4, LOCO_END, b(Blocks.AIR));
     }
 
-    /** A dark-grey carriage shell from {@code z0}: floor, end walls with doors, rounded roof, side doors. */
-    private void shell(WorldGenLevel l, BoundingBox bb, int z0) {
+    /**
+     * A carriage from {@code z0}: floor and belt line, skirt, walls of tile behind a pilastered
+     * trim course and cornice, the stepped roof, doors, and inside (when {@code fancy}) dark oak
+     * wainscot and cornice round green wallpaper, as in the anime's lobby car; plain spruce otherwise.
+     */
+    private void shell(WorldGenLevel l, BoundingBox bb, int z0, boolean fancy) {
         int z1 = z0 + CAR - 1;
+        BlockState tile = b(Blocks.DEEPSLATE_TILES);
+        BlockState panel = b(fancy ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS);
+        BlockState paper = fancy ? b(Blocks.DYED_TERRACOTTA.green()) : panel;
         bogie(l, bb, z0 + 2);
         bogie(l, bb, z1 - 3);
         box(l, bb, 1, 2, z0, 7, 2, z1, b(Blocks.POLISHED_DEEPSLATE));
-        box(l, bb, 1, 3, z0, 7, 6, z1, b(Blocks.DEEPSLATE_TILES));
-        box(l, bb, 1, 6, z0, 7, 6, z1, b(Blocks.POLISHED_DEEPSLATE));
+        box(l, bb, 2, 2, z0 + 1, 6, 2, z1 - 1, panel);
+        box(l, bb, 1, 3, z0, 7, 6, z1, tile);
         box(l, bb, 2, 3, z0 + 1, 6, 6, z1 - 1, b(Blocks.AIR));
-        box(l, bb, 2, 2, z0 + 1, 6, 2, z1 - 1, b(Blocks.DARK_OAK_PLANKS));
-        box(l, bb, 1, 7, z0, 1, 7, z1, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST));
-        box(l, bb, 7, 7, z0, 7, 7, z1, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST));
-        box(l, bb, 2, 7, z0, 6, 7, z1, b(Blocks.POLISHED_DEEPSLATE));
-        box(l, bb, 3, 8, z0, 5, 8, z1, b(Blocks.POLISHED_DEEPSLATE_SLAB));
-        box(l, bb, 4, 3, z0, 4, 4, z0, b(Blocks.AIR));
-        box(l, bb, 4, 3, z1, 4, 4, z1, b(Blocks.AIR));
-        door(l, bb, 1, 3, z0 + 1, Direction.EAST);
-        door(l, bb, 7, 3, z0 + 1, Direction.WEST);
+        for (int x : SIDES) {
+            box(l, bb, x, 2, z0, x, 2, z1, slab(Blocks.POLISHED_DEEPSLATE_SLAB, SlabType.TOP));       // belt line
+            box(l, bb, wall(x), 1, z0 + 5, wall(x), 1, z1 - 5, upsideDown(Blocks.POLISHED_DEEPSLATE_STAIRS, in(x))); // skirt
+            box(l, bb, x, 3, z0, x, 3, z1, tile);                                                     // lower panel
+            box(l, bb, x, 4, z0, x, 5, z1, b(Blocks.POLISHED_DEEPSLATE));                             // pilasters
+            for (int z = z0; z <= z1; z++)
+                if (worn(x, 3, z, 9)) placeBlock(l, b(Blocks.CRACKED_DEEPSLATE_TILES), x, 3, z, bb);
+            box(l, bb, x, 6, z0, x, 6, z1, upsideDown(Blocks.POLISHED_DEEPSLATE_STAIRS, in(x)));       // cornice
+            int w = wall(x);
+            box(l, bb, w, 3, z0 + 1, w, 3, z1 - 1, panel);
+            box(l, bb, w, 4, z0 + 1, w, 5, z1 - 1, paper);
+            box(l, bb, w, 6, z0 + 1, w, 6, z1 - 1, panel);
+            if (fancy) box(l, bb, x < 4 ? 2 : 6, 6, z0 + 1, x < 4 ? 2 : 6, 6, z1 - 1,
+                    upsideDown(Blocks.DARK_OAK_STAIRS, in(x).getOpposite()));
+        }
+        for (int z : new int[]{z0, z1}) {
+            box(l, bb, 2, 3, z, 6, 3, z, panel);
+            box(l, bb, 2, 4, z, 6, 5, z, paper);
+            box(l, bb, 2, 6, z, 6, 6, z, panel);
+            box(l, bb, 4, 3, z, 4, 4, z, b(Blocks.AIR));
+        }
+        box(l, bb, 2, 7, z0 + 1, 6, 7, z1 - 1, panel);   // the ceiling, under the roof's middle
+        roof(l, bb, z0, z1, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES);
+        // the side doors, a step up from the trackside, a lamp over each under a solid lintel
+        for (int x : SIDES) {
+            door(l, bb, wall(x), 3, z0 + 1, in(x));
+            box(l, bb, x, 3, z0 + 1, x, 5, z0 + 1, b(Blocks.AIR));
+            placeBlock(l, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, in(x)), x, 2, z0 + 1, bb);
+            placeBlock(l, b(Blocks.POLISHED_DEEPSLATE), x, 6, z0 + 1, bb);
+            hangingLantern(l, bb, x, 5, z0 + 1);
+        }
     }
 
-    /** Pairs of windows along one side ({@code x} 1 or 7), from z0 to z1. */
+    /** Pairs of windows along side {@code x} (0 or 8), from z0 to z1: recessed panes between pilasters, a sill under each. */
     private void windows(WorldGenLevel l, BoundingBox bb, int x, int z0, int z1) {
+        BlockState pane = b(Blocks.GLASS_PANE).setValue(CrossCollisionBlock.NORTH, true).setValue(CrossCollisionBlock.SOUTH, true);
         for (int z = z0; z <= z1; z++)
-            if ((z - z0) % 3 != 2) box(l, bb, x, 4, z, x, 5, z, b(Blocks.GLASS));
+            if ((z - z0) % 3 != 2) {
+                box(l, bb, x, 4, z, x, 5, z, b(Blocks.AIR));
+                box(l, bb, wall(x), 4, z, wall(x), 5, z, pane);
+                placeBlock(l, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, in(x)), x, 3, z, bb);
+            }
     }
 
-    /** The covered walk between two cars at {@code z}. */
+    /** The covered walk between two cars at {@code z}: black bellows round a one-block passage. */
     private void gangway(WorldGenLevel l, BoundingBox bb, int z) {
-        BlockState bellows = b(Blocks.WOOL.black());
-        box(l, bb, 3, 2, z, 5, 2, z, b(Blocks.POLISHED_DEEPSLATE));
-        box(l, bb, 3, 3, z, 5, 6, z, bellows);
+        box(l, bb, 2, 2, z, 6, 2, z, b(Blocks.POLISHED_DEEPSLATE));
+        box(l, bb, 2, 3, z, 6, 7, z, b(Blocks.WOOL.black()));
         box(l, bb, 4, 3, z, 4, 4, z, b(Blocks.AIR));
     }
 
-    /** The Pandemonium Room: no windows, walls of glass cylinders full of eyes, seats facing Leandra's lectern. */
+    /**
+     * The Pandemonium Room: no windows, its walls glass cylinders full of eyes floor to ceiling
+     * (canon), seats facing Leandra's lectern on a curtained stage (gap-fill).
+     */
     private void pandemonium(WorldGenLevel l, BoundingBox bb) {
         int z0 = start(Car.PANDEMONIUM), z1 = z0 + CAR - 1;
-        shell(l, bb, z0);
-        for (int z = z0 + 2; z < z1; z += 3) {                   // panelled sides
-            box(l, bb, 1, 4, z, 1, 5, z, b(Blocks.CHISELED_DEEPSLATE));
-            box(l, bb, 7, 4, z, 7, 5, z, b(Blocks.CHISELED_DEEPSLATE));
-        }
+        shell(l, bb, z0, true);
         for (int z = z0 + 2; z <= z1 - 1; z++) {
             boolean pillar = (z - z0) % 4 == 2;
             for (int x : new int[]{2, 6}) {
@@ -264,67 +397,143 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
                 eyeFrame(l, bb, x + in.getStepX(), 5, z, in);
             }
         }
-        box(l, bb, 3, 2, z0 + 1, 5, 2, z1 - 1, b(Blocks.DARK_OAK_PLANKS));
-        box(l, bb, 3, 3, z0 + 1, 5, 3, z1 - 3, b(Blocks.CARPET.red()));
+        box(l, bb, 3, 3, z0 + 1, 5, 3, z1 - 4, b(Blocks.CARPET.red()));
         for (int z = z0 + 3; z <= z1 - 5; z += 2) {
             chair(l, bb, 3, 3, z, Direction.SOUTH);
             chair(l, bb, 5, 3, z, Direction.SOUTH);
         }
-        box(l, bb, 3, 3, z1 - 2, 5, 3, z1 - 1, b(Blocks.DARK_OAK_SLAB).setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+        // the stage: a dark oak dais before a red curtain, the lectern on it
+        box(l, bb, 3, 3, z1 - 3, 5, 3, z1 - 1, slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM));
+        box(l, bb, 3, 4, z1, 5, 6, z1, b(Blocks.WOOL.red()));
+        placeBlock(l, b(Blocks.WOOL.red()), 3, 3, z1, bb);
+        placeBlock(l, b(Blocks.WOOL.red()), 5, 3, z1, bb);
+        box(l, bb, 4, 3, z1, 4, 4, z1, b(Blocks.AIR));   // the way on, through the curtain
         placeBlock(l, b(Blocks.LECTERN).setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH), 4, 3, z1 - 2, bb);
         for (int z = z0 + 3; z < z1; z += 4) hangingLantern(l, bb, 4, 6, z);
     }
 
-    /** The dining car: booths of two either side of the aisle, the galley at the back. */
+    /** The dining car (gap-fill): booths of two either side of the aisle, the galley behind a partition. */
     private void dining(WorldGenLevel l, BoundingBox bb) {
-        int z0 = start(Car.DINING), z1 = z0 + CAR - 1;
-        shell(l, bb, z0);
-        windows(l, bb, 1, z0 + 2, z1 - 4);
-        windows(l, bb, 7, z0 + 2, z1 - 4);
-        box(l, bb, 4, 3, z0 + 1, 4, 3, z1 - 1, b(Blocks.CARPET.red()));
-        for (int z = z0 + 2; z <= z1 - 6; z += 3)
+        int z0 = start(Car.DINING), z1 = z0 + CAR - 1, galley = z1 - 4;
+        shell(l, bb, z0, true);
+        for (int x : SIDES) windows(l, bb, x, z0 + 2, galley - 1);
+        box(l, bb, 4, 3, z0 + 1, 4, 3, galley, b(Blocks.CARPET.red()));
+        for (int z = z0 + 2; z <= galley - 3; z += 3)
             for (int x : new int[]{2, 3, 5, 6}) {
                 chair(l, bb, x, 3, z, Direction.SOUTH);
                 table(l, bb, x, 3, z + 1);
                 chair(l, bb, x, 3, z + 2, Direction.NORTH);
                 if (x == 3 || x == 5) hangingLantern(l, bb, x, 6, z + 1);
             }
-        // galley: counter, then smokers and barrels
+        // the galley partition with its doorway, then the counter, smokers and barrels
+        box(l, bb, 2, 3, galley, 6, 6, galley, b(Blocks.DARK_OAK_PLANKS));
+        box(l, bb, 4, 3, galley, 4, 4, galley, b(Blocks.AIR));
         for (int x : new int[]{2, 3, 5, 6}) {
-            placeBlock(l, b(Blocks.DARK_OAK_PLANKS), x, 3, z1 - 3, bb);
+            placeBlock(l, slab(Blocks.DARK_OAK_SLAB, SlabType.TOP), x, 3, galley + 1, bb);
             placeBlock(l, x == 2 || x == 6 ? b(Blocks.SMOKER) : b(Blocks.BARREL), x, 3, z1 - 1, bb);
         }
-        placeBlock(l, b(Blocks.POTTED_RED_TULIP), 3, 4, z1 - 3, bb);
-        placeBlock(l, b(Blocks.CAULDRON), 2, 3, z1 - 2, bb);
-        hangingLantern(l, bb, 4, 6, z1 - 2);
+        placeBlock(l, b(Blocks.POTTED_RED_TULIP), 3, 4, galley + 1, bb);
+        placeBlock(l, b(Blocks.CAULDRON), 2, 3, galley + 2, bb);
+        hangingLantern(l, bb, 4, 6, galley + 2);
     }
 
-    /** The lobby car: red carpet, round tables down one side, a sofa and shelves down the other. */
+    /**
+     * The lobby car (canon, the anime still): green carpet, bookcases at both ends, cream armchairs
+     * round low tables under ceiling fans. Rodin stands in the aisle between them.
+     */
     private void lobby(WorldGenLevel l, BoundingBox bb) {
         int z0 = start(Car.LOBBY), z1 = z0 + CAR - 1;
-        shell(l, bb, z0);
-        windows(l, bb, 1, z0 + 2, z1 - 1);
-        windows(l, bb, 7, z0 + 2, z1 - 1);
-        box(l, bb, 2, 3, z0 + 1, 6, 3, z1 - 1, b(Blocks.CARPET.red()));
-        for (int z = z0 + 3; z <= z1 - 3; z += 4) {
-            table(l, bb, 6, 3, z);
-            chair(l, bb, 6, 3, z - 1, Direction.SOUTH);
-            chair(l, bb, 6, 3, z + 1, Direction.NORTH);
-            chair(l, bb, 5, 3, z, Direction.EAST);
-            hangingLantern(l, bb, 4, 6, z);
+        BlockState armchair = b(Blocks.SMOOTH_SANDSTONE_STAIRS);
+        shell(l, bb, z0, true);
+        for (int x : SIDES) windows(l, bb, x, z0 + 3, z1 - 3);
+        box(l, bb, 2, 3, z0 + 1, 6, 3, z1 - 1, b(Blocks.CARPET.green()));
+        box(l, bb, 3, 3, z0 + 1, 3, 5, z0 + 1, b(Blocks.BOOKSHELF));   // narrower at the front: the side doors open here
+        box(l, bb, 5, 3, z0 + 1, 5, 5, z0 + 1, b(Blocks.BOOKSHELF));
+        box(l, bb, 2, 3, z1 - 1, 3, 5, z1 - 1, b(Blocks.BOOKSHELF));
+        box(l, bb, 5, 3, z1 - 1, 6, 5, z1 - 1, b(Blocks.BOOKSHELF));
+        for (int c : new int[]{z0 + 4, z1 - 4}) {
+            for (int x : new int[]{3, 5}) {
+                int outer = x == 3 ? 2 : 6;
+                chair(l, bb, armchair, x, 3, c - 1, Direction.SOUTH);
+                placeBlock(l, slab(Blocks.DARK_OAK_SLAB, SlabType.BOTTOM), x, 3, c, bb);   // the low table
+                chair(l, bb, armchair, x, 3, c + 1, Direction.NORTH);
+                chair(l, bb, armchair, outer, 3, c, x == 3 ? Direction.EAST : Direction.WEST);
+            }
+            fan(l, bb, c);
         }
-        for (int z = z0 + 3; z <= z0 + 6; z++) chair(l, bb, 2, 3, z, Direction.EAST);   // sofa
-        box(l, bb, 2, 3, z0 + 9, 2, 5, z0 + 11, b(Blocks.BOOKSHELF));
-        placeBlock(l, b(Blocks.POTTED_FERN), 2, 3, z0 + 8, bb);
-        placeBlock(l, b(Blocks.POTTED_AZALEA), 2, 3, z0 + 12, bb);
+        placeBlock(l, b(Blocks.POTTED_FERN), 2, 3, z0 + 7, bb);
+        placeBlock(l, b(Blocks.POTTED_AZALEA), 6, 3, z0 + 7, bb);
+        hangingLantern(l, bb, 4, 6, z0 + 7);
     }
 
-    /** A sleeper (guest) car: a carpeted corridor down the x = 2 side, three compartments off it. */
+    /**
+     * The main car Rircapello (canon look from the anime still, its layout a gap-fill): armoured in
+     * blackstone, a red stripe along each flank, a ridge of swept fins along the roof, and the round
+     * red lens Roseeye on each flank. Inside, no windows: a dark chamber lit red through the lenses,
+     * the Mystic Eye Projector on a dais in the middle, aimed at the lens.
+     */
+    private void rircapello(WorldGenLevel l, BoundingBox bb) {
+        int z0 = start(Car.RIRCAPELLO), z1 = z0 + CAR - 1, mid = z0 + CAR / 2;
+        shell(l, bb, z0, false);
+        BlockState armour = b(Blocks.POLISHED_BLACKSTONE), stripe = b(Blocks.CONCRETE.red());
+        for (int x : SIDES) {
+            box(l, bb, x, 3, z0 + 2, x, 5, z1 - 1, armour);                 // armour over the pilasters
+            box(l, bb, x, 5, z0 + 2, x, 5, z1 - 1, stripe);
+            int w = wall(x);
+            box(l, bb, w, 3, z0 + 2, w, 6, z1 - 1, b(Blocks.POLISHED_BLACKSTONE_BRICKS));
+            // Roseeye: a red lens five across, ringed in black, through the flank
+            for (int dz = -2; dz <= 2; dz++)
+                for (int y = 2; y <= 6; y++) {
+                    int ring = Math.max(Math.abs(dz), Math.abs(y - 4));
+                    if (ring == 2 && Math.abs(dz) == 2 && Math.abs(y - 4) == 2) continue;   // round the corners
+                    BlockState lens = ring == 2 ? b(Blocks.POLISHED_BASALT) : b(Blocks.STAINED_GLASS.red());
+                    placeBlock(l, lens, x, y, mid + dz, bb);
+                    if (ring < 2) placeBlock(l, lens, w, y, mid + dz, bb);
+                }
+        }
+        // the fins: swept back along the ridge, every other one taller, red where they meet the roof
+        for (int z = z0 + 1; z <= z1 - 1; z += 2) {
+            placeBlock(l, stripe, 4, 9, z, bb);
+            placeBlock(l, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, Direction.SOUTH), 4, 10, z, bb);
+            if ((z - z0) % 4 == 1) placeBlock(l, b(Blocks.POLISHED_BLACKSTONE_WALL), 4, 11, z, bb);
+        }
+        // the chamber: black floor, the Projector on its dais facing the lens on the x = 0 side
+        box(l, bb, 2, 2, z0 + 2, 6, 2, z1 - 1, b(Blocks.POLISHED_BLACKSTONE_BRICKS));
+        box(l, bb, 3, 2, mid - 1, 5, 2, mid + 1, b(Blocks.CHISELED_POLISHED_BLACKSTONE));
+        placeBlock(l, ModBlocks.MYSTIC_EYE_PROJECTOR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST), 4, 3, mid, bb);
+        for (int z : new int[]{mid - 4, mid + 4}) placeBlock(l, b(Blocks.LIGHT).setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11), 4, 6, z, bb);
+    }
+
+    /** The first freight car (gap-fill): crates and barrels stacked either side of the aisle, a guard among them. */
+    private void cargo(WorldGenLevel l, BoundingBox bb) {
+        int z0 = start(Car.FREIGHT), z1 = z0 + CAR - 1;
+        shell(l, bb, z0, false);
+        for (int z = z0 + 3; z <= z1 - 2; z++) {
+            box(l, bb, 2, 3, z, 2, worn(2, 3, z, 2) ? 5 : 4, z, b(worn(2, 4, z, 3) ? Blocks.BARREL : Blocks.SPRUCE_PLANKS));
+            box(l, bb, 6, 3, z, 6, worn(6, 3, z, 2) ? 5 : 4, z, b(worn(6, 4, z, 3) ? Blocks.BARREL : Blocks.SPRUCE_PLANKS));
+        }
+        hangingLantern(l, bb, 4, 6, z0 + 7);
+    }
+
+    /** A guard at its post (local x, y, z), placed by the chunk that holds it. */
+    private void guard(WorldGenLevel l, BoundingBox bb, int x, int y, int z) {
+        BlockPos pos = getWorldPos(x, y, z);
+        if (!bb.isInside(pos)) return;
+        ZeppelinGuard g = ModEntities.ZEPPELIN_GUARD.get().create(l.getLevel(), EntitySpawnReason.STRUCTURE);
+        if (g == null) return;
+        g.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0f, 0f);
+        g.setHomeTo(pos, ZeppelinGuard.HOME);
+        g.finalizeSpawn(l, l.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        l.addFreshEntityWithPassengers(g);
+    }
+
+    /** A sleeper (guest) car (gap-fill): a carpeted corridor down the x = 2 side, three panelled compartments off it. */
     private void guest(WorldGenLevel l, BoundingBox bb, int z0) {
         int z1 = z0 + CAR - 1;
-        shell(l, bb, z0);
-        windows(l, bb, 1, z0 + 2, z1 - 1);
+        shell(l, bb, z0, true);
+        windows(l, bb, 0, z0 + 2, z1 - 1);
         box(l, bb, 2, 3, z0 + 1, 2, 3, z1 - 1, b(Blocks.CARPET.red()));
+        BlockState pane = b(Blocks.GLASS_PANE).setValue(CrossCollisionBlock.NORTH, true).setValue(CrossCollisionBlock.SOUTH, true);
         for (int c = 0; c < 3; c++) {
             int a = z0 + 3 + 3 * c;                                // the compartment is a, a + 1
             box(l, bb, 3, 3, a - 1, 6, 6, a - 1, b(Blocks.DARK_OAK_PLANKS));
@@ -335,19 +544,21 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
             chair(l, bb, 5, 3, a, Direction.WEST);
             box(l, bb, 4, 3, a + 1, 5, 3, a + 1, b(Blocks.CARPET.red()));
             hangingLantern(l, bb, 4, 6, a);
-            box(l, bb, 7, 4, a, 7, 5, a + 1, b(Blocks.GLASS));
+            box(l, bb, 8, 4, a, 8, 5, a + 1, b(Blocks.AIR));   // the compartment's own window
+            box(l, bb, 7, 4, a, 7, 5, a + 1, pane);
+            box(l, bb, 8, 3, a, 8, 3, a + 1, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.WEST));
         }
         box(l, bb, 3, 3, z0 + 11, 6, 6, z0 + 11, b(Blocks.DARK_OAK_PLANKS));
         hangingLantern(l, bb, 2, 6, z0 + 4);
         hangingLantern(l, bb, 2, 6, z0 + 10);
     }
 
-    /** The freight car: a sliding side door, barrels and the cargo chest, then the rear deck. */
+    /** The last freight car (gap-fill): a sliding side door, barrels and the cargo chest, then the rear deck. */
     private void freight(WorldGenLevel l, BoundingBox bb, RandomSource random) {
-        int z0 = start(Car.FREIGHT), z1 = z0 + CAR - 1, back = z1 - 2;
-        shell(l, bb, z0);
-        box(l, bb, 1, 3, z0 + 5, 1, 5, z0 + 7, b(Blocks.AIR));     // the sliding door, open
-        box(l, bb, 7, 3, z0 + 5, 7, 5, z0 + 7, b(Blocks.DARK_OAK_PLANKS));
+        int z0 = start(Car.FREIGHT2), z1 = z0 + CAR - 1, back = z1 - 2;
+        shell(l, bb, z0, false);
+        box(l, bb, 0, 3, z0 + 5, 1, 5, z0 + 7, b(Blocks.AIR));     // the sliding door, open
+        box(l, bb, 8, 3, z0 + 5, 8, 5, z0 + 7, b(Blocks.DARK_OAK_PLANKS));   // and the far one, shut
         for (int z = z0 + 2; z <= back - 1; z++) {
             if (z >= z0 + 5 && z <= z0 + 7) continue;
             box(l, bb, 6, 3, z, 6, 4, z, b(Blocks.BARREL));
@@ -358,7 +569,8 @@ public class RailZeppelinPiece extends ScatteredFeaturePiece {
         // the rear deck: open above the floor, railed, under the roof's end
         box(l, bb, 1, 3, back, 7, 6, back, b(Blocks.DEEPSLATE_TILES));
         box(l, bb, 4, 3, back, 4, 4, back, b(Blocks.AIR));
-        box(l, bb, 1, 3, back + 1, 7, 6, z1, b(Blocks.AIR));
+        box(l, bb, 0, 3, back + 1, 8, 5, z1, b(Blocks.AIR));
+        box(l, bb, 1, 6, back + 1, 7, 6, z1, b(Blocks.AIR));
         box(l, bb, 1, 3, z1, 7, 3, z1, b(Blocks.DARK_OAK_FENCE));
         box(l, bb, 1, 3, back + 1, 1, 3, z1, b(Blocks.DARK_OAK_FENCE));
         box(l, bb, 7, 3, back + 1, 7, 3, z1, b(Blocks.DARK_OAK_FENCE));

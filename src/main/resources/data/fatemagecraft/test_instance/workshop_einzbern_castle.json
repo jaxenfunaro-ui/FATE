@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:workshop_einzbern_castle",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 480,
+  "padding": 64
+}

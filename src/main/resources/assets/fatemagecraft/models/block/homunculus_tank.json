@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "glass": "fatemagecraft:block/homunculus_tank_glass",
+    "metal": "fatemagecraft:block/homunculus_tank_metal",
+    "particle": "fatemagecraft:block/homunculus_tank_metal"
+  },
+  "elements": [
+    {"from": [1, 0, 1], "to": [15, 2, 15], "faces": {
+      "down": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "up": {"uv": [0, 0, 16, 16], "texture": "#metal"},
+      "north": {"uv": [0, 0, 16, 2], "texture": "#metal"}, "south": {"uv": [0, 0, 16, 2], "texture": "#metal"},
+      "west": {"uv": [0, 0, 16, 2], "texture": "#metal"}, "east": {"uv": [0, 0, 16, 2], "texture": "#metal"}}},
+    {"from": [2, 2, 2], "to": [14, 14, 14], "faces": {
+      "north": {"uv": [0, 0, 16, 16], "texture": "#glass"}, "south": {"uv": [0, 0, 16, 16], "texture": "#glass"},
+      "west": {"uv": [0, 0, 16, 16], "texture": "#glass"}, "east": {"uv": [0, 0, 16, 16], "texture": "#glass"}}},
+    {"from": [1, 14, 1], "to": [15, 16, 15], "faces": {
+      "down": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "up": {"uv": [0, 0, 16, 16], "texture": "#metal"},
+      "north": {"uv": [0, 6, 16, 8], "texture": "#metal"}, "south": {"uv": [0, 6, 16, 8], "texture": "#metal"},
+      "west": {"uv": [0, 6, 16, 8], "texture": "#metal"}, "east": {"uv": [0, 6, 16, 8], "texture": "#metal"}}}
+  ]
+}

@@ -66,7 +66,7 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
     @Override
     public void scaleModelForRender(RenderPassInfo<State> info, float width, float height) {
         float f = switch (info.renderState().kind) {
-            case TRIMMAU -> 0.9f;
+            case TRIMMAU, COMBAT_PUPPET, EYE_AUTOMATON -> 0.9f;
             default -> 1f;
         };
         super.scaleModelForRender(info, width * f, height * f);
@@ -79,7 +79,12 @@ public class FamiliarRenderer extends GeoEntityRenderer<FamiliarEntity, Familiar
         }
 
         private static Identifier rig(FamiliarKind k) {
-            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/familiar/" + k.id());
+            return Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "entity/" + id(k));
+        }
+
+        /** The eye automaton is a combat puppet's body with its own painted eyes. */
+        private static String id(FamiliarKind k) {
+            return "familiar/" + (k == FamiliarKind.EYE_AUTOMATON ? FamiliarKind.COMBAT_PUPPET : k).id();
         }
 
         @Override

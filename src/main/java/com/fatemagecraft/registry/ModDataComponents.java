@@ -24,6 +24,18 @@ public final class ModDataComponents {
                     .persistent(MagicCrest.CODEC)
                     .networkSynchronized(MagicCrest.STREAM_CODEC));
 
+    /** The Workshop a removed Magic Crest carries to its heir. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.fatemagecraft.field.WorkshopService.Heirloom>> CREST_WORKSHOP =
+            COMPONENTS.registerComponentType("crest_workshop", b -> b
+                    .persistent(com.fatemagecraft.field.WorkshopService.Heirloom.CODEC)
+                    .networkSynchronized(com.fatemagecraft.field.WorkshopService.Heirloom.STREAM_CODEC));
+
+    /** Armour carved with runic protections (Runes.RuneArmour). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> RUNE_CARVED =
+            COMPONENTS.registerComponentType("rune_carved", b -> b
+                    .persistent(net.minecraft.util.Unit.CODEC)
+                    .networkSynchronized(net.minecraft.util.Unit.STREAM_CODEC));
+
     /** Stored prana and inscribed Magecraft on a Magecraft Gem. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<JewelCharge>> JEWEL_CHARGE =
             COMPONENTS.registerComponentType("jewel_charge", b -> b
@@ -68,6 +80,30 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("eye_bond", b -> b
                     .persistent(com.fatemagecraft.eye.EyeBond.CODEC)
                     .networkSynchronized(com.fatemagecraft.eye.EyeBond.STREAM_CODEC));
+
+    /** The Mystic Eye set into an eye automaton (Puppetry). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.fatemagecraft.eye.MysticEyeType>> AUTOMATON_EYE =
+            COMPONENTS.registerComponentType("automaton_eye", b -> b
+                    .persistent(com.fatemagecraft.eye.MysticEyeType.CODEC)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(com.fatemagecraft.eye.MysticEyeType.CODEC)));
+
+    /** Whose puppet body this is (Puppetry): it wakes only for its maker. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.UUID>> PUPPET_OWNER =
+            COMPONENTS.registerComponentType("puppet_owner", b -> b
+                    .persistent(net.minecraft.core.UUIDUtil.CODEC)
+                    .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
+
+    /** A Kaleidostick's master (True Magics step 3): only the stick can end the contract. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.UUID>> KALEIDO_MASTER =
+            COMPONENTS.registerComponentType("kaleido_master", b -> b
+                    .persistent(net.minecraft.core.UUIDUtil.CODEC)
+                    .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
+
+    /** When a Noble Phantasm borrowed by Spiritual Evocation is gone (game time; Grail War step 4). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> BORROWED_UNTIL =
+            COMPONENTS.registerComponentType("borrowed_until", b -> b
+                    .persistent(com.mojang.serialization.Codec.LONG)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
 
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);

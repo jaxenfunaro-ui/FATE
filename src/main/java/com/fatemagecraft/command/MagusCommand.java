@@ -38,6 +38,7 @@ import java.util.function.BiConsumer;
  * {@code /magus} — inspection and debugging for Phase 1.
  * <pre>
  * /magus info [player]
+ * /magus goblin &lt;player&gt; &lt;message&gt;   (Goblin Nest: a message and your coordinates)
  * /magus reroll &lt;player&gt;
  * /magus circuits &lt;player&gt; &lt;1-100&gt;
  * /magus quality &lt;player&gt; &lt;0.5-3.0&gt;
@@ -73,8 +74,26 @@ public final class MagusCommand {
                         })))
                 .then(Commands.literal("patent").then(craftArg().executes(ctx -> com.fatemagecraft.association.Patents.file(
                         ctx.getSource().getPlayerOrException(), craft(ctx)) ? 1 : 0)))
+                .then(Commands.literal("futhark").executes(ctx -> com.fatemagecraft.magecraft.craft.Runes.buyRights(
+                        ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("deathground").executes(ctx -> {
+                    var p = ctx.getSource().getPlayerOrException();
+                    var level = p.level();
+                    float d = com.fatemagecraft.necromancy.DeathGround.drench(level, p.blockPosition());
+                    p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.fatemagecraft.death_ground",
+                            String.format("%.1f", d), String.format("%.2f", com.fatemagecraft.necromancy.DeathGround.mysteryFactor(level, p.blockPosition()))));
+                    return 1;
+                }))
                 .then(Commands.literal("revoke").executes(ctx -> com.fatemagecraft.association.SealingDesignation.revoke(
                         ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("goblin").then(player().then(Commands.argument("message", StringArgumentType.greedyString())
+                        .executes(ctx -> com.fatemagecraft.witchcraft.GoblinNest.send(ctx.getSource().getPlayerOrException(),
+                                EntityArgument.getPlayer(ctx, "player"), StringArgumentType.getString(ctx, "message")) ? 1 : 0))))
+                .then(Commands.literal("workshop")
+                        .then(Commands.literal("invite").then(player().executes(ctx -> com.fatemagecraft.field.WorkshopService.invite(
+                                ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "player"), true) ? 1 : 0)))
+                        .then(Commands.literal("uninvite").then(player().executes(ctx -> com.fatemagecraft.field.WorkshopService.invite(
+                                ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "player"), false) ? 1 : 0))))
                 .then(Commands.literal("albion")
                         .then(Commands.literal("descend").executes(ctx -> com.fatemagecraft.association.AlbionTomb.descend(ctx.getSource().getPlayerOrException()) ? 1 : 0))
                         .then(Commands.literal("ascend").executes(ctx -> com.fatemagecraft.association.AlbionTomb.ascend(ctx.getSource().getPlayerOrException()) ? 1 : 0)))

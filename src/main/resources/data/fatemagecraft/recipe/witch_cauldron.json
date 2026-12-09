@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cauldron",
+    "fatemagecraft:mandrake_root",
+    "fatemagecraft:belladonna"
+  ],
+  "result": {
+    "id": "fatemagecraft:witch_cauldron"
+  }
+}

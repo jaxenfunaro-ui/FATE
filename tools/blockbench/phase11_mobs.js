@@ -205,6 +205,22 @@ const mobs = {
     cube('hips', 'satchel_flap', [-4.8, 12.4, -1.3], [-3.5, 13.6, 1.9]);
     pose({ head: [-6, 0, 0], arm_upper_right: [24, 0, 8], arm_lower_right: [30, 0, 0], arm_upper_left: [0, 0, -4] });
   },
+
+  // Doctor Heartless (TYPE-MOON wiki: "tall and sleek, with a combination of fiery red hair and pale
+  // white skin, and usually wearing a suit as blue as the sea"; "always shows a congenial smile").
+  // The cut of the suit, the tie and the hair's length are gap-fills.
+  heartless() {
+    body(0.2);
+    suit('jacket', 11.4);
+    hair([[-3.7, 1.8, 2.2, -10], [-2.0, 1.9, 2.8, -6], [-0.2, 1.8, 2.4, 4], [1.5, 2.2, 3.0, 9]], 23.8);
+    pair('head', 'hair_hang', [3.35, 24.2, -1.8], [4.15, 28.5, 2.6], { r: [0, 0, 3] }, false);
+    cube('head', 'hair_crest', [-2.5, 31.5, -3.2], [2.5, 32.3, 2.6], { r: [-8, 0, 0] });
+    cube('head', 'brow', [-3, 28.9, -3.72], [3, 29.3, -3.4]);
+    // the congenial smile: a mouth line whose corners lift
+    cube('head', 'mouth_line', [-1, 24.85, -3.6], [1, 25.1, -3.42]);
+    pair('head', 'mouth_corner', [0.9, 25.0, -3.6], [1.4, 25.35, -3.42], {}, false);
+    pose({ head: [-2, 0, 0], arm_upper_right: [4, 0, 4], arm_upper_left: [4, 0, -4] });
+  },
 };
 
 if (!mobs[params.mob]) return 'unknown mob ' + params.mob;

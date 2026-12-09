@@ -173,6 +173,9 @@ public class BoundedFieldBlockEntity extends BlockEntity {
             case ALARM -> alarm(sl, c, r, near);
             case REPEL -> repel(sl, c, r, near);
             case CONCEAL -> conceal(c, r, near);
+            case TIME_ACCEL -> com.fatemagecraft.emiya.TimeField.accel(sl, this, r, near);
+            case TIME_STAGNATE -> com.fatemagecraft.emiya.TimeField.stagnate(sl, this, r, near);
+            case ISOLATE -> Isolation.wall(sl, c, r);
             default -> {}
         }
         if (sl.getGameTime() % 60 < 20) shimmer(sl, c, r, mode.color);
@@ -191,8 +194,10 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         if (!tending) { ritualSeconds = 0; return; }
         ritualSeconds++;
         MagicFx.motes(sl, c, 6 + ritualSeconds * 2, 0.8, 0.02, RITUAL_COLOR);
-        if (ritualSeconds < FieldAnchor.RITUAL_SECONDS) {
-            p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_ritual", ritualSeconds, FieldAnchor.RITUAL_SECONDS)
+        // Waver's Bounded Field cigar halves the work
+        int needed = p.hasEffect(com.fatemagecraft.registry.ModEffects.FIELD_BLEND) ? Math.max(1, anchor().ritualSeconds() / 2) : anchor().ritualSeconds();
+        if (ritualSeconds < needed) {
+            p.sendSystemMessage(Component.translatable("message.fatemagecraft.field_ritual", ritualSeconds, needed)
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
             return;
         }
@@ -221,7 +226,9 @@ public class BoundedFieldBlockEntity extends BlockEntity {
         inside.addAll(now);
         if (first != null && sl.getGameTime() - lastAlarm >= ALARM_COOLDOWN) {
             lastAlarm = sl.getGameTime();
-            notifyOwner(sl, Component.translatable("message.fatemagecraft.field_alarm", first.getDisplayName(), where())
+            ServerPlayer o = owner == null ? null : sl.getServer().getPlayerList().getPlayer(owner);
+            // the bell still rings here; only the report to an owner across a historical Workshop's walls is lost
+            if (o == null || !WorkshopService.cutOff(sl, getBlockPos(), o.level(), o.blockPosition(), owner)) notifyOwner(sl, Component.translatable("message.fatemagecraft.field_alarm", first.getDisplayName(), where())
                     .withStyle(ChatFormatting.GOLD), true);
             MagicFx.shockwave(sl, c.add(0, -0.4, 0), r, BoundedFieldMode.ALARM.color);
         }
@@ -283,9 +290,10 @@ public class BoundedFieldBlockEntity extends BlockEntity {
 
     /**
      * True if a raised People-Clearing field hides {@code target} from {@code seeker}: the target
-     * stands inside it and the seeker outside.
+     * stands inside it and the seeker outside. Araya's mobile Rokudou Kyoukai hides its caster the same way.
      */
     public static boolean concealed(Level level, Vec3 target, Vec3 seeker) {
+        if (com.fatemagecraft.magecraft.craft.RokudouKyoukai.hides(level, target, seeker)) return true;
         for (BoundedFieldBlockEntity f : FieldRegistry.fields(level)) {
             if (f.isRemoved() || f.mode() != BoundedFieldMode.CONCEAL || !f.isPowered()) continue;
             if (f.contains(target) && !f.contains(seeker)) return true;

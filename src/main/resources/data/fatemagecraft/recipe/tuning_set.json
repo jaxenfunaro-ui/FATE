@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GN ",
+    " S ",
+    "  P"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "N": "minecraft:note_block",
+    "S": "minecraft:stick",
+    "P": "minecraft:glass_bottle"
+  },
+  "result": {
+    "id": "fatemagecraft:tuning_set",
+    "count": 1
+  }
+}

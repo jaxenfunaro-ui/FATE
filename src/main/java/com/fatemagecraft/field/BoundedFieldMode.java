@@ -19,7 +19,15 @@ public enum BoundedFieldMode implements StringRepresentable {
     /** Thrusts hostile mobs back out across the boundary and weighs on trespassing players. */
     REPEL("repel", 0.6f, 0xE2364C),
     /** People-Clearing (人払い): nothing outside can fix its attention on anyone inside. */
-    CONCEAL("conceal", 0.4f, 0x9A6CFF);
+    CONCEAL("conceal", 0.4f, 0x9A6CFF),
+    /** Norikata Emiya's field: time inside runs twice as fast (circles only, see {@link com.fatemagecraft.emiya.TimeField}). */
+    TIME_ACCEL("time_accel", 2f, com.fatemagecraft.emiya.TimeField.ACCEL_COLOR),
+    /** Norikata Emiya's field: time inside all but stops; nothing ages (circles only). */
+    TIME_STAGNATE("time_stagnate", 1.5f, com.fatemagecraft.emiya.TimeField.STAGNATE_COLOR),
+    /** Araya's barrier "isolated from space": nothing crosses either way but its owner (circles only, see {@link Isolation}). [gap-fill] its upkeep. */
+    ISOLATE("isolate", 1f, Isolation.COLOR),
+    /** The Ainsworth's field specialised in Displacement: an intruder is set straight out the far side (circles only, see {@link Displacement}). [gap-fill] its upkeep. */
+    DISPLACE("displace", 0.8f, Displacement.COLOR);
 
     private final String name;
     public final float upkeep;
@@ -29,6 +37,11 @@ public enum BoundedFieldMode implements StringRepresentable {
         this.name = name;
         this.upkeep = upkeep;
         this.color = color;
+    }
+
+    /** The Emiya time modes, which only a circle raised by one who knows Time Alteration can take. */
+    public boolean time() {
+        return this == TIME_ACCEL || this == TIME_STAGNATE;
     }
 
     public BoundedFieldMode next() {

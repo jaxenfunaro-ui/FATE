@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:contender_fires",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 1000,
+  "padding": 32
+}

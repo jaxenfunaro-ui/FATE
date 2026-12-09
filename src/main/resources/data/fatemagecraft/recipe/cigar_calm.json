@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:dried_kelp",
+    "minecraft:sweet_berries"
+  ],
+  "result": {
+    "id": "fatemagecraft:cigar_calm",
+    "count": 2
+  }
+}

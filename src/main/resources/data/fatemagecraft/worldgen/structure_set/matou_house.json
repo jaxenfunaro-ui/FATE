@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "fatemagecraft:matou_house",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 56,
+    "separation": 28,
+    "salt": 61205112
+  }
+}

@@ -20,6 +20,24 @@ public final class ModEntities {
             id -> EntityType.Builder.<BlackKeyEntity>of(BlackKeyEntity::new, MobCategory.MISC)
                     .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** The Rail Zeppelin's guards (a gap-fill: canon names none). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.eye.zeppelin.ZeppelinGuard>> ZEPPELIN_GUARD = ENTITIES.register("zeppelin_guard",
+            id -> EntityType.Builder.<com.fatemagecraft.eye.zeppelin.ZeppelinGuard>of(com.fatemagecraft.eye.zeppelin.ZeppelinGuard::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.mysticcode.SisigouGrenade>> SISIGOU_GRENADE = ENTITIES.register("sisigou_grenade",
+            id -> EntityType.Builder.<com.fatemagecraft.mysticcode.SisigouGrenade>of(com.fatemagecraft.mysticcode.SisigouGrenade::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f).clientTrackingRange(4).updateInterval(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.mysticcode.IstariDog>> ISTARI_DOG = ENTITIES.register("istari_dog",
+            id -> EntityType.Builder.<com.fatemagecraft.mysticcode.IstariDog>of(com.fatemagecraft.mysticcode.IstariDog::new, MobCategory.CREATURE)
+                    .sized(0.6f, 0.85f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.alchemy.Homunculus>> HOMUNCULUS = ENTITIES.register("homunculus",
+            id -> EntityType.Builder.<com.fatemagecraft.alchemy.Homunculus>of(com.fatemagecraft.alchemy.Homunculus::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GandrEntity>> GANDR = ENTITIES.register("gandr",
             id -> EntityType.Builder.<GandrEntity>of(GandrEntity::new, MobCategory.MISC)
@@ -103,13 +121,32 @@ public final class ModEntities {
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** Phase 11: a Sealing Designation Enforcer, and the heretic magi they hunt. */
+    /** Servants (Grail War step 2): one type, the Servant's kind set on it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.grail.ServantEntity>> SERVANT = ENTITIES.register("servant",
+            id -> EntityType.Builder.<com.fatemagecraft.grail.ServantEntity>of(com.fatemagecraft.grail.ServantEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** NPC Masters (Grail War step 12). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.grail.NpcMaster>> NPC_MASTER = ENTITIES.register("npc_master",
+            id -> EntityType.Builder.<com.fatemagecraft.grail.NpcMaster>of(com.fatemagecraft.grail.NpcMaster::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.Enforcer>> ENFORCER = ENTITIES.register("enforcer",
             id -> EntityType.Builder.<com.fatemagecraft.association.Enforcer>of(com.fatemagecraft.association.Enforcer::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.emiya.Heartless>> HEARTLESS = ENTITIES.register("heartless",
+            id -> EntityType.Builder.<com.fatemagecraft.emiya.Heartless>of(com.fatemagecraft.emiya.Heartless::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
     public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.association.HereticMagus>> HERETIC_MAGUS = ENTITIES.register("heretic_magus",
             id -> EntityType.Builder.<com.fatemagecraft.association.HereticMagus>of(com.fatemagecraft.association.HereticMagus::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(8)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
+    /** Souren Araya, the Ogawa Apartment's boss (Spatial magecraft step 6). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.fatemagecraft.field.SourenAraya>> SOUREN_ARAYA = ENTITIES.register("souren_araya",
+            id -> EntityType.Builder.<com.fatemagecraft.field.SourenAraya>of(com.fatemagecraft.field.SourenAraya::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     /** Phase 11: a surfaced bubble of the Spiritual Tomb of Albion (invisible; it keeps the bubble's clock). */
@@ -127,7 +164,13 @@ public final class ModEntities {
             e.put(CIEL.get(), com.fatemagecraft.church.Ciel.attributes().build());
             e.put(ASSOCIATION_CLERK.get(), com.fatemagecraft.association.AssociationClerk.attributes().build());
             e.put(ENFORCER.get(), com.fatemagecraft.association.Enforcer.attributes().build());
+            e.put(SERVANT.get(), com.fatemagecraft.grail.ServantEntity.attributes().build());
+            e.put(NPC_MASTER.get(), com.fatemagecraft.grail.NpcMaster.attributes().build());
             e.put(HERETIC_MAGUS.get(), com.fatemagecraft.association.HereticMagus.attributes().build());
+            e.put(HEARTLESS.get(), com.fatemagecraft.emiya.Heartless.attributes().build());
+            e.put(SOUREN_ARAYA.get(), com.fatemagecraft.field.SourenAraya.attributes().build());
+            e.put(ISTARI_DOG.get(), net.minecraft.world.entity.animal.wolf.Wolf.createAttributes().build());
+            e.put(HOMUNCULUS.get(), com.fatemagecraft.alchemy.Homunculus.attributes().build());
             e.put(DEAD_APOSTLE.get(), com.fatemagecraft.vampire.DeadApostle.attributes().build());
             e.put(MICHAEL_ROA.get(), com.fatemagecraft.vampire.MichaelRoa.attributes().build());
             e.put(NRVNQSR_CHAOS.get(), com.fatemagecraft.vampire.NrvnqsrChaos.attributes().build());
@@ -142,6 +185,9 @@ public final class ModEntities {
                         net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
                         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
-                e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build()));
+                {
+                    e.put(EYE_MERCHANT.get(), com.fatemagecraft.eye.zeppelin.EyeMerchant.attributes().build());
+                    e.put(ZEPPELIN_GUARD.get(), com.fatemagecraft.eye.zeppelin.ZeppelinGuard.attributes().build());
+                });
     }
 }

@@ -31,8 +31,12 @@ import java.util.List;
 
 /**
  * Unlimited Blade Works, drawn over the world: a ring of heatless fire runs out from the magus,
- * and behind it the wasteland appears (cracked earth, swords standing in it like grave markers,
- * great gears turning in the sky) under a dome of Shirou's burning twilight or Archer's smog.
+ * and behind it the wasteland appears under a dome of Shirou's burning twilight or Archer's smog.
+ * After the TYPE-MOON wiki: "an open, barren desert with monolithic black gears gyrating in the
+ * distance", swords "anchored in the ground like grave markers", "a hill of swords that spreads
+ * infinitely"; the anime rolls the earth away in low hills to the horizon. So: cracked earth,
+ * swords standing nearly upright, low hills at the edge with more swords on them, and great black
+ * gears turning far off in the sky (the hills' and gears' sizes and counts are gap-fills).
  * Everything is full-bright; nothing in the world is changed.
  */
 public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, RealityMarbleRenderer.State> {
@@ -54,7 +58,7 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
     private static final RenderType ASH = RenderTypes.entityCutout(
             Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "textures/particle/stone_chip_1.png"));
     private static final Vector3f BLADE_AXIS = new Vector3f(1, 1, 0).normalize();
-    private static final int SWORDS = 110, GEARS = 5, ASH_FLAKES = 480;
+    private static final int SWORDS = 160, GEARS = 7, HILLS = 14, HILL_SWORDS = 3, ASH_FLAKES = 480;
 
     public static class State extends EntityRenderState {
         public int phase, landscape, seed;
@@ -117,8 +121,10 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
             boolean solid = domeA >= 0.999f;
             dome(pose, collector, solid ? (twilight ? SKY_TWILIGHT : SKY_EMBERS) : (twilight ? SKY_TWILIGHT_FADING : SKY_EMBERS_FADING), R, domeA);
             ground(pose, collector, alpha >= 0.999f ? GROUND : GROUND_FADING, reveal, groundTint, alpha);
+            hills(s, pose, collector, alpha >= 0.999f ? GROUND : GROUND_FADING, reveal, groundTint, alpha, twilight ? 0xF000F0 : 0x900090);
             swords(s, pose, collector, reveal, alpha, twilight ? 0xF000F0 : 0x900090);
-            gears(pose, collector, solid ? GEAR : GEAR_FADING, s.seed, R, s.ageInTicks, twilight ? 0xFFE2C4 : 0x7C848E, solid ? 1f : alpha * domeA);
+            // canon: "monolithic black gears"; a little warmth from the twilight, cold under the smog
+            gears(pose, collector, solid ? GEAR : GEAR_FADING, s.seed, R, s.ageInTicks, twilight ? 0x3A2C24 : 0x26282C, solid ? 1f : alpha * domeA);
             if (!twilight && alpha >= 0.999f) ash(pose, collector, s.seed, s.ageInTicks, reveal);
         }
         if (fireR > 0 && fireA > 0) fire(pose, collector, fireR, s.phase == RealityMarbleEntity.ARIA ? 0.7f : 2.6f, s.ageInTicks, fireA);
@@ -168,19 +174,64 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
         RandomSource rnd = RandomSource.create(s.seed * 31L + 7);
         for (int i = 0; i < SWORDS; i++) {
             float ang = rnd.nextFloat() * Mth.TWO_PI;
-            float dist = 2.5f + Mth.sqrt(rnd.nextFloat()) * (RealityMarbleEntity.RADIUS - 4f);
-            float yaw = rnd.nextFloat() * 360f, tilt = (rnd.nextFloat() - 0.5f) * 40f, scale = 1.3f + rnd.nextFloat() * 0.7f;
+            float dist = 5f + Mth.sqrt(rnd.nextFloat()) * (RealityMarbleEntity.RADIUS - 6.5f);   // a clearing round the magus
+            // grave markers: nearly upright, one in six leaning hard
+            float yaw = rnd.nextFloat() * 360f, tilt = (rnd.nextFloat() - 0.5f) * (rnd.nextInt(6) == 0 ? 50f : 22f);
+            float scale = 1.3f + rnd.nextFloat() * 0.7f;
             int which = rnd.nextInt(s.blades.size());
             if (dist > reveal) continue;
-            pose.pushPose();
-            pose.translate(Mth.cos(ang) * dist, 0, Mth.sin(ang) * dist);
-            pose.rotate(new Quaternionf().rotationY(yaw * Mth.DEG_TO_RAD));
-            pose.rotate(new Quaternionf().rotationX(tilt * Mth.DEG_TO_RAD));
-            pose.translate(0, 0.45f * scale, 0);
-            pose.rotate(new Quaternionf().rotationTo(BLADE_AXIS, new Vector3f(0, -1, 0)));
-            pose.scale(scale, scale, scale);
-            s.blades.get(which).submit(pose, c, light, OverlayTexture.NO_OVERLAY, 0);
-            pose.popPose();
+            blade(s, pose, c, Mth.cos(ang) * dist, 0, Mth.sin(ang) * dist, yaw, tilt, scale, which, light);
+        }
+    }
+
+    /** One blade standing point-down at (x, y, z). */
+    private static void blade(State s, PoseStack pose, SubmitNodeCollector c, float x, float y, float z,
+                              float yaw, float tilt, float scale, int which, int light) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.rotate(new Quaternionf().rotationY(yaw * Mth.DEG_TO_RAD));
+        pose.rotate(new Quaternionf().rotationX(tilt * Mth.DEG_TO_RAD));
+        pose.translate(0, 0.45f * scale, 0);
+        pose.rotate(new Quaternionf().rotationTo(BLADE_AXIS, new Vector3f(0, -1, 0)));
+        pose.scale(scale, scale, scale);
+        s.blades.get(which).submit(pose, c, light, OverlayTexture.NO_OVERLAY, 0);
+        pose.popPose();
+    }
+
+    /**
+     * Low hills of the same earth near the edge, each a shallow cone, so the wasteland rolls away
+     * to the horizon instead of ending in a flat disc; a few swords stand on each.
+     */
+    private static void hills(State s, PoseStack pose, SubmitNodeCollector c, RenderType type, float reveal, int tint, float a, int light) {
+        RandomSource rnd = RandomSource.create(s.seed * 23L + 11);
+        float[][] hill = new float[HILLS][];
+        for (int i = 0; i < HILLS; i++) {
+            float az = (i + rnd.nextFloat() * 0.7f) * Mth.TWO_PI / HILLS;
+            float d = RealityMarbleEntity.RADIUS * (0.78f + rnd.nextFloat() * 0.14f);
+            hill[i] = new float[]{Mth.cos(az) * d, Mth.sin(az) * d, 3f + rnd.nextFloat() * 3f, 1.2f + rnd.nextFloat() * 2f, d};
+        }
+        int seg = 12;
+        c.submitCustomGeometry(pose, type, (p, b) -> {
+            for (float[] h : hill) {
+                if (h[4] > reveal) continue;
+                float[] top = {h[0], h[3], h[1]};
+                for (int k = 0; k < seg; k++) {
+                    float a0 = k * Mth.TWO_PI / seg, a1 = (k + 1) * Mth.TWO_PI / seg;
+                    float[] p0 = {h[0] + Mth.cos(a0) * h[2], 0.02f, h[1] + Mth.sin(a0) * h[2]};
+                    float[] p1 = {h[0] + Mth.cos(a1) * h[2], 0.02f, h[1] + Mth.sin(a1) * h[2]};
+                    quad(b, p, p0, p0[0] / 3, p0[2] / 3, p1, p1[0] / 3, p1[2] / 3, top, top[0] / 3, top[2] / 3, top, top[0] / 3, top[2] / 3, tint, a);
+                }
+            }
+        });
+        if (s.blades.isEmpty() || a < 0.3f) return;
+        for (float[] h : hill) {
+            for (int j = 0; j < HILL_SWORDS; j++) {
+                float ang = rnd.nextFloat() * Mth.TWO_PI, r = rnd.nextFloat() * 0.6f;
+                float yaw = rnd.nextFloat() * 360f, tilt = (rnd.nextFloat() - 0.5f) * 24f, scale = 1.4f + rnd.nextFloat() * 0.8f;
+                int which = rnd.nextInt(s.blades.size());
+                if (h[4] > reveal) continue;
+                blade(s, pose, c, h[0] + Mth.cos(ang) * r * h[2], h[3] * (1 - r) - 0.1f, h[1] + Mth.sin(ang) * r * h[2], yaw, tilt, scale, which, light);
+            }
         }
     }
 
@@ -190,10 +241,11 @@ public class RealityMarbleRenderer extends EntityRenderer<RealityMarbleEntity, R
         c.submitCustomGeometry(pose, type, (p, b) -> {
             for (int i = 0; i < GEARS; i++) {
                 float az = (i + rnd.nextFloat() * 0.6f) * Mth.TWO_PI / GEARS;
-                float el = (25 + rnd.nextFloat() * 30) * Mth.DEG_TO_RAD;
-                float size = 4.5f + rnd.nextFloat() * 4f;
+                float el = (18 + rnd.nextFloat() * 32) * Mth.DEG_TO_RAD;
+                float size = 7f + rnd.nextFloat() * 6f;
                 float spin = (i % 2 == 0 ? 1 : -1) * t * (0.004f + rnd.nextFloat() * 0.004f);
-                float d = R * (0.62f + 0.06f * i);   // each gear at its own depth: their planes never cross
+                float d = R * (0.70f + 0.025f * i);   // far off, each at its own depth: their planes never cross
+                size = Math.min(size, Mth.sqrt(R * R * 0.96f - d * d));   // the whole wheel inside the sky dome
                 Vector3f at = new Vector3f(Mth.cos(az) * Mth.cos(el) * d, Mth.sin(el) * d, Mth.sin(az) * Mth.cos(el) * d);
                 Vector3f n = new Vector3f(at).normalize();
                 Vector3f e1 = new Vector3f(n).cross(0, 1, 0).normalize();

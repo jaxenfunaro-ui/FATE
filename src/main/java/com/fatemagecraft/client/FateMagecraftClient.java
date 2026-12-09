@@ -146,6 +146,7 @@ public final class FateMagecraftClient {
         event.register(FAMILIAR_ORDER);
         event.register(SHARE_SENSES);
         event.register(EyeClient.TOGGLE_EYES);
+        event.register(GrailClient.COMMAND_SPELL);
     }
 
     private static boolean hasRig(net.minecraft.client.renderer.entity.EntityRendererProvider.Context context, String rig) {
@@ -163,7 +164,13 @@ public final class FateMagecraftClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BLACK_KEY.get(), com.fatemagecraft.client.vfx.BlackKeyRenderer::new);
         event.registerEntityRenderer(ModEntities.GANDR.get(), com.fatemagecraft.client.vfx.GandrRenderer::new);
+        event.registerEntityRenderer(ModEntities.SISIGOU_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.SERVANT.get(), com.fatemagecraft.client.vfx.ServantRenderer::new);
+        event.registerEntityRenderer(ModEntities.NPC_MASTER.get(), com.fatemagecraft.client.vfx.NpcMasterRenderer::new);
+        event.registerEntityRenderer(ModEntities.ISTARI_DOG.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, "istari_dog"));
+        event.registerEntityRenderer(ModEntities.HOMUNCULUS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "homunculus") ? "homunculus" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.EYE_MERCHANT.get(), com.fatemagecraft.client.vfx.EyeMerchantRenderer::new);
+        event.registerEntityRenderer(ModEntities.ZEPPELIN_GUARD.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, "zeppelin_guard", "eye_merchant"));
         // Phase 10 mobs: each uses its own Blockbench rig once it is exported, and a stand-in until then
         // (the vampires wear the vanilla zombie, the clergy borrow Rodin's rig).
         event.registerEntityRenderer(ModEntities.THE_DEAD.get(), c -> vampire(c, "the_dead"));
@@ -172,7 +179,10 @@ public final class FateMagecraftClient {
         event.registerEntityRenderer(ModEntities.MICHAEL_ROA.get(), c -> vampire(c, hasRig(c, "michael_roa") ? "michael_roa" : "dead_apostle"));
         event.registerEntityRenderer(ModEntities.EXECUTOR.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "executor") ? "executor" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.ENFORCER.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "enforcer") ? "enforcer" : "eye_merchant"));
+        event.registerEntityRenderer(ModEntities.HEARTLESS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "heartless") ? "heartless" : "heretic_magus"));
         event.registerEntityRenderer(ModEntities.HERETIC_MAGUS.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "heretic_magus") ? "heretic_magus" : "eye_merchant"));
+        // Souren Araya wears Kirei's NPC-Master rig (a tall, robust man in a long dark coat) under his own texture
+        event.registerEntityRenderer(ModEntities.SOUREN_ARAYA.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, "souren_araya", "master_kirei", "servant"));
         event.registerEntityRenderer(ModEntities.ASSOCIATION_CLERK.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "association_clerk") ? "association_clerk" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.PRIEST.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "priest") ? "priest" : "eye_merchant"));
         event.registerEntityRenderer(ModEntities.CIEL.get(), c -> new com.fatemagecraft.client.vfx.RigRenderer<>(c, hasRig(c, "ciel") ? "ciel" : "eye_merchant"));
@@ -239,6 +249,8 @@ public final class FateMagecraftClient {
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.EFFECTS,
                 Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "magus_hud"), MagusHud::render);
+        event.registerAbove(VanillaGuiLayers.HOTBAR,
+                Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, "command_spells"), GrailClient::render);
     }
 
     /**
@@ -276,6 +288,7 @@ public final class FateMagecraftClient {
         }
         Minecraft mc = Minecraft.getInstance();
         EyeClient.onKeys(mc);
+        GrailClient.onKeys(mc);
         while (FAMILIAR_ORDER.consumeClick()) {
             if (inGame) ClientPacketDistributor.sendToServer(new com.fatemagecraft.network.FamiliarPayloads.Command(
                     mc.player.isShiftKeyDown() ? com.fatemagecraft.network.FamiliarPayloads.Command.DISMISS

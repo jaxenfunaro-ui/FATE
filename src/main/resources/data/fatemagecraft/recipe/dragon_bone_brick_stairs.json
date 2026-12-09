@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "fatemagecraft:dragon_bone_bricks"
+  },
+  "result": {
+    "id": "fatemagecraft:dragon_bone_brick_stairs",
+    "count": 4
+  }
+}

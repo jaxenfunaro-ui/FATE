@@ -39,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * An anchor of a {@link BoundedFieldBlockEntity}: a runestone, a Jewel Barrier or a ritual circle
  * ({@link FieldAnchor}). Its owner is whoever placed it.
  * <ul>
- *   <li>Sneak-use (empty hand): cycle the mode (off, alarm, repel, conceal).</li>
+ *   <li>Sneak-use (empty hand): cycle the mode (off, alarm, repel, conceal, and on a circle whose
+ *       owner knows Time Alteration, time accel and time stagnate).</li>
  *   <li>Use with circuits open: channel {@value #CHANNEL} prana into the stone.</li>
  *   <li>Use with a charged gem: pour the gem's stored Od into the stone.</li>
  *   <li>Otherwise use shows the field's status.</li>
@@ -94,7 +95,13 @@ public class BoundedFieldBlock extends BaseEntityBlock {
         if (!(player instanceof ServerPlayer sp) || !(level.getBlockEntity(pos) instanceof BoundedFieldBlockEntity be))
             return InteractionResult.SUCCESS;
         if (!be.isOwner(sp)) return status(sp, be);
-        if (sp.isShiftKeyDown()) return setMode(sp, (ServerLevel) level, pos, state, be, state.getValue(MODE).next());
+        if (sp.isShiftKeyDown()) {
+            BoundedFieldMode next = state.getValue(MODE).next();
+            while (next.time() && !com.fatemagecraft.emiya.TimeField.canRaise(be, sp)
+                    || next == BoundedFieldMode.ISOLATE && !Isolation.canRaise(be, sp)
+                    || next == BoundedFieldMode.DISPLACE && !Displacement.canRaise(be, sp)) next = next.next();
+            return setMode(sp, (ServerLevel) level, pos, state, be, next);
+        }
         MagusData data = ModAttachments.get(sp);
         if (data.isAwakened() && data.circuitsActive()) {
             float want = Math.min(CHANNEL, be.capacity() - be.prana());
@@ -142,7 +149,7 @@ public class BoundedFieldBlock extends BaseEntityBlock {
 
     private static InteractionResult status(ServerPlayer sp, BoundedFieldBlockEntity be) {
         Component msg = !be.isOwner(sp) ? Component.translatable("message.fatemagecraft.field_foreign", be.ownerName())
-                : !be.consecrated() ? Component.translatable("message.fatemagecraft.field_unconsecrated", FieldAnchor.RITUAL_SECONDS)
+                : !be.consecrated() ? Component.translatable("message.fatemagecraft.field_unconsecrated", be.anchor().ritualSeconds())
                 : Component.translatable("message.fatemagecraft.field_status",
                     Component.translatable("field.fatemagecraft.mode." + be.mode().getSerializedName()),
                     Math.round(be.prana()), Math.round(be.capacity()), be.radius());
@@ -158,6 +165,9 @@ public class BoundedFieldBlock extends BaseEntityBlock {
             if (owner != null) owner.sendSystemMessage(Component.translatable("message.fatemagecraft.field_broken",
                     player.getDisplayName(), pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.RED), true);
         }
+        // a field of a Hounouden is part of its owner's body: breaking it hurts them (shortcut: only a player's breaking)
+        if (level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof BoundedFieldBlockEntity be
+                && !be.isOwner(player) && be.workshop() != null && be.workshop().hounouden()) Isolation.pain(sl, be.owner());
         return super.playerWillDestroy(level, pos, state, player);
     }
 }

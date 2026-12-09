@@ -173,6 +173,10 @@ public class GrimoireItem extends Item {
         if (total >= needed) {
             data.setStudyProgress(c.craft(), 0);
             if (blade != null) for (ItemStack b : recordedBlades(blade)) com.fatemagecraft.projection.StructuralGrasp.grasp(sp, b);
+            else if (craft instanceof com.fatemagecraft.emiya.TimeAlter)   // one record of Innate Time Control teaches every degree
+                com.fatemagecraft.emiya.TimeAlter.all().forEach(m -> data.learn(m.id()));
+            else if (com.fatemagecraft.field.Displacement.isAinsworth(craft.id()))   // the Ainsworth grimoire teaches all their feats
+                com.fatemagecraft.field.Displacement.ainsworthCrafts().forEach(data::learn);
             else data.learn(craft.id());
             sp.stopUsingItem();
             sl.playSound(null, sp, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1.2f);

@@ -17,10 +17,19 @@ public enum FieldAnchor {
     /** Jewel Magecraft: jewels are excellent vessels that accumulate magical energy, but draw none from the land. */
     JEWEL_BARRIER(1200f, 12, 0f, 1f, 1.5f, false),
     /** A magic circle drawn on the ground: "encircling a prepared component", worked into the land by ritual. */
-    RITUAL_CIRCLE(400f, 16, 2f, 0.75f, 1f, true);
+    RITUAL_CIRCLE(400f, 16, 2f, 0.75f, 1f, true),
+    /**
+     * Kairi Sisigou's circle, drawn "in chalk made from bone dust and magi's blood" around a crystal
+     * ball (TYPE-MOON wiki). Drawn in its maker's own blood, it is worked into the land in
+     * {@value #CHALK_RITUAL_SECONDS} s [gap-fill: the speed-up].
+     */
+    BONE_CHALK_CIRCLE(400f, 16, 2f, 0.75f, 1f, true);
 
     public static final int WORKSHOP_BONUS = 8;
     public static final int RITUAL_SECONDS = 10;
+    public static final int CHALK_RITUAL_SECONDS = 3;
+
+    public int ritualSeconds() { return this == BONE_CHALK_CIRCLE ? CHALK_RITUAL_SECONDS : RITUAL_SECONDS; }
 
     public final float capacity, income, upkeep, gemPour;
     public final int radius;

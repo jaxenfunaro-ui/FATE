@@ -1,0 +1,14 @@
+{
+  "type": "fatemagecraft:canon_workshop",
+  "place": "ryuudou_temple",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:windswept_forest",
+    "minecraft:windswept_hills",
+    "minecraft:meadow",
+    "minecraft:cherry_grove"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

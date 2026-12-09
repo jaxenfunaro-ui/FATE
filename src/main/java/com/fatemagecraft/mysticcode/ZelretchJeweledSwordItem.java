@@ -40,10 +40,13 @@ import net.minecraft.world.phys.Vec3;
  *   <li>Wielders with fewer than {@value #CIRCUIT_REQUIREMENT} circuits take Circuit Heat, hunger
  *       and Od strain that scale with how far short they fall. Weak magi burn out within seconds.</li>
  * </ul>
+ * This is the copy Shirou projects from Zelretch's blueprints in Fate/stay night's Heaven's Feel route
+ * (Day 15) for Rin to wield, "inferior to the original" (TYPE-MOON wiki, "Second Magic"). The
+ * original is {@link KischurJeweledSwordItem}.
  */
 public class ZelretchJeweledSwordItem extends MysticCodeItem {
     public static final int CIRCUIT_REQUIREMENT = 50;
-    private static final int PULSE_INTERVAL = 3;
+    protected static final int PULSE_INTERVAL = 3;
     private static final double RANGE = 48;
 
     public ZelretchJeweledSwordItem(Properties properties) {
@@ -76,24 +79,34 @@ public class ZelretchJeweledSwordItem extends MysticCodeItem {
 
         // Mana from parallel worlds: limitless, independent of local density.
         data.setMana(data.manaCapacity());
-        fireBeam(sl, player, data, (72000 - ticksRemaining) / PULSE_INTERVAL);
-        strain(player, data);
-
-        InteractionHand hand = player.getUsedItemHand();
-        stack.hurtAndBreak(1, player, hand);
+        pulse(sl, player, data, (72000 - ticksRemaining) / PULSE_INTERVAL);
+        if (strains(player)) strain(player, data);
+        if (wears()) stack.hurtAndBreak(1, player, player.getUsedItemHand());
     }
 
-    private static void fireBeam(ServerLevel level, ServerPlayer player, MagusData data, int pulse) {
+    /** One pulse of the beam; the original sword widens it. */
+    protected void pulse(ServerLevel level, ServerPlayer player, MagusData data, int pulse) {
+        fireBeam(level, player, data, pulse, 1f, 1f, false);
+        com.fatemagecraft.magic.Paths.assignmentPulse(player);   // Zelretch's assignment, with the blueprints carried
+    }
+
+    /** Whether the wielder's body pays for the flow. */
+    protected boolean strains(ServerPlayer player) { return true; }
+
+    /** Whether each pulse costs durability (the replica is not a true Kaleidoscope). */
+    protected boolean wears() { return true; }
+
+    protected static void fireBeam(ServerLevel level, ServerPlayer player, MagusData data, int pulse, float power, float width, boolean magic) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1f);
         Vec3 end = level.clip(new ClipContext(eye, eye.add(look.scale(RANGE)), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player)).getLocation();
 
-        float damage = 3.0f + 1.5f * data.circuitQuality();
+        float damage = (3.0f + 1.5f * data.circuitQuality()) * power;
         DamageSource source = level.damageSources().indirectMagic(player, player);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0),
-                e -> e != player && e.isAlive())) {
-            if (target.getBoundingBox().inflate(0.4).clip(eye, end).isPresent()) {
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(width),
+                e -> e != player && e.isAlive() && !(magic && com.fatemagecraft.emiya.Avalon.sealed(e)))) {
+            if (target.getBoundingBox().inflate(0.4 * width).clip(eye, end).isPresent()) {
                 target.damageCooldownTime = 0; // a continuous beam: every pulse lands
                 target.hurtServer(level, source, damage);
             }
@@ -101,14 +114,14 @@ public class ZelretchJeweledSwordItem extends MysticCodeItem {
 
         // Kaleidoscope: a rendered prismatic beam, refreshed every pulse, and spectral motes where
         // it lands as it crosses timelines.
-        MagicFx.beam(player, end, PULSE_INTERVAL + 2);
+        MagicFx.beam(player, end, PULSE_INTERVAL + 2, 0xFFFFFF, width);
         int rgb = Mth.hsvToRgb((pulse * 0.07f) % 1f, 0.55f, 1.0f);
         MagicFx.motes(level, end, 4, 0.15, 0.08, rgb);
         if (pulse % 4 == 0) level.playSound(null, player, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.8f, 1.8f);
     }
 
     /** The price of channelling infinite Mana through an inadequate circuit system. */
-    private static void strain(Player player, MagusData data) {
+    protected static void strain(Player player, MagusData data) {
         float deficit = Math.max(0, CIRCUIT_REQUIREMENT - data.circuitQuantity()) / (float) CIRCUIT_REQUIREMENT;
         if (deficit <= 0) return;
         data.setCircuitHeat(data.circuitHeat() + 5.0f * deficit);

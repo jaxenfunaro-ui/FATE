@@ -18,7 +18,19 @@ public class RigRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnti
     public static class State extends LivingEntityRenderState implements GeoRenderState {}
 
     public RigRenderer(EntityRendererProvider.Context context, String rig) {
-        super(context, new DefaultedEntityGeoModel<>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, rig)));
+        this(context, rig, rig);
+    }
+
+    /** Another mob's rig and animations under this one's texture ({@code textures/entity/<rig>.png}). */
+    public RigRenderer(EntityRendererProvider.Context context, String rig, String body) {
+        this(context, rig, body, body);
+    }
+
+    /** Another mob's rig, a third's animations, this one's texture. */
+    public RigRenderer(EntityRendererProvider.Context context, String rig, String body, String animations) {
+        super(context, new DefaultedEntityGeoModel<T>(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, rig))
+                .withAltModel(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, body))
+                .withAltAnimations(Identifier.fromNamespaceAndPath(FateMagecraft.MOD_ID, animations)));
         this.shadowRadius = 0.5f;
     }
 

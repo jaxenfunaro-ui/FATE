@@ -1,0 +1,11 @@
+{
+  "type": "fatemagecraft:canon_workshop",
+  "place": "einzbern_castle",
+  "biomes": [
+    "minecraft:snowy_taiga",
+    "minecraft:grove"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

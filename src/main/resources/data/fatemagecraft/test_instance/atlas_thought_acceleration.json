@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "fatemagecraft:atlas_thought_acceleration",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 1000,
+  "padding": 32
+}

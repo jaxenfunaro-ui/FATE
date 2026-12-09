@@ -94,7 +94,7 @@ public final class MagusServerEvents {
         if (player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
         MagusData data = ModAttachments.get(player);
         data.crest().ifPresent(crest -> {
-            var item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), MagicCrestItem.of(crest));
+            var item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), MagicCrestItem.of(crest, player));
             item.setDefaultPickUpDelay();
             event.getDrops().add(item);
             data.setCrest(null);
@@ -106,13 +106,22 @@ public final class MagusServerEvents {
     public static void onChangeTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
         var target = event.getNewAboutToBeSetTarget();
         if (target == null || event.getEntity().level().isClientSide()) return;
-        if (com.fatemagecraft.field.BoundedFieldBlockEntity.concealed(event.getEntity().level(), target.position(), event.getEntity().position()))
+        if (com.fatemagecraft.field.BoundedFieldBlockEntity.concealed(event.getEntity().level(), target.position(), event.getEntity().position())
+                || com.fatemagecraft.magecraft.craft.Runes.LookAway.unnoticed(target))   // the look-away rune
             event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         com.fatemagecraft.field.WorkshopService.forget(event.getEntity());
+    }
+
+    /** Bazett's Rune of Resurrection: before the Crest, Avalon or a Puppet Body have their turn. */
+    @SubscribeEvent
+    public static void onResurrection(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) return;
+        if (event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (com.fatemagecraft.magecraft.craft.Runes.Resurrection.rise(player)) event.setCanceled(true);
     }
 
     /** The Magic Crest keeps a heavily injured bearer alive while it has prana to burn. */

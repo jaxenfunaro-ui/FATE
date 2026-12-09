@@ -81,8 +81,8 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<FamiliarEntity>("main", 4, test -> {
             boolean moving = test.isMoving();
             return test.setAndContinue(switch (kind) {
-                case CREST_WORM -> moving ? MOVE : IDLE;
-                case TRIMMAU -> moving ? WALK : IDLE;
+                case CREST_WORM, GIANT_WORM -> moving ? MOVE : IDLE;
+                case TRIMMAU, COMBAT_PUPPET, EYE_AUTOMATON, ETHER_CAT -> moving ? WALK : IDLE;
                 default -> moving || !onGround() ? FLY : IDLE;
             });
         }));
@@ -96,10 +96,16 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     public static AttributeSupplier.Builder attributes(FamiliarKind kind) {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, kind.health)
-                .add(Attributes.MOVEMENT_SPEED, kind == FamiliarKind.CREST_WORM ? 0.28 : 0.3)
+                .add(Attributes.MOVEMENT_SPEED, kind == FamiliarKind.CREST_WORM ? 0.28 : kind == FamiliarKind.GIANT_WORM ? 0.25
+                        : kind == FamiliarKind.ETHER_CAT ? 0.42 : 0.3)
+                .add(Attributes.KNOCKBACK_RESISTANCE, kind == FamiliarKind.GIANT_WORM ? 0.8 : 0)
                 .add(Attributes.FLYING_SPEED, 0.6)
                 .add(Attributes.ATTACK_DAMAGE, switch (kind) {
                     case TRIMMAU -> 6.0;
+                    case COMBAT_PUPPET -> 5.0;
+                    case ETHER_CAT -> 6.0;
+                    case GIANT_WORM -> 8.0;
+                    case BLADE_WING_WORM -> 4.0;
                     case WIRE_EAGLE -> 5.0;
                     case STORCH_RITTER -> 2.0;
                     case CREST_WORM -> 1.5;
@@ -156,6 +162,11 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
 
     public int age() { return age; }
 
+    /** The Ether Clump cat's mode (see {@link com.fatemagecraft.alchemy.ProjectionMachineItem}). */
+    private com.fatemagecraft.alchemy.ProjectionMachineItem.Mode catMode = com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.RUN;
+    public com.fatemagecraft.alchemy.ProjectionMachineItem.Mode catMode() { return catMode; }
+    public void setCatMode(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode mode) { catMode = mode; prey = null; }
+
     // ---- life ---------------------------------------------------------------------------------
 
     @Override
@@ -165,6 +176,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         age++;
         if (attackCooldown > 0) attackCooldown--;
         Player owner = owner();
+        if (nest && owner == null) { nestTick(sl); return; }
         if (kind.temporary() && age > kind.lifetime) { unravel(sl, false); return; }
         if (owner == null || !owner.isAlive() || owner.level() != level() || distanceToSqr(owner) > LEASH * LEASH * 4) {
             // A worn Trimmau steps off first: worn, she has no physics and would fall through the world.
@@ -178,6 +190,7 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
             return;
         }
         starve = 0;
+        if (kind == FamiliarKind.ETHER_CAT && age % 20 == 0 && !com.fatemagecraft.alchemy.ProjectionMachineItem.tickCat(sl, this, owner)) return;
         if (isWorn()) {
             setPos(owner.position());
             setDeltaMovement(Vec3.ZERO);
@@ -194,15 +207,53 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     }
 
     private int starve;
+    /** A worm of the Matou pit: masterless, it lives off the pit and keeps to it (see {@link #makeNest}). */
+    private boolean nest;
+    /** How far a pit worm strays from its spot. */
+    public static final int NEST_RADIUS = 4;
 
-    /** The master's attacker, then the master's target, then the nearest monster near the master. */
-    private @Nullable LivingEntity pickPrey(ServerLevel sl, Player owner) {
+    /**
+     * Makes this a worm of the Matou house's pit, living there with no master (a gap-fill: canon's
+     * pit swarms with Zouken's worms, and Zouken is left out). It crawls about its spot and bites
+     * back only at whoever strikes it, so the pit's implantation can still be borne.
+     */
+    public void makeNest(Vec3 home) {
+        nest = true;
+        setOrder(Order.STAY, home);
+        setPersistenceRequired();
+    }
+
+    public boolean nest() {
+        return nest;
+    }
+
+    private void nestTick(ServerLevel sl) {
+        LivingEntity foe = getLastHurtByMob();
+        prey = foe != null && foe.isAlive() && foe.distanceToSqr(post) < NEST_RADIUS * NEST_RADIUS * 9 ? foe : null;
+        double a = getId() * 1.3 + age * 0.01;
+        Vec3 goal = prey != null ? prey.position().add(0, prey.getBbHeight() * 0.5, 0)
+                : post.add(Math.cos(a) * NEST_RADIUS * 0.6, kind.flying ? 2 : 0, Math.sin(a) * NEST_RADIUS * 0.6);
+        if (kind.flying) steer(goal);
+        else if (distanceToSqr(goal) > 2.5) getNavigation().moveTo(goal.x, goal.y, goal.z, prey != null ? 1.3 : 0.6);
+        if (prey != null) attack(sl, prey);
+    }
+
+    /**
+     * The master's attacker, then the master's target, then (told to stay in the master's Workshop)
+     * an uninvited intruder there, then the nearest monster near the master. Public for tests.
+     */
+    public @Nullable LivingEntity pickPrey(ServerLevel sl, Player owner) {
         if (order() == Order.SCOUT && kind != FamiliarKind.STORCH_RITTER) return null;
+        if (kind == FamiliarKind.ETHER_CAT && catMode == com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.SPOIL) return null;
         LivingEntity t = owner.getLastHurtByMob();
         if (valid(t, owner)) return t;
         t = owner.getLastHurtMob();
         if (valid(t, owner) && owner.tickCount - owner.getLastHurtMobTimestamp() < 200) return t;
         if (kind.temporary() && prey != null && prey.isAlive()) return prey;
+        if (order() == Order.STAY) {
+            t = com.fatemagecraft.field.WorkshopService.intruderNear(sl, owner.getUUID(), postBlock(), position(), GUARD_RADIUS);
+            if (t != null) return t;
+        }
         LivingEntity best = null;
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(owner.blockPosition()).inflate(GUARD_RADIUS),
                 e -> e instanceof Enemy && valid(e, owner))) {
@@ -218,7 +269,9 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
 
     private void move(Player owner) {
         Vec3 goal;
-        if (prey != null) {
+        if (prey != null && kind == FamiliarKind.EYE_AUTOMATON && distanceToSqr(prey) < 64 && hasLineOfSight(prey)) {
+            goal = position();   // close enough to gaze: it keeps its distance
+        } else if (prey != null) {
             goal = kind == FamiliarKind.ZAHRE ? prey.position().add(0, 3, 0) : prey.position().add(0, prey.getBbHeight() * 0.5, 0);
         } else switch (order()) {
             case STAY -> goal = post;
@@ -258,9 +311,10 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
 
     private void attack(ServerLevel sl, LivingEntity target) {
         if (attackCooldown > 0) return;
-        double reach = kind == FamiliarKind.ZAHRE ? 14 : kind == FamiliarKind.TRIMMAU ? 4 : 1.8 + getBbWidth();
+        double reach = kind == FamiliarKind.ZAHRE ? 14 : kind == FamiliarKind.EYE_AUTOMATON ? com.fatemagecraft.eye.EyeService.RANGE
+                : kind == FamiliarKind.TRIMMAU ? 4 : 1.8 + getBbWidth();
         // melee reach counts from the target's body, so a flier hovering over its prey can still strike
-        double d2 = kind == FamiliarKind.ZAHRE ? distanceToSqr(target)
+        double d2 = kind == FamiliarKind.ZAHRE || kind == FamiliarKind.EYE_AUTOMATON ? distanceToSqr(target)
                 : target.getBoundingBox().distanceToSqr(getBoundingBox().getCenter());
         if (d2 > reach * reach) return;
         switch (kind) {
@@ -292,11 +346,44 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
                 doHurtTarget(sl, target);
                 if (owner() instanceof ServerPlayer sp) FamiliarService.absorb(sp, target, Math.max(0, before - target.getHealth()));
             }
+            case BLADE_WING_WORM -> {
+                // wings like blades, cutting as it passes
+                attackCooldown = 15;
+                doHurtTarget(sl, target);
+                MagicFx.sparks(sl, target.getBoundingBox().getCenter(), 6, 0.3, 0.3, 0.3, kind.color);
+            }
+            case GIANT_WORM -> {
+                // a car-sized body: it crushes and throws [gap-fill]
+                attackCooldown = 30;
+                doHurtTarget(sl, target);
+                com.fatemagecraft.magecraft.craft.SignatureCraft.shove(target, position(), 1.0, 0.4);
+                MagicFx.curse(sl, target.position(), 10, 0.5, 0.02);
+            }
             case TRIMMAU -> {
                 // quicksilver blades, as the Volumen's whip
                 attackCooldown = 18;
                 doHurtTarget(sl, target);
                 MagicFx.mercury(sl, target.getBoundingBox().getCenter(), 10, 0.25, 0.1);
+            }
+            case ETHER_CAT -> {
+                // Run: quick claws; Devour: it closes over its prey [gap-fill]
+                boolean devour = catMode == com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.DEVOUR;
+                attackCooldown = devour ? 30 : 12;
+                doHurtTarget(sl, target);
+                if (devour) {
+                    target.hurtServer(sl, sl.damageSources().indirectMagic(this, owner()), 6f);
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2, false, false, true));
+                    MagicFx.curse(sl, target.position().add(0, target.getBbHeight() * 0.5, 0), 10, 0.4, 0.02);
+                }
+            }
+            case COMBAT_PUPPET -> {
+                attackCooldown = 20;
+                doHurtTarget(sl, target);
+            }
+            case EYE_AUTOMATON -> {
+                // one second of its eye's gaze, if it can see its prey
+                attackCooldown = 20;
+                if (hasLineOfSight(target)) com.fatemagecraft.alchemy.Puppetry.gaze(sl, this, target);
             }
             default -> {}
         }
@@ -317,10 +404,24 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         discard();
     }
 
+    /** The Ether Clump cat cannot be destroyed while its case is whole: the case takes the blow. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (kind == FamiliarKind.ETHER_CAT && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
+            return com.fatemagecraft.alchemy.ProjectionMachineItem.struck(level, this, amount);
+        return super.hurtServer(level, source, amount);
+    }
+
     @Override
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && owner() instanceof ServerPlayer sp) FamiliarService.lost(sp, this);
         if (level() instanceof ServerLevel sl && kind == FamiliarKind.TRIMMAU) dropVolumenOnce(sl);
+        if (level() instanceof ServerLevel sl && kind == FamiliarKind.EYE_AUTOMATON) {
+            // the puppet breaks, the eye set in it survives
+            var eye = getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).copy();
+            if (!eye.isEmpty()) spawnAtLocation(sl, eye);
+            setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+        }
         super.die(source);
     }
 
@@ -347,6 +448,8 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         output.putDouble("post_z", post.z);
         output.putInt("familiar_age", age);
         output.putBoolean("worn", isWorn());
+        output.putString("cat_mode", catMode.name());
+        output.putBoolean("nest", nest);
     }
 
     @Override
@@ -356,6 +459,9 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
         entityData.set(ORDER, input.getIntOr("order", 0));
         post = new Vec3(input.getDoubleOr("post_x", 0), input.getDoubleOr("post_y", 0), input.getDoubleOr("post_z", 0));
         age = input.getIntOr("familiar_age", 0);
+        nest = input.getBooleanOr("nest", false);
+        catMode = input.getString("cat_mode").map(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode::valueOf)
+                .orElse(com.fatemagecraft.alchemy.ProjectionMachineItem.Mode.RUN);
         if (input.getBooleanOr("worn", false)) { setWorn(true); noPhysics = true; setPermanentlyInvulnerable(true); }
     }
 
@@ -385,6 +491,18 @@ public class FamiliarEntity extends PathfinderMob implements GeoEntity {
     protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
         if (!isOwnedBy(player) || !player.getItemInHand(hand).isEmpty()) return super.mobInteract(player, hand);
         if (!(level() instanceof ServerLevel sl)) return net.minecraft.world.InteractionResult.SUCCESS;
+        if (kind == FamiliarKind.CREST_WORM) {
+            // the master picks the worm up, to breed or implant it (Phase 12) [gap-fill]
+            player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.CREST_WORM.get()));
+            discard();
+            return net.minecraft.world.InteractionResult.SUCCESS_SERVER;
+        }
+        if (kind.puppet()) {
+            // the puppeteer picks the doll back up [gap-fill]
+            player.setItemInHand(hand, com.fatemagecraft.alchemy.Puppetry.asItem(this));
+            discard();
+            return net.minecraft.world.InteractionResult.SUCCESS_SERVER;
+        }
         if (kind == FamiliarKind.ZAHRE) {
             player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.DEGEN.get()));
             MagicFx.sparks(sl, position(), 10, 0.2, 0.2, 0.2, 0xE8E8F0);

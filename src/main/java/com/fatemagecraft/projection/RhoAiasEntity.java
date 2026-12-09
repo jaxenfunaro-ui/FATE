@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -39,13 +40,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * what is left of a blow carries into the next. It drains prana each second and falls when the
  * prana runs out, every petal is gone, the caster closes the hand that holds it, or after
  * {@value #MAX_TICKS} ticks.
+ * <p>A Servant's (EMIYA's, Holy Grail War step 16, {@code grail.Servants#guard}) is anchored where he raised it
+ * before his Master, facing the volley, costs nothing more while it stands and falls after
+ * {@value #ANCHORED_TICKS} ticks [gap-fill]; it also catches what would strike the Master it wards.
  */
 @EventBusSubscriber(modid = FateMagecraft.MOD_ID)
 public class RhoAiasEntity extends Entity {
     public static final float PETAL_STRENGTH = 40f;     // gap-fill: "a fortress wall"
     public static final float UPKEEP = 6f;              // prana each second while held up
     public static final double RADIUS = 2.4, DISTANCE = 1.6;
-    public static final int MAX_TICKS = 1200;
+    public static final int MAX_TICKS = 1200, ANCHORED_TICKS = 100;
     private static final int PINK = 0xF0347E;
 
     private static final EntityDataAccessor<Integer> PETALS = SynchedEntityData.defineId(RhoAiasEntity.class, EntityDataSerializers.INT);
@@ -53,6 +57,9 @@ public class RhoAiasEntity extends Entity {
     private static final Map<UUID, RhoAiasEntity> HELD = new ConcurrentHashMap<>();
 
     private UUID owner;
+    /** Whom an anchored shield guards (its caster's Master), or null. */
+    private UUID ward;
+    private boolean anchored;
     private float soaked;   // damage the outermost petal has taken
 
     public RhoAiasEntity(EntityType<? extends RhoAiasEntity> type, Level level) {
@@ -61,14 +68,27 @@ public class RhoAiasEntity extends Entity {
     }
 
     /** Raises (or renews) the caster's shield with {@code petals} petals. */
-    public static RhoAiasEntity raise(ServerPlayer caster, int petals) {
+    public static RhoAiasEntity raise(LivingEntity caster, int petals) {
+        return raise(caster, petals, null, null, null);
+    }
+
+    /**
+     * Raises it anchored at {@code at} facing {@code facing}, guarding {@code ward} (a Servant's before its Master);
+     * with {@code at} null it is held before the caster and turns with their gaze.
+     */
+    public static RhoAiasEntity raise(LivingEntity caster, int petals, Vec3 at, Vec3 facing, LivingEntity ward) {
         RhoAiasEntity old = HELD.get(caster.getUUID());
         if (old != null && !old.isRemoved()) old.discard();
         RhoAiasEntity e = new RhoAiasEntity(ProjectionRegistry.RHO_AIAS.get(), caster.level());
         e.owner = caster.getUUID();
         e.entityData.set(PETALS, petals);
         e.entityData.set(MAX, petals);
-        e.follow(caster);
+        if (at != null) {
+            e.anchored = true;
+            e.ward = ward == null ? null : ward.getUUID();
+            Vec3 n = facing.normalize();
+            e.snapTo(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-n.x, n.z)), (float) Math.toDegrees(Math.asin(-n.y)));
+        } else e.follow(caster);
         caster.level().addFreshEntity(e);
         HELD.put(caster.getUUID(), e);
         ServerLevel sl = (ServerLevel) caster.level();
@@ -77,7 +97,7 @@ public class RhoAiasEntity extends Entity {
         return e;
     }
 
-    public static RhoAiasEntity heldBy(ServerPlayer p) {
+    public static RhoAiasEntity heldBy(LivingEntity p) {
         RhoAiasEntity e = HELD.get(p.getUUID());
         return e != null && !e.isRemoved() ? e : null;
     }
@@ -93,7 +113,7 @@ public class RhoAiasEntity extends Entity {
         builder.define(MAX, 0);
     }
 
-    private void follow(ServerPlayer caster) {
+    private void follow(LivingEntity caster) {
         Vec3 at = caster.getEyePosition().add(caster.getViewVector(1f).scale(DISTANCE)).subtract(0, 0.2, 0);
         snapTo(at.x, at.y, at.z, caster.getYRot(), caster.getXRot());
     }
@@ -102,15 +122,16 @@ public class RhoAiasEntity extends Entity {
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel sl)) return;
-        ServerPlayer caster = owner != null && sl.getEntity(owner) instanceof ServerPlayer sp ? sp : null;
-        if (caster == null || !caster.isAlive() || caster.level() != sl || !caster.getMainHandItem().isEmpty() || tickCount > MAX_TICKS) {
+        LivingEntity caster = owner != null && sl.getEntity(owner) instanceof LivingEntity le ? le : null;
+        if (caster == null || !caster.isAlive() || caster.level() != sl || tickCount > (anchored ? ANCHORED_TICKS : MAX_TICKS)
+                || !anchored && !caster.getMainHandItem().isEmpty()) {
             fall(sl);
             return;
         }
-        follow(caster);
-        if (tickCount % 20 == 0 && !caster.isCreative()
-                && !PranaService.channel(caster, ModAttachments.get(caster), UPKEEP, Element.SWORD).success()) {
-            caster.sendOverlayMessage(Component.translatable("message.fatemagecraft.rho_aias_spent").withStyle(ChatFormatting.GRAY));
+        if (!anchored) follow(caster);
+        if (tickCount % 20 == 0 && caster instanceof ServerPlayer sp && !anchored && !sp.isCreative()
+                && !PranaService.channel(sp, ModAttachments.get(sp), UPKEEP, Element.SWORD).success()) {
+            sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.rho_aias_spent").withStyle(ChatFormatting.GRAY));
             fall(sl);
             return;
         }
@@ -132,7 +153,7 @@ public class RhoAiasEntity extends Entity {
     }
 
     /** Stops {@code p} at the shield; its force wears through the petals. */
-    public void absorb(ServerLevel sl, ServerPlayer caster, Projectile p, Vec3 at) {
+    public void absorb(ServerLevel sl, LivingEntity caster, Projectile p, Vec3 at) {
         float force = force(p);
         p.discard();
         sl.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.4f);
@@ -145,12 +166,13 @@ public class RhoAiasEntity extends Entity {
         if (petals() <= 0) fall(sl);
     }
 
-    private void breakPetal(ServerLevel sl, ServerPlayer caster) {
+    private void breakPetal(ServerLevel sl, LivingEntity caster) {
         entityData.set(PETALS, petals() - 1);
         MagicFx.shards(sl, position(), 24, 0.35, PINK);
         sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2f, 0.7f);
         caster.hurtServer(sl, sl.damageSources().magic(), 2f);   // the arm that holds it
-        caster.sendOverlayMessage(Component.translatable("message.fatemagecraft.rho_aias_petal", petals()).withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (caster instanceof ServerPlayer sp)
+            sp.sendOverlayMessage(Component.translatable("message.fatemagecraft.rho_aias_petal", petals()).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
     private void fall(ServerLevel sl) {
@@ -173,9 +195,13 @@ public class RhoAiasEntity extends Entity {
     public static void onImpact(ProjectileImpactEvent event) {
         Projectile p = event.getProjectile();
         if (!(p.level() instanceof ServerLevel sl) || !(event.getRayTraceResult() instanceof EntityHitResult hit)
-                || !(hit.getEntity() instanceof ServerPlayer caster)) return;
-        RhoAiasEntity shield = heldBy(caster);
-        if (shield == null || p.getOwner() == caster || p.getDeltaMovement().dot(shield.facing()) >= 0) return;
+                || !(hit.getEntity() instanceof LivingEntity struck)) return;
+        RhoAiasEntity shield = heldBy(struck);
+        if (shield == null) shield = sl.getEntitiesOfClass(RhoAiasEntity.class, struck.getBoundingBox().inflate(RADIUS + DISTANCE + 1),
+                s -> !s.isRemoved() && struck.getUUID().equals(s.ward)).stream().findFirst().orElse(null);
+        if (shield == null || p.getOwner() == struck || p.getDeltaMovement().dot(shield.facing()) >= 0) return;
+        LivingEntity caster = shield.owner != null && sl.getEntity(shield.owner) instanceof LivingEntity le ? le : null;
+        if (caster == null) return;
         event.setCanceled(true);
         shield.absorb(sl, caster, p, shield.position());
     }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MJM",
+    "MMM"
+  ],
+  "key": {
+    "M": "minecraft:mud",
+    "J": "fatemagecraft:worm_jar"
+  },
+  "result": {
+    "id": "fatemagecraft:worm_pit",
+    "count": 1
+  }
+}

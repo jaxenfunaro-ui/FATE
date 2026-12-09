@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fatemagecraft:item/book_of_false_attendant"
+  }
+}

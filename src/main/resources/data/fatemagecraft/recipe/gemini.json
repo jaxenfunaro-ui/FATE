@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LCL",
+    "GXG",
+    "LIL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "C": "minecraft:clock",
+    "G": "minecraft:glass_bottle",
+    "X": "fatemagecraft:ether_clump_fragment",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "fatemagecraft:gemini"
+  }
+}

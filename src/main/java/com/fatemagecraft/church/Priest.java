@@ -83,6 +83,19 @@ public class Priest extends AbstractVillager implements com.geckolib.animatable.
                 .withStyle(ChatFormatting.AQUA));
     }
 
+    /** The Holy Shrouds are offered only to members of the Burial Agency [gap-fill]. */
+    @Override
+    public void setTradingPlayer(@Nullable Player player) {
+        super.setTradingPlayer(player);
+        if (!(player instanceof ServerPlayer sp)) return;
+        var offers = getOffers();
+        offers.removeIf(o -> o.getResult().getItem() instanceof com.fatemagecraft.mysticcode.HolyShroudItem);
+        if (sp.getData(com.fatemagecraft.registry.ModAttachments.AGENCY).member()) {
+            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 30), new ItemStack(ModItems.SHROUD_OF_MAGDALENE.get()), 1, 0, 0f));
+            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 30), new ItemStack(ModItems.SHROUD_OF_MARTIN.get()), 1, 0, 0f));
+        }
+    }
+
     @Override
     protected void updateTrades(ServerLevel level) {
         var offers = getOffers();

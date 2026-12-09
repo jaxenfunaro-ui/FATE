@@ -73,6 +73,7 @@ public final class CircuitController {
 
         if (time % MANA_SAMPLE_INTERVAL == 0) {
             com.fatemagecraft.field.WorkshopService.refresh(player);
+            com.fatemagecraft.field.WorkshopService.tickSeizure(player);
             data.setAmbientMana(Math.min(1f, ManaDensity.sample(level, player.blockPosition())
                     + com.fatemagecraft.field.WorkshopService.densityBonus(player)));
         }

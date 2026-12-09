@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "fatemagecraft:blocks/dragon_bone_bricks",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:dragon_bone_bricks"
+        }
+      ]
+    }
+  ]
+}

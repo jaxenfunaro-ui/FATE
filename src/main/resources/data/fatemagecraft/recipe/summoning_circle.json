@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "fatemagecraft:mercury",
+    "fatemagecraft:blood_vial",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "fatemagecraft:summoning_circle",
+    "count": 1
+  }
+}

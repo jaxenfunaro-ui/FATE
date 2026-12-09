@@ -38,6 +38,9 @@ public abstract class Magecraft {
 
     // ---- Chanted casting (Aria → PranaService → effect) ----
 
+    /** The longest Aria the craft takes; a longer one chosen is sung at this length (runes are carved, not sung). */
+    public com.fatemagecraft.magus.AriaTier maxAria() { return com.fatemagecraft.magus.AriaTier.FULL_ARIA; }
+
     /** Whether the craft can be sung with an Aria. Pure jewel crafts only work from a gem. */
     public boolean chantable() { return false; }
 

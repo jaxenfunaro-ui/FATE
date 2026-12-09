@@ -11,14 +11,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:bone",
+          "name": "fatemagecraft:dragon_bone",
           "weight": 6,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
-              "min": 2,
-              "max": 6
+              "min": 1,
+              "max": 3
             }
           }
         },
@@ -117,6 +117,107 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:nether_star",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:ether_clump_fragment",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:add",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 60
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:avalon",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:aozaki_testament",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:treasure_chest",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:container": [
+                {
+                  "slot": 0,
+                  "item": {
+                    "id": "fatemagecraft:magical_ruby",
+                    "count": 1
+                  }
+                },
+                {
+                  "slot": 1,
+                  "item": {
+                    "id": "fatemagecraft:magical_sapphire",
+                    "count": 1
+                  }
+                },
+                {
+                  "slot": 2,
+                  "item": {
+                    "id": "fatemagecraft:jeweled_sword_blueprints",
+                    "count": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:cu_earring",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:heracles_slab",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:etrurian_mirror",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:colchian_text",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:mountain_gate_stone",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fatemagecraft:avesta",
           "weight": 1
         }
       ]

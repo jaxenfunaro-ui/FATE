@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      "minecraft:zombie_head",
+      "minecraft:player_head"
+    ],
+    "minecraft:string",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "fatemagecraft:shrunken_head",
+    "count": 1
+  }
+}

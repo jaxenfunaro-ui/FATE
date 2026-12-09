@@ -49,6 +49,88 @@ public final class ModBlocks {
             "ritual_pedestal", com.fatemagecraft.eye.RitualPedestalBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).noOcclusion());
 
+    /** The summoning circle (Grail War step 3), drawn on the ground: no collision, broken like a carpet. */
+    public static final DeferredBlock<com.fatemagecraft.grail.SummoningCircleBlock> SUMMONING_CIRCLE = BLOCKS.registerBlock(
+            "summoning_circle", com.fatemagecraft.grail.SummoningCircleBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CARPET.white()).noCollision().noOcclusion().lightLevel(s -> 7));
+
+    /** The tainted Grail's black mud (Grail War step 14): no item, no drops; it dries away. */
+    public static final DeferredBlock<com.fatemagecraft.grail.BlackMudBlock> BLACK_MUD = BLOCKS.registerBlock(
+            "black_mud", com.fatemagecraft.grail.BlackMudBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MUD).noCollision().noOcclusion().noLootTable().replaceable().lightLevel(s -> 6));
+
+    /** The Rail Zeppelin's Mystic Eye Projector, in the main car Rircapello. */
+    public static final DeferredBlock<com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock> MYSTIC_EYE_PROJECTOR = BLOCKS.registerBlock(
+            "mystic_eye_projector", com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 7));
+
+    /** The great swords planted on the hill of swords (a structure prop, no item; see HillSwordBlock). */
+    public static final DeferredBlock<com.fatemagecraft.projection.HillSwordBlock> HILL_SWORD = BLOCKS.registerBlock(
+            "hill_sword", com.fatemagecraft.projection.HillSwordBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(50f, 1200f).noOcclusion());
+
+    // ---- The Matou (Phase 12): worm breeding ----
+    public static final DeferredBlock<com.fatemagecraft.matou.WormNestBlock> WORM_JAR = BLOCKS.registerBlock(
+            "worm_jar", p -> new com.fatemagecraft.matou.WormNestBlock(false, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATED_POT).noOcclusion());
+    public static final DeferredBlock<com.fatemagecraft.matou.WormNestBlock> WORM_PIT = BLOCKS.registerBlock(
+            "worm_pit", p -> new com.fatemagecraft.matou.WormNestBlock(true, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.MUD));
+    public static final DeferredBlock<com.fatemagecraft.matou.WormCocoonBlock> WORM_COCOON = BLOCKS.registerBlock(
+            "worm_cocoon", p -> new com.fatemagecraft.matou.WormCocoonBlock(false, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().strength(0.5f));
+    public static final DeferredBlock<com.fatemagecraft.matou.WormCocoonBlock> GIANT_WORM_COCOON = BLOCKS.registerBlock(
+            "giant_worm_cocoon", p -> new com.fatemagecraft.matou.WormCocoonBlock(true, p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().strength(1.5f));
+
+    public static final DeferredBlock<com.fatemagecraft.matou.SoulWormBlock> SOUL_WORM = BLOCKS.registerBlock(
+            "soul_worm", com.fatemagecraft.matou.SoulWormBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN).noOcclusion().noLootTable().strength(0.3f));
+
+    // ---- Materials (Mystic Codes section) ----
+    /** Cinnabar, the ore mercury is roasted from [gap-fill: canon names no source for a magus's mercury]. */
+    public static final DeferredBlock<DropExperienceBlock> CINNABAR_ORE = ore("cinnabar_ore", Blocks.COPPER_ORE);
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_CINNABAR_ORE = ore("deepslate_cinnabar_ore", Blocks.DEEPSLATE_COPPER_ORE);
+    public static final DeferredBlock<BoundedFieldBlock> BONE_CHALK_CIRCLE = anchor("bone_chalk_circle", FieldAnchor.BONE_CHALK_CIRCLE,
+            Block.box(0, 0, 0, 16, 1, 16), Blocks.REDSTONE_WIRE);
+    /** The bone of the Dragon of Albion, whose corpse is the Spiritual Tomb [gap-fill: its look]. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> DRAGON_BONE = BLOCKS.registerBlock(
+            "dragon_bone", net.minecraft.world.level.block.RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+
+    public static final DeferredBlock<Block> DRAGON_BONE_BRICKS = BLOCKS.registerSimpleBlock("dragon_bone_bricks",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> DRAGON_BONE_BRICK_STAIRS = BLOCKS.registerBlock(
+            "dragon_bone_brick_stairs", p -> new net.minecraft.world.level.block.StairBlock(DRAGON_BONE_BRICKS.get().defaultBlockState(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> DRAGON_BONE_BRICK_SLAB = BLOCKS.registerBlock(
+            "dragon_bone_brick_slab", net.minecraft.world.level.block.SlabBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(3f, 9f));
+    /** The Tohsaka jewel pendulum that writes a letter out at its partner, "like a fax". */
+    public static final DeferredBlock<com.fatemagecraft.material.JewelPendulumBlock> JEWEL_PENDULUM = BLOCKS.registerBlock(
+            "jewel_pendulum", com.fatemagecraft.material.JewelPendulumBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).noOcclusion().lightLevel(s -> 0));
+
+    /** One of the El-Melloi Supreme Mystic Code's three Magical Energy Reactors [gap-fill: its look]. */
+    public static final DeferredBlock<com.fatemagecraft.association.EnergyReactorBlock> ENERGY_REACTOR = BLOCKS.registerBlock(
+            "energy_reactor", com.fatemagecraft.association.EnergyReactorBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 10));
+    /** Alchemy: the Einzbern cultivation tank for homunculi. */
+    public static final DeferredBlock<com.fatemagecraft.alchemy.HomunculusTankBlock> HOMUNCULUS_TANK = BLOCKS.registerBlock(
+            "homunculus_tank", com.fatemagecraft.alchemy.HomunculusTankBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(2f).lightLevel(s -> 6));
+    /** Puppetry: Touko Aozaki's craft, built at a Doll-maker's Bench. */
+    public static final DeferredBlock<com.fatemagecraft.alchemy.DollBenchBlock> DOLL_BENCH = BLOCKS.registerBlock(
+            "doll_bench", com.fatemagecraft.alchemy.DollBenchBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE));
+    public static final DeferredBlock<com.fatemagecraft.alchemy.PuppetBodyBlock> PUPPET_BODY = BLOCKS.registerBlock(
+            "puppet_body", com.fatemagecraft.alchemy.PuppetBodyBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion());
+    /** Witchcraft: the witch's cauldron, where herbs are brewed into medicines. */
+    public static final DeferredBlock<com.fatemagecraft.witchcraft.WitchCauldronBlock> WITCH_CAULDRON = BLOCKS.registerBlock(
+            "witch_cauldron", com.fatemagecraft.witchcraft.WitchCauldronBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON));
+
     private static DeferredBlock<BoundedFieldBlock> anchor(String name, FieldAnchor anchor, VoxelShape shape, Block copy) {
         return BLOCKS.registerBlock(name, p -> new BoundedFieldBlock(anchor, shape, p),
                 () -> BlockBehaviour.Properties.ofFullCopy(copy).noOcclusion()

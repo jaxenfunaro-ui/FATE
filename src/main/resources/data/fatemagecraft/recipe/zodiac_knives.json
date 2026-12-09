@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:stick",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "fatemagecraft:zodiac_knives",
+    "count": 1
+  }
+}

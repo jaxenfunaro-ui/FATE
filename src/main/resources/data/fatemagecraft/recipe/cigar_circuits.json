@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:dried_kelp",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "fatemagecraft:cigar_circuits",
+    "count": 2
+  }
+}

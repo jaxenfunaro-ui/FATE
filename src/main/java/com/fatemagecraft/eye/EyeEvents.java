@@ -43,6 +43,10 @@ public final class EyeEvents {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
         DamageSource src = event.getSource();
+        // Death Perception sees the lines of a barrier isolated from space: a blow struck across it cuts it down.
+        if (src.getDirectEntity() instanceof Player p && com.fatemagecraft.util.Damage.isMelee(src)
+                && EyeService.open(p) == MysticEyeType.DEATH_PERCEPTION)
+            com.fatemagecraft.field.Isolation.cut(level, p, p.position(), victim.position());
         // Jinx: misfortune makes the bearer's blows go astray.
         if (src.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.MISFORTUNE)
                 && attacker.getRandom().nextFloat() < EyeService.JINX_MISS) {

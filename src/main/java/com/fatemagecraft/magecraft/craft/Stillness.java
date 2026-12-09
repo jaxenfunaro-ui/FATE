@@ -26,18 +26,21 @@ public final class Stillness extends SignatureCraft {
 
     public static double radius(float mystery) { return 4 + mystery; }
 
+    /** Holds {@code e} in place for {@code ticks}: Slowness V and Mining Fatigue, motion cancelled. */
+    public static void hold(LivingEntity e, int ticks) {
+        e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 4, false, false, true));
+        e.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 2, false, false, true));
+        e.setDeltaMovement(Vec3.ZERO);
+        e.needsSync = true;
+        e.syncVelocity = true;   // needsSync reaches only other clients; a player moves itself
+    }
+
     @Override
     public void perform(ServerPlayer caster, ServerLevel level, MagusData data, float mystery) {
         double r = radius(mystery);
         int ticks = (int) ((2 + mystery) * 20);
         Vec3 c = caster.position();
-        for (LivingEntity e : around(caster, c, r)) {
-            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 4, false, false, true));
-            e.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 2, false, false, true));
-            e.setDeltaMovement(Vec3.ZERO);
-            e.needsSync = true;
-            e.syncVelocity = true;   // needsSync reaches only other clients; a player moves itself
-        }
+        for (LivingEntity e : around(caster, c, r)) hold(e, ticks);
         for (Projectile p : level.getEntitiesOfClass(Projectile.class, new AABB(c, c).inflate(r))) {
             if (p.getOwner() == caster) continue;
             p.setDeltaMovement(Vec3.ZERO);

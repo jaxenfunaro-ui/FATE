@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "mode=off": {
+      "model": "fatemagecraft:block/bone_chalk_circle_off"
+    },
+    "mode=alarm": {
+      "model": "fatemagecraft:block/bone_chalk_circle_alarm"
+    },
+    "mode=repel": {
+      "model": "fatemagecraft:block/bone_chalk_circle_repel"
+    },
+    "mode=conceal": {
+      "model": "fatemagecraft:block/bone_chalk_circle_conceal"
+    },
+    "mode=time_accel": {
+      "model": "fatemagecraft:block/bone_chalk_circle_time_accel"
+    },
+    "mode=time_stagnate": {
+      "model": "fatemagecraft:block/bone_chalk_circle_time_stagnate"
+    },
+    "mode=isolate": {
+      "model": "fatemagecraft:block/bone_chalk_circle_off"
+    },
+    "mode=displace": {
+      "model": "fatemagecraft:block/bone_chalk_circle_off"
+    }
+  }
+}

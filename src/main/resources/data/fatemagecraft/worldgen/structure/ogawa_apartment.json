@@ -1,0 +1,11 @@
+{
+  "type": "fatemagecraft:canon_workshop",
+  "place": "ogawa_apartment",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:meadow"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

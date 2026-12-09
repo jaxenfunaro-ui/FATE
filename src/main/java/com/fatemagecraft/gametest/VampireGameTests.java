@@ -274,14 +274,17 @@ public final class VampireGameTests {
         var box = net.minecraft.world.phys.AABB.of(piece.getBoundingBox());
         h.assertTrue(level.getEntitiesOfClass(Priest.class, box).size() == 1, "a priest keeps the altar");
         h.assertTrue(level.getEntitiesOfClass(Executor.class, box).size() == 1, "an Executor is stationed inside");
-        int quartz = 0, iron = 0, pews = 0;
+        int quartz = 0, iron = 0, pews = 0, water = 0, pots = 0;
         for (BlockPos pos : BlockPos.betweenClosed(piece.getBoundingBox().minX(), piece.getBoundingBox().minY(), piece.getBoundingBox().minZ(),
                 piece.getBoundingBox().maxX(), piece.getBoundingBox().maxY(), piece.getBoundingBox().maxZ())) {
             var b = level.getBlockState(pos);
             if (b.is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ)) quartz++;
             if (b.is(net.minecraft.world.level.block.Blocks.IRON_BLOCK)) iron++;
             if (b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS)) pews++;
+            if (b.is(net.minecraft.world.level.block.Blocks.WATER)) water++;
+            if (b.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock) pots++;
         }
+        h.assertTrue(water == 8 && pots == 7, "the courtyard's fountain and potted plants: " + water + "/" + pots);
         h.assertTrue(quartz == 3 && iron == 6 && pews > 10, "altar, cross and pews stand: " + quartz + "/" + iron + "/" + pews);
         var vestry = BlockPos.betweenClosedStream(piece.getBoundingBox())
                 .map(level::getBlockEntity).filter(e -> e instanceof net.minecraft.world.level.block.entity.ChestBlockEntity).findFirst();
@@ -543,12 +546,25 @@ public final class VampireGameTests {
         var lords = level.getEntitiesOfClass(DeadApostle.class, box);
         h.assertTrue(lords.size() == 1 && lords.get(0).getMaxHealth() == DeadApostle.LORD_HEALTH && lords.get(0).getUUID().equals(piece.lordId()),
                 "the lord waits by its coffin");
+        h.assertTrue(lords.get(0).getHomeRadius() == com.fatemagecraft.vampire.LairPiece.HOME, "and keeps to its crypt");
         var minions = level.getEntitiesOfClass(TheDead.class, box, d -> piece.lordId().equals(d.sire()));
         h.assertTrue(minions.size() == 6 && minions.stream().filter(d -> d instanceof Ghoul).count() == 2, "four Dead in the hall and two Ghouls below, all its own: " + minions.size());
         lords.get(0).kill(level);
         h.assertTrue(minions.stream().allMatch(d -> d.isDeadOrDying()), "and all of them fall with it");
         h.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box, i -> i.getItem().is(ModItems.BLACK_BLOOD.get())).isEmpty(),
                 "leaving its black blood");
+
+        // the hamlet it farms: a cottage with its villager at home
+        BlockPos c = h.absolutePos(new BlockPos(-10, 0, 2));
+        var cottage = new com.fatemagecraft.vampire.LairCottagePiece(level.getRandom(), c.getX(), c.getZ());
+        var cb = cottage.getBoundingBox();
+        cottage.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(cb.minX(), level.getMinY(), cb.minZ(), cb.maxX(), level.getMaxY(), cb.maxZ()),
+                net.minecraft.world.level.ChunkPos.containing(c), c);
+        var home = net.minecraft.world.phys.AABB.of(cottage.getBoundingBox()).inflate(0, 2, 0);
+        h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, home).size() == 1, "a villager lives in the cottage");
+        h.assertTrue(net.minecraft.core.BlockPos.betweenClosedStream(cottage.getBoundingBox()).anyMatch(p -> level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock),
+                "and sleeps in its bed");
         h.succeed();
     }
 }

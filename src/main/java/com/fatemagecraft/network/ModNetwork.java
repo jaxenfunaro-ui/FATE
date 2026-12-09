@@ -41,6 +41,14 @@ public final class ModNetwork {
         registrar.playToServer(com.fatemagecraft.projection.ArmoryPayload.TYPE, com.fatemagecraft.projection.ArmoryPayload.STREAM_CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer sp && canAct(sp)) com.fatemagecraft.projection.ArmoryPayload.handle(sp, payload);
         });
+        registrar.playToServer(com.fatemagecraft.grail.CommandSpellPayload.TYPE, com.fatemagecraft.grail.CommandSpellPayload.STREAM_CODEC, (payload, ctx) -> {
+            var orders = com.fatemagecraft.grail.CommandSpells.Order.values();
+            if (!(ctx.player() instanceof ServerPlayer sp) || !canAct(sp)) return;
+            if (payload.order() == com.fatemagecraft.grail.CommandSpellPayload.TOGGLE_FORM) com.fatemagecraft.grail.Servants.toggleForm(sp);
+            else if (payload.order() == com.fatemagecraft.grail.CommandSpellPayload.RELEASE_NP) com.fatemagecraft.grail.Servants.releaseNoblePhantasm(sp);
+            else if (payload.order() == com.fatemagecraft.grail.CommandSpellPayload.RELEASE_SECOND) com.fatemagecraft.grail.Servants.releaseSecond(sp);
+            else if (payload.order() >= 0 && payload.order() < orders.length) com.fatemagecraft.grail.CommandSpells.spend(sp, orders[payload.order()]);
+        });
         registrar.playToServer(EyePayload.TYPE, EyePayload.STREAM_CODEC, (payload, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer sp) || !canAct(sp)) return;
             if (payload.action() == EyePayload.TOGGLE) com.fatemagecraft.eye.EyeService.toggle(sp);

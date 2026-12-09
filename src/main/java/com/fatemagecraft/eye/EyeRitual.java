@@ -73,8 +73,13 @@ public final class EyeRitual {
 
     public static @Nullable BlockPos circleUnder(Player p) {
         BlockPos at = p.blockPosition();
-        if (p.level().getBlockState(at).is(ModBlocks.RITUAL_CIRCLE.get())) return at;
-        return p.level().getBlockState(at.below()).is(ModBlocks.RITUAL_CIRCLE.get()) ? at.below() : null;
+        if (isCircle(p.level().getBlockState(at))) return at;
+        return isCircle(p.level().getBlockState(at.below())) ? at.below() : null;
+    }
+
+    /** Any drawn ritual circle: the Ritual Circle or Sisigou's bone-chalk one. */
+    public static boolean isCircle(net.minecraft.world.level.block.state.BlockState s) {
+        return s.is(ModBlocks.RITUAL_CIRCLE.get()) || s.is(ModBlocks.BONE_CHALK_CIRCLE.get());
     }
 
     private static int neededTier(ItemStack held) {

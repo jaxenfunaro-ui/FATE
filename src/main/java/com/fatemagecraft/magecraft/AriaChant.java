@@ -113,6 +113,12 @@ public final class AriaChant {
             cancel(player, data, "message.fatemagecraft.chant_cancelled");
             return;
         }
+        var kept = com.fatemagecraft.magecraft.craft.AtlasCrafts.release(player);   // Memory Partition: a formula held in a room
+        if (kept != null) {
+            Magecraft k = ModMagecraft.get(kept.craft());
+            if (k != null) castNow(player, data, k, kept.tier());
+            return;
+        }
         Magecraft craft = selected(data);
         if (craft == null) {
             overlay(player, Component.translatable("message.fatemagecraft.no_chantable_crafts").withStyle(ChatFormatting.GRAY));
@@ -133,9 +139,14 @@ public final class AriaChant {
             return false;
         }
         if (!craft.chantable() || !data.canCast(craft.id()) || tier == AriaTier.NONE) return false;
+        if (tier.ordinal() > craft.maxAria().ordinal()) tier = craft.maxAria();
         if (craft.origin() != null && data.origin() != craft.origin()) {
             overlay(player, Component.translatable("message.fatemagecraft.origin_foreign",
                     Component.translatable(craft.origin().translationKey())).withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        if (craft == com.fatemagecraft.registry.ModMagecraft.GANDR.get() && com.fatemagecraft.matou.Matou.barsCurses(player)) {
+            overlay(player, Component.translatable("message.fatemagecraft.worms_bar_curses").withStyle(ChatFormatting.GRAY));
             return false;
         }
         if (player.hasEffect(com.fatemagecraft.registry.ModEffects.TABOO)) {
@@ -143,7 +154,7 @@ public final class AriaChant {
             return false;
         }
 
-        data.startChant(craft.id(), tier, requiredSegments(data, craft, tier));
+        data.startChant(craft.id(), tier, com.fatemagecraft.mysticcode.JewelStaffItem.verses(player, requiredSegments(data, craft, tier)));
         MagicFx.circle(player, data.ariaRequired() * SEGMENT_TICKS + 8, CHANT_COLOR, data.ariaRequired());
         player.level().playSound(null, player, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6f, 1.4f);
         MagusSync.sendNow(player);
@@ -162,12 +173,14 @@ public final class AriaChant {
     public static void onHurt(ServerPlayer player, float amount) {
         MagusData data = ModAttachments.get(player);
         if (!data.isChanting() || amount <= 0) return;
+        if (com.fatemagecraft.magecraft.craft.AtlasCrafts.partitioned(player)) return;   // another room holds the formula
         data.setCircuitHeat(data.circuitHeat() + BREAK_HEAT);
         player.level().playSound(null, player, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.8f, 0.6f);
         data.clearAria();
         MagicFx.circleStop(player);
         MagicFx.shards(player.level(), player.position().add(0, 0.2, 0), 14, 0.18, CHANT_COLOR);
         overlay(player, Component.translatable("message.fatemagecraft.chant_broken").withStyle(ChatFormatting.RED));
+        com.fatemagecraft.magic.Paths.chantBroken(player);   // the failed formula may set as an Ether Clump
         MagusSync.sendNow(player);
     }
 
@@ -203,7 +216,11 @@ public final class AriaChant {
         AriaTier tier = data.ariaTier();
         data.clearAria();
         if (craft == null) return;
+        if (castNow(player, data, craft, tier)) com.fatemagecraft.magecraft.craft.AtlasCrafts.keep(player, craft.id(), tier);
+    }
 
+    /** Pays for and performs a craft whose formula is complete; false if the prana could not be drawn. */
+    public static boolean castNow(ServerPlayer player, MagusData data, Magecraft craft, AriaTier tier) {
         var preview = new CastContext.Preview(player, data, tier);
         float cost = craft.castCost(preview) * tier.costMultiplier() * com.fatemagecraft.association.Department.costFactor(player, craft);
         var result = PranaService.channel(player, data, cost, craft.element());
@@ -213,12 +230,17 @@ public final class AriaChant {
                     ? "message.fatemagecraft.table_needs_circuits" : "message.fatemagecraft.chant_fizzled")
                     .withStyle(ChatFormatting.RED));
             MagusSync.sendNow(player);
-            return;
+            return false;
         }
-        craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier), result.paid()));
+        craft.cast(new CastContext(player, player.level(), data, tier, CastContext.mystery(data, tier) * com.fatemagecraft.mysticcode.TuningSetItem.boost(player)
+                * com.fatemagecraft.association.Archaeology.mysteryFactor(player)
+                * com.fatemagecraft.witchcraft.Sacrifice.mysteryFactor(player)
+                * com.fatemagecraft.field.WorkshopService.mysteryFactor(player), result.paid()));
         com.fatemagecraft.lineage.LineageService.onCast(player, data, craft.id());
-        com.fatemagecraft.association.Patents.onUse(player, craft.id());
+        com.fatemagecraft.association.Luxcarta.onChant(player, craft.id());   // royalties where a sphere sees it
+        com.fatemagecraft.association.ModernTheory.witness(player, craft.id());   // seen cast, to be deciphered
         MagusSync.sendNow(player);
+        return true;
     }
 
     /** A magic circle at the caster's feet, filling in as the verses are sung. */

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "fatemagecraft:cinnabar",
+  "result": {
+    "id": "fatemagecraft:mercury"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

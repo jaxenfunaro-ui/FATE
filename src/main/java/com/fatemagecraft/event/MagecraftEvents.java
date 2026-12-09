@@ -30,12 +30,32 @@ public final class MagecraftEvents {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (com.fatemagecraft.magecraft.craft.AtlasCrafts.sidestep(event.getEntity(), event.getSource())) {   // Thought Acceleration
+            event.setCanceled(true);
+            return;
+        }
+        if (com.fatemagecraft.magecraft.craft.Runes.blocks(event.getEntity(), event.getSource(), event.getAmount())
+                || com.fatemagecraft.magecraft.craft.Runes.HeelWard.stops(event.getEntity(), event.getSource())
+                || com.fatemagecraft.magecraft.craft.Runes.outsideTheDuel(event.getEntity(), event.getSource())   // rune barriers, the heel ward, Ath nGabla
+                || com.fatemagecraft.astromancy.Astromancy.misses(event.getEntity(), event.getSource())   // Turn of Fate
+                || com.fatemagecraft.association.Archaeology.etherStops(event.getEntity(), event.getSource())) {   // an Ether jewel
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getSource().getEntity() instanceof LivingEntity striker)
+            com.fatemagecraft.magecraft.craft.Runes.LookAway.struck(striker);   // striking breaks the look-away rune
         float amount = event.getAmount();
         // Melee with a reinforced weapon: the attacker is also the direct source.
         if (event.getSource().getEntity() instanceof LivingEntity attacker && com.fatemagecraft.util.Damage.isMelee(event.getSource())) {
             amount *= Reinforcement.outgoingMultiplier(attacker);
+            amount += com.fatemagecraft.magecraft.craft.Runes.Eihwaz.hardened(attacker);   // Eihwaz: hardened fists
         }
         amount *= Reinforcement.incomingMultiplier(event.getEntity());
+        amount *= com.fatemagecraft.magecraft.craft.Runes.RuneArmour.magicFactor(event.getEntity(), event.getSource());   // runic protections
+        amount *= com.fatemagecraft.association.ModernTheory.dismantleFactor(event.getEntity(), event.getSource());   // deciphered, undone
+        amount *= com.fatemagecraft.witchcraft.WitchCrafts.painFactor(event.getEntity());   // amplified pain
+        if (event.getSource().getEntity() instanceof LivingEntity overloaded)
+            amount *= com.fatemagecraft.association.Archaeology.blowFactor(overloaded);   // Phantasm Overload
         if (amount != event.getAmount()) event.setAmount(amount);
     }
 

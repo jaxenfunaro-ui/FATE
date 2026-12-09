@@ -95,11 +95,14 @@ public class AlbionBubble extends Entity {
 
     public static AlbionBubble open(ServerLevel level, BlockPos c, Vec3 mouth, int duration) {
         var rng = level.getRandom();
-        BlockState bone = Blocks.BONE_BLOCK.defaultBlockState(), calcite = Blocks.CALCITE.defaultBlockState();
+        BlockState bone = com.fatemagecraft.registry.ModBlocks.DRAGON_BONE.get().defaultBlockState(), calcite = Blocks.CALCITE.defaultBlockState();
         for (BlockPos p : span(c)) {
             if (inside(c, p, 0)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             else if (inside(c, p, 1.2)) level.setBlock(p, rng.nextFloat() < 0.65f ? bone : calcite, 2);
         }
+        // ribs of the dragon's bone arching across the cavern, as in the Tomb proper
+        for (BlockPos p : span(c))
+            if (inside(c, p, 0) && !inside(c, p, -1.2) && Math.abs(p.getX() - c.getX()) % 4 == 0) level.setBlock(p, bone, 2);
         // a passage from where the magus stands into the cavern
         Vec3 from = mouth, to = Vec3.atCenterOf(c);
         for (double t = 0; t <= 1; t += 0.05) {
@@ -116,6 +119,7 @@ public class AlbionBubble extends Entity {
         while (inside(c, floor.below(), 0)) floor = floor.below();
         level.setBlock(floor, Blocks.BARREL.defaultBlockState(), 2);
         if (level.getBlockEntity(floor) instanceof BarrelBlockEntity barrel) barrel.setLootTable(LOOT, rng.nextLong());
+        com.fatemagecraft.emiya.Heartless.maybeIn(level, floor);   // Heartless, digging out what he smuggles
 
         AlbionBubble b = new AlbionBubble(ModEntities.ALBION_BUBBLE.get(), level);
         b.center = c;
@@ -149,6 +153,8 @@ public class AlbionBubble extends Entity {
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box))
             if (inside(center, p.blockPosition(), 1)) p.teleportTo(mouth.x, mouth.y, mouth.z);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) item.discard();
+        // Heartless withdraws through the closing bubble, as through the rift to Albion
+        for (var h : level.getEntitiesOfClass(com.fatemagecraft.emiya.Heartless.class, box)) h.discard();
         BlockState rock = center.getY() < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState();
         for (BlockPos p : span(center))
             if (inside(center, p, 1.2)) {

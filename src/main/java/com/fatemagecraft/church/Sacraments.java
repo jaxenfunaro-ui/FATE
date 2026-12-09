@@ -54,6 +54,9 @@ public final class Sacraments {
                 e.hurtServer(level, level.damageSources().indirectMagic(caster, caster), damage * mystery);
                 MagicFx.glyphs(level, e.position().add(0, e.getBbHeight() * 0.5, 0), 10, 0.3, HOLY);
             }
+            // Phase 12: it burns the Crest Worms out of every carrier in reach, the singer too
+            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, caster.getBoundingBox().inflate(RADIUS),
+                    p -> p.distanceToSqr(caster) <= RADIUS * RADIUS)) com.fatemagecraft.matou.Matou.burnOut(p);
             level.playSound(null, caster, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8f, 1.4f);
             MagicFx.shockwave(level, caster.position().add(0, 0.1, 0), (float) RADIUS, HOLY);
         }

@@ -110,6 +110,15 @@ public final class ModGameTests {
         TESTS.register("field_upkeep", () -> arena(ModGameTests::fieldUpkeep));
         TESTS.register("field_anchors", () -> arena(ModGameTests::fieldAnchors));
         TESTS.register("workshop_bonus", () -> arena(ModGameTests::workshopBonus));
+        TESTS.register("workshop_intruder", () -> arena(ModGameTests::workshopIntruder));
+        TESTS.register("workshop_age", () -> arena(ModGameTests::workshopAge));
+        TESTS.register("workshop_cut_off", () -> arena(ModGameTests::workshopCutOff));
+        TESTS.register("workshop_inheritance", () -> arena(ModGameTests::workshopInheritance));
+        TESTS.register("workshop_earth_heavens", () -> arena(ModGameTests::workshopEarthHeavens));
+        TESTS.register("workshop_theft", () -> arena(ModGameTests::workshopTheft));
+        TESTS.register("workshop_fortified", () -> arena(ModGameTests::workshopFortified));
+        TESTS.register("workshop_wilderness", () -> arena(ModGameTests::workshopWilderness));
+        TESTS.register("workshop_guards", () -> arena(ModGameTests::workshopGuards));
         // Phase 6: Origins awakened and elemental crafts.
         TESTS.register("origin_bullet", () -> arena(ModGameTests::originBullet));
         TESTS.register("origin_craft_gate", () -> arena(ModGameTests::originCraftGate));
@@ -138,6 +147,8 @@ public final class ModGameTests {
         TESTS.register("eye_lehrman_and_rejection", () -> arena(ModGameTests::eyeLehrmanAndRejection));
         TESTS.register("eye_merchant", () -> arena(ModGameTests::eyeMerchant));
         TESTS.register("eye_inborn", () -> arena(ModGameTests::eyeInborn));
+        TESTS.register("rail_zeppelin_structure", () -> arena(ModGameTests::railZeppelin));
+        TESTS.register("mystic_eye_projector", () -> arena(ModGameTests::mysticEyeProjector));
         TESTS.register("spawn_eggs", () -> arena(ModGameTests::spawnEggs));
     }
 
@@ -855,6 +866,267 @@ public final class ModGameTests {
         }).thenSucceed();
     }
 
+    /** Workshop: an uninvited magus inside casts dearer and weaker; owner and invited guest do not. */
+    private static void workshopIntruder(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h), guest = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            WorkshopService.refresh(guest);
+            h.assertTrue(Math.abs(PranaService.costMultiplier(intruder) - WorkshopService.INTRUDER_COST) < 1e-4, "the intruder pays more");
+            h.assertTrue(WorkshopService.mysteryFactor(intruder) < 1f, "and casts weaker");
+            h.assertTrue(PranaService.costMultiplier(owner) < 1f && WorkshopService.mysteryFactor(owner) == 1f, "the owner is at their strongest");
+
+            h.assertTrue(WorkshopService.invite(owner, guest, true), "the owner invites a guest");
+            h.assertTrue(PranaService.costMultiplier(guest) == 1f && WorkshopService.mysteryFactor(guest) == 1f, "the guest is not weakened");
+            h.assertTrue(ws.saveWithoutMetadata(h.getLevel().registryAccess()).contains("invited"), "the invitation is saved");
+
+            WorkshopService.invite(owner, guest, false);
+            h.assertTrue(WorkshopService.mysteryFactor(guest) < 1f, "uninvited, the land turns on them too");
+        }).thenSucceed();
+    }
+
+    /** Workshop age: an old Workshop gives its owner more and weighs harder on intruders; abandoning loses it. */
+    private static void workshopAge(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            h.assertTrue(ws.tier() == 0 && !ws.isHistorical(), "a new Workshop");
+            float cost = PranaService.costMultiplier(owner), od = WorkshopService.odRegenMultiplier(owner), dens = WorkshopService.densityBonus(owner);
+            float iCost = PranaService.costMultiplier(intruder), iMys = WorkshopService.mysteryFactor(intruder);
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[3] * WorkshopBlockEntity.DAY);
+            h.assertTrue(ws.isHistorical(), "thirty days on, a historical Workshop");
+            h.assertTrue(PranaService.costMultiplier(owner) < cost && WorkshopService.odRegenMultiplier(owner) > od
+                    && WorkshopService.densityBonus(owner) > dens, "its owner draws on more");
+            h.assertTrue(PranaService.costMultiplier(intruder) > iCost && WorkshopService.mysteryFactor(intruder) < iMys, "it weighs harder on intruders");
+            h.assertTrue(ws.saveWithoutMetadata(h.getLevel().registryAccess()).contains("claimed_at"), "its age is saved");
+            ws.abandon();
+            h.assertTrue(ws.age() == 0, "abandoned, the age is lost");
+        }).thenSucceed();
+    }
+
+    /** Magical messages cannot cross a historical Workshop's walls; a young one's, or its owner's and guests', get through. */
+    private static void workshopCutOff(GameTestHelper h) {
+        ServerPlayer owner = magus(h), stranger = magus(h), outside = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        BlockPos in = ws.getBlockPos().above(), out = in.east(WorkshopBlockEntity.RADIUS + 4);
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            stranger.snapTo(in.getX() + 0.5, in.getY(), in.getZ() + 0.5, 0, 0);
+            outside.snapTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 0, 0);
+            new com.fatemagecraft.witchcraft.GoblinNest.Ward().perform(stranger, h.getLevel(), ModAttachments.get(stranger), 1f);
+            h.assertTrue(!WorkshopService.cutOff(h.getLevel(), in, out, stranger.getUUID()), "a young Workshop cuts nothing off");
+            h.assertTrue(com.fatemagecraft.witchcraft.GoblinNest.send(stranger, outside, "hello"), "the goblin gets out of a young Workshop");
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[3] * WorkshopBlockEntity.DAY);
+            h.assertTrue(WorkshopService.cutOff(h.getLevel(), in, out, stranger.getUUID())
+                    && WorkshopService.cutOff(h.getLevel(), out, in, stranger.getUUID()), "a historical Workshop cuts it off, both ways");
+            h.assertTrue(!WorkshopService.cutOff(h.getLevel(), in, in.east(3), stranger.getUUID()), "within the walls it gets through");
+            h.assertTrue(!com.fatemagecraft.witchcraft.GoblinNest.send(stranger, outside, "hello"), "the goblin is stopped at the walls");
+            h.assertTrue(!WorkshopService.cutOff(h.getLevel(), in, out, owner.getUUID()), "its owner's own get through");
+            WorkshopService.invite(owner, stranger, true);
+            h.assertTrue(com.fatemagecraft.witchcraft.GoblinNest.send(stranger, outside, "hello"), "and an invited guest's");
+        }).thenSucceed();
+    }
+
+    /** A buried Workshop draws on the Earth, a high open-sky one on the Heavens, a surface one on neither. */
+    private static void workshopEarthHeavens(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        BlockPos high = new BlockPos(ws.getBlockPos().getX(), WorkshopBlockEntity.HEAVENS_Y + 20, ws.getBlockPos().getZ());
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            h.assertTrue(ws.kind() == WorkshopBlockEntity.Kind.NEITHER, "a surface Workshop is neither: " + ws.kind());
+            float od = WorkshopService.odRegenMultiplier(owner);
+            float iCost = PranaService.costMultiplier(intruder), iMys = WorkshopService.mysteryFactor(intruder);
+            h.assertTrue(WorkshopService.astromancyFactor(owner) == 1f, "no star bonus on the surface");
+            // bury it: a pillar of stone over the core puts it well under the surface
+            for (int y = 1; y <= WorkshopBlockEntity.EARTH_DEPTH + 2; y++) h.setBlock(rel.above(y), net.minecraft.world.level.block.Blocks.STONE);
+            ws.classify();
+            h.assertTrue(ws.kind() == WorkshopBlockEntity.Kind.EARTH, "a buried Workshop draws on the Earth: " + ws.kind());
+            h.assertTrue(WorkshopService.odRegenMultiplier(owner) > od, "Od regenerates faster");
+            h.assertTrue(PranaService.costMultiplier(intruder) > iCost && WorkshopService.mysteryFactor(intruder) < iMys, "the land weighs harder on intruders");
+            for (int y = 1; y <= WorkshopBlockEntity.EARTH_DEPTH + 2; y++) h.setBlock(rel.above(y), net.minecraft.world.level.block.Blocks.AIR);
+            h.getLevel().setBlockAndUpdate(high, ModBlocks.WORKSHOP_CORE.get().defaultBlockState());
+        }).thenExecuteAfter(2, () -> {
+            var top = (WorkshopBlockEntity) h.getLevel().getBlockEntity(high);
+            WorkshopService.claim(owner, top);
+            owner.snapTo(high.getX() + 0.5, high.getY() + 1, high.getZ() + 0.5, 0, 0);
+            WorkshopService.refresh(owner);
+            h.assertTrue(top.kind() == WorkshopBlockEntity.Kind.HEAVENS, "a high open-sky Workshop draws on the Heavens: " + top.kind());
+            h.assertTrue(WorkshopService.densityBonus(owner) >= WorkshopService.DENSITY_BONUS + WorkshopService.HEAVENS_DENSITY, "more ambient Mana");
+            h.assertTrue(WorkshopService.astromancyFactor(owner) > 1f, "the stars answer more strongly");
+            h.getLevel().removeBlock(high, false);
+        }).thenSucceed();
+    }
+
+    /** Theft: with the owner away and their Bounded Field broken, a seizure rite takes the Workshop, age kept, guests out. */
+    private static void workshopTheft(GameTestHelper h) {
+        ServerPlayer owner = magus(h), thief = magus(h), guest = magus(h);
+        field(h, owner, BoundedFieldMode.ALARM);   // at (2,1,2), inside the Workshop
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        MagusData td = ModAttachments.get(thief);
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.invite(owner, guest, true);
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[2] * WorkshopBlockEntity.DAY);
+            td.setCircuitsActive(true);
+            BlockPos core = ws.getBlockPos(), far = core.east(WorkshopBlockEntity.RADIUS + 8);
+            thief.snapTo(core.getX() + 1.5, core.getY(), core.getZ() + 0.5, 0, 0);
+            owner.snapTo(core.getX() + 0.5, core.getY(), core.getZ() + 2.5, 0, 0);
+            h.assertTrue(!WorkshopService.beginSeizure(thief, ws), "not from under its owner");
+            owner.snapTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0, 0);
+            h.assertTrue(!WorkshopService.beginSeizure(thief, ws), "not while the owner's Bounded Field stands");
+            h.destroyBlock(new BlockPos(2, 1, 2));
+        }).thenExecuteAfter(1, () -> {
+            h.assertTrue(WorkshopService.beginSeizure(thief, ws), "the field broken, the rite begins");
+            for (int i = 0; i < WorkshopService.SEIZE_SECONDS; i++) {
+                h.assertTrue(owner.getUUID().equals(ws.owner()), "not before the rite ends");
+                td.setOd(td.odMax());
+                WorkshopService.tickSeizure(thief);
+            }
+            h.assertTrue(thief.getUUID().equals(ws.owner()), "the thief owns the Workshop");
+            h.assertTrue(ws.tier() == 2, "its age kept, tier " + ws.tier());
+            h.assertTrue(!ws.invited(guest.getUUID()), "its guests turned out");
+            h.assertTrue(td.workshop().map(g -> g.pos().equals(ws.getBlockPos())).orElse(false), "the thief remembers it");
+            h.assertTrue(ModAttachments.get(owner).workshop().isEmpty(), "the former owner's claim is gone");
+        }).thenSucceed();
+    }
+
+    /** Fortified: each of the owner's powered Bounded Fields inside weighs on an intruder, up to the cap. */
+    private static void workshopFortified(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        // fields register with the world a tick after they are set down
+        java.util.function.IntConsumer fields = n -> {
+            for (int i = 0; i < n; i++) {
+                BlockPos f = new BlockPos(3 + i % 6, 1, 1 + i / 6);
+                h.setBlock(f, ModBlocks.BOUNDED_FIELD_STONE.get().defaultBlockState().setValue(BoundedFieldBlock.MODE, BoundedFieldMode.ALARM));
+                var be = (BoundedFieldBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(f));
+                be.claim(owner);
+                be.setPrana(100);
+            }
+        };
+        float[] base = new float[2];
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.refresh(intruder);
+            base[0] = PranaService.costMultiplier(intruder);
+            base[1] = WorkshopService.mysteryFactor(intruder);
+            h.assertTrue(WorkshopService.layers(ws) == 0, "no fields, no layers");
+            fields.accept(2);
+        }).thenExecuteAfter(2, () -> {
+            h.assertTrue(WorkshopService.layers(ws) == 2, "two fields, two layers: " + WorkshopService.layers(ws));
+            h.assertTrue(PranaService.costMultiplier(intruder) > base[0] && WorkshopService.mysteryFactor(intruder) < base[1], "each layer weighs on the intruder");
+            fields.accept(WorkshopService.MAX_LAYERS + 2);
+        }).thenExecuteAfter(2, () -> {
+            h.assertTrue(WorkshopService.layers(ws) == WorkshopService.MAX_LAYERS, "capped at " + WorkshopService.MAX_LAYERS + ": " + WorkshopService.layers(ws));
+            float expected = WorkshopService.INTRUDER_COST + WorkshopService.LAYER_COST * WorkshopService.MAX_LAYERS;
+            h.assertTrue(Math.abs(PranaService.costMultiplier(intruder) - expected) < 1e-4, "capped cost " + PranaService.costMultiplier(intruder));
+            h.assertTrue(WorkshopService.mysteryFactor(intruder) > 0f, "Mystery stays above nothing");
+            h.assertTrue(PranaService.costMultiplier(owner) < 1f, "the owner is not weighed on");
+        }).thenSucceed();
+    }
+
+    /** Wilderness: only on wild ground; then the core reaches far further, its bonuses thinner. */
+    private static void workshopWilderness(GameTestHelper h) {
+        ServerPlayer owner = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        var level = h.getLevel();
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            BlockPos core = ws.getBlockPos(), far = core.east(WorkshopBlockEntity.WILD_RADIUS - 2);
+            h.assertTrue(!ws.contains(far), "an ordinary core does not reach " + (WorkshopBlockEntity.WILD_RADIUS - 2) + " out");
+            // natural ground on every sample point
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) {
+                int x = core.getX() + dx * WorkshopBlockEntity.WILD_SAMPLE, z = core.getZ() + dz * WorkshopBlockEntity.WILD_SAMPLE;
+                level.setBlockAndUpdate(new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            }
+            h.assertTrue(ws.wildGround(), "untouched ground is wild");
+            float density = WorkshopService.densityBonus(owner);
+            WorkshopService.toggleWilderness(owner, ws);
+            h.assertTrue(ws.wilderness() && ws.contains(far), "a wilderness core reaches far");
+            h.assertTrue(WorkshopService.densityBonus(owner) < density && WorkshopService.densityBonus(owner) > 0f, "its bonuses are thinner");
+            h.assertTrue(ws.saveWithoutMetadata(level.registryAccess()).getBooleanOr("wilderness", false), "and saved");
+            WorkshopService.toggleWilderness(owner, ws);
+            h.assertTrue(!ws.wilderness() && !ws.contains(far), "drawn back");
+            int x = core.getX() + WorkshopBlockEntity.WILD_SAMPLE, z = core.getZ();
+            level.setBlockAndUpdate(new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z),
+                    net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState());
+            h.assertTrue(!ws.wildGround(), "built-on ground is not wild");
+            WorkshopService.toggleWilderness(owner, ws);
+            h.assertTrue(!ws.wilderness(), "so it stays a close Workshop");
+        }).thenSucceed();
+    }
+
+    /** A guard familiar told to stay in its master's Workshop goes for an intruder, not an invited guest. */
+    private static void workshopGuards(GameTestHelper h) {
+        ServerPlayer owner = magus(h), intruder = magus(h), guest = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(owner, ws);
+            WorkshopService.invite(owner, guest, true);
+            WorkshopService.refresh(intruder);
+            Vec3 at = h.absoluteVec(new Vec3(2.5, 1, 2.5));
+            var guard = com.fatemagecraft.familiar.FamiliarEntity.spawn(h.getLevel(),
+                    com.fatemagecraft.familiar.FamiliarTypes.of(com.fatemagecraft.familiar.FamiliarKind.COMBAT_PUPPET), owner, at);
+            guard.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.STAY, at);
+            h.assertTrue(guard.pickPrey(h.getLevel(), owner) == intruder, "the guard goes for the intruder");
+            // the mock players are creative, whom vanilla mobs never target: check the gate the raised dead use
+            var dead = com.fatemagecraft.necromancy.RaisedDead.rise(h.getLevel(), at, owner, false, 20, 3, null);
+            h.assertTrue(com.fatemagecraft.necromancy.RaisedDead.mayTarget(dead, intruder), "and so may the owner's raised dead");
+            h.assertTrue(!com.fatemagecraft.necromancy.RaisedDead.mayTarget(dead, guest), "but not the guest");
+            dead.discard();
+            WorkshopService.invite(owner, intruder, true);
+            h.assertTrue(guard.pickPrey(h.getLevel(), owner) == null, "not for an invited guest");
+            guard.setOrder(com.fatemagecraft.familiar.FamiliarEntity.Order.FOLLOW, at);
+            WorkshopService.invite(owner, intruder, false);
+            h.assertTrue(guard.pickPrey(h.getLevel(), owner) == null, "only guards told to stay keep the Workshop");
+            guard.discard();
+        }).thenSucceed();
+    }
+
+    /** A Workshop goes with its family's Magic Crest: the heir who grafts it owns it, age and guests kept. */
+    private static void workshopInheritance(GameTestHelper h) {
+        ServerPlayer elder = magus(h), heir = magus(h), guest = magus(h);
+        BlockPos rel = new BlockPos(1, 1, 3);
+        h.setBlock(rel, ModBlocks.WORKSHOP_CORE.get());
+        var ws = (WorkshopBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(rel));
+        h.startSequence().thenExecuteAfter(2, () -> {
+            WorkshopService.claim(elder, ws);
+            WorkshopService.invite(elder, guest, true);
+            ws.setAge(WorkshopBlockEntity.TIER_DAYS[2] * WorkshopBlockEntity.DAY);
+            ItemStack crest = com.fatemagecraft.item.MagicCrestItem.of(new MagicCrest(2, "Archibald", List.of()), elder);
+            h.assertTrue(crest.get(ModDataComponents.CREST_WORKSHOP.get()) != null, "the crest carries the Workshop");
+            heir.setItemInHand(InteractionHand.MAIN_HAND, crest);
+            ModItems.MAGIC_CREST.get().use(h.getLevel(), heir, InteractionHand.MAIN_HAND);
+            h.assertTrue(heir.getUUID().equals(ws.owner()), "the heir owns the Workshop");
+            h.assertTrue(ws.tier() == 2, "its age kept, tier " + ws.tier());
+            h.assertTrue(ws.invited(guest.getUUID()), "and its guests");
+            h.assertTrue(ModAttachments.get(heir).workshop().map(g -> g.pos().equals(ws.getBlockPos())).orElse(false), "the heir remembers it");
+        }).thenSucceed();
+    }
+
     // =====================================================================================
     // Phase 6: Origins awakened and elemental crafts
     // =====================================================================================
@@ -1463,6 +1735,55 @@ public final class ModGameTests {
         h.succeed();
     }
 
+    /** The Rail Zeppelin, built chunk by chunk: Rodin aboard, the freight chest, the Pandemonium Room's eyes. */
+    private static void railZeppelin(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(2, 0, 2));
+        var piece = new com.fatemagecraft.eye.zeppelin.RailZeppelinPiece(level.getRandom(), o.getX(), o.getZ());
+        var bb = piece.getBoundingBox();
+        for (int cx = bb.minX() >> 4; cx <= bb.maxX() >> 4; cx++)
+            for (int cz = bb.minZ() >> 4; cz <= bb.maxZ() >> 4; cz++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(cx, cz);
+                piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                        new net.minecraft.world.level.levelgen.structure.BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(),
+                                chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ()), chunk, o);
+            }
+        bb = piece.getBoundingBox();
+        var box = net.minecraft.world.phys.AABB.of(bb);
+        h.assertTrue(level.getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.EyeMerchant.class, box).size() == 1, "Rodin keeps the lobby car");
+        int frames = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.GlowItemFrame.class, box).size();
+        h.assertTrue(frames == 36, "the Pandemonium Room's cylinders are full of eyes: " + frames);
+        int guards = level.getEntitiesOfClass(com.fatemagecraft.eye.zeppelin.ZeppelinGuard.class, box).size();
+        h.assertTrue(guards == 4, "guards keep Rircapello, a guest car and the hold: " + guards);
+        int chests = 0, panes = 0, lanterns = 0, projectors = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            var b = level.getBlockState(pos);
+            if (b.is(com.fatemagecraft.registry.ModBlocks.MYSTIC_EYE_PROJECTOR.get())) projectors++;
+            if (b.is(net.minecraft.world.level.block.Blocks.GLASS_PANE)) panes++;
+            if (b.is(net.minecraft.world.level.block.Blocks.LANTERN)) lanterns++;
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+                    && com.fatemagecraft.eye.zeppelin.RailZeppelinPiece.FREIGHT.equals(c.getLootTable())) chests++;
+        }
+        h.assertTrue(chests == 1, "the freight car's chest keeps its loot table");
+        h.assertTrue(projectors == 1, "Rircapello carries the Mystic Eye Projector: " + projectors);
+        h.assertTrue(bb.getZSpan() == com.fatemagecraft.eye.zeppelin.RailZeppelinPiece.LENGTH || bb.getXSpan() == com.fatemagecraft.eye.zeppelin.RailZeppelinPiece.LENGTH,
+                "all twelve cars stand");
+        h.assertTrue(panes > 60 && lanterns > 30, "windowed, lit carriages: " + panes + "/" + lanterns);
+        h.succeed();
+    }
+
+    /** The Projector burns an eye and lays its power on everything down the beam, nothing beside it. */
+    private static void mysticEyeProjector(GameTestHelper h) {
+        ServerPlayer p = magus(h);
+        Pig ahead = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(0, 1, 6));
+        Pig beside = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 1, 6));
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, ahead.position().add(0, 0.4, 0));
+        var hit = com.fatemagecraft.eye.zeppelin.MysticEyeProjectorBlock.project(p, h.getLevel(), com.fatemagecraft.eye.MysticEyeType.DEATH_PERCEPTION);
+        h.assertTrue(hit.contains(ahead) && !hit.contains(beside), "the beam strikes what stands in it: " + hit.size());
+        h.assertTrue(ahead.isDeadOrDying() && beside.isAlive(), "a burnt Death Perception eye kills what it sees");
+        h.succeed();
+    }
+
     /** Inborn eyes are never the Lehrman or Rail Zeppelin ones. */
     private static void eyeInborn(GameTestHelper h) {
         var r = net.minecraft.util.RandomSource.create(1);
@@ -1533,7 +1854,7 @@ public final class ModGameTests {
     /** Every mob has a spawn egg, and each egg brings out its own mob. */
     private static void spawnEggs(net.minecraft.gametest.framework.GameTestHelper h) {
         var level = h.getLevel();
-        h.assertTrue(com.fatemagecraft.registry.ModItems.SPAWN_EGGS.size() == 21, "21 spawn eggs");
+        h.assertTrue(com.fatemagecraft.registry.ModItems.SPAWN_EGGS.size() == 24, "24 spawn eggs");
         int x = 0;
         for (var e : com.fatemagecraft.registry.ModItems.SPAWN_EGGS.entrySet()) {
             var stack = new net.minecraft.world.item.ItemStack(e.getValue().get());
