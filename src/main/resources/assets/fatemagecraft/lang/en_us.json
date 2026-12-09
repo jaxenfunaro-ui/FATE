@@ -1119,6 +1119,18 @@
   "screen.fatemagecraft.order_stand_down.tip": "For a minute your Servant may not fight.",
   "screen.fatemagecraft.order_prana": "Command Spell: Burn as energy",
   "screen.fatemagecraft.order_prana.tip": "The seal's store of magical energy: Od and Mana full, circuits cooled.",
+  "screen.fatemagecraft.order_false_attendant": "Command Spell: Book of False Attendant",
+  "screen.fatemagecraft.order_false_attendant.tip": "Needs a book and a Crest Worm. Whoever else carries the book your Servant obeys; you still supply it.",
+  "screen.fatemagecraft.order_cut_worms": "Command Spell: Cut the worms",
+  "screen.fatemagecraft.order_cut_worms.tip": "Implanted Crest Worms cut off: those binding your Servant, and those in your own body (not the nerves).",
+  "message.fatemagecraft.command_spell_false_attendant": "By a Command Spell, your right to command is written into a book (%s left)",
+  "message.fatemagecraft.command_spell_cut_worms": "By a Command Spell: the worms are cut off! (%s left)",
+  "message.fatemagecraft.false_attendant_needs": "A Book of False Attendant needs a book and a Crest Worm",
+  "message.fatemagecraft.cut_worms_none": "No implanted worms to cut off",
+  "message.fatemagecraft.false_attendant_burns": "The Book of False Attendant burns: the contract it named is gone",
+  "message.fatemagecraft.false_attendant_spent": "The book's one order is spent",
+  "message.fatemagecraft.false_attendant_come": "By the Book of False Attendant: come to me!",
+  "item.fatemagecraft.book_of_false_attendant": "Book of False Attendant",
   "block.fatemagecraft.summoning_circle": "Summoning Circle",
   "item.fatemagecraft.cu_earring": "Rune-Engraved Earring",
   "item.fatemagecraft.heracles_slab": "Axe-Sword (Temple Slab)",
@@ -1189,11 +1201,11 @@
   "noble_phantasm.fatemagecraft.verg_avesta": "Verg Avesta: Falsely Transcribed Creation",
   "item.fatemagecraft.borrowed_excalibur_morgan": "Excalibur Morgan (Partial Access)",
   "item.fatemagecraft.borrowed_verg_avesta": "Verg Avesta (Partial Access)",
-  "item.fatemagecraft.avesta": "The Avesta"
-}
   "item.fatemagecraft.borrowed_avalon": "Avalon (Partial Access)",
   "noble_phantasm.fatemagecraft.avalon": "Avalon: The Everdistant Utopia",
   "message.fatemagecraft.np_rho_aias": "Archer: \"Rho Aias!\" Seven petals of light open before you",
   "message.fatemagecraft.np_avalon_sheath": "Saber holds Avalon only when its holder gives it back: seal it inside you first",
   "screen.fatemagecraft.release_second": "Release your second Noble Phantasm",
   "screen.fatemagecraft.release_second.tip": "Saber: Avalon, the Everdistant Utopia, if you hold its sheath. No harm reaches her while it stands. You pay its magical energy. Not a Command Spell.",
+  "item.fatemagecraft.avesta": "The Avesta"
+}

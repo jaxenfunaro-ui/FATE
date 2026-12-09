@@ -221,16 +221,31 @@ public final class Servants {
         return release(p, e, np);
     }
 
-    private static boolean release(ServerPlayer p, ServantEntity e, NoblePhantasm np) {
-        if (e.level().getGameTime() < e.npReady) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_recovering").withStyle(ChatFormatting.GRAY)); return false; }
-        if (!pay(p, np.cost)) { p.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_energy").withStyle(ChatFormatting.RED)); return false; }
+    private static boolean release(ServerPlayer p, ServantEntity e, NoblePhantasm np) { return release(p, p, e, np); }
+
+    /**
+     * The Servant of {@code master} releases its Noble Phantasm at the order of {@code orderer}, who holds the
+     * Master's Book of False Attendant ({@link FalseAttendantBook}); the true Master pays, as Sakura supplied Rider
+     * while Shinji gave the orders. Public for tests.
+     */
+    public static boolean releaseNoblePhantasm(ServerPlayer master, ServerPlayer orderer) {
+        ServantEntity e = body(master);
+        NoblePhantasm np = e == null ? null : NoblePhantasm.primary(e.kind());
+        if (np == null) { orderer.sendOverlayMessage(Component.translatable(e == null ? "message.fatemagecraft.servant_none" : "message.fatemagecraft.np_unknown").withStyle(ChatFormatting.GRAY)); return false; }
+        return release(master, orderer, e, np);
+    }
+
+    /** {@code p} pays; {@code o} gives the order, hears the answer and is spared. */
+    private static boolean release(ServerPlayer p, ServerPlayer o, ServantEntity e, NoblePhantasm np) {
+        if (e.level().getGameTime() < e.npReady) { o.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_recovering").withStyle(ChatFormatting.GRAY)); return false; }
+        if (!pay(p, np.cost)) { o.sendOverlayMessage(Component.translatable("message.fatemagecraft.np_energy").withStyle(ChatFormatting.RED)); return false; }
         net.minecraft.world.entity.LivingEntity foe = e.getTarget();
-        Vec3 dir = foe != null ? foe.getBoundingBox().getCenter().subtract(e.getEyePosition()) : p.getLookAngle();
+        Vec3 dir = foe != null ? foe.getBoundingBox().getCenter().subtract(e.getEyePosition()) : o.getLookAngle();
         e.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, e.getEyePosition().add(dir));
         e.play("noble_phantasm");
-        np.release(e, dir, side(p));
+        np.release(e, dir, side(p).or(x -> x == o));
         e.npReady = e.level().getGameTime() + NP_COOLDOWN;
-        p.sendSystemMessage(Component.translatable("message.fatemagecraft.np_released", Component.translatable(np.key())).withStyle(s -> s.withColor(np.color)));
+        o.sendSystemMessage(Component.translatable("message.fatemagecraft.np_released", Component.translatable(np.key())).withStyle(s -> s.withColor(np.color)));
         return true;
     }
 
@@ -451,6 +466,13 @@ public final class Servants {
             default -> body(p);
         };
         switch (order) {
+            case CUT_WORMS -> {   // the worms implanted in the Servant cut off
+                if (e != null && com.fatemagecraft.matou.Puppets.of(e).bound()) {
+                    e.setData(ModAttachments.PUPPET, com.fatemagecraft.matou.Puppet.NONE);
+                    e.setTarget(null);
+                    MagicFx.curse(p.level(), e.position().add(0, 1, 0), 30, 0.5, 0.05);
+                }
+            }
             case STRENGTHEN -> {
                 if (e == null) return false;
                 e.addEffect(new MobEffectInstance(MobEffects.STRENGTH, STRENGTHEN_TICKS, 1));

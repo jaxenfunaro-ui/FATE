@@ -31,6 +31,11 @@ import java.util.Map;
  * for good. Only a magus carrying Crest Worms can do either; players cannot be made puppets, and
  * neither can bosses. Puppets defend their master like thralls, never turn on them, and a corpse
  * drops nothing when it falls again.
+ * <p>Servants (Holy Grail War step 16; canon: implanted Crest Worms hold even a Servant): a worm takes only in a
+ * Servant brought low, to half its health or below, lower by the share its Magic Resistance turns aside (Saber's A:
+ * a twentieth); bound, it follows and defends the carrier ({@code grail.ServantEntity#leader}) while its contract and upkeep
+ * stay its Master's. A Command Spell's "cut the worms" frees it. Gap-fills: the health threshold and Magic Resistance
+ * lowering it, the contract staying.
  */
 public final class Puppets {
     private Puppets() {}
@@ -81,6 +86,13 @@ public final class Puppets {
     public static boolean bind(ServerPlayer master, LivingEntity target) {
         if (!Matou.state(master).carrier() || !(target instanceof Mob m) || target.is(Tags.EntityTypes.BOSSES)
                 || of(target).bound()) return false;
+        if (target instanceof com.fatemagecraft.grail.ServantEntity s) {
+            if (s.masterEntity() == master) return false;
+            if (s.getHealth() > s.getMaxHealth() / 2 * (1 - s.kind().magicResistance())) {   // too whole to take it: thrown off
+                MagicFx.sparks(master.level(), s.getBoundingBox().getCenter(), 10, 0.3, 0.3, 0.3, s.kind().color);
+                return false;
+            }
+        }
         m.setPersistenceRequired();
         m.setTarget(null);
         m.setData(ModAttachments.PUPPET, new Puppet(master.getUUID().toString(), false, 0));

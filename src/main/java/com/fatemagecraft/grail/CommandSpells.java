@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -41,7 +42,7 @@ public final class CommandSpells {
     public static final int SEAL = 0xD81E2E;
 
     /** What a Command Spell is spent on: an order to the Servant, or its store of magical energy. */
-    public enum Order { COME, STRENGTHEN, STAND_DOWN, PRANA }
+    public enum Order { COME, STRENGTHEN, STAND_DOWN, PRANA, FALSE_ATTENDANT, CUT_WORMS }
 
     public static int strokes(net.minecraft.world.entity.player.Player p) { return p.getData(ModAttachments.COMMAND_SPELLS); }
 
@@ -74,8 +75,17 @@ public final class CommandSpells {
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spells_none").withStyle(ChatFormatting.GRAY));
             return false;
         }
-        if (order != Order.PRANA && !Servants.bond(p).bound()) {
+        if (order != Order.PRANA && order != Order.CUT_WORMS && !Servants.bond(p).bound()) {
             p.sendOverlayMessage(Component.translatable("message.fatemagecraft.servant_none").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        ItemStack book = ItemStack.EMPTY;
+        if (order == Order.FALSE_ATTENDANT && (book = FalseAttendantBook.make(p)).isEmpty()) {   // checked before the seal fades
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.false_attendant_needs").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        if (order == Order.CUT_WORMS && !wormsToCut(p)) {
+            p.sendOverlayMessage(Component.translatable("message.fatemagecraft.cut_worms_none").withStyle(ChatFormatting.GRAY));
             return false;
         }
         set(p, left - 1);
@@ -89,6 +99,15 @@ public final class CommandSpells {
                 p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spell_" + order.name().toLowerCase(java.util.Locale.ROOT), left - 1)
                         .withStyle(ChatFormatting.DARK_RED));
             }
+            case FALSE_ATTENDANT -> {   // the right to command, written into a book with a Crest Worm
+                p.getInventory().placeItemBackInInventory(book, net.minecraft.util.Prediction.SERVER_ONLY);
+                p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spell_false_attendant", left - 1).withStyle(ChatFormatting.DARK_RED));
+            }
+            case CUT_WORMS -> {   // canon: Kariya's implanted worms cut off by Command Spells; and a Servant's
+                if (Servants.bond(p).bound()) Servants.order(p, order);
+                com.fatemagecraft.matou.Matou.burnOut(p);
+                p.sendOverlayMessage(Component.translatable("message.fatemagecraft.command_spell_cut_worms", left - 1).withStyle(ChatFormatting.DARK_RED));
+            }
             case PRANA -> {   // the seal's whole store of magical energy, burnt at once
                 MagusData d = ModAttachments.get(p);
                 d.setOd(d.odMax());
@@ -98,6 +117,13 @@ public final class CommandSpells {
             }
         }
         return true;
+    }
+
+    /** Whether {@code p} carries implanted worms beyond the nerves, or their Servant is bound by one. */
+    static boolean wormsToCut(ServerPlayer p) {
+        var s = com.fatemagecraft.matou.Matou.state(p);
+        ServantEntity e = Servants.body(p);
+        return s.crestWorms() > s.nerveWorms() || e != null && com.fatemagecraft.matou.Puppets.of(e).bound();
     }
 
     /** Rule Breaker: {@code from}'s seals pass to {@code to}, as many as fit; the rest go back to the Grail with the contract. */

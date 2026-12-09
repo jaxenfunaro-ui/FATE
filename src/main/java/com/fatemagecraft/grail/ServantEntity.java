@@ -190,6 +190,30 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
 
     public boolean held() { return held; }
 
+    /** Who holds its Master's Book of False Attendant, and until when that holds (refreshed while it is carried). */
+    private UUID commander;
+    private long commandUntil;
+
+    /** {@code holder} of the Master's Book of False Attendant commands it until {@code until}. */
+    public void commandBy(LivingEntity holder, long until) {
+        commander = holder.getUUID();
+        commandUntil = until;
+    }
+
+    /**
+     * Whom it follows and defends: the carrier whose Crest Worm is implanted in it (step 16; canon: implanted worms
+     * hold even a Servant), else whoever carries its Master's Book of False Attendant, else its Master.
+     */
+    public LivingEntity leader() {
+        if (level() instanceof ServerLevel sl) {
+            String worm = com.fatemagecraft.matou.Puppets.of(this).master();
+            if (!worm.isEmpty() && sl.getServer().getPlayerList().getPlayer(UUID.fromString(worm)) instanceof ServerPlayer w && w.level() == sl) return w;
+            if (commander != null && sl.getGameTime() < commandUntil
+                    && sl.getServer().getPlayerList().getPlayer(commander) instanceof ServerPlayer c && c.level() == sl) return c;
+        }
+        return masterEntity();
+    }
+
     public net.minecraft.core.BlockPos gate() { return gate; }
 
     /** Held by the Caster of {@code casterMaster}'s side, bound to {@code gate} if not null. */
@@ -355,13 +379,13 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            LivingEntity m = masterEntity();
+            LivingEntity m = leader();
             return m != null && gate == null && getTarget() == null && m.level() == level() && distanceToSqr(m) > 36;
         }
 
         @Override
         public void tick() {
-            LivingEntity m = masterEntity();
+            LivingEntity m = leader();
             if (m == null) return;
             if (distanceToSqr(m) > 24 * 24) teleportTo(m.getX(), m.getY(), m.getZ());
             else getNavigation().moveTo(m, 1.1);
@@ -379,7 +403,7 @@ public class ServantEntity extends PathfinderMob implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            LivingEntity m = masterEntity();
+            LivingEntity m = leader();
             if (m == null) return false;
             LivingEntity hit = m.getLastHurtByMob() != null ? m.getLastHurtByMob() : m.getLastHurtMob();
             found = hit != null && hit.isAlive() && hit != ServantEntity.this && ServantEntity.this.canAttack(hit) ? hit : null;

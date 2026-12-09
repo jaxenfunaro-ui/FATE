@@ -89,7 +89,8 @@ public final class Matou {
 
     /**
      * A Baptism Rite burns out every worm but the ones merged into the nerves [gap-fill: in canon
-     * Kariya's were cut off with Command Spells, which wait for the Grail War]. The circuits they forced
+     * Kariya's were cut off with Command Spells: that order, {@code grail.CommandSpells.Order#CUT_WORMS}, calls this
+     * too]. The circuits they forced
      * go with them, in proportion. Returns how many were burnt.
      */
     public static int burnOut(ServerPlayer p) {

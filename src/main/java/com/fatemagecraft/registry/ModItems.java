@@ -100,6 +100,9 @@ public final class ModItems {
             p -> new com.fatemagecraft.grail.BorrowedPhantasmItem(p.rarity(Rarity.EPIC), com.fatemagecraft.grail.NoblePhantasm.AVALON));
     /** The Avesta, the Einzbern's catalyst for Angra Mainyu in the Third War (wiki: "Summoning Catalyst: Avesta"). */
     public static final DeferredItem<Item> AVESTA = ITEMS.registerSimpleItem("avesta", p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    /** Shinji's Book of False Attendant, made by a Command Spell (Grail War step 16). */
+    public static final DeferredItem<com.fatemagecraft.grail.FalseAttendantBook> BOOK_OF_FALSE_ATTENDANT = ITEMS.registerItem("book_of_false_attendant",
+            p -> new com.fatemagecraft.grail.FalseAttendantBook(p.rarity(Rarity.RARE)));
     public static final DeferredItem<BlackKeyItem> BLACK_KEY = ITEMS.registerItem("black_key",
             BlackKeyItem::new, p -> p.stacksTo(16));
     public static final DeferredItem<VolumenHydrargyrumItem> VOLUMEN_HYDRARGYRUM = ITEMS.registerItem("volumen_hydrargyrum",

@@ -14,7 +14,7 @@ public class ServantOrderScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = width / 2 - 80, y = height / 2 - 84;
+        int x = width / 2 - 80, y = height / 2 - 108;
         add("spirit", x, y, CommandSpellPayload.TOGGLE_FORM);
         add("release_np", x, y + 24, CommandSpellPayload.RELEASE_NP);
         add("release_second", x, y + 48, CommandSpellPayload.RELEASE_SECOND);

@@ -53,6 +53,7 @@ public final class GrailGameTests {
         TESTS.register("grail_twisted_prize", () -> TestArena.arena(GrailGameTests::twistedPrize));
         TESTS.register("grail_avalon", () -> TestArena.arena(GrailGameTests::avalon));
         TESTS.register("grail_archer_rho_aias", () -> TestArena.arena(GrailGameTests::archerRhoAias));
+        TESTS.register("grail_matou", () -> TestArena.arena(GrailGameTests::matou));
     }
 
     public static void register(IEventBus modBus) {
@@ -1158,6 +1159,61 @@ public final class GrailGameTests {
         shield.tick();
         h.assertTrue(a.isRemoved(), "the petals stop it");
         h.assertFalse(Servants.guard(archer), "not again at once");
+        h.succeed();
+    }
+
+    /** The Book of False Attendant made by a Command Spell and obeyed; Crest Worms binding a Servant; a Command Spell cutting them off. */
+    private static void matou(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer sakura = MysticCodeGameTests.magus(h, 1.5, 1.5);
+        ServerPlayer shinji = MysticCodeGameTests.magus(h, 8.5, 1.5);
+        Servants.contract(sakura, ServantKind.MEDUSA);
+        ServantEntity rider = Servants.body(sakura);
+        CommandSpells.grant(sakura);
+        h.assertFalse(CommandSpells.spend(sakura, CommandSpells.Order.FALSE_ATTENDANT) || CommandSpells.strokes(sakura) != 3, "no book, no worm: no seal spent");
+        sakura.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK));
+        sakura.getInventory().add(new net.minecraft.world.item.ItemStack(com.fatemagecraft.registry.ModItems.CREST_WORM.get()));
+        h.assertTrue(CommandSpells.spend(sakura, CommandSpells.Order.FALSE_ATTENDANT) && CommandSpells.strokes(sakura) == 2, "a Command Spell makes the book");
+        net.minecraft.world.item.ItemStack book = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var it : sakura.getInventory()) if (it.is(com.fatemagecraft.registry.ModItems.BOOK_OF_FALSE_ATTENDANT.get())) book = it;
+        h.assertTrue(!book.isEmpty(), "the Book of False Attendant");
+        shinji.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, book.copy());
+        book.setCount(0);
+        book = shinji.getMainHandItem();
+        shinji.tickCount = 20;
+        book.getItem().inventoryTick(book, level, shinji, null);
+        h.assertTrue(rider.leader() == shinji, "Rider follows the one who carries it");
+        MagusData sd = ModAttachments.get(sakura);
+        sd.setOd(sd.odMax());
+        float before = sd.od() + sd.mana();
+        h.assertTrue(Servants.releaseNoblePhantasm(sakura, shinji), "Bellerophon at Shinji's order");
+        h.assertTrue(sd.od() + sd.mana() < before, "Sakura still supplies her");
+        rider.teleportTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 9.5)).x, rider.getY(), h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 9.5)).z);
+        shinji.setShiftKeyDown(true);
+        book.use(level, shinji, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertTrue(rider.distanceTo(shinji) < 1.5 && com.fatemagecraft.grail.FalseAttendantBook.strokes(book) == 0, "its one order: come");
+        h.assertTrue(book.use(level, shinji, net.minecraft.world.InteractionHand.MAIN_HAND) == net.minecraft.world.InteractionResult.FAIL, "and no more");
+
+        // Crest Worms in a Servant: Zouken's worm binds Illya's Kojirou once he is brought low; her Command Spell cuts it off
+        ServerPlayer zouken = MysticCodeGameTests.magus(h, 12.5, 12.5);
+        com.fatemagecraft.matou.Matou.implant(zouken, 8, 2);
+        ServerPlayer illya = MysticCodeGameTests.magus(h, 14.5, 12.5);
+        Servants.contract(illya, ServantKind.SASAKI_KOJIROU);
+        ServantEntity kojirou = Servants.body(illya);
+        h.assertFalse(com.fatemagecraft.matou.Puppets.bind(zouken, kojirou), "a Servant whole throws the worm off");
+        kojirou.setHealth(kojirou.getMaxHealth() / 3);
+        h.assertTrue(com.fatemagecraft.matou.Puppets.bind(zouken, kojirou) && kojirou.leader() == zouken, "brought low, the worm holds him");
+        h.assertTrue(kojirou.contracted(), "his contract is still Illya's");
+        CommandSpells.grant(illya);
+        h.assertTrue(CommandSpells.spend(illya, CommandSpells.Order.CUT_WORMS) && !com.fatemagecraft.matou.Puppets.of(kojirou).bound()
+                && kojirou.leader() == illya, "a Command Spell cuts the worms off");
+
+        // the contract it named gone, the book burns
+        sakura.setData(ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
+        book.getItem().inventoryTick(book, level, shinji, null);
+        h.assertTrue(book.isEmpty(), "the book burns");
+        rider.discard();
+        kojirou.discard();
         h.succeed();
     }
 }

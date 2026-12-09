@@ -2024,6 +2024,7 @@ public final class ScreenshotTour {
                 o.getGameRules().set(com.fatemagecraft.grail.HolyGrailWar.TAINTED.get(), true, o.getServer());
                 com.fatemagecraft.grail.CommandSpells.lose(sp);
             });
+        }));
         s.add(new Step(10, () -> {   // step 16: Artoria releases Avalon, the Everdistant Utopia, its holder her Master
             cmd("tp @p 1700.5 -59 -9.5 0 10");
             onServer(sp -> {
@@ -2043,7 +2044,6 @@ public final class ScreenshotTour {
             sp.setData(com.fatemagecraft.registry.ModAttachments.SERVANT, com.fatemagecraft.grail.ServantBond.NONE);
             sp.getPersistentData().remove("fatemagecraft:avalon");
         })));
-        }));
 
         // ---- every overworld structure as it generated naturally on real ground (normal world only) ----
         section("terrain");
