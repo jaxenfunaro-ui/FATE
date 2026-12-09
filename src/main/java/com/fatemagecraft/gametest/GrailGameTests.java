@@ -54,6 +54,7 @@ public final class GrailGameTests {
         TESTS.register("grail_avalon", () -> TestArena.arena(GrailGameTests::avalon));
         TESTS.register("grail_archer_rho_aias", () -> TestArena.arena(GrailGameTests::archerRhoAias));
         TESTS.register("grail_matou", () -> TestArena.arena(GrailGameTests::matou));
+        TESTS.register("grail_caster_territory", () -> TestArena.arena(GrailGameTests::casterTerritory));
     }
 
     public static void register(IEventBus modBus) {
@@ -1215,5 +1216,42 @@ public final class GrailGameTests {
         rider.discard();
         kojirou.discard();
         h.succeed();
+    }
+
+    /** Territory Creation draws on the people in her Master's Workshop; Atlas presses a foe down; Trofa carries her away. */
+    private static void casterTerritory(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer kuzuki = MysticCodeGameTests.magus(h, 3.5, 3.5);
+        Servants.contract(kuzuki, ServantKind.MEDEA);
+        ServantEntity caster = Servants.body(kuzuki);
+        caster.setNoGravity(true);
+        LivingEntity villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 1, 6));
+        villager.setNoGravity(true);
+        h.assertTrue(Servants.territory(caster) == 0, "no Workshop of her Master's: no Temple");
+        BlockPos rel = new BlockPos(4, 1, 4);
+        h.setBlock(rel, com.fatemagecraft.registry.ModBlocks.WORKSHOP_CORE.get());
+        h.startSequence().thenExecuteAfter(2, () -> {
+            com.fatemagecraft.field.WorkshopService.claim(kuzuki, (com.fatemagecraft.field.WorkshopBlockEntity) level.getBlockEntity(h.absolutePos(rel)));
+            MagusData d = ModAttachments.get(kuzuki);
+            d.setMana(0);
+            h.assertTrue(Servants.territory(caster) >= 1, "her Temple draws on the people in it");
+            h.assertTrue(villager.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) && d.mana() > 0, "their life force hers, her Master's Mana filled");
+
+            LivingEntity golem = h.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 9));
+            golem.setNoGravity(true);
+            caster.setTarget(golem);
+            d.setOd(d.odMax());
+            Servants.combatTick(caster);
+            h.assertTrue(golem.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) && golem.getHealth() < golem.getMaxHealth(), "Atlas presses it down");
+
+            golem.teleportTo(caster.getX() + 1, caster.getY(), caster.getZ());
+            caster.airReady = 0;
+            var was = caster.position();
+            Servants.combatTick(caster);
+            h.assertTrue(caster.position().distanceTo(was) > Servants.TROFA_DISTANCE - 1, "Trofa: she is elsewhere at once");
+            caster.discard();
+            golem.discard();
+            villager.discard();
+        }).thenSucceed();
     }
 }

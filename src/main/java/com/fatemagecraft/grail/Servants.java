@@ -284,7 +284,15 @@ public final class Servants {
                 else return;
             }
             case MEDEA -> {
-                if (d2 < 9 || d2 > RAIN_RANGE * RAIN_RANGE || !e.hasLineOfSight(foe) || !pay(m, RAIN_COST)) return;
+                long now = e.level().getGameTime();
+                if (d2 < 9) { if (trofa(e, foe)) e.airReady = now + 3 * 20L; return; }   // too close: she transfers away
+                if (d2 <= ATLAS_RANGE * ATLAS_RANGE && now >= e.spellReady && e.hasLineOfSight(foe) && pay(m, ATLAS_COST)) {
+                    atlas(e, foe);
+                    e.spellReady = now + ATLAS_EVERY * 20L;
+                    e.airReady = now + 2 * 20L;
+                    return;
+                }
+                if (d2 > RAIN_RANGE * RAIN_RANGE || !e.hasLineOfSight(foe) || !pay(m, RAIN_COST)) return;
                 rainOfLight(e, foe, side(m));
                 e.airReady = e.level().getGameTime() + 4 * 20L;
                 return;
@@ -401,6 +409,98 @@ public final class Servants {
         MagicFx.stream(level, MagicFx.mote(0x9A9AA8), e.getEyePosition(), foe.getBoundingBox().getCenter(), 3);   // the chain
         MagicFx.sparks(level, foe.getBoundingBox().getCenter(), 8, 0.2, 0.2, 0.2, 0xD8D8E0);
         level.playSound(null, foe, net.minecraft.sounds.SoundEvents.CHAIN_HIT, net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 0.8f);
+    }
+
+    public static final float TEMPLE_DRAIN = 1.5f, TEMPLE_HEAL = 0.5f;
+    public static final int TEMPLE_MAX = 20;
+
+    /**
+     * Territory Creation (Caster's class skill; wiki "Territory Creation", Medea A): the skill "to create a special
+     * terrain that is advantageous for oneself", a Workshop for gathering magical energy; at A, a "Temple" superior to
+     * a Workshop. Medea made Ryuudou Temple hers and drew the life force of the people of Fuyuki through it, leaving
+     * them in comas. Here, while Medea stands in her Master's claimed Workshop, each second she draws on every person
+     * in it not of her side (villagers and players, up to {@value #TEMPLE_MAX}): they are left weak and hungry, a
+     * player's Od drained by {@value #TEMPLE_DRAIN}, and her Master gains {@value #TEMPLE_DRAIN} Mana for each (paying
+     * her upkeep), she {@value #TEMPLE_HEAL} health. Gap-fills (step 16): the Master's Workshop as her Temple, the
+     * numbers, who counts as people, weakness and hunger for the coma. Returns how many she drew on. Public for tests.
+     */
+    public static int territory(ServantEntity e) {
+        if (e.kind() != ServantKind.MEDEA) return 0;
+        ServerPlayer m = e.masterPlayer();
+        if (m == null || !e.contracted()) return 0;
+        var at = ModAttachments.get(m).workshop().orElse(null);
+        var level = (ServerLevel) e.level();
+        if (at == null || at.dimension() != level.dimension()
+                || !(level.getBlockEntity(at.pos()) instanceof com.fatemagecraft.field.WorkshopBlockEntity w)
+                || !w.isActive() || !w.contains(e.blockPosition())) return 0;
+        var friend = side(m);
+        var people = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(at.pos()).inflate(w.radius()),
+                x -> x.isAlive() && !friend.test(x) && w.contains(x.blockPosition())
+                        && (x instanceof net.minecraft.world.entity.npc.villager.AbstractVillager || x instanceof net.minecraft.world.entity.player.Player));
+        int n = Math.min(people.size(), TEMPLE_MAX);
+        for (int i = 0; i < n; i++) {
+            var t = people.get(i);
+            t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 1, false, false, true));
+            t.addEffect(new MobEffectInstance(MobEffects.HUNGER, 60, 0, false, false, true));
+            if (t instanceof ServerPlayer tp) { MagusData td = ModAttachments.get(tp); td.setOd(Math.max(0, td.od() - TEMPLE_DRAIN)); }
+            MagicFx.stream(level, MagicFx.mote(0xB89CFF), t.getBoundingBox().getCenter(), e.getEyePosition(), 1.5);
+        }
+        if (n > 0) {
+            MagusData d = ModAttachments.get(m);
+            d.setMana(Math.min(d.manaCapacity(), d.mana() + n * TEMPLE_DRAIN));
+            e.heal(n * TEMPLE_HEAL);
+            MagicFx.glyphs(level, e.position().add(0, 0.2, 0), 8, 1.2, 0x8A5AE0);
+        }
+        return n;
+    }
+
+    public static final double ATLAS_RANGE = 8, TROFA_DISTANCE = 10;
+    public static final float ATLAS_COST = 10f, ATLAS_DAMAGE = 4f;
+    public static final int ATLAS_TICKS = 60, ATLAS_EVERY = 15;
+
+    /**
+     * Medea's Atlas (圧迫, "pressure"): magecraft of the Age of Gods that presses its target down where it stands. Its
+     * foe is crushed against the ground and held ({@value #ATLAS_TICKS} ticks of Slowness V, {@value #ATLAS_DAMAGE}
+     * harm); magecraft, so a Servant's Magic Resistance may turn it aside (that share of the time). Gap-fills (step 16):
+     * its whole form, numbers and reach ({@value #ATLAS_RANGE}), the Master paying {@value #ATLAS_COST}, every
+     * {@value #ATLAS_EVERY} s. Public for tests; returns whether it took.
+     */
+    public static boolean atlas(ServantEntity e, net.minecraft.world.entity.LivingEntity foe) {
+        var level = (ServerLevel) e.level();
+        e.play("noble_phantasm");
+        Vec3 at = foe.position();
+        MagicFx.glyphs(level, at.add(0, foe.getBbHeight() + 0.6, 0), 16, 0.6, 0x8A5AE0);   // the circle overhead
+        MagicFx.shockwave(level, at.add(0, 0.1, 0), 2f, 0xB89CFF);
+        level.playSound(null, foe, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1f, 0.5f);
+        if (foe instanceof ServantEntity s && foe.getRandom().nextFloat() < s.kind().magicResistance()) {
+            MagicFx.sparks(level, foe.getBoundingBox().getCenter(), 10, 0.3, 0.3, 0.3, s.kind().color);
+            return false;
+        }
+        foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ATLAS_TICKS, 4));
+        foe.setDeltaMovement(0, -1, 0);
+        foe.needsSync = true;
+        foe.hurtServer(level, level.damageSources().indirectMagic(e, e), ATLAS_DAMAGE);
+        return true;
+    }
+
+    /**
+     * Medea's Trofa (空間転移, spatial transfer): she moves herself in an instant (canon: Caster "uses spatial transfer"
+     * freely, a Magic-level feat in the modern age). Here, a foe come within three blocks, she transfers
+     * {@value #TROFA_DISTANCE} blocks away from it, keeping her height. Gap-fills (step 16): when, how far, free of cost.
+     * Public for tests.
+     */
+    public static boolean trofa(ServantEntity e, net.minecraft.world.entity.LivingEntity foe) {
+        Vec3 away = e.position().subtract(foe.position()).multiply(1, 0, 1);
+        if (away.lengthSqr() < 1e-4) away = new Vec3(1, 0, 0);
+        double turn = (e.getRandom().nextDouble() - 0.5) * Math.PI / 2;
+        Vec3 dir = away.normalize().yRot((float) turn);
+        Vec3 to = e.position().add(dir.scale(TROFA_DISTANCE));
+        var level = (ServerLevel) e.level();
+        MagicFx.motes(level, e.position().add(0, 1, 0), 30, 0.4, 0.06, 0xC89CFF);
+        e.teleportTo(to.x, e.getY(), to.z);
+        MagicFx.motes(level, e.position().add(0, 1, 0), 30, 0.4, 0.06, 0xC89CFF);
+        level.playSound(null, e, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.8f, 1.4f);
+        return true;
     }
 
     public static final double RAIN_RANGE = 32;
